@@ -15,6 +15,9 @@
     throw 'Windows PowerShell 5.1 or PowerShell 7 is required.'
   }
 
+  try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+  $ProgressPreference = 'SilentlyContinue'
+
   $zipUrl = 'https://diagnorium.com/download/diagnorium-go-preview.zip'
   $expectedZipSha256 = '05d72d7a075938bb5e5836a6c9cfb00c6eece4653ac2f49d2778d58b35f9a554'
   $expectedExeSha256 = '708155b2a4d61de39be7db6beae630fcf126d750cc746ae7098aed51d58ab56f'
