@@ -2,9 +2,9 @@
 
 Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
 
-**Status: `0.3.0-go-preview` — work in progress, not a replacement release.** The
-current public site build is still the PowerShell-based 0.2. This repository is for
-people who want to inspect the new engine, try the CLI, or contribute.
+**Status: `0.3.0-go-preview` — public preview.** This is the active Diagnorium
+collector: a CLI with no GUI yet. The site ships this Go build. This repository
+is for people who want to inspect the engine, try the CLI, or contribute.
 
 ## What it does
 
@@ -45,7 +45,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-go
 
 The prototype still uses schema 0.2 because the 0.3 contract is not frozen.
 
-## Known gaps before this can replace PowerShell
+## Known gaps before a final release
 
 1. The interactive GUI/WebView2 shell, complaint selection, progress, cancel and
    portable EXE workflow.
