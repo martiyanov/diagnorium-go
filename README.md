@@ -13,18 +13,41 @@ It covers 15 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage healt
 startup items, processes, events summary, display/network drivers, antivirus, ACPI
 thermal zones and optional cleanup sizes.
 
-- Windows 10/11 x64, no installer.
+- Windows 10/11 x64. Portable EXE; optional one-command per-user install.
 - No network imports; the report is saved locally and is not uploaded.
-- It only writes the requested report file and its own temporary files. It does not
-  install software or change settings.
+- The collector only writes the requested report file and its own temporary files.
+  The optional install script adds the install directory to your user PATH.
 - The JSON uses the existing 0.2 schema and opens in the local web report at
   <https://diagnorium.ru/report/> (English: <https://diagnorium.com/en/report/>).
 - Every module runs in its own short-lived worker process with a Job Object limit,
   timeout and cancellation. Up to four workers run by default.
 
-## Try the preview
+## Quick install and run
 
-Download `diagnorium-go-preview.exe` from [Releases](../../releases). In `cmd.exe`:
+On Windows 10/11 x64, open PowerShell and run:
+
+```powershell
+irm https://diagnorium.com/install.ps1 | iex
+```
+
+The installer downloads the site ZIP, verifies its SHA-256 (the archive and the
+extracted EXE), installs into `%LOCALAPPDATA%\Programs\Diagnorium`, adds a
+`diagnorium` command to your user PATH, runs a quick scan and opens the report
+page. The JSON report is saved to
+`Documents\Diagnorium\diagnorium-report.json`. No administrator rights are needed.
+The installer source is [install.ps1](install.ps1).
+
+After installation:
+
+```powershell
+diagnorium quick -out diagnorium-report.json -force
+```
+
+To uninstall, delete `%LOCALAPPDATA%\Programs\Diagnorium` and remove that directory
+from your user PATH.
+
+Without installing, download `diagnorium-go-preview.exe` from
+[Releases](../../releases) and run it in `cmd.exe`:
 
 ```bat
 diagnorium-go-preview.exe quick -out diagnorium-go-preview.json
