@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -9,6 +12,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"strings"
@@ -64,6 +68,7 @@ func runWorker(args []string) int {
 }
 
 func run(args []string) int {
+	portableMode := len(args) == 0
 	if len(args) > 0 {
 		switch args[0] {
 		case "version", "--version", "-version":
@@ -90,6 +95,9 @@ func run(args []string) int {
 	if fs.NArg() != 0 {
 		fmt.Fprintf(os.Stderr, "unexpected arguments: %s\n", strings.Join(fs.Args(), " "))
 		return 2
+	}
+	if portableMode {
+		*force = true
 	}
 	if !wincollect.Supported() {
 		fmt.Fprintln(os.Stderr, "The Go quick-scan collector is Windows-only in this prototype.")
@@ -171,7 +179,48 @@ func run(args []string) int {
 	fmt.Printf("Modules OK: %d/%d; errors: %d; elevated: %t\n", okCount, len(reportmodel.AllModuleIDs), len(r.Diagnostics.Errors), r.Elevated)
 	fmt.Printf("Duration: %.2fs\n", r.DurationSec)
 	fmt.Printf("Report saved: %s\n", outPath)
+	if portableMode {
+		openReportPage(outPath)
+	}
 	return 0
+}
+
+func reportFragment(reportPath string) string {
+	data, err := os.ReadFile(reportPath)
+	if err != nil {
+		return ""
+	}
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	if _, err := zw.Write(data); err != nil {
+		return ""
+	}
+	if err := zw.Close(); err != nil {
+		return ""
+	}
+	encoded := base64.RawURLEncoding.EncodeToString(buf.Bytes())
+	if len(encoded) > 24000 {
+		return ""
+	}
+	return "#reportz=" + encoded
+}
+
+func openReportPage(reportPath string) {
+	page := reportPageURL()
+	target := page
+	if fragment := reportFragment(reportPath); fragment != "" {
+		target = page + fragment
+	}
+	if err := exec.Command("rundll32", "url.dll,FileProtocolHandler", target).Start(); err != nil {
+		fmt.Fprintf(os.Stderr, "Не удалось открыть браузер. Откройте %s вручную.\n", page)
+		return
+	}
+	fmt.Printf("Открываю страницу отчёта: %s\n", page)
+	if target == page {
+		fmt.Println("Выберите сохранённый JSON на странице.")
+	} else {
+		fmt.Println("Отчёт загрузится автоматически.")
+	}
 }
 
 func writeReport(path string, report *reportmodel.Report, force bool) error {

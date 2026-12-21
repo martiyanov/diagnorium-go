@@ -13,49 +13,42 @@ It covers 15 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage healt
 startup items, processes, events summary, display/network drivers, antivirus, ACPI
 thermal zones and optional cleanup sizes.
 
-- Windows 10/11 x64. Portable EXE; optional one-command per-user install.
-- No network imports; the report is saved locally and is not uploaded.
+- Windows 10/11 x64. Portable EXE; no installation, no PATH changes, no administrator rights.
+- No network imports. The report is read locally and is not uploaded.
 - The collector only writes the requested report file and its own temporary files.
-  The optional install script adds the install directory to your user PATH.
-- The JSON uses the existing 0.2 schema and opens in the local web report at
-  <https://diagnorium.ru/report/> (English: <https://diagnorium.com/en/report/>).
 - Every module runs in its own short-lived worker process with a Job Object limit,
   timeout and cancellation. Up to four workers run by default.
+- The JSON uses schema 0.2 and opens in the web report at
+  <https://diagnorium.ru/report/> (English: <https://diagnorium.com/en/report/>).
 
-## Quick install and run
+## Run without installation
 
-On Windows 10/11 x64, open PowerShell and run:
+1. Download `diagnorium-go-preview.exe` from
+   <https://diagnorium.ru/download/diagnorium-go-preview.exe> or from
+   [Releases](https://github.com/martiyanov/diagnorium-go/releases).
+2. Double-click the EXE. It scans the PC, saves `diagnorium-go-preview.json` next
+   to itself and opens the finished report in the browser. The report page is
+   chosen by the Windows UI language: Russian or English.
+3. If the browser did not open, go to the report page and choose the saved JSON.
+
+The portable EXE puts the report JSON in the URL fragment (`#reportz=…`) so the
+page can show it immediately. The fragment is not sent to the server, analytics is
+not started on that pageview, and the address is cleaned after rendering.
+
+For scripts, run only the scan (no browser):
 
 ```powershell
-irm https://diagnorium.com/install.ps1 | iex
+.\diagnorium-go-preview.exe quick -out diagnorium-report.json
 ```
 
-The installer downloads the site ZIP, verifies its SHA-256 (the archive and the
-extracted EXE), installs into `%LOCALAPPDATA%\Programs\Diagnorium`, adds a
-`diagnorium` command to your user PATH, runs a quick scan and opens the report
-page. The JSON report is saved to
-`Documents\Diagnorium\diagnorium-report.json`. No administrator rights are needed.
-The installer source is [install.ps1](install.ps1).
+Flags: `-force` (replace the output file), `-timeout 90s` (overall), `-workers 4`,
+`-include-cleanup-sizes` (optional TEMP / update-cache measurement, bounded to
+5000 files and 3 s per folder). By default cleanup sizes are not collected, so
+`cleanup.sizes` is skipped and coverage is `good_with_gaps`. A skipped module does
+not mean "checked and fine".
 
-After installation:
-
-```powershell
-diagnorium quick -out diagnorium-report.json -force
-```
-
-To uninstall, delete `%LOCALAPPDATA%\Programs\Diagnorium` and remove that directory
-from your user PATH.
-
-Without installing, download `diagnorium-go-preview.exe` from
-[Releases](../../releases) and run it in `cmd.exe`:
-
-```bat
-diagnorium-go-preview.exe quick -out diagnorium-go-preview.json
-```
-
-Optional flags: `-force`, `-timeout 30s`, `-workers 4`, `-include-cleanup-sizes`.
-Run the collector a second time only into a new file, or add `-force` to replace the
-previous one. A skipped module does not mean "checked and fine".
+The ZIP (with README) remains an optional fallback:
+<https://diagnorium.ru/download/diagnorium-go-preview.zip>.
 
 ## Build and test
 
@@ -67,14 +60,16 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-go
 ```
 
 The prototype still uses schema 0.2 because the 0.3 contract is not frozen.
+The rules version written into the JSON is `0.2.1` (it was updated separately from
+the JSON schema version).
 
 ## Known gaps before a final release
 
-1. The interactive GUI/WebView2 shell, complaint selection, progress, cancel and
-   portable EXE workflow.
+1. GUI/WebView2 shell, complaint selection, in-app progress and a Cancel button.
+   Ctrl+C already uses the same context-cancel path as timeout.
 2. Moving to schema 0.3 while still reading 0.2 files.
 3. WMI is not suitable for per-second sampling: Performance Scan will use PDH.
-4. The full Windows gate, including non-admin, no-network and cancellation runs.
+4. A wider Windows hardware matrix.
 
 ## Safety, contributions and license
 

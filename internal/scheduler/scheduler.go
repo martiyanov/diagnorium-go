@@ -7,8 +7,9 @@ import (
 )
 
 // Task is one independent diagnostic module. Run must be safe to call from a
-// goroutine other than main. Hard isolation of potentially hanging calls is a
-// later milestone; this prototype bounds waiting and keeps the process alive.
+// goroutine other than main. This scheduler bounds waiting and keeps the process
+// alive; each module runs in its own isolated worker process (Job Object limit)
+// in wincollect (see isolate_windows.go).
 type Task struct {
 	ID      string
 	Timeout time.Duration

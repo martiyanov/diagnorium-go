@@ -248,7 +248,7 @@ func New(now time.Time) *Report {
 		Agent: Agent{
 			Name:         "diagnorium-proto",
 			Version:      "0.3.0-go-preview",
-			RulesVersion: "0.2.0",
+			RulesVersion: "0.2.1",
 		},
 		RunID:          fmt.Sprintf("go-%d", now.UnixNano()),
 		CollectedAtUTC: now.UTC().Format(time.RFC3339),
