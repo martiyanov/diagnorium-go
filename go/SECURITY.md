@@ -9,9 +9,9 @@ data.
 **Do not open a public issue for a security problem.**
 
 Use GitHub's private vulnerability reporting: on this repository, open **Security**
-→ **Advisories** → **Report a vulnerability**. If that is unavailable, contact the
-maintainer at <https://t.me/step_n_m> without attaching a report, password, key or
-other personal data.
+→ **Advisories** → **Report a vulnerability**. If that is unavailable, email
+<support@diagnorium.com> without attaching a report, password, key or other
+personal data. Do not post vulnerability details in the public Telegram channel.
 
 Please include the affected version or commit, the operating system, a short
 description and a reproduction if possible.

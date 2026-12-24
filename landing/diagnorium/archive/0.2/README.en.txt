@@ -53,4 +53,4 @@ What happens to the file later
 It is a plain text JSON file. You can delete it by hand. To remove everything,
 delete the folder with the archive. The script creates no services or autoruns.
 
-Feedback: https://t.me/step_n_m
+Feedback: https://t.me/diagnorium

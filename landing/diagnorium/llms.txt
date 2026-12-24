@@ -55,7 +55,7 @@ Downloads:
 - ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.3.0-go-preview-win-x64.zip
 - https://diagnorium.ru/download/SHA256SUMS.txt
 
-Feedback: https://t.me/step_n_m
+Feedback: https://t.me/diagnorium
 Individual report review (optional, free pilot): send the JSON via the secure form at
 https://diagnorium.ru/#ai-audit (English: https://diagnorium.com/en/#ai-audit) or
 email it to support@diagnorium.com. This is not an instant AI reply: a person

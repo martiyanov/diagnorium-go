@@ -52,6 +52,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\diagnose-windows.ps1 -
 Это обычный текстовый JSON. Его можно удалить вручную. Если хотите удалить всё — удалите
 папку с архивом. Никаких служб и автозагрузки скрипт не создаёт.
 
-Обратная связь: https://t.me/step_n_m
+Обратная связь: https://t.me/diagnorium
 
 English instructions are in README.en.txt. The English report page: https://diagnorium.com/en/report/

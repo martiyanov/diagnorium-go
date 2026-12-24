@@ -31,6 +31,8 @@ for (const file of htmlFiles) {
   }
   // The channel must be a real anchor, never a bare mention.
   if (s.includes(CHANNEL)) assert.match(s, /<a[^>]+href="https:\/\/t\.me\/diagnorium"[^>]*>/);
+  // The former personal Telegram contact must not appear anywhere on the public site.
+  assert.ok(!s.includes("t.me/step_n_m"), `${rel}: personal Telegram contact is back`);
 }
 assert.ok(footers >= 20, `expected sitewide footer links, got ${footers}`);
 assert.ok(sameAsPages >= 18, `expected JSON-LD sameAs on landing pages, got ${sameAsPages}`);

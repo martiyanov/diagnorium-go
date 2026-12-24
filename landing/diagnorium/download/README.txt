@@ -78,4 +78,4 @@ Security 4/4.
 Проект: https://diagnorium.ru/ · исходники: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; код, сайт, тесты и сборка)
 
-SHA-256 Diagnorium.exe: 215a2a6d069ee5ac16b2f7f9ec1d5d22c85b422387dc4e7af37938aaa8cbaecf
+SHA-256 Diagnorium.exe: 25a400a165bfda9e4be44f629ae108fbe8468bbd2af1cca3bb4428795f14025e
