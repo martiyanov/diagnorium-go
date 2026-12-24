@@ -1,6 +1,8 @@
 package concisehtml
 
 import (
+	"encoding/json"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -15,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "0.3.0-go-preview"},
+		Agent:          reportmodel.Agent{Version: "0.3.3"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -36,8 +38,24 @@ func TestConciseReportCalm(t *testing.T) {
 			t.Errorf("missing %q", want)
 		}
 	}
+	dataRe := regexp.MustCompile(`(?s)<script type="application/json" id="diagnorium-data">(.*?)</script>`)
+	if m := dataRe.FindStringSubmatch(h); m == nil {
+		t.Fatal("embedded report data is missing")
+	} else {
+		var got reportmodel.Report
+		if err := json.Unmarshal([]byte(m[1]), &got); err != nil {
+			t.Fatalf("embedded report data is not valid JSON: %v", err)
+		}
+		if got.CPU.Name != "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz" || got.Memory.TotalMB == nil || *got.Memory.TotalMB != 4096 {
+			t.Fatalf("embedded report data does not match the report: %+v", got.CPU)
+		}
+	}
+	body := dataRe.ReplaceAllString(h, "")
+	for _, allowed := range []string{"https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/"} {
+		body = strings.ReplaceAll(body, allowed, "")
+	}
 	for _, banned := range []string{"<script", "http://", "https://", "<form", "<link", "<img", "thermal.acpi", "Win32_StartupCommand", "ACPI", "HealthStatus", "ESTABLISHED"} {
-		if strings.Contains(h, banned) {
+		if strings.Contains(body, banned) {
 			t.Errorf("concise report contains unwanted %q", banned)
 		}
 	}
@@ -69,8 +87,9 @@ func TestConciseReportProblemsAndEscape(t *testing.T) {
 	if strings.Contains(h, "<script>alert(1)") {
 		t.Fatal("untrusted GPU name was not escaped")
 	}
+	visible := regexp.MustCompile(`(?s)<script type="application/json" id="diagnorium-data">.*?</script>`).ReplaceAllString(h, "")
 	for _, banned := range []string{"thermal.acpi", "go_collector_error", "Win32_StartupCommand", "HealthStatus"} {
-		if strings.Contains(h, banned) {
+		if strings.Contains(visible, banned) {
 			t.Errorf("report leaks internal term %q", banned)
 		}
 	}
@@ -96,5 +115,105 @@ func TestConciseReportDoesNotPraiseFailedEvents(t *testing.T) {
 	}
 	if !strings.Contains(h, "Журнал сбоев") || !strings.Contains(h, "не выполнена") {
 		t.Fatal("failed events module must be listed in NotChecked")
+	}
+}
+
+func TestConciseReportHighCPUAndStartupHelp(t *testing.T) {
+	r := baseReport()
+	load := 100.0
+	r.CPU.LoadPercent = &load
+	r.CPU.LogicalProcessors = 4
+	normChrome, normOther := 62.5, 12.5
+	rawChrome, rawOther := 250.0, 50.0
+	r.Processes.TopCPU = []reportmodel.ProcessCPU{
+		{Name: "chrome.exe", PID: 10, CPUPercentRaw: &rawChrome, CPUPercentNormalized: &normChrome},
+		{Name: "other.exe", PID: 11, CPUPercentRaw: &rawOther, CPUPercentNormalized: &normOther},
+	}
+	r.Startup.Count = 12
+	out, err := Generate(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	for _, want := range []string{"Почему загружен процессор", "chrome.exe", "62,5%", "other.exe", "за 15 секунд", "Автозагрузка: как отключить лишнее", "12 видимых записей", "Ctrl+Shift+Esc"} {
+		if !strings.Contains(h, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	// Low CPU load must not show a "why CPU is loaded" section.
+	r.CPU.LoadPercent = nil
+	r.Processes.TopCPU = nil
+	out, err = Generate(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), "Почему загружен процессор") {
+		t.Error("CPU block must not appear when load is unknown")
+	}
+}
+
+func TestConciseReportHelpLinks(t *testing.T) {
+	out, err := Generate(baseReport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	for _, want := range []string{"Температура и SMART", "https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/"} {
+		if !strings.Contains(h, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}
+
+func TestConciseReportBottleneckCandidates(t *testing.T) {
+	r := baseReport()
+	cpuLoad := 100.0
+	memLoad := 88.0
+	hdd := "HDD"
+	r.CPU.LoadPercent = &cpuLoad
+	r.Memory.LoadPercent = &memLoad
+	r.Volumes[0].MediaType = &hdd
+	r.Startup.Count = 14
+	norm, raw := 62.5, 250.0
+	r.Processes.TopCPU = []reportmodel.ProcessCPU{{Name: "chrome.exe", CPUPercentRaw: &raw, CPUPercentNormalized: &norm}}
+	out, err := Generate(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	for _, want := range []string{
+		"Узкие места: что можно сказать по текущим данным",
+		"Процессор был загружен на 100%",
+		"chrome.exe — 62,5%",
+		"Возможный ограничитель — память",
+		"Системный диск — HDD",
+		"Автозагрузка: много видимых записей",
+		"Чего не хватает для точного вывода",
+		"Нет FPS и загрузки GPU",
+		"не диагноз",
+	} {
+		if !strings.Contains(h, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	if strings.Contains(h, "подтверждённого узкого места нет") {
+		t.Error("with candidates, the no-bottleneck lead must not be shown")
+	}
+}
+
+func TestConciseReportNoBottleneckClaimWithoutData(t *testing.T) {
+	out, err := Generate(baseReport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	if !strings.Contains(h, "Узкие места: что можно сказать по текущим данным") {
+		t.Fatal("bottleneck section missing")
+	}
+	if !strings.Contains(h, "подтверждённого узкого места нет") {
+		t.Fatal("expected honest no-bottleneck lead on base data")
+	}
+	if strings.Contains(h, "Процессор был загружен на 100%") {
+		t.Error("CPU candidate must not appear without CPU load")
 	}
 }

@@ -2,11 +2,14 @@
 // Diagnorium quick check. The old 636 KB site-style report stays in
 // internal/reporthtml for the legacy web page; the GUI now writes this report:
 // verdict first, then only things worth attention, then "everything else is OK".
-// No scripts, no forms, no external resources, no network.
+// No executable scripts, forms, external resources or network. One inert
+// application/json block carries the report data so the same HTML file can be
+// opened in the site report viewer or attached to the individual-review form.
 package concisehtml
 
 import (
 	"bytes"
+	"encoding/json"
 	"html/template"
 	"math"
 	"regexp"
@@ -58,19 +61,40 @@ type kv struct {
 	Value string
 }
 
-type view struct {
+type cpuProcRow struct {
+	Name    string
+	Percent string
+}
+
+type bottleneck struct {
 	Title      string
-	Headline   string
-	Lead       string
-	Passport   string
-	Date       string
-	Duration   string
-	Serious    []finding
-	Notes      []finding
-	OKLine     string
-	NotChecked []string
-	Technical  []kv
-	Version    string
+	Confidence string
+	Evidence   string
+	Action     string
+}
+
+type view struct {
+	Title            string
+	Headline         string
+	Lead             string
+	Passport         string
+	Date             string
+	Duration         string
+	Serious          []finding
+	Notes            []finding
+	OKLine           string
+	NotChecked       []string
+	Technical        []kv
+	Version          string
+	CPUProcLoad      string
+	CPUProcs         []cpuProcRow
+	CPUProcNote      string
+	ShowStartupHelp  bool
+	StartupCount     string
+	ShowTechLinks    bool
+	BottleneckLead   string
+	Bottlenecks      []bottleneck
+	BottleneckLimits []string
 }
 
 func labelFor(sev int) string {
@@ -183,7 +207,24 @@ func Generate(r *reportmodel.Report) ([]byte, error) {
 	if err := template.Must(template.New("concise").Parse(pageTemplate)).Execute(&buf, v); err != nil {
 		return nil, err
 	}
-	return buf.Bytes(), nil
+	// Keep the concise report human-readable, but make it self-describing for
+	// the site viewer and the report-request form. encoding/json escapes '<',
+	// '>' and '&', so report data cannot terminate the script element early.
+	data, err := json.Marshal(r)
+	if err != nil {
+		return nil, err
+	}
+	block := make([]byte, 0, len(data)+64)
+	block = append(block, `<script type="application/json" id="diagnorium-data">`...)
+	block = append(block, data...)
+	block = append(block, "</script>\n"...)
+	out := buf.Bytes()
+	if i := bytes.LastIndex(out, []byte("</body>")); i >= 0 {
+		out = append(append(append([]byte{}, out[:i]...), block...), out[i:]...)
+	} else {
+		out = append(out, block...)
+	}
+	return out, nil
 }
 
 func buildView(r *reportmodel.Report) view {
@@ -534,7 +575,7 @@ func buildView(r *reportmodel.Report) view {
 			continue
 		}
 		if m.ID == "thermal.acpi" {
-			v.NotChecked = append(v.NotChecked, "Датчик температуры не ответил. В виртуальной машине это обычная ситуация; на обычном компьютере проверка всё равно не измеряет температуру под нагрузкой.")
+			v.NotChecked = append(v.NotChecked, "Датчик температуры не ответил. Проверка не измеряет температуру ядра и под нагрузкой — для этого нужны отдельные утилиты (см. ниже).")
 		} else {
 			reason := ""
 			if m.Error != nil && strings.TrimSpace(*m.Error) != "" {
@@ -571,9 +612,153 @@ func buildView(r *reportmodel.Report) view {
 	if smartMissing > 0 {
 		v.NotChecked = append(v.NotChecked, "Windows не сообщил счётчики самодиагностики накопителя: состояние диска оценено только по общему статусу.")
 	}
+	if seenMissing["thermal.acpi"] || smartMissing > 0 {
+		v.ShowTechLinks = true
+	}
 	v.NotChecked = append(v.NotChecked, "Список автозагрузки неполный: задачи и службы Windows в него не входят.")
 	if !seenMissing["thermal.acpi"] {
 		v.NotChecked = append(v.NotChecked, "Температура под нагрузкой не измерялась — проверка не создаёт нагрузку.")
+	}
+
+	// --- Which programs were using the CPU? --------------------------------
+	if r.CPU.LoadPercent != nil && *r.CPU.LoadPercent >= 90 {
+		v.CPUProcLoad = inum(*r.CPU.LoadPercent) + "%"
+		procs := append([]reportmodel.ProcessCPU(nil), r.Processes.TopCPU...)
+		sort.SliceStable(procs, func(i, j int) bool {
+			ni, nj := 0.0, 0.0
+			if procs[i].CPUPercentNormalized != nil {
+				ni = *procs[i].CPUPercentNormalized
+			}
+			if procs[j].CPUPercentNormalized != nil {
+				nj = *procs[j].CPUPercentNormalized
+			}
+			return ni > nj
+		})
+		for i, p := range procs {
+			if i >= 5 {
+				break
+			}
+			pct := 0.0
+			if p.CPUPercentNormalized != nil {
+				pct = *p.CPUPercentNormalized
+			}
+			v.CPUProcs = append(v.CPUProcs, cpuProcRow{Name: p.Name, Percent: fnum(pct) + "%"})
+		}
+		if len(v.CPUProcs) == 0 {
+			v.CPUProcNote = "Список программ, нагружавших процессор, получить не удалось."
+		}
+	}
+
+	// --- Startup: read-only help, never automatic changes -------------------
+	if moduleOK("startup.inventory") && r.Startup.Count >= 10 {
+		v.ShowStartupHelp = true
+		v.StartupCount = strconv.Itoa(r.Startup.Count) + " " + plural(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей")
+	}
+
+	// --- Bottleneck candidates from the current snapshot only ---------------
+	// These are hypotheses, not a benchmark. No GPU load/FPS, CPU or bus
+	// benchmark, RAM bandwidth or real disk speed exists in this scan.
+	var bns []bottleneck
+	if r.CPU.LoadPercent != nil && *r.CPU.LoadPercent >= 90 {
+		ev := "Загрузка в момент проверки: " + inum(*r.CPU.LoadPercent) + "%."
+		if len(r.Processes.TopCPU) > 0 {
+			parts := make([]string, 0, 3)
+			for i, p := range r.Processes.TopCPU {
+				if i >= 3 {
+					break
+				}
+				if p.CPUPercentNormalized != nil {
+					parts = append(parts, p.Name+" — "+fnum(*p.CPUPercentNormalized)+"%")
+				}
+			}
+			if len(parts) > 0 {
+				ev += " Среднее за 15 с: " + strings.Join(parts, ", ") + "."
+			}
+		}
+		bns = append(bns, bottleneck{
+			Title: "Процессор был загружен на 100%", Confidence: "низкая — один снимок",
+			Evidence: ev,
+			Action:   "Посмотрите, какие программы нагружали процессор; если это не рабочая нагрузка, закройте лишнее и повторите проверку. Для игр и вычислений нужен отдельный замер, а не этот снимок.",
+		})
+	}
+	if moduleOK("memory.usage") {
+		memLoad := 0.0
+		haveMem := false
+		if r.Memory.LoadPercent != nil {
+			memLoad, haveMem = *r.Memory.LoadPercent, true
+		} else if r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil && *r.Memory.TotalMB > 0 {
+			memLoad = (1 - *r.Memory.AvailableMB / *r.Memory.TotalMB) * 100
+			haveMem = true
+		}
+		if haveMem && (memLoad >= 80 || (r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil && *r.Memory.TotalMB > 0 && *r.Memory.AvailableMB / *r.Memory.TotalMB <= 0.1)) {
+			ev := "Занято " + fnum(memLoad) + "% оперативной памяти"
+			if r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil {
+				ev += ": свободно " + inum(*r.Memory.AvailableMB) + " МБ из " + inum(*r.Memory.TotalMB) + " МБ"
+			}
+			ev += "."
+			bns = append(bns, bottleneck{
+				Title: "Возможный ограничитель — память", Confidence: "низкая — один снимок",
+				Evidence: ev,
+				Action:   "Закройте лишние программы и повторите проверку. Если память снова почти занята — проверьте, какая программа её ест; вопрос об увеличении решайте по точной модели и слотам.",
+			})
+		}
+	}
+	for _, vol := range r.Volumes {
+		if sysVol != "" && strings.EqualFold(strings.TrimSpace(vol.DriveLetter), sysVol) && vol.MediaType != nil {
+			mt := strings.ToLower(*vol.MediaType)
+			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
+				bns = append(bns, bottleneck{
+					Title: "Системный диск — HDD", Confidence: "низкая — тип носителя, скорость не замерялась",
+					Evidence: "Windows определяет системный диск " + sysVol + " как жёсткий (HDD). Скорость диска не измерялась.",
+					Action:   "Если игры, загрузка и программы часто ждут диск — это кандидат на проверку. Подбор SSD — только после подтверждения и проверки точной модели/интерфейса.",
+				})
+				break
+			}
+		}
+	}
+	pagefileHDD := false
+	for _, pf := range r.Memory.Pagefiles {
+		if len(pf.Name) < 2 {
+			continue
+		}
+		drive := strings.ToUpper(pf.Name[:1])
+		for _, vol := range r.Volumes {
+			if !strings.EqualFold(strings.TrimSpace(vol.DriveLetter), drive+":") || vol.MediaType == nil {
+				continue
+			}
+			mt := strings.ToLower(*vol.MediaType)
+			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
+				bns = append(bns, bottleneck{
+					Title: "Файл подкачки на HDD", Confidence: "низкая — конфигурация, не замер",
+					Evidence: "Файл подкачки " + pf.Name + " расположен на диске, который Windows определяет как HDD.",
+					Action:   "Не меняйте настройки подкачки без резервной копии. При достаточном месте на SSD специалист может рассмотреть перенос; это не автоматическая рекомендация.",
+				})
+				pagefileHDD = true
+				break
+			}
+		}
+		if pagefileHDD {
+			break
+		}
+	}
+	if moduleOK("startup.inventory") && r.Startup.Count >= 10 {
+		bns = append(bns, bottleneck{
+			Title: "Автозагрузка: много видимых записей", Confidence: "низкая — не доказательство причины",
+			Evidence: "Видимых записей: " + strconv.Itoa(r.Startup.Count) + ". Список неполный: задачи и службы Windows в него не входят.",
+			Action:   "Отключайте по одной лишние программы (см. памятку ниже) и перезагружайтесь; не удаляйте их вслепую.",
+		})
+	}
+	if len(bns) > 0 {
+		v.Bottlenecks = bns
+		v.BottleneckLead = "Это кандидаты по одному снимку, а не диагноз. Точное узкое место покажет замер под вашей обычной нагрузкой; путать высокую загрузку с «слабым» железом нельзя."
+	} else {
+		v.BottleneckLead = "По текущим данным подтверждённого узкого места нет. Это не доказывает, что компьютер сбалансирован: скорость CPU, GPU, памяти и диска не измерялась."
+	}
+	v.BottleneckLimits = []string{
+		"Нет FPS и загрузки GPU — для игр нельзя выбрать между процессором и видеокартой.",
+		"Нет бенчмарка CPU, скорости памяти/шины и реальной скорости диска — «мощный» или «медленный» по названию не оценивается.",
+		"Нет температуры под нагрузкой — троттлинг в этом отчёте не проверен.",
+		"Сценарий использования не выбран: советы «для игр / для вычислений» по одному снимку были бы гаданием.",
 	}
 
 	// --- Brief "everything else is OK" -------------------------------------
@@ -809,12 +994,69 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 </section>
 {{end}}
 
+<section>
+<h2>Узкие места: что можно сказать по текущим данным</h2>
+<p>{{.BottleneckLead}}</p>
+{{if .Bottlenecks}}
+<ul>
+{{range .Bottlenecks}}<li><b>{{.Title}}</b> <span class="small">— уверенность: {{.Confidence}}</span><br>{{.Evidence}}<br><span class="small"><b>Что проверить:</b> {{.Action}}</span></li>{{end}}
+</ul>
+{{end}}
+{{if .BottleneckLimits}}
+<p class="small"><b>Чего не хватает для точного вывода:</b></p>
+<ul class="small">
+{{range .BottleneckLimits}}<li>{{.}}</li>{{end}}
+</ul>
+{{end}}
+</section>
+
 {{if .NotChecked}}
 <section>
 <h2>Что не проверено</h2>
 <ul class="small">
 {{range .NotChecked}}<li>{{.}}</li>{{end}}
 </ul>
+</section>
+{{end}}
+
+{{if .CPUProcLoad}}
+<section>
+<h2>Почему загружен процессор</h2>
+<p>В момент проверки загрузка процессора — {{.CPUProcLoad}}. Средняя загрузка программ за 15 секунд (доля всех логических процессоров, как в Диспетчере задач):</p>
+{{if .CPUProcs}}
+<ul>
+{{range .CPUProcs}}<li><b>{{.Name}}</b> — {{.Percent}}</li>{{end}}
+</ul>
+{{else}}
+<p class="small">{{.CPUProcNote}}</p>
+{{end}}
+<p class="small">100% — все ядра вместе: программа может показывать 25% на четырёх ядрах, если заняла одно. Если это не рабочая нагрузка, закройте лишнее и проверьте ещё раз.</p>
+</section>
+{{end}}
+
+{{if .ShowStartupHelp}}
+<section>
+<h2>Автозагрузка: как отключить лишнее</h2>
+<p>Видно {{.StartupCount}}. Само число ещё не доказывает причину тормозов, но лишние программы на старте можно отключить. Diagnorium ничего не отключает и не удаляет — это делаете вы.</p>
+<ol>
+<li>Нажмите <b>Ctrl+Shift+Esc</b> и откройте вкладку <b>«Автозагрузка»</b>.</li>
+<li>Отключите программы, которые не нужны при старте: мессенджеры, игровые лаунчеры, обновляторы.</li>
+<li>Не отключайте антивирус, драйверы, системные службы и нужную синхронизацию.</li>
+<li>Перезагрузитесь и проверьте, всё ли работает как нужно.</li>
+</ol>
+<p class="small">То же есть в «Параметры → Приложения → Автозагрузка». Начинайте с одной-двух программ; если что-то перестало работать — включите обратно.</p>
+</section>
+{{end}}
+
+{{if .ShowTechLinks}}
+<section>
+<h2>Температура и SMART</h2>
+<p class="small">Diagnorium не читает SMART-атрибуты и температуру ядра. Для отдельной проверки можно установить официальные утилиты — Diagnorium их не скачивает и не запускает, условия и права администратора вы принимаете сами:</p>
+<ul>
+<li><a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener noreferrer">HWiNFO</a> — датчики температуры, частоты, вентиляторы.</li>
+<li><a href="https://crystalmark.info/en/software/crystaldiskinfo/" target="_blank" rel="noopener noreferrer">CrystalDiskInfo</a> — SMART-атрибуты и состояние дисков.</li>
+</ul>
+<p class="small">Часть датчиков требует прав администратора или драйвера; если Windows его блокирует, не отключайте защиту ради утилиты. Температура под нагрузкой — не диагноз «термопаста», а повод проверить охлаждение.</p>
 </section>
 {{end}}
 

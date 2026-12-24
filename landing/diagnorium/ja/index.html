@@ -82,7 +82,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.3.0-go-preview",
+      "softwareVersion": "0.3.3",
       "inLanguage": "ja-JP",
       "isAccessibleForFree": true,
       "offers": {
@@ -325,7 +325,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Windows 用 EXE をダウンロード <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">レポートページを開く</a></p>
       <p class="quick-install-meta">このファイルはまだデジタル署名されていません。Windows が不明な発行元について警告したり、起動をブロックしたりする場合があります。 <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">オープンソース</a> · <a href="/en/report/?demo=1">レポートの例を表示する</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · インストール不要 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>README 付き ZIP</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · インストール不要 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.3-win-x64.zip" download>README 付き ZIP</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -381,13 +381,13 @@
       </div>
     <div class="audit-form" id="report-upload">
       <h3>フォームからレポートを送る</h3>
-      <p class="audit-form-lead">HTTPS でアップロード。JSON は最大 2 MB。ボタンを押すとファイルが当社のサーバーに送られます。申請は 30 日後に削除します。</p>
+      <p class="audit-form-lead">HTTPS でアップロード。レポートファイルは最大 2 MB。ボタンを押すとファイルが当社のサーバーに送られます。申請は 30 日後に削除します。</p>
       <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="リクエストが多すぎます。{seconds} 秒待ってから再試行してください。" data-sending="送信中…" data-success-confirm="申請を受け付けました。ID: {id}。確認とレポートのコピーを記入されたメールアドレスにお送りしました。" data-success="申請を受け付けました。ID: {id}。返信は記入されたメールアドレスにお送りします。" data-error="送信できませんでした。再試行するか、support@diagnorium.com までご連絡ください。">
         <input type="hidden" name="lang" value="ja">
         <label class="form-field">
-          <span>JSON レポート</span>
-          <input type="file" name="report" accept=".json,application/json" required>
-          <small>最大 2 MB · JSON</small>
+          <span>レポートファイル</span>
+          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
+          <small>最大 2 MB · Diagnorium が保存したファイル</small>
         </label>
         <div class="audit-form-row">
           <label class="form-field">
@@ -446,7 +446,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · ステパン・マルティアノフ · 0.3.0-go-preview</span>
+      <span>© 2026 · ステパン・マルティアノフ · 0.3.3</span>
       <nav class="footer-links" aria-label="フッターリンク">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="beyond-windows/">Windows をやめたその後</a>
@@ -459,5 +459,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

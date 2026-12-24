@@ -45,13 +45,13 @@
   <section id="loader" class="loader">
     <div class="pill"><span class="dot"></span> The report is built in your browser</div>
     <h1>Let’s open your report</h1>
-    <p class="lead">Choose <code>JSON</code> — the file saved by the collector. It stays on your computer: this page sends nothing anywhere.</p>
+    <p class="lead">Choose a <code>JSON</code> or <code>HTML</code> report saved by Diagnorium. The HTML report from Diagnorium already contains the report data. It stays on your computer: this page sends nothing anywhere.</p>
 
     <label class="drop" id="drop" for="file">
       <span class="drop-icon" aria-hidden="true">⇧</span>
-      <strong>Drop the JSON here or click to choose it</strong>
-      <span class="drop-hint">JSON from the collector or a saved Diagnorium HTML report</span>
-      <input id="file" type="file" accept=".json,application/json,.html,text/html" aria-label="Choose the report JSON file">
+      <strong>Drop the report here or click to choose it</strong>
+      <span class="drop-hint">JSON or HTML from Diagnorium</span>
+      <input id="file" type="file" accept=".json,application/json,.html,text/html" aria-label="Choose the Diagnorium report file">
     </label>
     <p id="file-name" class="file-name" aria-live="polite"></p>
     <p id="error" class="error" role="alert" hidden></p>
@@ -123,11 +123,11 @@
 </main>
 
 <footer class="footer">
-  <span>© 2026 · Diagnorium · 0.3.0-go-preview</span>
+  <span>© 2026 · Diagnorium · 0.3.3</span>
   <a href="../">← Home</a>
 </footer>
 </div>
 <script type="module" src="report.en.js?v=194fd7947f45"></script>
-<script src="../../assets/audit-form.js?v=91752e07e4cb" defer></script>
+<script src="../../assets/audit-form.js?v=04c2e5207d7e" defer></script>
 </body>
 </html>

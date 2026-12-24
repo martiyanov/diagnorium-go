@@ -1,0 +1,54 @@
+----------------------------------------------------------------------------
+CrystalDiskInfo 9.9.2 (C) 2008-2026 hiyohiyo
+                                Crystal Dew World: https://crystalmark.info/
+----------------------------------------------------------------------------
+
+    OS : Windows 11 Pro 25H2 [10.0 Build 26200] (x64)
+  Date : 2026/09/14 18:05:11
+
+-- Controller Map ----------------------------------------------------------
+ + Standard NVM Express Controller [SCSI]
+   - SAMSUNG MZVLB256HAHQ-000L7
+
+-- Disk List ---------------------------------------------------------------
+ (01) SAMSUNG MZVLB256HAHQ-000L7 : 256.0 GB [1/0/0, sq] - nv
+
+----------------------------------------------------------------------------
+ (01) SAMSUNG MZVLB256HAHQ-000L7
+----------------------------------------------------------------------------
+           Model : SAMSUNG MZVLB256HAHQ-000L7
+        Firmware : 1L2QEXD7
+   Serial Number : S41GNX2M00000001
+       Disk Size : 256.0 GB
+       Interface : NVM Express
+        Standard : NVM Express 1.2
+   Transfer Mode : PCIe 3.0 x4 | PCIe 3.0 x4
+  Power On Hours : 5983 hours
+  Power On Count : 3040 count
+      Host Reads : 20272 GB
+     Host Writes : 22442 GB
+     Temperature : 37 C (98 F)
+   Health Status : Good (92 %)
+        Features : S.M.A.R.T., TRIM, VolatileWriteCache
+    Drive Letter : C:
+
+-- S.M.A.R.T. --------------------------------------------------------------
+ID RawValues(6) Attribute Name
+01 000000000000 Critical Warning
+02 000000000136 Composite Temperature
+03 000000000064 Available Spare
+04 00000000000A Available Spare Threshold
+05 000000000008 Percentage Used
+0C 00000000175F Power On Hours
+0E 000000000000 Media and Data Integrity Errors
+0F 0000000029EC Number of Error Information Log Entries
+
+-- IDENTIFY_DEVICE ---------------------------------------------------------
+        0    1    2    3    4    5    6    7    8    9
+000: 144D 144D 3453 4731 584E 4D32 3233 3734 3639 2020
+010: 2020 2020 4153 534D 4E55 2047 5A4D 4C56 3242 3635
+
+-- SMART_NVME ---------------------------------------------------------------
+     +0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +A +B +C +D +E +F
+000: 00 36 01 64 0A 08 00 00 00 00 00 00 00 00 00 00
+010: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

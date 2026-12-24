@@ -23,7 +23,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const version = "0.3.0-go-preview"
+const version = "0.3.3"
 
 func main() {
 	os.Exit(runMain(os.Args[1:]))
@@ -76,6 +76,12 @@ func run(args []string) int {
 			return 0
 		case "quick":
 			args = args[1:]
+		case "thermal":
+			return runThermal(args[1:])
+		case "stress":
+			return runStress(args[1:])
+		case "smart":
+			return runSmart(args[1:])
 		}
 	}
 

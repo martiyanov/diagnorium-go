@@ -1,0 +1,114 @@
+----------------------------------------------------------------------------
+CrystalDiskInfo 9.9.2 (C) 2008-2026 hiyohiyo
+                                Crystal Dew World: https://crystalmark.info/
+----------------------------------------------------------------------------
+
+    OS : Windows 11 Pro 25H2 [10.0 Build 26200] (x64)
+  Date : 2026/08/30 9:42:20
+
+-- Controller Map ----------------------------------------------------------
+ + Standard SATA AHCI Controller [ATA]
+   - Samsung SSD 860 EVO 500GB
+   - WDC WD10EZEX-08WN4A0
+ - Microsoft Storage Spaces Controller [SCSI]
+
+-- Disk List ---------------------------------------------------------------
+ (01) Samsung SSD 860 EVO 500GB : 500.1 GB [0/0/0, pd1] - sg
+ (02) WDC WD10EZEX-08WN4A0 : 1000.2 GB [1/0/0, pd1] - wd
+
+----------------------------------------------------------------------------
+ (01) Samsung SSD 860 EVO 500GB
+----------------------------------------------------------------------------
+           Model : Samsung SSD 860 EVO 500GB
+        Firmware : RVT04B6Q
+   Serial Number : S3Z9NB0K123456A
+       Disk Size : 500.1 GB (8.4/137.4/500.1/500.1)
+     Buffer Size : Unknown
+     Queue Depth : 32
+    # of Sectors : 976773168
+   Rotation Rate : ---- (SSD)
+       Interface : Serial ATA
+   Major Version : ACS-4
+   Minor Version : ACS-4 Revision 5
+   Transfer Mode : SATA/600 | SATA/600
+  Power On Hours : 12958 hours
+  Power On Count : 2180 count
+      Host Reads : 18422 GB
+     Host Writes : 21107 GB
+     Temperature : 36 C (97 F)
+   Health Status : Good (98 %)
+        Features : S.M.A.R.T., NCQ, TRIM, DevSleep, GPL
+       APM Level : 0000h [OFF]
+       AAM Level : ----
+    Drive Letter : C:
+
+-- S.M.A.R.T. --------------------------------------------------------------
+ID Cur Wor Thr RawValues(6) Attribute Name
+05 _98 _98 _10 000000000000 Reallocated Sector Count
+09 _97 _97 __0 00000000329E Power-on Hours
+0C _98 _98 __0 000000000884 Power-on Count
+B1 _97 _97 __0 000000000058 Wear Leveling Count
+C2 _36 _52 __0 000000000024 Temperature
+C7 100 100 __0 000000000000 CRC Error Count
+F1 _99 _99 __0 000A3734EEF4 Total LBAs Written
+
+-- IDENTIFY_DEVICE ---------------------------------------------------------
+        0    1    2    3    4    5    6    7    8    9
+000: 0040 3FFF C837 0010 0000 0000 003F 0000 0000 0000
+010: 5333 5A39 4E42 304B 3132 3334 3536 4120 2020 2020
+020: 0000 0000 0000 5256 5430 3442 3651 5361 6D73 756E
+030: 6720 5353 4420 3836 3020 4556 4F20 3530 3047 4220
+040: 2020 2020 2020 2020 2020 2020 2020 8001 4000 2F00
+
+-- SMART_READ_DATA ---------------------------------------------------------
+     +0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +A +B +C +D +E +F
+000: 01 00 05 33 00 62 62 0A 00 00 00 00 00 00 09 32
+010: 00 60 60 76 4B 00 00 00 00 00 0C 32 00 61 61 80
+
+----------------------------------------------------------------------------
+ (02) WDC WD10EZEX-08WN4A0
+----------------------------------------------------------------------------
+           Model : WDC WD10EZEX-08WN4A0
+        Firmware : 01.01A01
+   Serial Number : WD-WCC6Y0ABCDEF
+       Disk Size : 1000.2 GB (8.4/137.4/1000.2/1000.2)
+     Buffer Size : Unknown
+     Queue Depth : 32
+    # of Sectors : 1953525168
+   Rotation Rate : 7200 RPM
+       Interface : Serial ATA
+   Major Version : ACS-3
+   Minor Version : ----
+   Transfer Mode : SATA/600 | SATA/600
+  Power On Hours : 21055 hours
+  Power On Count : 4120 count
+     Temperature : 41 C (105 F)
+   Health Status : Caution (0 %)
+        Features : S.M.A.R.T., APM, NCQ, GPL
+       APM Level : 0000h [OFF]
+       AAM Level : ----
+    Drive Letter : D:
+
+-- S.M.A.R.T. --------------------------------------------------------------
+ID Cur Wor Thr RawValues(6) Attribute Name
+01 200 200 _51 000000000000 Raw Read Error Rate
+03 180 176 _21 0000000003A2 Spin Up Time
+04 100 100 __0 0000000004B1 Start/Stop Count
+05 100 100 _10 0000000000A8 Reallocated Sector Count
+07 200 200 _51 000000000000 Seek Error Rate
+09 100 100 __0 00000000523F Power-on Hours
+0C 100 100 __0 000000001018 Power-on Count
+C0 200 200 __0 0000000000B4 Power-off Retract Count
+C2 100 100 __0 000000000029 Temperature
+C5 100 100 __0 000000000008 Current Pending Sector Count
+C7 200 200 __0 000000000000 Ultra DMA CRC Error Count
+
+-- IDENTIFY_DEVICE ---------------------------------------------------------
+        0    1    2    3    4    5    6    7    8    9
+000: 0040 3FFF C837 0010 0000 0000 003F 0000 0000 0000
+010: 5744 2D57 4343 3659 3041 4243 4445 4620 2020 2020
+020: 0000 0000 0000 3031 2E30 3141 3031 5744 4320 5744
+
+-- SMART_READ_DATA ---------------------------------------------------------
+     +0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +A +B +C +D +E +F
+000: 10 00 01 32 00 64 64 00 00 00 00 00 00 00 09 32

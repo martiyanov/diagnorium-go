@@ -157,6 +157,7 @@ func runWebViewUI() int {
 		"openReportWindow":    g.openReportWindow,
 		"openReportInBrowser": g.openReportInBrowser,
 		"openReportFolder":    g.openReportFolder,
+		"saveReportAs":        g.saveReportAs,
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
 
@@ -165,6 +166,7 @@ func runWebViewUI() int {
 		"openSecurityReportWindow":    g.openSecurityReportWindow,
 		"openSecurityReportInBrowser": g.openSecurityReportInBrowser,
 		"openSecurityReportFolder":    g.openSecurityReportFolder,
+		"saveSecurityReportAs":        g.saveSecurityReportAs,
 	} {
 		if err := w.Bind(name, fn); err != nil {
 			logGUI("webview-ui: bind %s failed: %v", name, err)
@@ -396,6 +398,9 @@ func (g *gui) openSecurityReportInBrowser() error {
 func (g *gui) openSecurityReportFolder() error {
 	return openReportFolderFor(g.securityReportPath())
 }
+func (g *gui) saveSecurityReportAs() (string, error) {
+	return saveSecurityReportAsFor(g.securityReportPath())
+}
 
 func (g *gui) securityReportPath() string {
 	g.mu.Lock()
@@ -436,6 +441,9 @@ func (g *gui) reportPath() string {
 func (g *gui) openReportWindow() error    { return openReportWindowFor(g.reportPath()) }
 func (g *gui) openReportInBrowser() error { return openReportFileFor(g.reportPath()) }
 func (g *gui) openReportFolder() error    { return openReportFolderFor(g.reportPath()) }
+func (g *gui) saveReportAs() (string, error) {
+	return saveReportAsFor(g.reportPath())
+}
 
 func openReportWindowFor(path string) error {
 	if path == "" {
@@ -493,6 +501,17 @@ func writeReport(report *reportmodel.Report) (string, string, error) {
 	path, err := saveReportHTML(html)
 	if err != nil {
 		return "", "", err
+	}
+	// The site form accepts JSON as well as the self-describing HTML. Keep a
+	// JSON sidecar next to the HTML so the user can attach either file without
+	// hunting for a conversion step.
+	jsonPath := strings.TrimSuffix(path, filepath.Ext(path)) + ".json"
+	data, jerr := json.Marshal(report)
+	if jerr == nil {
+		jerr = os.WriteFile(jsonPath, data, 0o600)
+	}
+	if jerr != nil {
+		logGUI("write json sidecar: %v", jerr)
 	}
 	return string(html), path, nil
 }

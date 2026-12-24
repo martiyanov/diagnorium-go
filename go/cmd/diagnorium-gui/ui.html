@@ -156,7 +156,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.3.0-go-preview</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.3.3</div>
   </div>
 </header>
 <nav class="tabs" aria-label="Режимы проверки">
@@ -223,9 +223,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <div class="actions">
             <button class="btn primary" id="open-report-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
             <button class="btn" id="browser-report-btn" type="button">В браузере</button>
-            <button class="btn ghost" id="folder-btn" type="button">Папка</button>
+            <button class="btn" id="save-report-btn" type="button">Сохранить в…</button>
+            <button class="btn ghost" id="folder-btn" type="button">Открыть папку</button>
             <button class="btn ghost" id="again-btn" type="button">Повторить</button>
           </div>
+          <p class="small" id="save-note" hidden></p>
           <p class="error" id="result-error" hidden></p>
         </div>
         <aside class="context" aria-label="Что в отчёте">
@@ -317,9 +319,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <div class="sec-actions">
         <button class="btn primary" id="sec-open-window-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="sec-open-browser-btn" type="button">В браузере</button>
-        <button class="btn ghost" id="sec-open-folder-btn" type="button">Папка</button>
+        <button class="btn" id="sec-save-btn" type="button">Сохранить в…</button>
+        <button class="btn ghost" id="sec-open-folder-btn" type="button">Открыть папку</button>
         <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
       </div>
+      <p class="small" id="sec-save-note" hidden></p>
       <p class="sec-quiet"><b>Что дальше.</b> Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.</p>
     </div>
   </section>
@@ -494,7 +498,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("result-error").hidden = true;
     $("open-report-btn").disabled = !r.path;
     $("browser-report-btn").disabled = !r.path;
+    $("save-report-btn").disabled = !r.path;
     $("folder-btn").disabled = !r.path;
+    $("save-note").hidden = true;
+    $("save-note").textContent = "";
     $("diag-idle").hidden = true;
     window.scrollTo(0, 0);
   };
@@ -526,6 +533,16 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   });
   $("folder-btn").addEventListener("click", async () => {
     try { await win.openReportFolder(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  $("save-report-btn").addEventListener("click", async () => {
+    try {
+      const saved = await win.saveReportAs();
+      if (saved) {
+        $("save-note").textContent = "Сохранено: " + saved;
+        $("save-note").hidden = false;
+        showError($("result-error"), "");
+      }
+    } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
   $("security-btn").addEventListener("click", async () => {
     try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
@@ -595,7 +612,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("security-result").hidden = false;
     $("sec-open-window-btn").disabled = !r.path;
     $("sec-open-browser-btn").disabled = !r.path;
+    $("sec-save-btn").disabled = !r.path;
     $("sec-open-folder-btn").disabled = !r.path;
+    $("sec-save-note").hidden = true;
+    $("sec-save-note").textContent = "";
   };
   window.__secFail = (msg) => secBackToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
 
@@ -626,6 +646,16 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   $("sec-open-window-btn").addEventListener("click", () => secOpen("window"));
   $("sec-open-browser-btn").addEventListener("click", () => secOpen("browser"));
   $("sec-open-folder-btn").addEventListener("click", () => secOpen("folder"));
+  $("sec-save-btn").addEventListener("click", async () => {
+    try {
+      const saved = await win.saveSecurityReportAs();
+      if (saved) {
+        $("sec-save-note").textContent = "Сохранено: " + saved;
+        $("sec-save-note").hidden = false;
+        showError($("sec-result-error"), "");
+      }
+    } catch (e) { showError($("sec-result-error"), String(e && e.message || e)); }
+  });
 
   // ---- tabs ----
   function setTab(name) {

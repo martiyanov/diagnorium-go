@@ -1,39 +1,147 @@
 # Diagnorium Go
 
-Go 1.27 module for Diagnorium — a local, read-only Windows diagnostics tool. The
-public entry point with repository structure, verification and build steps is
-[`../README.md`](../README.md).
+Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
 
-## Packages
+**Status: `0.3.3` — public preview.** The site ships the GUI build
+(WebView2 window when available, native Walk fallback; progress, cancel,
+standalone HTML/JSON reports, next-step links) built from `cmd/diagnorium-gui`.
+The CLI remains in `cmd/diagnorium` for scripts. This repository is for people
+who want to inspect the engine, try the CLI or the GUI, or contribute.
 
-- `cmd/diagnorium` — CLI: 15 quick modules, JSON report, optional browser opening
-  via a `#reportz=` URL fragment.
-- `cmd/diagnorium-gui` — Windows GUI: WebView2 window plus a native `walk`
-  fallback, progress, cancel, standalone HTML report, separate security scan.
-- `internal/wincollect`, `internal/quickrun`, `internal/scheduler` — collector
-  and worker orchestration.
-- `internal/reportmodel`, `internal/reporthtml`, `internal/concisehtml` — report
-  model and local HTML generation.
-- `internal/securityscan` — read-only services, drivers, root certificates and
-  TCP/UDP inventory (not an antivirus).
-- `third_party/go-webview2` — vendored fork; its license is next to the code.
+## What it does
+
+The collector reads Windows data through WMI/Win32 and writes one JSON report.
+It covers 15 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage health,
+startup items, processes, events summary, display/network drivers, antivirus, ACPI
+thermal zones and optional cleanup sizes.
+
+- Windows 10/11 x64. Portable EXE; no installation, no PATH changes, no administrator rights.
+- No network imports. The report is read locally and is not uploaded.
+- The collector only writes the requested report file and its own temporary files.
+- Every module runs in its own short-lived worker process with a Job Object limit,
+  timeout and cancellation. Up to four workers run by default.
+- The JSON uses schema 0.2 and opens in the web report at
+  <https://diagnorium.ru/report/> (English: <https://diagnorium.com/en/report/>).
+
+## Run without installation
+
+1. Download `diagnorium-go-preview.exe` from
+   <https://diagnorium.ru/download/diagnorium-go-preview.exe> or from
+   [Releases](https://github.com/martiyanov/diagnorium-go/releases).
+2. Double-click the EXE. It scans the PC, saves `diagnorium-go-preview.json` next
+   to itself and opens the finished report in the browser. The report page is
+   chosen by the Windows UI language: Russian or English.
+3. If the browser did not open, go to the report page and choose the saved JSON.
+
+The portable EXE puts the report JSON in the URL fragment (`#reportz=…`) so the
+page can show it immediately. The fragment is not sent to the server, analytics is
+not started on that pageview, and the address is cleaned after rendering.
+
+For scripts, run only the scan (no browser):
+
+```powershell
+.\diagnorium-go-preview.exe quick -out diagnorium-report.json
+```
+
+Flags: `-force` (replace the output file), `-timeout 90s` (overall), `-workers 4`,
+`-include-cleanup-sizes` (optional TEMP / update-cache measurement, bounded to
+5000 files and 3 s per folder). By default cleanup sizes are not collected, so
+`cleanup.sizes` is skipped and coverage is `good_with_gaps`. A skipped module does
+not mean "checked and fine".
+
+The ZIP (with README) remains an optional fallback:
+<https://diagnorium.ru/download/diagnorium-go-preview.zip>.
+
+## GUI preview (23.12.2026)
+
+`cmd/diagnorium-gui` is a pure-Go WebView2 window (`CGO_ENABLED=0`,
+`-H=windowsgui`): no console, no localhost server and no installation. It runs
+the same quick scan with progress and Cancel, then:
+
+- writes a self-contained **`diagnorium-report-<timestamp>-*.html`** to the
+  user's local application-data folder under `Diagnorium\Reports` (unique name;
+  fallback to the temporary folder). The report has inline CSS, JS, analyzer,
+  fonts and data, a CSP that blocks external resources, and needs no internet.
+  The GUI saves a concise HTML report and a JSON copy next to it; site forms accept both. JSON remains the CLI format;
+- opens the report in a **separate Diagnorium WebView2 window without any
+  JavaScript-to-Go bindings** (or in the default browser / shows the folder).
+  The dashboard itself never renders report content;
+- shows next steps: **Open Windows Security** (`ms-settings:windowsdefender`)
+  and official links to Microsoft Safety Scanner, Kaspersky Virus Removal
+  Tool, Dr.Web CureIt! and ESET Online Scanner. The GUI does **not** download
+  or run third-party scanners itself and does not accept their EULAs;
+- if WebView2 Runtime is missing or WebView2 fails to initialise, a simple
+  native `walk` window still lets the user start the scan, see progress, cancel,
+  open the standalone HTML and open Windows Security (no runtime download; the
+  diagnostic is never blocked). The WebView2 UI runs in a supervised child
+  process so the library's `log.Fatal` paths cannot kill the whole app.
+
+### Extended security scan (first slice, 23.12.2026)
+
+After a quick scan the GUI offers a separate voluntary **«Расширенная проверка
+безопасности»**: read-only inventory of Windows services, system drivers, root
+certificates (`CurrentUser\Root`, `LocalMachine\Root`) and TCP/UDP endpoints
+with process links. It writes a separate self-contained
+`diagnorium-security-report-*.html` (CSP, no scripts, no network) and opens it
+in the same isolated report window. It is **not an antivirus** and does not
+assign a safe/infected verdict or a security score.
+
+Not in this slice: file signatures, protection/firewall status, proxy settings,
+tasks/extended autostart, WFP/NDIS filters and Performance Scan. The first
+slice has unit tests and a Windows cross-build only; a real Windows run is
+still required. The full plan is in
+[`docs/SECURITY-SCAN-PLAN.md`](../docs/SECURITY-SCAN-PLAN.md).
+
+The previous GUI plan and architecture are in
+[`docs/GUI-PLAN.md`](../docs/GUI-PLAN.md).
+
+Build the GUI preview:
+
+```bash
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+  -ldflags="-s -w -H=windowsgui" -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
+```
+
+It has only been cross-compiled and its HTML/JS was checked in Chrome on macOS;
+it still needs the manual Windows 10/11 gate (WebView2 present/absent, worker
+processes in a GUI-subsystem EXE, paths with Cyrillic/spaces, Windows Security
+button, close/cancel, SmartScreen). The GUI is not on the website until that
+gate and the ChatGPT review are done.
+
+**Report assets:** `internal/reporthtml/assets/` is a copy of the browser
+report. After changing `report/index.html`, `report.css`, `report.js`,
+`analyzer.js`, the logo or fonts, run `node scripts/sync-go-report-assets.mjs`
+from the repository root. `prototype/tests/test_go_report_assets.mjs` fails if
+the copies drift.
 
 ## Build and test
 
+Requires Go 1.27.
+
 ```bash
-cd go
 go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags='-s -w -H=windowsgui' -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
 ```
 
-The GUI uses the bundled manifest (`cmd/diagnorium-gui/rsrc_windows_*.syso`);
-rebuild those with `rsrc` if the manifest changes. `go test ./...` runs on
-macOS/Linux; a real Windows 10/11 run is a separate manual gate. The quick scan
-accepts `-timeout 90s`, `-force`, `-workers` and optional `-include-cleanup-sizes`.
+The prototype still uses schema 0.2 because the 0.3 contract is not frozen.
+The rules version written into the JSON is `0.2.1` (it was updated separately from
+the JSON schema version).
 
-Analyzer rules version is `0.2.1`; the JSON schema is still `0.2`. Do not put
-real report data into tests or issues. Licensed under Apache-2.0; the name and
-logo are not licensed (see `../LICENSE`, `../NOTICE`).
+## Known gaps before a final release
+
+1. Manual Windows 10/11 verification of the GUI preview; publishing it on the
+   site; complaint selection; English UI. Security Scan P0 (certificates,
+   services, drivers, TCP/UDP, signatures) is the next feature.
+2. Moving to schema 0.3 while still reading 0.2 files.
+3. WMI is not suitable for per-second sampling: Performance Scan will use PDH.
+4. A wider Windows hardware matrix.
+
+## Safety, contributions and license
+
+- [SECURITY.md](SECURITY.md) — how to report a vulnerability privately.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — scope, tests and pull-request rules.
+- Licensed under [Apache-2.0](LICENSE). The license covers the code; it does not
+  grant rights to the Diagnorium name or logo.
+- Reading the code and building it yourself is encouraged. Open source is not a
+  promise of absolute security.

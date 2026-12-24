@@ -1,4 +1,4 @@
-Diagnorium 0.3.0-go-preview — Windows 10 / 11 x64
+Diagnorium 0.3.3 — Windows 10 / 11 x64
 =================================================
 
 Limited preview. No public release yet.
@@ -12,6 +12,29 @@ Run
 3. On the Diagnostics tab click "Start scan". It usually takes under a minute.
    Reports are saved locally under %LOCALAPPDATA%\Diagnorium\Reports and open
    with the "Open report" button.
+
+What is new in 0.3.3
+--------------------
+• When the CPU is at 90% or higher during the check, the report shows the top
+  five programs by average CPU load over 15 seconds.
+• When 10 or more startup entries are visible, the report includes a short
+  how-to for disabling unnecessary ones via Task Manager. Diagnorium itself
+  never disables or deletes anything.
+• When SMART counters or the temperature sensor are unavailable, the report
+  links to the official HWiNFO (temperature) and CrystalDiskInfo (SMART)
+  pages. Diagnorium does not download or launch them.
+
+Reports and sharing
+-------------------
+After a scan Diagnorium saves a short HTML report and a JSON copy with the
+same data next to it. The result screen has "Open folder" and "Save as…"
+buttons, so a copy of the report can be placed in any folder.
+
+The HTML file now contains the report data, so it can be opened in the viewer
+at https://diagnorium.com/en/report/ and attached to the individual review
+form — either as HTML or as JSON. The HTML also contains technical report
+data, so check the file before sending it. Diagnorium never uploads anything
+by itself: the file goes to the server only after you submit it.
 
 If Windows SmartScreen says "Windows protected your PC": this is expected
 for an unsigned build, and you do not have to click through it. If you do not

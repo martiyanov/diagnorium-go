@@ -82,7 +82,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.3.0-go-preview",
+      "softwareVersion": "0.3.3",
       "inLanguage": "pt-BR",
       "isAccessibleForFree": true,
       "offers": {
@@ -325,7 +325,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Baixar EXE para Windows <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">Abrir a página do relatório</a></p>
       <p class="quick-install-meta">O arquivo ainda não está assinado digitalmente. O Windows pode alertar sobre um editor desconhecido ou bloquear a execução. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código aberto</a> · <a href="/en/report/?demo=1">Veja um exemplo de relatório</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · sem instalação · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>ZIP com README</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · sem instalação · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.3-win-x64.zip" download>ZIP com README</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -381,13 +381,13 @@
       </div>
     <div class="audit-form" id="report-upload">
       <h3>Enviar o relatório pelo formulário</h3>
-      <p class="audit-form-lead">Upload via HTTPS. JSON de até 2 MB; depois de clicar no botão, o arquivo vai para nosso servidor. Excluímos a solicitação após 30 dias.</p>
+      <p class="audit-form-lead">Upload via HTTPS. Arquivo do relatório de até 2 MB; depois de clicar no botão, o arquivo vai para nosso servidor. Excluímos a solicitação após 30 dias.</p>
       <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="Solicitações demais. Aguarde {seconds} s e tente novamente." data-sending="Enviando…" data-success-confirm="Solicitação recebida. ID: {id}. Enviamos uma confirmação e uma cópia do relatório para o e-mail informado." data-success="Solicitação recebida. ID: {id}. Responderemos ao e-mail informado." data-error="Não foi possível enviar. Tente novamente ou escreva para support@diagnorium.com.">
         <input type="hidden" name="lang" value="pt-br">
         <label class="form-field">
-          <span>Relatório JSON</span>
-          <input type="file" name="report" accept=".json,application/json" required>
-          <small>até 2 MB · JSON</small>
+          <span>Arquivo do relatório</span>
+          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
+          <small>até 2 MB · arquivo salvo pelo Diagnorium</small>
         </label>
         <div class="audit-form-row">
           <label class="form-field">
@@ -446,7 +446,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Stepan Martyanov · 0.3.0-go-preview</span>
+      <span>© 2026 · Stepan Martyanov · 0.3.3</span>
       <nav class="footer-links" aria-label="Links de rodapé">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="beyond-windows/">A vida depois do Windows</a>
@@ -459,5 +459,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

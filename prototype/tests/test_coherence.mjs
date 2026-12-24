@@ -67,20 +67,18 @@ assert.doesNotMatch(read("landing/diagnorium/style.css"), /\.copy-command\b/, "d
 // 3. Public docs must describe the current portable flow, not the retired installer.
 const goReadme = read("go/README.md");
 assert.doesNotMatch(goReadme, /install\.ps1|%LOCALAPPDATA%|SetEnvironmentVariable|Invoke-WebRequest|irm https?:\/\//i);
+assert.match(goReadme, /https:\/\/github\.com\/martiyanov\/diagnorium-go\/releases/);
 assert.match(goReadme, /-timeout 90s/);
-assert.match(goReadme, /Apache-2\.0/);
+assert.match(goReadme, /#reportz=/);
 const readme = read("README.md");
 const readmeEn = read("README.en.md");
-assert.match(readme, /0\.2\.1/);
-assert.match(readmeEn, /0\.2\.1/);
+assert.match(readme, /правила 0\.2\.1/);
+assert.match(readmeEn, /rules 0\.2\.1/);
 assert.doesNotMatch(readme, /около 20 секунд/);
 assert.doesNotMatch(readmeEn, /about 20 seconds/);
-assert.match(readme, /Apache-2\.0/);
-assert.match(readmeEn, /Apache-2\.0/);
-assert.match(readme, /scripts\/check\.sh/);
-assert.match(readmeEn, /scripts\/check\.sh/);
-assert.match(readme, /SmartScreen/);
-assert.match(readmeEn, /SmartScreen/);
+assert.match(readme, /14 \/ 15/);
+assert.match(readme, /docs\/ECONOMICS\.md/);
+assert.match(readme, /docs\/SOCIAL-CONTENT\.md/);
 for (const rel of ["docs/post-diagnorium.md", "docs/post-diagnorium.en.md", "README.md", "README.en.md", "landing/diagnorium/llms.txt"]) {
   const s = typeof rel === "string" ? read(rel) : "";
   assert.doesNotMatch(s, /irm https?:\/\/[^\s`]+\/install\.ps1|Documents\\Diagnorium/i, `${rel}: old installer path/command`);

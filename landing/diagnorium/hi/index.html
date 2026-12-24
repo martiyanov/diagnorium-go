@@ -82,7 +82,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.3.0-go-preview",
+      "softwareVersion": "0.3.3",
       "inLanguage": "hi-IN",
       "isAccessibleForFree": true,
       "offers": {
@@ -325,7 +325,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Windows EXE डाउनलोड करें <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">रिपोर्ट पेज खोलें</a></p>
       <p class="quick-install-meta">फ़ाइल अभी डिजिटल रूप से हस्ताक्षरित नहीं है। Windows किसी अज्ञात प्रकाशक के बारे में चेतावनी दे सकता है या लॉन्च को रोक सकता है। <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">खुला स्रोत</a> · <a href="/en/report/?demo=1">एक उदाहरण रिपोर्ट देखें</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · बिना इंस्टॉल · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>README सहित ZIP</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · बिना इंस्टॉल · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.3-win-x64.zip" download>README सहित ZIP</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -381,13 +381,13 @@
       </div>
     <div class="audit-form" id="report-upload">
       <h3>फ़ॉर्म से रिपोर्ट भेजें</h3>
-      <p class="audit-form-lead">HTTPS अपलोड। JSON अधिकतम 2 MB; बटन दबाने के बाद फ़ाइल हमारे सर्वर पर भेजी जाती है। हम 30 दिनों बाद अनुरोध हटा देते हैं।</p>
+      <p class="audit-form-lead">HTTPS अपलोड। रिपोर्ट फ़ाइल अधिकतम 2 MB; बटन दबाने के बाद फ़ाइल हमारे सर्वर पर भेजी जाती है। हम 30 दिनों बाद अनुरोध हटा देते हैं।</p>
       <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="बहुत ज़्यादा अनुरोध। {seconds} सेकंड रुककर फिर कोशिश करें।" data-sending="भेजा जा रहा है…" data-success-confirm="अनुरोध मिल गया। नंबर: {id}। पुष्टि और रिपोर्ट की एक प्रति आपके दिए email पर भेज दी गई है।" data-success="अनुरोध मिल गया। नंबर: {id}। जवाब आपके दिए email पर आएगा।" data-error="भेजा नहीं जा सका। फिर कोशिश करें या support@diagnorium.com पर लिखें।">
         <input type="hidden" name="lang" value="hi">
         <label class="form-field">
-          <span>JSON रिपोर्ट</span>
-          <input type="file" name="report" accept=".json,application/json" required>
-          <small>2 MB तक · JSON</small>
+          <span>रिपोर्ट फ़ाइल</span>
+          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
+          <small>2 MB तक · Diagnorium द्वारा सहेजी गई फ़ाइल</small>
         </label>
         <div class="audit-form-row">
           <label class="form-field">
@@ -446,7 +446,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · स्टीफ़न मार्त्यानोव · 0.3.0-go-preview</span>
+      <span>© 2026 · स्टीफ़न मार्त्यानोव · 0.3.3</span>
       <nav class="footer-links" aria-label="फ़ुटर लिंक">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="beyond-windows/">विंडोज़ के बाद का जीवन</a>
@@ -459,5 +459,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

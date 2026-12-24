@@ -82,7 +82,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.3.0-go-preview",
+      "softwareVersion": "0.3.3",
       "inLanguage": "zh-CN",
       "isAccessibleForFree": true,
       "offers": {
@@ -325,7 +325,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>下载 Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">打开报告页面</a></p>
       <p class="quick-install-meta">该文件尚未经过数字签名。Windows 可能会提示发布者未知或阻止启动。 <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">开源</a> · <a href="/en/report/?demo=1">查看示例报告</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · 无需安装 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>含 README 的 ZIP</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · 无需安装 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.3-win-x64.zip" download>含 README 的 ZIP</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -381,13 +381,13 @@
       </div>
     <div class="audit-form" id="report-upload">
       <h3>通过表单发送报告</h3>
-      <p class="audit-form-lead">HTTPS 上传。JSON 最大 2 MB；点击按钮后文件会发送到我们的服务器。申请将在 30 天后删除。</p>
+      <p class="audit-form-lead">HTTPS 上传。报告文件最大 2 MB；点击按钮后文件会发送到我们的服务器。申请将在 30 天后删除。</p>
       <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="请求过于频繁。请等待 {seconds} 秒后重试。" data-sending="正在发送…" data-success-confirm="申请已收到。编号：{id}。确认信和报告副本已发送到您填写的邮箱。" data-success="申请已收到。编号：{id}。回复将发送到您留下的邮箱。" data-error="发送失败。请重试，或写信至 support@diagnorium.com。">
         <input type="hidden" name="lang" value="zh-cn">
         <label class="form-field">
-          <span>JSON 报告</span>
-          <input type="file" name="report" accept=".json,application/json" required>
-          <small>最大 2 MB · JSON</small>
+          <span>报告文件</span>
+          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
+          <small>最大 2 MB · Diagnorium 保存的文件</small>
         </label>
         <div class="audit-form-row">
           <label class="form-field">
@@ -446,7 +446,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫 · 0.3.0-go-preview</span>
+      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫 · 0.3.3</span>
       <nav class="footer-links" aria-label="页脚链接">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="beyond-windows/">Windows 之后</a>
@@ -459,5 +459,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

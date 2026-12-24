@@ -1,0 +1,41 @@
+----------------------------------------------------------------------------
+CrystalDiskInfo 9.9.2 (C) 2008-2026 hiyohiyo
+                                Crystal Dew World: https://crystalmark.info/
+----------------------------------------------------------------------------
+
+    OS : Windows 11 Pro 25H2 [10.0 Build 26200] (x64)
+  Date : 2026/10/01 8:00:00
+
+-- Disk List ---------------------------------------------------------------
+ (01) Zero Values Disk : 128.0 GB [0/0/0, pd1] - zr
+ (02) Missing Values Disk : 240.0 GB [1/0/0, pd1] - ms
+
+----------------------------------------------------------------------------
+ (01) Zero Values Disk
+----------------------------------------------------------------------------
+           Model : Zero Values Disk
+        Firmware : ZERO-FW-1.0
+   Serial Number : ZERO000000000001
+       Disk Size : 128.0 GB
+       Interface : Serial ATA
+  Power On Hours : 0 hours
+  Power On Count : 0 count
+      Host Reads : 0 GB
+     Host Writes : 0 GB
+     Temperature : 0 C (32 F)
+   Health Status : Unknown
+
+-- S.M.A.R.T. --------------------------------------------------------------
+ID Cur Wor Thr RawValues(6) Attribute Name
+05 100 100 __0 000000000000 Reallocated Sector Count
+C2 100 100 __0 000000000000 Temperature
+
+----------------------------------------------------------------------------
+ (02) Missing Values Disk
+----------------------------------------------------------------------------
+        Firmware : ----
+   Serial Number : ****************
+       Disk Size : 240.0 GB
+       Interface : Unknown
+   Health Status : Good
+

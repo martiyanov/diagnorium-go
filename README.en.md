@@ -2,12 +2,22 @@
 
 Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + native fallback), local HTML reports, website and tests.
 
-**Status:** limited preview `0.3.0-go-preview`. No public release yet. The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
+**Status:** limited public release `0.3.3` (24.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
 
 - Website: <https://diagnorium.com/en/> · Russian: <https://diagnorium.ru/>
 - Telegram channel: <https://t.me/diagnorium>
 - Example report: <https://diagnorium.com/en/report/?demo=1>
 - License: [Apache-2.0](LICENSE). The Diagnorium name and logo are not covered by the license.
+
+## What is new in 0.3.3 (24.12.2026)
+
+- The program's HTML report can now be uploaded to the site: it embeds JSON and a `.json` sidecar is saved next to it. The viewer and form accept HTML and JSON; an old 0.3.0 HTML without data must be regenerated.
+- Result screen buttons: Open folder and Save as… (HTML or JSON).
+- At CPU ≥90% the report shows the top five programs by average load over 15 s.
+- At 10+ startup entries there is a short guide for disabling unnecessary ones; Diagnorium never changes them itself.
+- When SMART/temperature are unavailable, the report links to official HWiNFO and CrystalDiskInfo pages.
+- A Bottlenecks section lists candidates from current data (CPU, memory, HDD/pagefile, startup) with confidence and an explicit list of missing measurements. No benchmarks, no upgrade promises.
+- CLI sources include `diagnorium thermal` (mock profiles and HWiNFO CSV import with an HTML graph), `diagnorium stress`, and `diagnorium smart -from DiskInfo.txt` (CrystalDiskInfo). These commands are not part of the 0.3.3 GUI release yet.
 
 ## Contents
 

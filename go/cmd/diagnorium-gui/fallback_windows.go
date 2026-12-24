@@ -219,10 +219,10 @@ func fbFocusLabel(id string) string {
 	labels := map[string]string{
 		"tab.diag": "Вкладка Диагностика", "tab.sec": "Вкладка Службы и сеть", "tab.useful": "Вкладка Полезное",
 		"quick.start": "Начать проверку", "quick.cancel": "Отменить проверку", "quick.open": "Открыть отчёт",
-		"quick.browser": "Открыть отчёт в браузере", "quick.folder": "Папка с отчётом", "quick.again": "Повторить проверку",
+		"quick.save": "Сохранить отчёт в другую папку", "quick.folder": "Папка с отчётом", "quick.again": "Повторить проверку",
 		"quick.windowssecurity": "Открыть Безопасность Windows",
 		"sec.start":             "Запустить проверку служб и сети", "sec.cancel": "Отменить проверку служб и сети",
-		"sec.open": "Открыть отчёт", "sec.browser": "Открыть отчёт в браузере", "sec.folder": "Папка с отчётом",
+		"sec.open": "Открыть отчёт", "sec.save": "Сохранить отчёт в другую папку", "sec.folder": "Папка с отчётом",
 		"sec.again":      "Повторить проверку служб и сети",
 		"link.kvrt":      "Kaspersky Virus Removal Tool — официальная страница загрузки",
 		"link.drweb":     "Dr.Web CureIt! — официальная страница загрузки",
@@ -624,7 +624,7 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.text(c, "mono", "muted", v.quickPath, walk.Rectangle{X: leftX, Y: sy + 91, Width: stW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 	by := sy + 120
 	v.button(c, "quick.open", "Открыть отчёт  →", "primary", leftX, by, 190, 42, true)
-	v.button(c, "quick.browser", "В браузере", "secondary", leftX+200, by, 130, 42, true)
+	v.button(c, "quick.save", "Сохранить в…", "secondary", leftX+200, by, 130, 42, true)
 	v.button(c, "quick.folder", "Папка", "ghost", leftX+340, by, 78, 42, true)
 	v.button(c, "quick.again", "Повторить", "ghost", leftX+426, by, 105, 42, true)
 	if v.quickPath != "" {
@@ -687,7 +687,7 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.text(c, "mono", "muted", v.secPath, walk.Rectangle{X: leftX, Y: top + 131, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 	by := top + 164
 	v.button(c, "sec.open", "Открыть отчёт  →", "primary", leftX, by, 190, 42, true)
-	v.button(c, "sec.browser", "В браузере", "secondary", leftX+200, by, 130, 42, true)
+	v.button(c, "sec.save", "Сохранить в…", "secondary", leftX+200, by, 130, 42, true)
 	v.button(c, "sec.folder", "Папка", "ghost", leftX+340, by, 78, 42, true)
 	v.button(c, "sec.again", "Повторить", "ghost", leftX+426, by, 105, 42, true)
 	v.text(c, "small", "dim", "Это факты для проверки, а не диагноз. Не удаляйте и не отключайте объекты вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.", walk.Rectangle{X: leftX, Y: by + 58, Width: leftW, Height: 44}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
@@ -766,8 +766,10 @@ func (v *fbView) dispatch(id string) {
 		v.startQuick()
 	case "quick.cancel":
 		v.cancelQuick()
-	case "quick.open", "quick.browser":
+	case "quick.open":
 		v.openReport(v.quickPath)
+	case "quick.save":
+		v.saveReportAs(v.quickPath, false)
 	case "quick.folder":
 		v.openFolder(v.quickPath)
 	case "quick.windowssecurity":
@@ -778,8 +780,10 @@ func (v *fbView) dispatch(id string) {
 		v.startSecurity()
 	case "sec.cancel":
 		v.cancelSecurity()
-	case "sec.open", "sec.browser":
+	case "sec.open":
 		v.openReport(v.secPath)
+	case "sec.save":
+		v.saveReportAs(v.secPath, true)
 	case "sec.folder":
 		v.openFolder(v.secPath)
 	}
@@ -792,6 +796,26 @@ func (v *fbView) openReport(path string) {
 	}
 	if err := openPath(path); err != nil {
 		walk.MsgBox(v.mw, "Diagnorium", "Не удалось открыть отчёт: "+err.Error(), walk.MsgBoxIconWarning)
+	}
+}
+
+func (v *fbView) saveReportAs(path string, security bool) {
+	if path == "" {
+		return
+	}
+	var dst string
+	var err error
+	if security {
+		dst, err = saveSecurityReportAsFor(path)
+	} else {
+		dst, err = saveReportAsFor(path)
+	}
+	if err != nil {
+		walk.MsgBox(v.mw, "Diagnorium", "Не удалось сохранить отчёт: "+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	if dst != "" {
+		walk.MsgBox(v.mw, "Diagnorium", "Отчёт сохранён:\n"+dst, walk.MsgBoxIconInformation)
 	}
 }
 

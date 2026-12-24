@@ -40,7 +40,7 @@ for (const [base, slug, yesPattern] of locales) {
   assert.ok(form, `${rel}: secure report upload form is missing`);
   assert.ok(form.includes('action="/api/report-request"'), `${rel}: form action is missing`);
   assert.ok(form.includes('method="post"') && form.includes('enctype="multipart/form-data"'), `${rel}: form method/enctype is missing`);
-  assert.ok(form.includes('name="report"') && form.includes('accept=".json,application/json"'), `${rel}: JSON file input is missing`);
+  assert.ok(form.includes('name="report"') && /accept="[^"]*\.json[^"]*\.html[^"]*"/.test(form), `${rel}: report file input must accept JSON and HTML`);
   assert.ok(form.includes('name="email"') && form.includes('name="message"'), `${rel}: contact fields are missing`);
   assert.match(form, /<input type="email" name="email"[^>]* required>/, `${rel}: email must be required for a review request`);
   assert.ok(form.includes('name="consent"') && form.includes('name="personal_consent"'), `${rel}: file and personal-data consents must be separate`);
@@ -104,6 +104,8 @@ assert.doesNotMatch(read("style.css"), /\.form-trap \{[^}]*left:\s*-/);
 const auditJs = read("assets/audit-form.js");
 assert.match(auditJs, /new FormData\(form\)/);
 assert.match(auditJs, /data-report-from-viewer/);
+assert.match(auditJs, /diagnorium-data/);
+assert.match(auditJs, /bad_report_html/);
 assert.match(auditJs, /is-success/);
 assert.match(auditJs, /fetch\(form\.getAttribute\("action"\)/);
 assert.match(auditJs, /Retry-After/);

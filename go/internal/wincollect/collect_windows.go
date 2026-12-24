@@ -891,6 +891,7 @@ func runStartup(ctx context.Context) (any, error) {
 }
 
 func runProcesses(ctx context.Context) (any, error) {
+	sampleStart := time.Now()
 	rows, err := query[win32Process](ctx, "SELECT Name, ProcessID, WorkingSetSize, PrivatePageCount, UserModeTime, KernelModeTime, ThreadCount FROM Win32_Process")
 	if err != nil {
 		return nil, err
@@ -902,8 +903,13 @@ func runProcesses(ctx context.Context) (any, error) {
 		TopCPUNote: "Prototype: process CPU percentage needs a time series and is planned for Performance Scan.",
 	}
 	threads := 0
+	before := make([]processCPUSample, 0, len(rows))
 	for _, row := range rows {
 		threads += int(row.ThreadCount)
+		before = append(before, processCPUSample{
+			PID: int(row.ProcessID), Name: row.Name,
+			CPUSeconds: float64(row.UserModeTime+row.KernelModeTime) / 1e7,
+		})
 	}
 	out.ThreadCount = &threads
 	sort.Slice(rows, func(i, j int) bool { return rows[i].WorkingSetSize > rows[j].WorkingSetSize })
@@ -917,6 +923,37 @@ func runProcesses(ctx context.Context) (any, error) {
 			WSMB: f64(math.Round(ws*10) / 10), PrivateMB: f64(math.Round(private*10) / 10),
 			CPUSeconds: f64(math.Round(cpu*10) / 10),
 		})
+	}
+
+	// A single WMI snapshot cannot show which programs are using the CPU. Take
+	// a second snapshot after 15 seconds and report the top five programs by
+	// average share of all logical processors. Other scan modules run in
+	// parallel, so this mostly fits inside the existing scan duration.
+	const processCPUWindow = 15 * time.Second
+	timer := time.NewTimer(processCPUWindow)
+	select {
+	case <-timer.C:
+	case <-ctx.Done():
+		timer.Stop()
+		return nil, ctx.Err()
+	}
+	rowsAfter, err := query[win32Process](ctx, "SELECT Name, ProcessID, UserModeTime, KernelModeTime FROM Win32_Process")
+	if err != nil {
+		out.TopCPUNote = "Не удалось измерить загрузку процессоров по программам."
+		return out, nil
+	}
+	after := make([]processCPUSample, 0, len(rowsAfter))
+	for _, row := range rowsAfter {
+		after = append(after, processCPUSample{
+			PID: int(row.ProcessID), Name: row.Name,
+			CPUSeconds: float64(row.UserModeTime+row.KernelModeTime) / 1e7,
+		})
+	}
+	out.TopCPU = topProcessCPU(before, after, time.Since(sampleStart).Seconds(), runtime.NumCPU(), 5)
+	if len(out.TopCPU) > 0 {
+		out.TopCPUNote = "Средняя доля всех логических процессоров за 15 с; как в Диспетчере задач."
+	} else {
+		out.TopCPUNote = "За 15 с заметной нагрузки процессоров по программам не было."
 	}
 	return out, nil
 }

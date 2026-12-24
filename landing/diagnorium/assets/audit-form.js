@@ -52,6 +52,27 @@
     return parts.join("");
   }
 
+  function extractEmbeddedReport(text) {
+    var match = text.match(/<script[^>]*id=["']diagnorium-data["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (!match) return null;
+    try {
+      var data = JSON.parse(match[1]);
+      return data && typeof data === "object" && !Array.isArray(data) ? data : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function normalizeReportFile(file) {
+    if (!file) return file;
+    var isHTML = /\.html?$/i.test(file.name || "") || file.type === "text/html";
+    if (!isHTML) return file;
+    var text = await file.text();
+    var data = extractEmbeddedReport(text);
+    if (!data) throw new Error(/0\.3\.0-go-preview/.test(text) ? "old_report_html" : "bad_report_html");
+    return new File([JSON.stringify(data)], (file.name || "diagnorium-report.html").replace(/\.html?$/i, "") + ".json", { type: "application/json" });
+  }
+
   var forms = document.querySelectorAll("[data-audit-form]");
   for (var i = 0; i < forms.length; i++) {
     (function (form) {
@@ -87,22 +108,17 @@
 
         var emailField = form.querySelector('[name="email"]');
         var email = emailField ? emailField.value.trim() : "";
-        var payload = new FormData(form);
-        if (form.hasAttribute("data-report-from-viewer")) {
-          var file = form._diagnoriumReportFile;
-          if (!file) {
-            status.textContent = form.getAttribute("data-error") || "No report file.";
-            status.classList.add("is-error");
-            busy = false;
-            submit.disabled = false;
-            submit.textContent = original;
-            return;
-          }
-          payload.set("report", file, file.name || "diagnorium-report.json");
-        }
 
         var sent = false;
         try {
+          var input = form.querySelector('input[type="file"][name="report"]');
+          var file = form.hasAttribute("data-report-from-viewer")
+            ? form._diagnoriumReportFile
+            : (input && input.files && input.files[0]);
+          if (!file) throw new Error("no_report_file");
+          file = await normalizeReportFile(file);
+          var payload = new FormData(form);
+          payload.set("report", file, file.name || "diagnorium-report.json");
           var response = await fetch(form.getAttribute("action"), {
             method: "POST",
             body: payload,
@@ -124,7 +140,11 @@
           sent = true;
           try { status.focus({ preventScroll: true }); status.scrollIntoView({ block: "nearest" }); } catch (err) {}
         } catch (error) {
-          status.textContent = form.getAttribute("data-error") || "Could not send the report.";
+          status.textContent = error && error.message === "old_report_html"
+            ? (form.getAttribute("data-old-report-error") || form.getAttribute("data-format-error") || form.getAttribute("data-error") || "This is an old report without embedded data. Download the current Diagnorium and create a new report.")
+            : error && error.message === "bad_report_html"
+              ? (form.getAttribute("data-format-error") || form.getAttribute("data-error") || "Could not read the report file. Choose a file saved by Diagnorium.")
+              : (form.getAttribute("data-error") || "Could not send the report.");
           status.classList.add("is-error");
           if (window.console && console.warn) console.warn("Diagnorium report upload failed:", error.message);
         } finally {
