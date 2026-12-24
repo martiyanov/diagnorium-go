@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Diagnorium — Новости</title>
+    <link>https://diagnorium.ru/news/</link>
+    <atom:link href="https://diagnorium.ru/news/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Короткие новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.</description>
+    <language>ru-RU</language>
+    <lastBuildDate>Thu, 24 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>2026-12-24: WinRust и WordCraft: Rust-переписывание Windows и Word</title>
+      <link>https://diagnorium.ru/news/#post-2026-12-24</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/#post-2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 07:00:00 GMT</pubDate>
+      <description>Сегодня — два свежих проекта, которые переписывают привычные программы на Rust. Оба открыты и оба пока не заменяют оригиналы один в один. WinRust: оболочка Windows на Rust WordCraft: открытый текстовый процессор на Rust</description>
+    </item>
+  </channel>
+</rss>

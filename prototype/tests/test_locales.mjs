@@ -183,9 +183,9 @@ for (const locale of locales) {
   if (locale.key === "ru") continue;
   for (const page of pages) assert.ok(sitemap.includes(`<loc>${url(locale, page)}</loc>`), `sitemap: ${locale.key} ${page}`);
 }
-assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 16);
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 17);
 assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
 assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
-assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 2);
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 3);
 
 console.log("Localization regression: OK (9 locales, home + Beyond)");

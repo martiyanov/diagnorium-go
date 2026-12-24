@@ -28,7 +28,7 @@ Run all available automated checks:
 ./scripts/check.sh
 ```
 
-It runs 14 Node regressions, Go tests, the intake API regression, checks SHA-256 of published files, cross-builds the Windows x64 GUI and CLI, and runs PowerShell helpers when `pwsh` is found. The tests do not use the network for diagnostics; Go may download modules listed in `go.sum`.
+It runs 15 Node regressions, Go tests, the intake API regression, checks SHA-256 of published files, cross-builds the Windows x64 GUI and CLI, and runs PowerShell helpers when `pwsh` is found. The tests do not use the network for diagnostics; Go may download modules listed in `go.sum`.
 
 Manual commands:
 

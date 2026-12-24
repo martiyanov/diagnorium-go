@@ -1,0 +1,88 @@
+{
+  "updated": "2026-12-24",
+  "posts": [
+    {
+      "date": "2026-12-24",
+      "ru": {
+        "title": "WinRust и WordCraft: Rust-переписывание Windows и Word",
+        "lead": "Сегодня — два свежих проекта, которые переписывают привычные программы на Rust. Оба открыты и оба пока не заменяют оригиналы один в один.",
+        "items": [
+          {
+            "tag": "Windows · Rust",
+            "title": "WinRust: оболочка Windows на Rust",
+            "text": "Проект HuhDept/WinRust переписывает на Rust панель задач, файловый менеджер, поиск по NTFS и диспетчер задач. Авторы заявляют 185-кратное ускорение поиска и 46 МБ памяти для всей оболочки против 366 МБ у explorer.exe — это их собственные замеры, не независимая проверка. WinRust неофициальный: он отключает Windows Search и может заменить Explorer как оболочку; EXE не подписан, а авторы советуют сначала пробовать его в виртуальной машине. Лицензия Apache-2.0; к 24 декабря — около 12,5 тыс. звёзд на GitHub.",
+            "sources": [
+              {
+                "label": "WinRust — GitHub",
+                "url": "https://github.com/HuhDept/WinRust"
+              },
+              {
+                "label": "WinRust — бенчмарки в README",
+                "url": "https://github.com/HuhDept/WinRust#benchmark"
+              },
+              {
+                "label": "Yahoo Tech — обзор проекта",
+                "url": "https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html"
+              }
+            ]
+          },
+          {
+            "tag": "Office · Rust",
+            "title": "WordCraft: открытый текстовый процессор на Rust",
+            "text": "WordCraft от команды ArtCraft — независимая clean-room реализация текстового процессора на чистом Rust: лента, стили, таблицы, режим правок, ссылки и чтение/запись .docx. Работает на Windows, macOS, Linux, BSD и в браузере через WebAssembly. Это не Microsoft Word, а открытый проект под MIT/Apache-2.0; к 24 декабря у него около 19,6 тыс. звёзд на GitHub. Проект пока alpha; у той же команды есть GridCraft, DeckCraft и PhotoCraft. Если вы слышали название «CraftyWord» — похоже, речь именно о нём: отдельного проекта с таким именем мы не нашли.",
+            "sources": [
+              {
+                "label": "WordCraft — GitHub",
+                "url": "https://github.com/storytold/wordcraft"
+              },
+              {
+                "label": "WordCraft — сайт ArtCraft",
+                "url": "https://getartcraft.com/apps/wordcraft"
+              }
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "WinRust and WordCraft: rewriting Windows and Word in Rust",
+        "lead": "Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.",
+        "items": [
+          {
+            "tag": "Windows · Rust",
+            "title": "WinRust: a Windows shell in Rust",
+            "text": "The HuhDept/WinRust project rebuilds the taskbar, file manager, NTFS search and Task Manager in Rust. Its authors claim a 185× faster search and 46 MB of memory for the whole shell versus 366 MB for explorer.exe — these are the project's own benchmarks, not an independent test. WinRust is unofficial: it turns off Windows Search and can replace Explorer as the shell; the EXE is unsigned, and the authors recommend trying it in a virtual machine first. Apache-2.0; about 12.5k GitHub stars as of 24 December.",
+            "sources": [
+              {
+                "label": "WinRust — GitHub",
+                "url": "https://github.com/HuhDept/WinRust"
+              },
+              {
+                "label": "WinRust — benchmarks in README",
+                "url": "https://github.com/HuhDept/WinRust#benchmark"
+              },
+              {
+                "label": "Yahoo Tech — project overview",
+                "url": "https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html"
+              }
+            ]
+          },
+          {
+            "tag": "Office · Rust",
+            "title": "WordCraft: an open-source word processor in Rust",
+            "text": "WordCraft by the ArtCraft team is an independent clean-room word processor written in pure Rust: ribbon, styles, tables, track changes, references, and .docx reading/writing. It runs on Windows, macOS, Linux, BSD and in the browser via WebAssembly. It is not Microsoft Word but an open project under MIT/Apache-2.0; about 19.6k GitHub stars as of 24 December. It is still alpha; the same team also makes GridCraft, DeckCraft and PhotoCraft. If you have seen the name “CraftyWord”, it most likely refers to this project: we found no separate project with that name.",
+            "sources": [
+              {
+                "label": "WordCraft — GitHub",
+                "url": "https://github.com/storytold/wordcraft"
+              },
+              {
+                "label": "WordCraft — ArtCraft site",
+                "url": "https://getartcraft.com/apps/wordcraft"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

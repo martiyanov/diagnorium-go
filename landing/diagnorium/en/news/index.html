@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News — Diagnorium</title>
+<meta name="description" content="Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/news/">
+<meta property="og:title" content="News — Diagnorium">
+<meta property="og:description" content="Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/en/news/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="News — Diagnorium">
+<meta name="twitter:description" content="Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=fb380c938429">
+<style>
+  .news-hero{padding:44px 0 24px;max-width:840px}
+  .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
+  .news-hero .lead{font-size:18px;max-width:720px}
+  .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
+  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
+  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px}
+  .news-post-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+  .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
+  .news-item{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+  .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
+  .news-item p{font-size:15.5px;line-height:1.62;max-width:800px;margin:0 0 10px}
+  .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+  .news-sources a{overflow-wrap:anywhere}
+  .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
+  .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h3{font-size:20px}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"News — Diagnorium","url":"https://diagnorium.com/en/news/","description":"Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.","inLanguage":"en-US","isPartOf":{"@type":"WebSite","url":"https://diagnorium.com/en/","name":"Diagnorium"}}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — News" href="/en/news/rss.xml">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/#how">How it works</a>
+      <a href="/en/news/" aria-current="page">News</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="/en/beyond-windows/">Life after Windows</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/news/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/news/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main>
+    <section class="news-hero">
+      <div class="pill"><span class="dot"></span> News · Diagnorium</div>
+      <h1>What’s happening <em>around Windows</em></h1>
+      <p class="lead">Once a day — one or two fresh stories: how people speed up Windows, who moves to Linux, and which paid Windows programs are being rewritten in Rust. With primary sources and no press releases taken at face value.</p>
+      <p class="news-meta">Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a></p>
+    </section>
+    <section class="news-feed" aria-label="News issues">
+    <article class="news-post" id="post-2026-12-24" aria-labelledby="post-2026-12-24-title">
+      <div class="news-post-head">
+        <time class="news-date" datetime="2026-12-24">December 24, 2026</time>
+        <span class="news-meta">2 items</span>
+      </div>
+      <h2 id="post-2026-12-24-title">WinRust and WordCraft: rewriting Windows and Word in Rust</h2>
+      <p class="news-post-lead">Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.</p>
+      <div class="news-item">
+        <p class="news-tag">Windows · Rust</p>
+        <h3>WinRust: a Windows shell in Rust</h3>
+        <p>The HuhDept/WinRust project rebuilds the taskbar, file manager, NTFS search and Task Manager in Rust. Its authors claim a 185× faster search and 46 MB of memory for the whole shell versus 366 MB for explorer.exe — these are the project&#39;s own benchmarks, not an independent test. WinRust is unofficial: it turns off Windows Search and can replace Explorer as the shell; the EXE is unsigned, and the authors recommend trying it in a virtual machine first. Apache-2.0; about 12.5k GitHub stars as of 24 December.</p>
+        <p class="news-sources">Sources: <a href="https://github.com/HuhDept/WinRust" target="_blank" rel="noopener">WinRust — GitHub</a> · <a href="https://github.com/HuhDept/WinRust#benchmark" target="_blank" rel="noopener">WinRust — benchmarks in README</a> · <a href="https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html" target="_blank" rel="noopener">Yahoo Tech — project overview</a></p>
+      </div>
+      <div class="news-item">
+        <p class="news-tag">Office · Rust</p>
+        <h3>WordCraft: an open-source word processor in Rust</h3>
+        <p>WordCraft by the ArtCraft team is an independent clean-room word processor written in pure Rust: ribbon, styles, tables, track changes, references, and .docx reading/writing. It runs on Windows, macOS, Linux, BSD and in the browser via WebAssembly. It is not Microsoft Word but an open project under MIT/Apache-2.0; about 19.6k GitHub stars as of 24 December. It is still alpha; the same team also makes GridCraft, DeckCraft and PhotoCraft. If you have seen the name “CraftyWord”, it most likely refers to this project: we found no separate project with that name.</p>
+        <p class="news-sources">Sources: <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">WordCraft — GitHub</a> · <a href="https://getartcraft.com/apps/wordcraft" target="_blank" rel="noopener">WordCraft — ArtCraft site</a></p>
+      </div>
+    </article>
+    </section>
+    <p class="news-note">Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything. An unsigned EXE that changes the Windows shell deserves a virtual machine first.</p>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · Diagnorium</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/en/news/">News</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://links.martiyanov.com/">All projects</a>
+      </nav>
+    </div>
+    <p class="footer-note">News is an editorial digest. Each item links to its sources; project benchmarks are labelled as the authors’ claims.</p>
+  </footer>
+</div>
+</body>
+</html>

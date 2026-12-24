@@ -9,7 +9,7 @@ const site = path.resolve(here, "..", "..", "landing", "diagnorium");
 
 const hash = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.join(site, rel))).digest("hex").slice(0, 12);
 const assets = [
-  ["style.css", hash("style.css"), 23],
+  ["style.css", hash("style.css"), 25],
   ["report.css", hash("report/report.css"), 2],
   ["report.js", hash("report/report.js"), 1],
   ["report.en.js", hash("en/report/report.en.js"), 1],

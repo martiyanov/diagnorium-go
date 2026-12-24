@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новости — Diagnorium</title>
+<meta name="description" content="Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.ru/news/">
+<meta property="og:title" content="Новости — Diagnorium">
+<meta property="og:description" content="Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.ru/news/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Новости — Diagnorium">
+<meta name="twitter:description" content="Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=fb380c938429">
+<style>
+  .news-hero{padding:44px 0 24px;max-width:840px}
+  .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
+  .news-hero .lead{font-size:18px;max-width:720px}
+  .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
+  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
+  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px}
+  .news-post-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+  .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
+  .news-item{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+  .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
+  .news-item p{font-size:15.5px;line-height:1.62;max-width:800px;margin:0 0 10px}
+  .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+  .news-sources a{overflow-wrap:anywhere}
+  .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
+  .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h3{font-size:20px}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Новости — Diagnorium","url":"https://diagnorium.ru/news/","description":"Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.","inLanguage":"ru-RU","isPartOf":{"@type":"WebSite","url":"https://diagnorium.ru/","name":"Diagnorium"}}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — Новости" href="/news/rss.xml">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/#how">Как это работает</a>
+      <a href="/news/" aria-current="page">Новости</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="/beyond-windows/">Жизнь после Windows</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/news/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/news/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main>
+    <section class="news-hero">
+      <div class="pill"><span class="dot"></span> Новости · Diagnorium</div>
+      <h1>Что происходит <em>вокруг Windows</em></h1>
+      <p class="lead">Раз в день — одна-две свежие истории: как ускоряют Windows, кто переезжает на Linux и какие платные программы переписывают на Rust. Со ссылками на первоисточники и без пересказа пресс-релизов за истину.</p>
+      <p class="news-meta">Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a></p>
+    </section>
+    <section class="news-feed" aria-label="Выпуски новостей">
+    <article class="news-post" id="post-2026-12-24" aria-labelledby="post-2026-12-24-title">
+      <div class="news-post-head">
+        <time class="news-date" datetime="2026-12-24">24 декабря 2026</time>
+        <span class="news-meta">2 новости</span>
+      </div>
+      <h2 id="post-2026-12-24-title">WinRust и WordCraft: Rust-переписывание Windows и Word</h2>
+      <p class="news-post-lead">Сегодня — два свежих проекта, которые переписывают привычные программы на Rust. Оба открыты и оба пока не заменяют оригиналы один в один.</p>
+      <div class="news-item">
+        <p class="news-tag">Windows · Rust</p>
+        <h3>WinRust: оболочка Windows на Rust</h3>
+        <p>Проект HuhDept/WinRust переписывает на Rust панель задач, файловый менеджер, поиск по NTFS и диспетчер задач. Авторы заявляют 185-кратное ускорение поиска и 46 МБ памяти для всей оболочки против 366 МБ у explorer.exe — это их собственные замеры, не независимая проверка. WinRust неофициальный: он отключает Windows Search и может заменить Explorer как оболочку; EXE не подписан, а авторы советуют сначала пробовать его в виртуальной машине. Лицензия Apache-2.0; к 24 декабря — около 12,5 тыс. звёзд на GitHub.</p>
+        <p class="news-sources">Источники: <a href="https://github.com/HuhDept/WinRust" target="_blank" rel="noopener">WinRust — GitHub</a> · <a href="https://github.com/HuhDept/WinRust#benchmark" target="_blank" rel="noopener">WinRust — бенчмарки в README</a> · <a href="https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html" target="_blank" rel="noopener">Yahoo Tech — обзор проекта</a></p>
+      </div>
+      <div class="news-item">
+        <p class="news-tag">Office · Rust</p>
+        <h3>WordCraft: открытый текстовый процессор на Rust</h3>
+        <p>WordCraft от команды ArtCraft — независимая clean-room реализация текстового процессора на чистом Rust: лента, стили, таблицы, режим правок, ссылки и чтение/запись .docx. Работает на Windows, macOS, Linux, BSD и в браузере через WebAssembly. Это не Microsoft Word, а открытый проект под MIT/Apache-2.0; к 24 декабря у него около 19,6 тыс. звёзд на GitHub. Проект пока alpha; у той же команды есть GridCraft, DeckCraft и PhotoCraft. Если вы слышали название «CraftyWord» — похоже, речь именно о нём: отдельного проекта с таким именем мы не нашли.</p>
+        <p class="news-sources">Источники: <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">WordCraft — GitHub</a> · <a href="https://getartcraft.com/apps/wordcraft" target="_blank" rel="noopener">WordCraft — сайт ArtCraft</a></p>
+      </div>
+    </article>
+    </section>
+    <p class="news-note">Выбор тем и формулировки — редакционное мнение Diagnorium. Бенчмарки и заявления о скорости принадлежат названным проектам; перед установкой проверьте связанные источники. Неподписанный EXE, который меняет оболочку Windows, стоит сначала проверить в виртуальной машине.</p>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · Diagnorium</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="/news/">Новости</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="https://links.martiyanov.com/">Все проекты</a>
+      </nav>
+    </div>
+    <p class="footer-note">Новости — редакционный обзор. У каждого пункта есть ссылки на источники; бенчмарки проектов помечены как заявления авторов.</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -18,6 +18,8 @@ Canonical pages:
 - English: https://diagnorium.com/en/
 - Russian example report: https://diagnorium.ru/report/?demo=1
 - English example report: https://diagnorium.com/en/report/?demo=1
+- News (RU, daily): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
+- News (EN, daily): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
 - Life after Windows (RU): https://diagnorium.ru/beyond-windows/
 - Life after Windows (EN): https://diagnorium.com/en/beyond-windows/
 

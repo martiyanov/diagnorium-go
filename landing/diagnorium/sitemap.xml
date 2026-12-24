@@ -38,4 +38,13 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/beyond-windows/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"/>
   </url>
+  <url>
+    <loc>https://diagnorium.ru/news/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/"/>
+  </url>
 </urlset>
