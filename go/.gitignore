@@ -1,3 +1,2 @@
-dist/
-*.exe
-*.out
+dist/*
+!dist/diagnorium-gui-preview.exe

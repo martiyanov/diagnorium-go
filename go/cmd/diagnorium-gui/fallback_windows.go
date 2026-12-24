@@ -721,8 +721,10 @@ func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 	y3 := by2 + 126
 	v.text(c, "bold", "ink", "Открытый код и проверка", walk.Rectangle{X: x0, Y: y3, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	v.button(c, "link.repo", "Открыть исходный код и инструкцию по проверке", "primary", x1-340, y3-8, 340, 40, true)
-	v.text(c, "small", "muted", "Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.", walk.Rectangle{X: x0, Y: y3 + 22, Width: x1 - x0 - 10, Height: 60}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-	v.text(c, "mono", "dim", "GITHUB.COM/MARTIYANOV/DIAGNORIUM-GO · APACHE-2.0 · ТЕСТЫ И СБОРКА В РЕПОЗИТОРИИ", walk.Rectangle{X: x0, Y: y3 + 84, Width: x1 - x0, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	// Keep the paragraph left of the button; otherwise its last words render
+	// underneath the button at the default 960x700 window size.
+	v.text(c, "small", "muted", "Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.", walk.Rectangle{X: x0, Y: y3 + 22, Width: x1 - x0 - 360, Height: 92}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	v.text(c, "mono", "dim", "GITHUB.COM/MARTIYANOV/DIAGNORIUM-GO · APACHE-2.0 · ТЕСТЫ И СБОРКА В РЕПОЗИТОРИИ", walk.Rectangle{X: x0, Y: y3 + 118, Width: x1 - x0, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 }
 
 func (v *fbView) dispatch(id string) {

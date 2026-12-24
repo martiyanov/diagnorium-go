@@ -3,4 +3,5 @@ __pycache__/
 .DS_Store
 *.tmp
 *.tmp-*
-go/dist/
+go/dist/*
+!go/dist/diagnorium-gui-preview.exe
