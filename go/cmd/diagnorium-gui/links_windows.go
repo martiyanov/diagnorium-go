@@ -17,6 +17,8 @@ var externalURLs = map[string]string{
 	"rustdesk":    "https://rustdesk.com/",
 	// Open-source repository: current app source, site and tests.
 	"repo": "https://github.com/martiyanov/diagnorium-go",
+	// Feedback: opens the default mail app with a prepared subject.
+	"feedback": "mailto:support@diagnorium.com?subject=Diagnorium%20feedback",
 }
 
 func externalURL(id string) (string, bool) {

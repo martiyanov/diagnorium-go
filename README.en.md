@@ -2,7 +2,7 @@
 
 Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + native fallback), local HTML reports, website and tests.
 
-**Status:** limited public release `0.3.3` (24.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
+**Status:** limited public release `0.4.0` (25.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
 
 - Website: <https://diagnorium.com/en/> · Russian: <https://diagnorium.ru/>
 - Telegram channel: <https://t.me/diagnorium>
@@ -18,6 +18,13 @@ Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + n
 - When SMART/temperature are unavailable, the report links to official HWiNFO and CrystalDiskInfo pages.
 - A Bottlenecks section lists candidates from current data (CPU, memory, HDD/pagefile, startup) with confidence and an explicit list of missing measurements. No benchmarks, no upgrade promises.
 - CLI sources include `diagnorium thermal` (mock profiles and HWiNFO CSV import with an HTML graph), `diagnorium stress`, and `diagnorium smart -from DiskInfo.txt` (CrystalDiskInfo). These commands are not part of the 0.3.3 GUI release yet.
+
+## What is new in 0.4.0 (25.12.2026)
+
+- **Experimental Diagnorium Watch** — slowdown episode recorder: Useful → Start Diagnorium Watch. Tray icon; “It is slow now” saves 60 s before and after into local JSON + HTML. No autostart, no automatic bottleneck diagnosis and no upgrade advice.
+- Feedback links in the site footer and the app (email to support@diagnorium.com).
+- All 0.3.3 features: HTML upload, Save as…, CPU top, startup guide, HWiNFO/CrystalDiskInfo links, bottlenecks section.
+- Public CLI 0.4.0 includes `watch-probe`, `thermal`, `stress`, `smart`.
 
 ## Contents
 

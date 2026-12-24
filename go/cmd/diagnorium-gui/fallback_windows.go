@@ -232,6 +232,8 @@ func fbFocusLabel(id string) string {
 		"link.getscreen": "Getscreen.me — удалённая помощь", "link.rustdesk": "RustDesk — удалённая помощь",
 		"link.winsec":     "Открыть Безопасность Windows",
 		"link.repo":       "Открыть исходный код Diagnorium на GitHub",
+		"link.feedback":   "Оставить отзыв о Diagnorium",
+		"watch.start":     "Запустить Diagnorium Watch — запись эпизодов",
 		"runtime.install": "Открыть страницу WebView2 на сайте Microsoft",
 	}
 	return labels[id]
@@ -417,7 +419,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.3.0-GO-PREVIEW", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.4.0", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -724,7 +726,9 @@ func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 	// Keep the paragraph left of the button; otherwise its last words render
 	// underneath the button at the default 960x700 window size.
 	v.text(c, "small", "muted", "Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.", walk.Rectangle{X: x0, Y: y3 + 22, Width: x1 - x0 - 360, Height: 92}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-	v.text(c, "mono", "dim", "GITHUB.COM/MARTIYANOV/DIAGNORIUM-GO · APACHE-2.0 · ТЕСТЫ И СБОРКА В РЕПОЗИТОРИИ", walk.Rectangle{X: x0, Y: y3 + 118, Width: x1 - x0, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "GITHUB.COM/MARTIYANOV/DIAGNORIUM-GO · APACHE-2.0", walk.Rectangle{X: x0, Y: y3 + 118, Width: x1 - x0 - 440, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.button(c, "watch.start", "Watch: запись эпизода", "primary", x1-420, y3+114, 220, 28, true)
+	v.button(c, "link.feedback", "Оставить отзыв", "secondary", x1-190, y3+114, 190, 28, true)
 }
 
 func (v *fbView) dispatch(id string) {
@@ -756,11 +760,15 @@ func (v *fbView) dispatch(id string) {
 		if err := openWindowsSecurityURI(); err != nil {
 			walk.MsgBox(v.mw, "Diagnorium", "Не удалось открыть Безопасность Windows: "+err.Error(), walk.MsgBoxIconWarning)
 		}
-	case "link.kvrt", "link.drweb", "link.safety", "link.eset", "link.rudesktop", "link.litemanager", "link.getscreen", "link.rustdesk", "link.repo":
+	case "link.kvrt", "link.drweb", "link.safety", "link.eset", "link.rudesktop", "link.litemanager", "link.getscreen", "link.rustdesk", "link.repo", "link.feedback":
 		if target, ok := externalURL(strings.TrimPrefix(id, "link.")); ok {
 			if err := openPath(target); err != nil {
 				walk.MsgBox(v.mw, "Diagnorium", "Не удалось открыть страницу: "+err.Error(), walk.MsgBoxIconWarning)
 			}
+		}
+	case "watch.start":
+		if err := startWatchFromGUI(); err != nil {
+			walk.MsgBox(v.mw, "Diagnorium Watch", "Не удалось запустить Watch: "+err.Error(), walk.MsgBoxIconWarning)
 		}
 	case "quick.start", "quick.again":
 		v.startQuick()

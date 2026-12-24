@@ -78,6 +78,13 @@ func main() {
 			os.Exit(2)
 		case "--security-run":
 			os.Exit(runSecurityChild(os.Args[2:]))
+		case "--watch":
+			os.Exit(runWatchTray())
+		case "--watch-smoke":
+			os.Exit(runWatchSmoke())
+		case "--watch-full-smoke":
+			_ = os.Setenv("DIAGNORIUM_WATCH_FULL_SMOKE", "1")
+			os.Exit(runWatchSmoke())
 		case "--native":
 			// Force the native fallback (used for the Windows gate and as a
 			// manual workaround if WebView2 is unusable).
@@ -160,6 +167,7 @@ func runWebViewUI() int {
 		"saveReportAs":        g.saveReportAs,
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
+		"startWatch":          startWatchFromGUI,
 
 		"startSecurityScan":           g.startSecurityScan,
 		"cancelSecurityScan":          g.cancelSecurityScan,

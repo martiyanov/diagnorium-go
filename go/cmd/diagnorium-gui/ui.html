@@ -156,7 +156,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.3.3</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.4.0</div>
   </div>
 </header>
 <nav class="tabs" aria-label="Режимы проверки">
@@ -339,6 +339,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <p>Сборка не подписана, поэтому Windows SmartScreen предупреждает о неизвестном издателе. Проходить через это предупреждение не обязательно: если не доверяете неподписанному EXE, не запускайте его — проверьте исходники и SHA-256 или соберите из репозитория.</p>
         <div class="links">
           <button type="button" data-tool="repo">Открыть исходный код и инструкцию по проверке</button>
+        </div>
+      </article>
+      <article class="card" id="feedback">
+        <h3>Обратная связь</h3>
+        <p>Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.</p>
+        <div class="links">
+          <button type="button" data-tool="feedback">Оставить отзыв или предложение</button>
+        </div>
+      </article>
+      <article class="card" id="watch">
+        <h3>Режим Watch — запись эпизода</h3>
+        <p>Если компьютер периодически тормозит, запустите Watch: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
+        <div class="links">
+          <button type="button" data-watch="1">Запустить Diagnorium Watch</button>
         </div>
       </article>
       <div class="cards">
@@ -549,6 +563,9 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   });
   document.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openExternal(b.getAttribute("data-tool")); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  }));
+  document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", async () => {
+    try { await win.startWatch(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
 
   // ---- extended security scan ----

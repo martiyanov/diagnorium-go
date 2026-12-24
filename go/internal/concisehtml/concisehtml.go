@@ -1072,6 +1072,7 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 <footer>
 Это снимок на момент проверки, а не постоянное наблюдение. Diagnorium только читает данные, ничего не меняет в системе и не является антивирусом.
 {{if .Version}} Версия {{.Version}}.{{end}}
+Нашли ошибку или есть идея? <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Оставьте отзыв или предложение</a>.
 </footer>
 </main>
 </div>

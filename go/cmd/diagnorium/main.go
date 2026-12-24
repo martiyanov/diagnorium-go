@@ -23,7 +23,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const version = "0.3.3"
+const version = "0.4.0"
 
 func main() {
 	os.Exit(runMain(os.Args[1:]))
@@ -82,6 +82,8 @@ func run(args []string) int {
 			return runStress(args[1:])
 		case "smart":
 			return runSmart(args[1:])
+		case "watch-probe":
+			return runWatchProbe(args[1:])
 		}
 	}
 
