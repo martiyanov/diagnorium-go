@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life after Windows — Diagnorium</title>
+<meta name="description" content="Had enough of Windows? An honest look at Omarchy, an Arch-based Linux system: work, games, limits and how to try it safely.">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/beyond-windows/">
+<meta property="og:title" content="Life after Windows — Diagnorium">
+<meta property="og:description" content="An honest look at Omarchy, an Arch-based Linux system: work, games, limits and how to try it safely.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/en/beyond-windows/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Life after Windows — Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Life after Windows — Diagnorium">
+<meta name="twitter:description" content="An honest look at Omarchy, an Arch-based Linux system: work, games, limits and how to try it safely.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="Life after Windows — Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../../style.css?v=fb380c938429">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/en/beyond-windows/#webpage",
+      "url": "https://diagnorium.com/en/beyond-windows/",
+      "name": "Life after Windows — Diagnorium",
+      "description": "Had enough of Windows? An honest look at Omarchy, an Arch-based Linux system: work, games, limits and how to try it safely.",
+      "inLanguage": "en-US",
+      "dateModified": "2026-12-18",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/en/#website",
+        "url": "https://diagnorium.com/en/",
+        "name": "Diagnorium",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/step_n_m"
+      ]
+    }
+  ]
+}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/beyond-windows/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/beyond-windows/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/beyond-windows/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/beyond-windows/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/beyond-windows/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/beyond-windows/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/beyond-windows/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/beyond-windows/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/beyond-windows/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="../../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="../#how">How it works</a>
+      <a href="../report/?demo=1">Example report</a>
+      <a href="./" aria-current="page">Life after Windows</a>
+      <a href="https://links.martiyanov.com/">All projects</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/beyond-windows/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/beyond-windows/" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="https://diagnorium.com/es/beyond-windows/" hreflang="es" lang="es">Español</a></li><li><a href="https://diagnorium.com/zh-cn/beyond-windows/" hreflang="zh-cn" lang="zh-CN">简体中文</a></li><li><a href="https://diagnorium.com/hi/beyond-windows/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/beyond-windows/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/beyond-windows/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/beyond-windows/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/beyond-windows/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
+  </header>
+
+  <main>
+    <section class="beyond-hero">
+      <div>
+        <div class="pill"><span class="dot"></span> Beyond Windows</div>
+        <h1>Had enough of Windows?<br>Maybe the hardware is not the problem.</h1>
+        <p class="lead">If you are fed up with Windows and tuning has not helped, you can consider a different operating system. Omarchy is a modern Linux environment based on Arch. Not a cure-all and not a replacement for a hardware upgrade, but an interesting alternative.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://omarchy.org/" target="_blank" rel="noopener">Omarchy website ↗</a>
+          <a class="btn ghost" href="../">← Back to Diagnorium</a>
+        </div>
+        <p class="tiny">Independent recommendation. Diagnorium is not affiliated with the Omarchy developers.</p>
+      </div>
+      <aside class="omarchy-card" aria-label="Omarchy in short">
+        <div class="mini-kicker">In short</div>
+        <div class="omarchy-word">omarchy</div>
+        <p>An Arch-based Linux system with the Hyprland window manager. Keyboard-driven, modern developer tools and agentic AI workflows.</p>
+        <div class="tag-row"><span class="tag">Arch Linux</span><span class="tag">Hyprland</span><span class="tag">AI agents</span></div>
+      </aside>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">What it is</div>
+      <h2>Omarchy is not “Windows with a different wallpaper”</h2>
+      <p>Omarchy is a modern Linux distribution based on Arch with the Hyprland window manager. It offers a different approach: a configurable environment, keyboard-driven navigation and modern developer tools. The official site calls the project “Beautiful, fun &amp; agentic Linux”; the <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">manual</a> really does cover AI agents, local models and crash diagnosis.</p>
+      <p>It is not an official replacement for Windows and not a “Linux for everyone”. But if you would like to look at another desktop, it is one modern option.</p>
+    </section>
+
+    <section class="beyond-block" id="ram-or-omarchy">
+      <div class="eyebrow">First — without buying anything</div>
+      <h2>Maybe try Omarchy first?</h2>
+      <p>If Windows is slow, you do not have to pay for more memory, a processor or another upgrade right away. First you can try a free alternative — Omarchy. This is not a guarantee: it adds no resources and may not suit your programs.</p>
+      <div class="beyond-grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">↗</div>
+          <h3>First: Omarchy</h3>
+          <p>A different approach to using hardware. Linux may use less memory at idle, but not always. You can try it without installing or alongside Windows; the guide is below.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">＋</div>
+          <h3>Then: an upgrade, if needed</h3>
+          <p>If memory, processor or storage is still not enough, diagnostics help show what to change. A hardware upgrade does not remove Windows background activity; an OS change does not replace it.</p>
+        </article>
+      </div>
+      <p class="subnote">Omarchy does not replace an upgrade and is not guaranteed to be faster. It is a way to try avoiding expense first; if resources are still insufficient, come back to the hardware.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Work</div>
+      <h2>Browser, documents, development</h2>
+      <p>It ships with a browser, LibreOffice, an editor and a terminal. LibreOffice opens Word, Excel and PowerPoint files. Microsoft Word, Excel, PowerPoint, Teams and OneDrive can be added as <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">Microsoft 365 web apps</a> — an account and an internet connection are required. A <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Windows VM</a> is available for full desktop Office.</p>
+      <div class="fact-check">
+        <span class="label">Fact check</span>
+        <strong>“Microsoft Office was rewritten in Rust” — not quite.</strong>
+        <p>Microsoft has not released an official version of Word, Excel and PowerPoint rewritten entirely in Rust. But there is an independent project, <a href="https://getartcraft.com/apps" target="_blank" rel="noopener">ArtCraft</a>: its WordCraft, GridCraft, DeckCraft and PhotoCraft are clean-room Rust implementations. They are not Microsoft Office; WordCraft and PhotoCraft are still in alpha.</p>
+      </div>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Gaming</div>
+      <h2>Many games. Not all.</h2>
+      <p>Steam and Proton, Lutris and other tools can run many Windows games. But compatibility is not universal: online games with anti-cheat often do not work. Check your library and specific games before switching. See the <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">Gaming chapter</a> of the official manual for details.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">What to keep in mind</div>
+      <h2>A move is not a “make it faster” button</h2>
+      <ul class="notes-list">
+        <li><strong>Back up first.</strong> A full Omarchy install wipes the selected drive. Dual boot needs free space and BitLocker turned off in Windows.</li>
+        <li><strong>The installer runs from an ISO on a USB stick.</strong> On Windows, use Rufus to write it. Press Space on the installer’s welcome screen to try Omarchy without touching your disks.</li>
+        <li><strong>Check compatibility.</strong> Printers, Wi-Fi adapters, professional software and games may not work fully.</li>
+        <li><strong>There is a learning curve.</strong> Keyboard navigation, a different desktop and text-based configuration take time.</li>
+        <li><strong>Linux also gets slow and accumulates data.</strong> It needs updates, free space and working drivers. A speed-up after switching is not guaranteed.</li>
+      </ul>
+      <p class="source-note">Checked against <a href="https://omarchy.org/manual/getting-started/" target="_blank" rel="noopener">Getting Started</a>, <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">AI</a>, <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">Gaming</a>, <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">Web Apps</a> and <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Windows VM</a>. December 2026.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">In short</div>
+      <h2>True, false, or “it depends”</h2>
+      <ul class="truth-list">
+        <li><b class="truth-yes">True</b><span>Omarchy is based on Arch Linux and uses Hyprland; it includes tools for working with AI agents.</span></li>
+        <li><b>It depends</b><span>“Microsoft Office was rewritten in Rust”: Microsoft has not released such an official version. The independent ArtCraft project makes Rust reimplementations — WordCraft, GridCraft, DeckCraft and PhotoCraft — but they are not Microsoft Office.</span></li>
+        <li><b class="truth-no">Myth</b><span>“It installs from any environment.” You need an ISO on a USB stick, or a separate installer for supported Macs; there is a live mode for trying it without installing.</span></li>
+        <li><b class="truth-no">Myth</b><span>“Linux never gets slow or cluttered.” It also depends on hardware, memory, drivers and free space.</span></li>
+        <li><b>It depends</b><span>Games: many work through Steam and Proton, but not all, especially those with anti-cheat.</span></li>
+      </ul>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Try it</div>
+      <h2>Start with the official manual</h2>
+      <p>It explains requirements, ISO options, installing alongside Windows and the live mode. If something important does not work, Windows can stay on a second partition. But back up first.</p>
+      <div class="beyond-bottom">
+        <a class="btn primary" href="https://omarchy.org/manual/getting-started/" target="_blank" rel="noopener">Installation guide →</a>
+        <a class="btn ghost" href="https://omarchy.org/" target="_blank" rel="noopener">Omarchy website ↗</a>
+        <p class="tiny">Links go to the official site. Diagnorium receives no commission for them and is not affiliated with the project.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="../">Diagnorium home</a>
+        <a href="https://links.martiyanov.com/">All projects</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+</div>
+<script src="../../assets/easter.js" defer></script>
+</body>
+</html>

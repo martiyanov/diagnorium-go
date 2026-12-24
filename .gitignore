@@ -1,3 +1,6 @@
-dist/
-*.exe
-*.out
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp
+*.tmp-*
+go/dist/

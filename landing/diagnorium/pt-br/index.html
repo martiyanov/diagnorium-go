@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium</title>
+<meta name="description" content="O Windows está lento e com falhas de novo? O Diagnorium verifica as causas reais: memória, inicialização, discos e erros. Diagnóstico local gratuito, sem instalação.">
+<meta property="og:title" content="O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium">
+<meta property="og:description" content="O Windows está lento e com falhas de novo? O Diagnorium verifica as causas reais: memória, inicialização, discos e erros. Diagnóstico local gratuito, sem instalação.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/pt-br/">
+<link rel="canonical" href="https://diagnorium.com/pt-br/">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../style.css?v=fb380c938429">
+<!-- seo: começar -->
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium">
+<meta name="twitter:description" content="O Windows está lento e com falhas de novo? O Diagnorium verifica as causas reais: memória, inicialização, discos e erros. Diagnóstico local gratuito, sem instalação.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/pt-br/#webpage",
+      "url": "https://diagnorium.com/pt-br/",
+      "name": "O Windows está lento e com falhas novamente. Vamos descobrir o porquê – Diagnorium",
+      "description": "O Windows está lento e com falhas de novo? O Diagnorium verifica as causas reais: memória, inicialização, discos e erros. Diagnóstico local gratuito, sem instalação.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/pt-br/#website",
+        "url": "https://diagnorium.com/pt-br/",
+        "name": "Diagnorium",
+        "inLanguage": "pt-BR",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "about": {
+        "@id": "https://diagnorium.com/pt-br/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "dateModified": "2026-12-18",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://diagnorium.com/pt-br/#software",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.com/pt-br/",
+      "description": "O Windows está lento e com falhas de novo? O Diagnorium verifica as causas reais: memória, inicialização, discos e erros. Diagnóstico local gratuito, sem instalação.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "System diagnostics",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "0.3.0-go-preview",
+      "inLanguage": "pt-BR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://diagnorium.com/download/Diagnorium.exe",
+      "image": "https://diagnorium.com/og-image-en.png",
+      "featureList": [
+        "Diagnóstico local gratuito do Windows 10/11 x64",
+        "Verifica memória, unidades, logs de eventos, drivers e sensores ACPI",
+        "Um relatório com evidências, limites e níveis de confiança",
+        "Sem instalação, conta ou acesso remoto"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://t.me/step_n_m"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/pt-br/#faq",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/pt-br/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "É realmente grátis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O Diagnorium é gratuito e quero descobrir como ele é útil. Executá-lo não requer conta ou pagamento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Por que o Windows pode avisar quando eu o executo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A ferramenta ainda não está assinada digitalmente. O Windows pode alertar sobre um editor desconhecido ou bloquear o lançamento. O código-fonte está disponível no GitHub para você verificar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Eu uso o Windows 7/8 ou um sistema de 32 bits – funcionará?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. O Diagnorium requer Windows 10/11 x64. Os sistemas Windows 7/8 e 32 bits não são suportados."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Você verá meu relatório?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sozinha, não: a página do relatório não envia o arquivo. Para a análise individual piloto, você pode enviá-lo para support@diagnorium.com. Antes de enviar, confira o JSON: ele pode conter nomes de aplicativos, dispositivos e caminhos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Por que os tamanhos TEMP podem estar faltando no relatório?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O modo rápido padrão não mede TEMP ou tamanhos de cache de atualização. Execute o coletor com -include-cleanup-sizes para fazer isso; a verificação é limitada pela contagem e tempo de arquivos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que acontece com o arquivo depois de visualizá-lo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ele fica onde o colecionador o salvou. Você pode fechar o relatório e excluir o arquivo como qualquer outro arquivo. O coletor não lê conteúdos de documentos ou senhas; os campos técnicos ainda podem conter nomes de aplicativos, dispositivos e caminhos – revise o JSON antes de compartilhá-lo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Você está fazendo campanha pelo Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Defendo o Linux e a liberdade contra restrições corporativas. Mas o Diagnorium não promete que trocar de sistema, por si só, deixe o computador mais rápido: ele mostra fatos e a escolha do sistema continua sendo sua."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/step_n_m"
+      ]
+    }
+  ]
+}</script>
+<!-- seo: fim -->
+<meta name="yandex-verification" content="a92dfdb9ada89eb1">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Diagnorium – casa">
+      <img class="brand-mark" src="../assets/logo.svg" width="36" height="36" alt="">
+      <span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navegação">
+      <a href="#how">Como funciona</a>
+      <a href="#ai-audit">Análise individual</a><a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código aberto</a>
+      <a href="/en/report/?demo=1">Relatório de exemplo</a>
+      <a href="beyond-windows/">A vida depois do Windows</a>
+      <details class="lang-switch"><summary aria-label="Idioma">PT</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/" hreflang="es" lang="es">Español</a></li><li><a href="https://diagnorium.com/zh-cn/" hreflang="zh-cn" lang="zh-CN">简体中文</a></li><li><a href="https://diagnorium.com/hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/" hreflang="pt-br" lang="pt-BR" aria-current="page">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="pill"><span class="dot"></span> Diagnóstico gratuito do Windows</div>
+        <h1>O Windows está lento e com falhas novamente.<br><em class="hero-question">Vamos descobrir o porquê – e como consertar isso.</em></h1>
+        <p class="lead">O Windows reúne arquivos temporários, aplicativos em segundo plano consomem memória, a inicialização aumenta e os erros se acumulam. O Diagnorium ajuda você a descobrir o que está interferindo no seu computador: o que consertar, o que ajustar e quando vale a pena considerar uma mudança de sistema. Sem mágica e sem promessas “duas vezes mais rápidas”.</p>
+        <div class="cta">
+          <a class="btn primary" href="../download/Diagnorium.exe" download>Baixar Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/en/report/?demo=1">Veja um exemplo de relatório</a>
+        </div>
+        <p class="tiny">O arquivo ainda não está assinado digitalmente. O Windows pode alertar sobre um editor desconhecido ou bloquear a execução. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código aberto</a></p>
+        <p class="tiny">Windows 10/11 x64 · seu arquivo fica com você · <a href="#how">Como executar ↓</a></p>
+      </div>
+
+      <aside class="hero-report" data-hero-report data-hero-slider role="region" aria-label="Relatório de exemplo">
+        <div class="hr-ruler" aria-hidden="true"></div>
+        <div class="hr-top"><span class="hr-kicker">Relatório de exemplo</span><span class="hr-count">15 / 15 verificações</span></div>
+        <p class="hr-device" dir="ltr">HP Pavilion Laptop 15-ck0xx <span>Windows 11 · 17.12.2026</span></p>
+        <div class="hs-track" data-hs-track tabindex="0" role="group" aria-label="Slides do relatório de exemplo">
+            <article class="hs-slide is-active" data-hs-slide aria-label="1 / 5 — Tela azul">
+              <div class="hs-bluescreen" aria-hidden="true">
+                <span class="hs-bs-face" dir="ltr">:(</span>
+                <span class="hs-bs-line">O Windows parou</span>
+                <span class="hs-bs-code">bugcheck 0x9F</span>
+              </div>
+              <h2 class="hs-title">Tela azul</h2>
+              <p class="hs-body"><b>2 desligamentos por falha</b> em 14 dias, <b>6 reinicializações inesperadas</b> e um evento WHEA. O relatório trata isso como um achado com código <code>0x9F</code>, não como um palpite.</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="2 / 5 — Memória" aria-hidden="true" inert>
+              <h2 class="hs-title">Memória quase cheia</h2>
+              <div class="hr-measures hs-measure">
+                <div class="hr-measure">
+                  <div class="hr-measure-head"><span>Memória <small>em uso</small></span><b>88,4%</b></div>
+                  <progress class="hr-bar" max="100" value="88.4" aria-hidden="true">88,4%</progress>
+                </div>
+              </div>
+              <p class="hs-body"><b>0,7 GB livres</b> de 5,9 GB. Um motivo para ver o que está consumindo memória — não para comprar um módulo na hora.</p>
+              <p class="hs-caption">É um instantâneo do momento da verificação, não um diagnóstico permanente.</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="3 / 5 — Disco" aria-hidden="true" inert>
+              <h2 class="hs-title">Sistema no SSD, paginação no HDD</h2>
+              <div class="hs-diskline"><span><b>C:</b> sistema</span><strong>SSD</strong></div>
+              <div class="hs-diskline"><span><b>Paginação</b> D:\pagefile.sys</span><strong>HDD</strong></div>
+              <div class="hr-measures hs-measure">
+                <div class="hr-measure">
+                  <div class="hr-measure-head"><span>Disco C: <small>livre</small></span><b>17,9%</b></div>
+                  <progress class="hr-bar hr-bar-free" max="100" value="17.9" aria-hidden="true">17,9%</progress>
+                </div>
+              </div>
+              <p class="hs-body"><b>17,9% livres</b>. Às vezes a correção é um ajuste, não um disco novo.</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="4 / 5 — Primeiros passos" aria-hidden="true" inert>
+              <h2 class="hs-title">Primeiros passos</h2>
+              <ol class="hs-steps">
+                <li><span class="hs-step-n">01</span><span>Guardar o código bugcheck e verificar drivers e atualizações.</span></li>
+                <li><span class="hs-step-n">02</span><span>Fechar o que não é necessário e repetir a medição de memória.</span></li>
+                <li><span class="hs-step-n">03</span><span>Liberar espaço e ver por que a paginação está no HDD.</span></li>
+              </ol>
+              <p class="hs-caption">O relatório traz 8 achados e 1 de prioridade alta. Não é um diagnóstico definitivo.</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="5 / 5 — Resultado" aria-hidden="true" inert>
+              <h2 class="hs-title">Primeiro verificar. Depois comprar.</h2>
+              <div class="hs-stats">
+                <div class="hs-stat"><b>15 / 15</b><span>verificações</span></div>
+                <div class="hs-stat"><b>8</b><span>achados</span></div>
+                <div class="hs-stat"><b>1</b><span>prioridade alta</span></div>
+              </div>
+              <p class="hs-body">Gratuito, sem instalação. O arquivo fica com você.</p>
+              <a class="hs-cta" href="#how">Como baixar e executar <span aria-hidden="true">↓</span></a>
+            </article>
+        </div>
+        <div class="hs-controls" data-hs-controls>
+          <button type="button" class="hs-arrow" data-hs-prev aria-label="Slide anterior" disabled><span class="hs-arrow-icon" aria-hidden="true">←</span></button>
+          <div class="hs-pages" role="group" aria-label="Slides">
+            <button type="button" class="hs-page" data-hs-page aria-current="true" aria-label="01 — Tela azul">01</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="02 — Memória">02</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="03 — Disco">03</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="04 — Primeiros passos">04</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="05 — Resultado">05</button>
+          </div>
+          <button type="button" class="hs-arrow" data-hs-next aria-label="Próximo slide"><span class="hs-arrow-icon" aria-hidden="true">→</span></button>
+          <span class="hs-counter" aria-hidden="true"><span data-hs-current>01</span> / 05</span>
+        </div>
+        <p class="hs-status" data-hs-status role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="hr-note">Dados de demonstração · não é o seu computador</p>
+      </aside>
+    </section>
+
+    <section class="scope" aria-labelledby="scope-title">
+      <div class="scope-head"><h2 class="scope-title" id="scope-title">O que é verificado</h2></div>
+      <ol class="scope-list" data-scope-list>
+        <li><span class="scope-num">01</span><span>Memória</span></li>
+        <li><span class="scope-num">02</span><span>Unidades e espaço livre</span></li>
+        <li><span class="scope-num">03</span><span>TEMP e cache de atualização (verificação estendida)</span></li>
+        <li><span class="scope-num">04</span><span>Itens de inicialização</span></li>
+        <li><span class="scope-num">05</span><span>Registros de falhas</span></li>
+        <li><span class="scope-num">06</span><span>Drivers</span></li>
+        <li><span class="scope-num">07</span><span>Processos</span></li>
+        <li><span class="scope-num">08</span><span>Leituras do sensor ACPI</span></li>
+      </ol>
+    </section>
+
+
+<section id="how" class="section quick-install" aria-labelledby="how-title">
+      <div class="eyebrow">Sem instalação</div>
+      <h2 id="how-title">Baixe o EXE e execute</h2>
+      <p class="quick-install-lead">Um arquivo, sem ZIP: <code>Diagnorium.exe</code>. Baixe e dê dois cliques. Não precisa de instalação, alterações no sistema nem privilégios de administrador.</p>
+      <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
+      <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Baixar EXE para Windows <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">Abrir a página do relatório</a></p>
+      <p class="quick-install-meta">O arquivo ainda não está assinado digitalmente. O Windows pode alertar sobre um editor desconhecido ou bloquear a execução. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código aberto</a> · <a href="/en/report/?demo=1">Veja um exemplo de relatório</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · sem instalação · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>ZIP com README</a></p>
+            <div class="steps">
+        <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
+        <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>The short report is saved locally and opens from the app. It lists only problems and what to do, then what else is OK and what was not checked.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">O que você verá</div>
+      <h2>Um relatório claro: fatos, hipóteses e limites</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">◎</div>
+          <h3>Como é</h3>
+          <p>Por exemplo: memória quase cheia, gravações de arquivo de paginação indo para um disco rígido, travamento ou travamento de eventos no log ou um driver gráfico que não é atualizado há muito tempo.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">§</div>
+          <h3>Por que pensamos assim</h3>
+          <p>Cada ponto inclui números, eventos ou status de armazenamento do Windows. Ao lado está a confiança: em algum lugar é um fato, em algum lugar apenas um motivo para verificar.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">↗</div>
+          <h3>O que fazer a seguir</h3>
+          <p>O que verificar, quais dados estão faltando e por que o Diagnorium não escolhe um kit de RAM ou SSD específico sem conhecer seu modelo, slots e compatibilidade.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">◌</div>
+          <h3>Onde os dados estão faltando</h3>
+          <p>Uma seção separada mostra quais verificações foram concluídas, quais são parciais e onde faltam dados. Se o instantâneo estiver vazio ou incompleto, o relatório não dirá “está tudo bem”.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ai-audit" class="section audit-offer" aria-labelledby="ai-audit-title">
+      <div class="eyebrow">Depois do relatório</div>
+      <h2 id="ai-audit-title">Análise individual do relatório — piloto</h2>
+      <p class="section-intro">O relatório básico é gratuito e fica no seu computador. Se quiser uma análise adicional, envie o JSON para support@diagnorium.com — é um serviço piloto pago, separado do diagnóstico gratuito. <a href="#business">Para assistências e equipes de TI →</a></p>
+      <div class="audit-grid">
+        <article class="audit-card">
+          <span class="audit-tag">Análise individual · piloto</span>
+          <h3>Envie o JSON para análise</h3>
+          <p>Anexe JSON ao e-mail. O relatório só sai do seu computador se você mesmo enviar o e-mail.</p>
+          <a class="btn primary" href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">Escrever para support@diagnorium.com</a>
+          <p class="tiny">Antes de enviar, confira o arquivo: ele pode conter nomes de aplicativos, dispositivos e caminhos.</p>
+        </article>
+        <article class="audit-card" id="business">
+          <span class="audit-tag">Empresas</span>
+          <h3>Para assistências e equipes de TI</h3>
+          <p>Várias máquinas, comparação de relatórios antes e depois ou trabalho recorrente com clientes? Conte a tarefa — discutiremos escopo, formato e condições por e-mail. Ainda não há preços públicos.</p>
+          <a class="inline-link" href="mailto:support@diagnorium.com?subject=Diagnorium%20business">Falar sobre condições</a>
+        </article>
+      </div>
+    <div class="audit-form" id="report-upload">
+      <h3>Enviar o relatório pelo formulário</h3>
+      <p class="audit-form-lead">Upload via HTTPS. JSON de até 2 MB; depois de clicar no botão, o arquivo vai para nosso servidor. Excluímos a solicitação após 30 dias.</p>
+      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="Solicitações demais. Aguarde {seconds} s e tente novamente." data-sending="Enviando…" data-success-confirm="Solicitação recebida. ID: {id}. Enviamos uma confirmação e uma cópia do relatório para o e-mail informado." data-success="Solicitação recebida. ID: {id}. Responderemos ao e-mail informado." data-error="Não foi possível enviar. Tente novamente ou escreva para support@diagnorium.com.">
+        <input type="hidden" name="lang" value="pt-br">
+        <label class="form-field">
+          <span>Relatório JSON</span>
+          <input type="file" name="report" accept=".json,application/json" required>
+          <small>até 2 MB · JSON</small>
+        </label>
+        <div class="audit-form-row">
+          <label class="form-field">
+            <span>E-mail para resposta e cópia do relatório *</span>
+            <input type="email" name="email" maxlength="254" autocomplete="email" required>
+          </label>
+          <label class="form-field">
+            <span>Descrição curta do problema (opcional)</span>
+            <input type="text" name="message" maxlength="500">
+          </label>
+        </div>
+        <label class="form-consent">
+          <input type="checkbox" name="consent" value="yes" required>
+          <span>Revisei o arquivo e concordo em enviá-lo para a análise individual do relatório. Entendo que ele pode conter nomes de aplicativos, dispositivos e caminhos.</span>
+        </label>
+        <label class="form-consent">
+          <input type="checkbox" name="personal_consent" value="yes" required>
+          <span>Concordo com o tratamento dos meus dados pessoais (e-mail e mensagem) para responder a este pedido. <a href="/en/privacy/">Política de privacidade</a>.</span>
+        </label>
+        <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn primary" type="submit">Enviar para análise individual</button>
+        <p class="audit-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div></section><section class="faq">
+      <h2>Perguntas frequentes</h2>
+      <details>
+        <summary>É realmente grátis?</summary>
+        <p>Sim. O Diagnorium é gratuito e quero descobrir como ele é útil. Executá-lo não requer conta ou pagamento.</p>
+      </details>
+      <details>
+        <summary>Por que o Windows pode avisar quando eu o executo?</summary>
+        <p>A ferramenta ainda não está assinada digitalmente. O Windows pode alertar sobre um editor desconhecido ou bloquear o lançamento. O código-fonte está disponível no GitHub para você verificar.</p>
+      </details>
+      <details>
+        <summary>Eu uso o Windows 7/8 ou um sistema de 32 bits – funcionará?</summary>
+        <p>Não. O Diagnorium requer Windows 10/11 x64. Os sistemas Windows 7/8 e 32 bits não são suportados.</p>
+      </details>
+      <details>
+        <summary>Você verá meu relatório?</summary>
+        <p>Sozinha, não: a página do relatório não envia o arquivo. Para a análise individual piloto, você pode enviá-lo para support@diagnorium.com. Antes de enviar, confira o JSON: ele pode conter nomes de aplicativos, dispositivos e caminhos.</p>
+      </details>
+      <details>
+        <summary>Por que os tamanhos TEMP podem estar faltando no relatório?</summary>
+        <p>O modo rápido padrão não mede TEMP ou tamanhos de cache de atualização. Execute o coletor com -include-cleanup-sizes para fazer isso; a verificação é limitada pela contagem e tempo de arquivos.</p>
+      </details>
+      <details>
+        <summary>O que acontece com o arquivo depois de visualizá-lo?</summary>
+        <p>Ele fica onde o colecionador o salvou. Você pode fechar o relatório e excluir o arquivo como qualquer outro arquivo. O coletor não lê conteúdos de documentos ou senhas; os campos técnicos ainda podem conter nomes de aplicativos, dispositivos e caminhos – revise o JSON antes de compartilhá-lo.</p>
+      </details>
+      <details>
+        <summary>Você está fazendo campanha pelo Linux?</summary>
+        <p>Sim. Defendo o Linux e a liberdade contra restrições corporativas. Mas o Diagnorium não promete que trocar de sistema, por si só, deixe o computador mais rápido: ele mostra fatos e a escolha do sistema continua sendo sua.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · 0.3.0-go-preview</span>
+      <nav class="footer-links" aria-label="Links de rodapé">
+        <a href="beyond-windows/">A vida depois do Windows</a>
+        <a href="https://links.martiyanov.com/">Todos os projetos</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Sátira</span> · O Windows deve morrer? Primeiro vamos descobrir o que há de errado com isso. Então decidiremos: consertar ou substituir.</p>
+    <p class="footer-note">Diagnorium é um projeto independente. Não afiliado à Microsoft ou Omarchy.</p>
+  </footer>
+
+</div>
+<script src="../assets/easter.js" defer></script>
+<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+</html>

@@ -1,0 +1,73 @@
+# Diagnorium
+
+> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 0.3.0-go-preview, limited GUI preview). The GUI has Diagnostics, Security and Useful tabs; reports are short, plain-language, saved locally as HTML.
+
+Getting started (Windows 10/11 x64; portable, no installation):
+- Download the EXE: https://diagnorium.ru/download/Diagnorium.exe
+- Run it (double-click). No installer, no system changes, no administrator rights.
+  The first screen is Diagnostics; press "Start scan".
+- Reports are saved in %LOCALAPPDATA%\Diagnorium\Reports and opened from the app; nothing is uploaded.
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.3.0-go-preview-win-x64.zip
+- Checksums: https://diagnorium.ru/download/SHA256SUMS.txt
+- Unsigned preview: SmartScreen may warn — "More info" → "Run anyway".
+- Main UI uses WebView2. If absent, the built-in fallback opens immediately; the optional WebView2 button opens the official Microsoft page (Diagnorium does not download or run installers). The fallback does not expose screen-reader names; use WebView2 with a screen reader.
+- Language: the app interface and local report are currently in Russian; this page and the download README are translated.
+
+Canonical pages:
+- Russian: https://diagnorium.ru/
+- English: https://diagnorium.com/en/
+- Russian example report: https://diagnorium.ru/report/?demo=1
+- English example report: https://diagnorium.com/en/report/?demo=1
+- Life after Windows (RU): https://diagnorium.ru/beyond-windows/
+- Life after Windows (EN): https://diagnorium.com/en/beyond-windows/
+
+Other language versions (home / Beyond Windows):
+- Spanish: https://diagnorium.com/es/ · https://diagnorium.com/es/beyond-windows/
+- Simplified Chinese: https://diagnorium.com/zh-cn/ · https://diagnorium.com/zh-cn/beyond-windows/
+- Hindi: https://diagnorium.com/hi/ · https://diagnorium.com/hi/beyond-windows/
+- Arabic: https://diagnorium.com/ar/ · https://diagnorium.com/ar/beyond-windows/
+- Brazilian Portuguese: https://diagnorium.com/pt-br/ · https://diagnorium.com/pt-br/beyond-windows/
+- German: https://diagnorium.com/de/ · https://diagnorium.com/de/beyond-windows/
+- Japanese: https://diagnorium.com/ja/ · https://diagnorium.com/ja/beyond-windows/
+- The report viewer is currently available in Russian and English only.
+
+What it checks: memory and page file, volumes and storage health, startup items, crash/hang events in Windows event logs, update history, drivers, ACPI temperature zones.
+
+What it does not do: no stress test; an ACPI sensor is not CPU core temperature; Windows Storage "Healthy" is not a passed SMART test; the output is an observation from rules, not a final diagnosis; no automatic fixes, cleanup or remote access.
+
+Technical:
+- Windows 10/11 x64 only.
+- The primary download is a standalone portable EXE; ZIP is an optional fallback
+  with README. No installation, system changes or background services. Administrator
+  rights are optional, but some counters are unavailable without them.
+- The report JSON is processed locally in the browser. It is uploaded only when the user explicitly submits the optional individual report review form (HTTPS, up to 2 MB); ordinary report viewing does not upload anything.
+- The full JSON may contain process names, device names and paths: review it before sending.
+- No accounts or payments. Yandex Metrica counts visits with cookies; Webvisor
+  and clickmap are disabled. Report pages opened with #report=/#reportz= do not
+  start analytics; URL and referrer fragments are stripped from Metrica calls.
+- The Go 0.3.0-go-preview GUI preview was run on real Windows 11 x64 and Windows 10 x64 (Quick, Security, cancel/repeat/timeouts, DPI, keyboard focus, Defender/SmartScreen); a wider hardware and ARM64 matrix is still ahead.
+- The local report is a standalone HTML page; the old JSON report viewer remains for archive/demo.
+
+Downloads:
+- EXE: https://diagnorium.ru/download/Diagnorium.exe
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.3.0-go-preview-win-x64.zip
+- https://diagnorium.ru/download/SHA256SUMS.txt
+
+Feedback: https://t.me/step_n_m
+Individual report review (optional, free pilot): send the JSON via the secure form at
+https://diagnorium.ru/#ai-audit (English: https://diagnorium.com/en/#ai-audit) or
+email it to support@diagnorium.com. This is not an instant AI reply: a person
+reviews the report and replies by email. A valid email address is required for a
+request. Upload is manual: the report page never uploads the file by itself. The
+JSON may contain app names, devices and paths, so review it first. The form stores
+the request privately for up to 30 days. An automated confirmation with a copy of
+the JSON report is sent to the required email; the site owner receives a
+notification with the report for every accepted request.
+Business / IT teams: terms are discussed on request at support@diagnorium.com;
+no public business prices. Base diagnostics stay free. Remote setup is a
+planned paid pilot; the site currently collects requests only.
+
+Source code: https://github.com/martiyanov/diagnorium-go
+Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v0.3.0-go-preview
+
+Beyond Windows page: an independent, non-affiliated look at Omarchy (Arch Linux + Hyprland), with honest limits; no Rust-rewritten Microsoft Office claims, no installation from any environment, games are not all compatible.

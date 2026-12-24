@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Diagnorium",
+  "short_name": "Diagnorium",
+  "description": "Free local diagnostics for Windows 10/11: memory, disks, startup, crash logs and drivers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ea",
+  "theme_color": "#f7f4ea",
+  "icons": [
+    {"src": "/assets/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/logo-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/assets/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

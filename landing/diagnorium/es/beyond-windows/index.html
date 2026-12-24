@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La vida después de Windows — Diagnorium</title>
+<meta name="description" content="¿Tuviste suficiente de Windows? Una mirada honesta a Omarchy, un sistema Linux basado en Arch: trabajo, juegos, límites y cómo probarlo de forma segura.">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/es/beyond-windows/">
+<meta property="og:title" content="La vida después de Windows — Diagnorium">
+<meta property="og:description" content="Una mirada honesta a Omarchy, un sistema Linux basado en Arch: trabajo, juegos, límites y cómo probarlo de forma segura.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/es/beyond-windows/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La vida después de Windows — Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="La vida después de Windows — Diagnorium">
+<meta name="twitter:description" content="Una mirada honesta a Omarchy, un sistema Linux basado en Arch: trabajo, juegos, límites y cómo probarlo de forma segura.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="La vida después de Windows — Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../../style.css?v=fb380c938429">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/es/beyond-windows/#webpage",
+      "url": "https://diagnorium.com/es/beyond-windows/",
+      "name": "La vida después de Windows — Diagnorium",
+      "description": "¿Tuviste suficiente de Windows? Una mirada honesta a Omarchy, un sistema Linux basado en Arch: trabajo, juegos, límites y cómo probarlo de forma segura.",
+      "inLanguage": "es-ES",
+      "dateModified": "2026-12-18",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/en/#website",
+        "url": "https://diagnorium.com/en/",
+        "name": "Diagnorium",
+        "inLanguage": "es-ES",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/step_n_m"
+      ]
+    }
+  ]
+}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/beyond-windows/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/beyond-windows/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/beyond-windows/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/beyond-windows/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/beyond-windows/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/beyond-windows/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/beyond-windows/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/beyond-windows/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/beyond-windows/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Diagnorium — inicio">
+      <img class="brand-mark" src="../../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navegación">
+      <a href="../#how">como funciona</a>
+      <a href="/en/report/?demo=1">Informe de ejemplo</a>
+      <a href="./" aria-current="page">La vida después de Windows</a>
+      <a href="https://links.martiyanov.com/">Todos los proyectos</a>
+      <details class="lang-switch"><summary aria-label="Idioma">ES</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/beyond-windows/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/beyond-windows/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/beyond-windows/" hreflang="es" lang="es" aria-current="page">Español</a></li><li><a href="https://diagnorium.com/zh-cn/beyond-windows/" hreflang="zh-cn" lang="zh-CN">简体中文</a></li><li><a href="https://diagnorium.com/hi/beyond-windows/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/beyond-windows/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/beyond-windows/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/beyond-windows/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/beyond-windows/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
+  </header>
+
+  <main>
+    <section class="beyond-hero">
+      <div>
+        <div class="pill"><span class="dot"></span> Más allá de Windows</div>
+        <h1>¿Tuviste suficiente de Windows?<br>Quizás el hardware no sea el problema.</h1>
+        <p class="lead">Si está harto de Windows y el ajuste no le ha ayudado, puede considerar otro sistema operativo. Omarchy es un entorno Linux moderno basado en Arch. No es una panacea ni un sustituto de una actualización de hardware, pero sí una alternativa interesante.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://omarchy.org/" target="_blank" rel="noopener">Sitio web de Omarquia ↗</a>
+          <a class="btn ghost" href="../">← Volver a Diagnorium</a>
+        </div>
+        <p class="tiny">Recomendación independiente. Diagnorium no está afiliado a los desarrolladores de Omarchy.</p>
+      </div>
+      <aside class="omarchy-card" aria-label="Omarquia en resumen">
+        <div class="mini-kicker">En resumen</div>
+        <div class="omarchy-word">omarquia</div>
+        <p>Un sistema Linux basado en Arch con el administrador de ventanas Hyprland. Herramientas de desarrollo modernas basadas en teclado y flujos de trabajo de IA agentes.</p>
+        <div class="tag-row"><span class="tag">Arco Linux</span><span class="tag">Hiprlandia</span><span class="tag">Agentes de IA</span></div>
+      </aside>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">que es</div>
+      <h2>Omarchy no es “Windows con un fondo de pantalla diferente”</h2>
+      <p>Omarchy es una distribución de Linux moderna basada en Arch con el administrador de ventanas Hyprland. Ofrece un enfoque diferente: un entorno configurable, navegación basada en teclado y herramientas de desarrollo modernas. El sitio oficial llama al proyecto “Hermoso, divertido y agente Linux”; el <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">manuales</a> Realmente cubre agentes de IA, modelos locales y diagnóstico de accidentes.</p>
+      <p>No es un reemplazo oficial de Windows ni un “Linux para todos”. Pero si desea buscar otro escritorio, es una opción moderna.</p>
+    </section>
+
+    <section class="beyond-block" id="ram-or-omarchy">
+      <div class="eyebrow">Dos alternativas</div>
+      <h2>¿Comprar más RAM o probar Omarchy?</h2>
+      <p>Responden a diferentes problemas. Primero, los diagnósticos muestran si la PC tiene poca memoria.</p>
+      <div class="beyond-grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">＋</div>
+          <h3>Compra más RAM</h3>
+          <p>Si el informe confirmó una escasez: la memoria está casi llena y las escrituras de archivos de paginación están activas. Esta es una actualización de hardware. Ayuda a las aplicaciones, pero no elimina la actividad en segundo plano de Windows.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">↗</div>
+          <h3>Prueba Omarquia</h3>
+          <p>Si el hardware está bien pero quieres otro sistema. Linux puede utilizar menos memoria cuando está inactivo, pero no siempre. Si le falta RAM, Omarchy no la agregará.</p>
+        </article>
+      </div>
+      <p class="subnote">Uno no reemplaza al otro: cambiar el sistema operativo no es una actualización de memoria. Pero en cuanto a alternativas (comprar RAM o cambiar el sistema), la pregunta es justa.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">trabajo</div>
+      <h2>Navegador, documentos, desarrollo.</h2>
+      <p>Se envía con un navegador, LibreOffice, un editor y una terminal. LibreOffice abre archivos de Word, Excel y PowerPoint. Microsoft Word, Excel, PowerPoint, Teams y OneDrive se pueden agregar como <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">Aplicaciones web de Microsoft 365</a> — Se requiere una cuenta y una conexión a Internet. un <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Máquina virtual Windows</a> está disponible para Office de escritorio completo.</p>
+      <div class="fact-check">
+        <span class="label">Verificación de hechos</span>
+        <strong>"Microsoft Office fue reescrito en Rust", no del todo.</strong>
+        <p>Microsoft no ha lanzado una versión oficial de Word, Excel y PowerPoint reescrita completamente en Rust. Pero hay un proyecto independiente, <a href="https://getartcraft.com/apps" target="_blank" rel="noopener">arteartesanal</a>: sus WordCraft, GridCraft, DeckCraft y PhotoCraft son implementaciones de Rust en sala limpia. No son Microsoft Office; WordCraft y PhotoCraft todavía están en versión alfa.</p>
+      </div>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Juegos</div>
+      <h2>Muchos juegos. No todos.</h2>
+      <p>Steam, Proton, Lutris y otras herramientas pueden ejecutar muchos juegos de Windows. Pero la compatibilidad no es universal: los juegos online con sistema antitrampas a menudo no funcionan. Consulta tu biblioteca y juegos específicos antes de cambiar. Ver el <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">Capítulo de juegos</a> del manual oficial para más detalles.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Que tener en cuenta</div>
+      <h2>Un movimiento no es un botón de “hacerlo más rápido”</h2>
+      <ul class="notes-list">
+        <li><strong>Primero haz una copia de seguridad.</strong> Una instalación completa de Omarchy borra la unidad seleccionada. El arranque dual necesita espacio libre y BitLocker desactivado en Windows.</li>
+        <li><strong>El instalador se ejecuta desde una ISO en una memoria USB.</strong> En Windows, usa Rufus para escribirlo. Presione Espacio en la pantalla de bienvenida del instalador para probar Omarchy sin tocar sus discos.</li>
+        <li><strong>Comprueba la compatibilidad.</strong> Es posible que las impresoras, los adaptadores Wi-Fi, el software profesional y los juegos no funcionen completamente.</li>
+        <li><strong>Hay una curva de aprendizaje.</strong> La navegación con el teclado, un escritorio diferente y una configuración basada en texto toman tiempo.</li>
+        <li><strong>Linux también se vuelve lento y acumula datos.</strong> Necesita actualizaciones, espacio libre y controladores que funcionen. No se garantiza una aceleración después del cambio.</li>
+      </ul>
+      <p class="source-note">Comparado con <a href="https://omarchy.mx/manual/getting-started/" target="_blank" rel="noopener">Primeros pasos</a>, <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">IA</a>, <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">Juegos</a>, <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">Aplicaciones web</a> y <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Máquina virtual Windows</a>. Diciembre de 2026.</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">En resumen</div>
+      <h2>Verdadero, falso o "depende"</h2>
+      <ul class="truth-list">
+        <li><b class="truth-yes">Verdadero</b><span>Omarchy está basado en Arch Linux y usa Hyprland; Incluye herramientas para trabajar con agentes de IA.</span></li>
+        <li><b>depende</b><span>“Microsoft Office fue reescrito en Rust”: Microsoft no ha lanzado una versión oficial de este tipo. El proyecto independiente ArtCraft realiza reimplementaciones de Rust (WordCraft, GridCraft, DeckCraft y PhotoCraft), pero no son Microsoft Office.</span></li>
+        <li><b class="truth-no">Mito</b><span>"Se instala desde cualquier entorno". Necesita una ISO en una memoria USB o un instalador independiente para Mac compatibles; Hay un modo en vivo para probarlo sin instalarlo.</span></li>
+        <li><b class="truth-no">Mito</b><span>"Linux nunca se vuelve lento ni abarrotado". También depende del hardware, la memoria, los controladores y el espacio libre.</span></li>
+        <li><b>depende</b><span>Juegos: muchos funcionan a través de Steam y Proton, pero no todos, especialmente los que tienen anti-trampas.</span></li>
+      </ul>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">Pruébalo</div>
+      <h2>Comience con el manual oficial.</h2>
+      <p>Explica los requisitos, las opciones ISO, la instalación junto con Windows y el modo en vivo. Si algo importante no funciona, Windows puede quedarse en una segunda partición. Pero primero retroceda.</p>
+      <div class="beyond-bottom">
+        <a class="btn primary" href="https://omarchy.mx/manual/getting-started/" target="_blank" rel="noopener">Guía de instalación →</a>
+        <a class="btn ghost" href="https://omarchy.org/" target="_blank" rel="noopener">Sitio web de Omarquia ↗</a>
+        <p class="tiny">Los enlaces van al sitio oficial. Diagnorium no recibe ninguna comisión por ellos y no está afiliado al proyecto.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov</span>
+      <nav class="footer-links" aria-label="Enlaces de pie de página">
+        <a href="../">Diagnorium en casa</a>
+        <a href="https://links.martiyanov.com/">Todos los proyectos</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Sátira</span> · ¿Windows debe morir? Primero, averigüemos qué tiene de malo. Entonces decidiremos: arreglar o reemplazar.</p>
+    <p class="footer-note">Diagnorium es un proyecto independiente. No afiliado a Microsoft ni a Omarchy.</p>
+  </footer>
+</div>
+<script src="../../assets/easter.js" defer></script>
+</body>
+</html>

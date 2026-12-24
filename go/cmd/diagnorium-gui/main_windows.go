@@ -1,0 +1,658 @@
+//go:build windows
+
+// Diagnorium GUI: a native WebView2 window around the existing Go quick-scan
+// core. It does not start a localhost server; the UI is set directly as HTML.
+// If the WebView2 runtime is unavailable, it falls back to running the scan and
+// opening the standalone HTML report in the default browser.
+package main
+
+import (
+	"context"
+	"embed"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+	"unsafe"
+
+	webview2 "github.com/jchv/go-webview2"
+	"github.com/martiyanov/diagnorium-go/internal/concisehtml"
+	"github.com/martiyanov/diagnorium-go/internal/quickrun"
+	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
+	"github.com/martiyanov/diagnorium-go/internal/securityscan"
+	"golang.org/x/sys/windows"
+)
+
+//go:embed ui.html logo.svg fonts/*.woff2
+var guiAssets embed.FS
+
+type progressEvent struct {
+	Done  int `json:"done"`
+	Total int `json:"total"`
+}
+
+type doneEvent struct {
+	OK         bool   `json:"ok"`
+	Cancelled  bool   `json:"cancelled,omitempty"`
+	Error      string `json:"error,omitempty"`
+	Path       string `json:"path,omitempty"`
+	OKCount    int    `json:"okCount"`
+	ErrorCount int    `json:"errorCount"`
+	Total      int    `json:"total"`
+}
+
+type gui struct {
+	w webview2.WebView
+
+	mu       sync.Mutex
+	scanning bool
+	cancel   context.CancelFunc
+	path     string
+	gen      uint64
+
+	securityScanning bool
+	securityCancel   context.CancelFunc
+	securityPath     string
+	securityGen      uint64
+	securityWG       sync.WaitGroup
+}
+
+func main() {
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "--worker":
+			os.Exit(quickrun.RunWorker(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+		case "--webview-ui":
+			os.Exit(runWebViewUI())
+		case "--report-window":
+			if len(os.Args) > 2 {
+				os.Exit(runReportWindow(os.Args[2]))
+			}
+			os.Exit(2)
+		case "--security-run":
+			os.Exit(runSecurityChild(os.Args[2:]))
+		case "--native":
+			// Force the native fallback (used for the Windows gate and as a
+			// manual workaround if WebView2 is unusable).
+			os.Exit(runFallback())
+		case "--native-runtime-missing":
+			_ = os.Setenv("DIAGNORIUM_RUNTIME_MISSING", "1")
+			os.Exit(runFallback())
+		case "--native-hc":
+			_ = os.Setenv("DIAGNORIUM_FORCE_HC", "1")
+			os.Exit(runFallback())
+		case "--native-dpi150":
+			_ = os.Setenv("DIAGNORIUM_FORCE_SCALE", "1.5")
+			os.Exit(runFallback())
+		case "--native-smoke-quick", "--native-smoke-security", "--native-smoke-useful", "--native-smoke-focus", "--native-smoke-repeat", "--native-smoke-cancel":
+			_ = os.Setenv("DIAGNORIUM_SMOKE", strings.TrimPrefix(os.Args[1], "--native-smoke-"))
+			os.Exit(runFallback())
+		case "--smoke-timeout", "--smoke-security-timeout":
+			// Force an unrealistically small deadline to exercise timeout UI.
+			if os.Args[1] == "--smoke-security-timeout" {
+				_ = os.Setenv("DIAGNORIUM_SECURITY_TIMEOUT_MS", "20")
+				_ = os.Setenv("DIAGNORIUM_SMOKE", "security")
+			} else {
+				_ = os.Setenv("DIAGNORIUM_QUICK_TIMEOUT_MS", "20")
+				_ = os.Setenv("DIAGNORIUM_SMOKE", "quick")
+			}
+			os.Exit(runSupervisor())
+		case "--smoke-close", "--smoke-close-security":
+			_ = os.Setenv("DIAGNORIUM_SMOKE", strings.TrimPrefix(os.Args[1], "--smoke-"))
+			os.Exit(runSupervisor())
+		case "--smoke-quick", "--smoke-security", "--smoke-cancel", "--smoke-useful", "--smoke-repeat":
+			// Internal smoke mode: after the WebView2 page is actually ready,
+			// call the same Go method as the visible button. Used by the
+			// Windows gate automation; not shown in the UI.
+			_ = os.Setenv("DIAGNORIUM_SMOKE", strings.TrimPrefix(os.Args[1], "--smoke-"))
+			os.Exit(runSupervisor())
+		}
+	}
+	os.Exit(runSupervisor())
+}
+
+// runWebViewUI is the WebView2 child; runSupervisor starts it and falls back
+// to native walk if it exits with an error (including go-webview2 log.Fatal).
+func runWebViewUI() int {
+	prepareWebView2Runtime()
+	if !webview2RuntimeAvailable() {
+		return 2
+	}
+	html, err := renderUIHTML()
+	if err != nil {
+		messageBox("Не удалось загрузить интерфейс Diagnorium: "+err.Error(), "Diagnorium")
+		return 1
+	}
+
+	w := webview2.NewWithOptions(webview2.WebViewOptions{
+		AutoFocus:       true,
+		BlockNavigation: true,
+		DataPath:        webviewDataPath(),
+		WindowOptions: webview2.WindowOptions{
+			Title:  "Diagnorium — проверка компьютера",
+			Width:  1100,
+			Height: 700,
+			Center: true,
+		},
+	})
+	if w == nil {
+		return 2
+	}
+	defer w.Destroy()
+
+	g := &gui{w: w}
+	logGUI("webview-ui: window created, runtime available=%v", webview2RuntimeAvailable())
+	for name, fn := range map[string]any{
+		"uiLog":               g.uiLog,
+		"uiReady":             g.uiReady,
+		"startQuickScan":      g.startQuickScan,
+		"cancelScan":          g.cancelScan,
+		"openReportWindow":    g.openReportWindow,
+		"openReportInBrowser": g.openReportInBrowser,
+		"openReportFolder":    g.openReportFolder,
+		"openWindowsSecurity": g.openWindowsSecurity,
+		"openExternal":        g.openExternal,
+
+		"startSecurityScan":           g.startSecurityScan,
+		"cancelSecurityScan":          g.cancelSecurityScan,
+		"openSecurityReportWindow":    g.openSecurityReportWindow,
+		"openSecurityReportInBrowser": g.openSecurityReportInBrowser,
+		"openSecurityReportFolder":    g.openSecurityReportFolder,
+	} {
+		if err := w.Bind(name, fn); err != nil {
+			logGUI("webview-ui: bind %s failed: %v", name, err)
+			messageBox("Не удалось подключить интерфейс: "+err.Error(), "Diagnorium")
+			return 1
+		}
+	}
+	logGUI("webview-ui: bindings ok; SetHtml len=%d", len(html))
+	w.SetHtml(html)
+	logGUI("webview-ui: SetHtml returned; Run")
+	// The supervisor must not treat a created WebView2 window as success: a
+	// blank window can be created while rendering has failed. The page calls
+	// the bound uiReady() only after fonts are ready and a frame was painted.
+	w.Run()
+	logGUI("webview-ui: Run returned")
+
+	g.mu.Lock()
+	if g.cancel != nil {
+		g.cancel()
+	}
+	if g.securityCancel != nil {
+		g.securityCancel()
+	}
+	g.mu.Unlock()
+	// On window close, wait briefly for the security worker and its Job Object
+	// to be reaped; Job KILL_ON_JOB_CLOSE handles the process tree.
+	done := make(chan struct{})
+	go func() { g.securityWG.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+	}
+	return 0
+}
+
+func (g *gui) startQuickScan() error {
+	g.mu.Lock()
+	if g.scanning || g.securityScanning {
+		g.mu.Unlock()
+		return errors.New("Проверка уже идёт.")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	g.scanning = true
+	g.cancel = cancel
+	g.path = ""
+	g.gen++
+	gen := g.gen
+	g.mu.Unlock()
+
+	go g.runScan(ctx, gen)
+	return nil
+}
+
+func (g *gui) cancelScan() error {
+	g.mu.Lock()
+	cancel := g.cancel
+	g.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	return nil
+}
+
+func (g *gui) runScan(ctx context.Context, gen uint64) {
+	timeout := 90 * time.Second
+	if v := os.Getenv("DIAGNORIUM_QUICK_TIMEOUT_MS"); v != "" {
+		if ms, e := strconv.Atoi(v); e == nil && ms > 0 {
+			timeout = time.Duration(ms) * time.Millisecond
+		}
+	}
+	report, err := quickrun.RunQuick(ctx, quickrun.Options{
+		Workers: 4,
+		Timeout: timeout,
+		OnProgress: func(p quickrun.Progress) {
+			g.emitFor(gen, "window.__diagProgress", progressEvent{Done: p.Done, Total: p.Total})
+		},
+	})
+	if err != nil {
+		g.finishScan(gen, "")
+		if errors.Is(err, context.Canceled) {
+			g.emitFor(gen, "window.__diagDone", doneEvent{Cancelled: true})
+			return
+		}
+		msg := "Не удалось выполнить проверку. Попробуйте ещё раз."
+		if errors.Is(err, context.DeadlineExceeded) {
+			msg = "Проверка не уложилась в отведённое время. Попробуйте ещё раз."
+		} else if err.Error() != "" {
+			msg += " Подробности: " + err.Error()
+		}
+		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: msg})
+		return
+	}
+	_, path, err := writeReport(report)
+	if err != nil {
+		g.finishScan(gen, "")
+		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: "Не удалось сохранить отчёт: " + err.Error()})
+		return
+	}
+	okCount, errorCount, total := summarize(report)
+	g.finishScan(gen, path)
+	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total})
+}
+
+// finishScan stores the ready report path (or clears it on failure) and
+// releases the scanning state. A stale scan cannot overwrite a newer one.
+func (g *gui) finishScan(gen uint64, path string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if gen != g.gen {
+		return
+	}
+	g.scanning = false
+	g.cancel = nil
+	g.path = path
+}
+
+func (g *gui) emitFor(gen uint64, fn string, v any) {
+	g.mu.Lock()
+	current := g.gen
+	g.mu.Unlock()
+	if current != gen {
+		return
+	}
+	g.emit(fn, v)
+}
+
+func (g *gui) startSecurityScan() error {
+	g.mu.Lock()
+	if g.scanning || g.securityScanning {
+		g.mu.Unlock()
+		return errors.New("Проверка уже идёт.")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	g.securityScanning = true
+	g.securityCancel = cancel
+	g.securityPath = ""
+	g.securityGen++
+	gen := g.securityGen
+	g.mu.Unlock()
+	g.securityWG.Add(1)
+	go g.runSecurityScan(ctx, gen)
+	return nil
+}
+
+func (g *gui) runSecurityWorker(ctx context.Context, gen uint64) (*securityscan.Report, error) {
+	return runSecurityWorker(ctx, func(done, total int) {
+		g.emitSecurityFor(gen, "window.__secProgress", progressEvent{Done: done, Total: total})
+	})
+}
+
+func (g *gui) cancelSecurityScan() error {
+	g.mu.Lock()
+	cancel := g.securityCancel
+	g.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	return nil
+}
+
+func (g *gui) runSecurityScan(ctx context.Context, gen uint64) {
+	defer g.securityWG.Done()
+	report, err := g.runSecurityWorker(ctx, gen)
+	if err != nil {
+		g.finishSecurityScan(gen, "")
+		if errors.Is(err, context.Canceled) {
+			g.emitSecurityFor(gen, "window.__secDone", doneEvent{Cancelled: true})
+			return
+		}
+		msg := "Не удалось выполнить расширенную проверку. Попробуйте ещё раз."
+		if errors.Is(err, context.DeadlineExceeded) {
+			msg = "Расширенная проверка не уложилась в отведённое время. Попробуйте ещё раз."
+		}
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: msg})
+		return
+	}
+	html, err := securityscan.RenderHTML(report)
+	if err != nil {
+		g.finishSecurityScan(gen, "")
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: "Не удалось собрать отчёт: " + err.Error()})
+		return
+	}
+	path, err := saveReportHTMLPrefix(html, "diagnorium-security-report-")
+	if err != nil {
+		g.finishSecurityScan(gen, "")
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: "Не удалось сохранить отчёт: " + err.Error()})
+		return
+	}
+	completed, problems := 0, 0
+	for _, m := range report.Modules {
+		if m.Status == "ok" {
+			completed++
+		}
+		if m.Status != "ok" || m.Error != "" {
+			problems++
+		}
+	}
+	g.finishSecurityScan(gen, path)
+	g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: true, Path: path, OKCount: completed, ErrorCount: problems, Total: len(report.Modules)})
+}
+
+func (g *gui) finishSecurityScan(gen uint64, path string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if gen != g.securityGen {
+		return
+	}
+	g.securityScanning = false
+	g.securityCancel = nil
+	g.securityPath = path
+}
+
+func (g *gui) emitSecurityFor(gen uint64, fn string, v any) {
+	g.mu.Lock()
+	current := g.securityGen
+	g.mu.Unlock()
+	if current != gen {
+		return
+	}
+	g.emit(fn, v)
+}
+
+func (g *gui) openSecurityReportWindow() error {
+	return openReportWindowFor(g.securityReportPath())
+}
+func (g *gui) openSecurityReportInBrowser() error {
+	return openReportFileFor(g.securityReportPath())
+}
+func (g *gui) openSecurityReportFolder() error {
+	return openReportFolderFor(g.securityReportPath())
+}
+
+func (g *gui) securityReportPath() string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.securityPath
+}
+
+func summarize(r *reportmodel.Report) (okCount, errorCount, total int) {
+	total = len(reportmodel.AllModuleIDs)
+	for _, m := range r.Diagnostics.ModuleResults {
+		if m.OK {
+			okCount++
+		}
+		if m.Error != nil {
+			errorCount++
+		}
+	}
+	return
+}
+
+func (g *gui) emit(fn string, v any) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	code := fn + " && " + fn + "(" + string(b) + ");"
+	g.w.Dispatch(func() { g.w.Eval(code) })
+}
+
+// openReportWindow starts a separate WebView2 process without any Bind
+// functions. Report content is therefore isolated from the JS–Go bridge.
+func (g *gui) reportPath() string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.path
+}
+
+func (g *gui) openReportWindow() error    { return openReportWindowFor(g.reportPath()) }
+func (g *gui) openReportInBrowser() error { return openReportFileFor(g.reportPath()) }
+func (g *gui) openReportFolder() error    { return openReportFolderFor(g.reportPath()) }
+
+func openReportWindowFor(path string) error {
+	if path == "" {
+		return errors.New("Отчёт ещё не готов.")
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("не удалось найти исполняемый файл: %w", err)
+	}
+	cmd := exec.Command(exe, "--report-window", path)
+	// No HideWindow: see supervisor_windows.go; it suppresses the first
+	// ShowWindow and hides the report window.
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("не удалось открыть окно отчёта: %w", err)
+	}
+	return nil
+}
+
+func openReportFileFor(path string) error {
+	if path == "" {
+		return errors.New("Отчёт ещё не готов.")
+	}
+	return openPath(path)
+}
+
+func openReportFolderFor(path string) error {
+	if path == "" {
+		return errors.New("Отчёт ещё не готов.")
+	}
+	return openPath(filepath.Dir(path))
+}
+
+func (g *gui) openWindowsSecurity() error {
+	return openWindowsSecurityURI()
+}
+
+// openExternal opens only allowlisted official pages; the webview never
+// navigates to arbitrary URLs itself.
+func (g *gui) openExternal(id string) error {
+	target, ok := externalURL(id)
+	if !ok {
+		return errors.New("неизвестный инструмент")
+	}
+	return openPath(target)
+}
+
+// writeReport builds the standalone HTML and saves it under the user's
+// Diagnorium/Reports cache directory with a unique timestamped name. It never
+// overwrites a previous report and never writes next to the EXE by default.
+func writeReport(report *reportmodel.Report) (string, string, error) {
+	html, err := concisehtml.Generate(report)
+	if err != nil {
+		return "", "", err
+	}
+	path, err := saveReportHTML(html)
+	if err != nil {
+		return "", "", err
+	}
+	return string(html), path, nil
+}
+
+func saveReportHTML(html []byte) (string, error) {
+	return saveReportHTMLPrefix(html, "diagnorium-report-")
+}
+
+func saveReportHTMLPrefix(html []byte, prefix string) (string, error) {
+	var roots []string
+	if cache, err := os.UserCacheDir(); err == nil {
+		roots = append(roots, filepath.Join(cache, "Diagnorium", "Reports"))
+	}
+	roots = append(roots, filepath.Join(os.TempDir(), "Diagnorium", "Reports"))
+	var lastErr error
+	for _, dir := range roots {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			lastErr = err
+			continue
+		}
+		f, err := os.CreateTemp(dir, prefix+time.Now().Format("20060102-150405")+"-*.html")
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		name := f.Name()
+		_, werr := f.Write(html)
+		cerr := f.Close()
+		if werr == nil {
+			werr = cerr
+		}
+		if werr != nil {
+			_ = os.Remove(name)
+			lastErr = werr
+			continue
+		}
+		return name, nil
+	}
+	if lastErr == nil {
+		lastErr = errors.New("не найдено доступное место для отчёта")
+	}
+	return "", lastErr
+}
+
+var (
+	user32          = windows.NewLazySystemDLL("user32")
+	procMessageBoxW = user32.NewProc("MessageBoxW")
+)
+
+func messageBox(text, title string) {
+	t, err := windows.UTF16PtrFromString(text)
+	if err != nil {
+		return
+	}
+	c, err := windows.UTF16PtrFromString(title)
+	if err != nil {
+		return
+	}
+	_, _, _ = procMessageBoxW.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x00000040)
+}
+
+// renderUIHTML inlines the locally embedded fonts and logo into the UI page.
+// Everything is served from the EXE as data URIs: the page never needs the
+// network, and the WebView2 CSP can stay strict (no remote origins).
+func renderUIHTML() (string, error) {
+	ui, err := guiAssets.ReadFile("ui.html")
+	if err != nil {
+		return "", err
+	}
+	html := string(ui)
+	fonts := map[string]string{
+		"{{FONT_SANS_CYR}}":  "fonts/ibm-plex-sans-cyrillic-wght-normal.woff2",
+		"{{FONT_SANS_LAT}}":  "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+		"{{FONT_MONO_CYR}}":  "fonts/ibm-plex-mono-cyrillic-500-normal.woff2",
+		"{{FONT_MONO_LAT}}":  "fonts/ibm-plex-mono-latin-500-normal.woff2",
+		"{{FONT_SERIF_CYR}}": "fonts/literata-cyrillic-wght-normal.woff2",
+		"{{FONT_SERIF_LAT}}": "fonts/literata-latin-wght-normal.woff2",
+	}
+	for placeholder, name := range fonts {
+		data, err := guiAssets.ReadFile(name)
+		if err != nil {
+			return "", err
+		}
+		html = strings.ReplaceAll(html, placeholder, base64.StdEncoding.EncodeToString(data))
+	}
+	logo, err := guiAssets.ReadFile("logo.svg")
+	if err != nil {
+		return "", err
+	}
+	html = strings.ReplaceAll(html, "{{LOGO}}", "data:image/svg+xml;base64,"+base64.StdEncoding.EncodeToString(logo))
+	return html, nil
+}
+
+// uiReady is called by the page after the document and fonts have rendered.
+// It writes the handshake file watched by runSupervisor; without it the
+// supervisor treats WebView2 startup as failed and opens the native fallback.
+func (g *gui) uiReady() bool {
+	logGUI("uiReady: called by page")
+	if mode := os.Getenv("DIAGNORIUM_SMOKE"); mode == "quick" || mode == "security" || mode == "cancel" || mode == "close" || mode == "close-security" || mode == "useful" || mode == "repeat" {
+		if mode == "security" || mode == "close-security" {
+			g.w.Eval(`document.getElementById("tab-security").click()`)
+		}
+		if mode == "useful" {
+			g.w.Eval(`document.getElementById("tab-useful").click()`)
+		}
+		go func() {
+			time.Sleep(700 * time.Millisecond)
+			switch mode {
+			case "security":
+				_ = g.startSecurityScan()
+			case "cancel":
+				_ = g.startQuickScan()
+				time.Sleep(500 * time.Millisecond)
+				_ = g.cancelScan()
+			case "close":
+				_ = g.startQuickScan()
+				time.Sleep(350 * time.Millisecond)
+				g.w.Destroy()
+			case "close-security":
+				_ = g.startSecurityScan()
+				time.Sleep(500 * time.Millisecond)
+				g.w.Destroy()
+			case "useful":
+				// just show the tab; no scan
+			case "repeat":
+				// Full UI path: click Start, wait for the Go scan to finish,
+				// click "Повторить", wait for the second result.
+				g.w.Eval(`document.getElementById("start-btn").click()`)
+				waitForScan := func(prevGen uint64) bool {
+					for i := 0; i < 120; i++ {
+						time.Sleep(250 * time.Millisecond)
+						g.mu.Lock()
+						done := !g.scanning && g.gen > prevGen
+						g.mu.Unlock()
+						if done {
+							return true
+						}
+					}
+					return false
+				}
+				waitForScan(0)
+				time.Sleep(400 * time.Millisecond)
+				g.w.Eval(`document.getElementById("again-btn").click()`)
+				waitForScan(1)
+			default:
+				_ = g.startQuickScan()
+			}
+		}()
+	}
+	if readyPath := os.Getenv("DIAGNORIUM_WEBVIEW_READY"); readyPath != "" {
+		if err := os.WriteFile(readyPath, []byte("ready"), 0o600); err != nil {
+			logGUI("uiReady: write failed: %v", err)
+			return false
+		}
+	}
+	return true
+}
+
+// uiLog forwards a short diagnostic message from the page to the GUI log.
+func (g *gui) uiLog(msg string) error {
+	logGUI("page: %s", msg)
+	return nil
+}

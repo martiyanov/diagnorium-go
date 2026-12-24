@@ -1,81 +1,72 @@
-# Diagnorium Go
+# Diagnorium
 
-Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
+Открытый исходный код локальной диагностики Windows: Go-ядро проверок, GUI (WebView2 + нативный fallback), локальные HTML-отчёты, сайт и тесты.
 
-**Status: `0.3.0-go-preview` — public preview.** This is the active Diagnorium
-collector: a CLI with no GUI yet. The site ships this Go build. This repository
-is for people who want to inspect the engine, try the CLI, or contribute.
+**Статус:** ограниченный preview `0.3.0-go-preview`. Публичный релиз пока не объявлен. Сборка не подписана, поэтому Windows SmartScreen предупредит о неизвестном издателе. Это ожидаемо; **проходить через предупреждение не обязательно**. Если не доверяете неподписанному EXE, не запускайте его: исходники, тесты, SHA-256 и сборка открыты здесь. В приложении это написано на вкладке «Полезное» → «Открытый код и проверка».
 
-## What it does
+- Сайт: <https://diagnorium.ru/> · English: <https://diagnorium.com/en/>
+- Пример отчёта: <https://diagnorium.ru/report/?demo=1>
+- Лицензия: [Apache-2.0](LICENSE). Название и логотип Diagnorium лицензией не покрываются.
 
-The collector reads Windows data through WMI/Win32 and writes one JSON report.
-It covers 15 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage health,
-startup items, processes, events summary, display/network drivers, antivirus, ACPI
-thermal zones and optional cleanup sizes.
+## Что здесь
 
-- Windows 10/11 x64. Portable EXE; no installation, no PATH changes, no administrator rights.
-- No network imports. The report is read locally and is not uploaded.
-- The collector only writes the requested report file and its own temporary files.
-- Every module runs in its own short-lived worker process with a Job Object limit,
-  timeout and cancellation. Up to four workers run by default.
-- The JSON uses schema 0.2 and opens in the web report at
-  <https://diagnorium.ru/report/> (English: <https://diagnorium.com/en/report/>).
+- `go/` — Go 1.27: коллектор и проверки (`internal/`), CLI (`cmd/diagnorium`), GUI (`cmd/diagnorium-gui`), вендоренный `go-webview2` и шрифты с их лицензиями.
+- `go/dist/diagnorium-gui-preview.exe` — собранный x64 GUI EXE; совпадает с `landing/diagnorium/download/Diagnorium.exe`.
+- `landing/diagnorium/` — исходники сайта и локального просмотрщика отчётов, 9 локалей, `download/` с опубликованными EXE/ZIP/SHA-256, `archive/` — старый 0.2.
+- `prototype/` — схема отчёта, примеры, регрессии и PowerShell-хелперы.
+- `services/report-intake/` — приём заявок на индивидуальный разбор (HTTPS-форма, письма, rate limit).
+- `scripts/` — синхронизация ассетов и `check.sh`.
+- `docs/post-diagnorium*.md` — тексты публикаций; остальные внутренние заметки не входят в публичный срез.
 
-## Run without installation
+## Проверка и сборка
 
-1. Download `diagnorium-go-preview.exe` from
-   <https://diagnorium.ru/download/diagnorium-go-preview.exe> or from
-   [Releases](https://github.com/martiyanov/diagnorium-go/releases).
-2. Double-click the EXE. It scans the PC, saves `diagnorium-go-preview.json` next
-   to itself and opens the finished report in the browser. The report page is
-   chosen by the Windows UI language: Russian or English.
-3. If the browser did not open, go to the report page and choose the saved JSON.
+Что нужно: Go 1.27+, Node.js 24+ (проверено на 26), Python 3.9–3.12 для intake-теста (в Python 3.13+ нет модуля `cgi`; `check.sh` сам выберет подходящий интерпретатор, если он есть). PowerShell 7 — по желанию, для PowerShell-хелперов. Реальная проверка GUI и fallback выполняется на Windows 10/11 x64.
 
-The portable EXE puts the report JSON in the URL fragment (`#reportz=…`) so the
-page can show it immediately. The fragment is not sent to the server, analytics is
-not started on that pageview, and the address is cleaned after rendering.
-
-For scripts, run only the scan (no browser):
-
-```powershell
-.\diagnorium-go-preview.exe quick -out diagnorium-report.json
-```
-
-Flags: `-force` (replace the output file), `-timeout 90s` (overall), `-workers 4`,
-`-include-cleanup-sizes` (optional TEMP / update-cache measurement, bounded to
-5000 files and 3 s per folder). By default cleanup sizes are not collected, so
-`cleanup.sizes` is skipped and coverage is `good_with_gaps`. A skipped module does
-not mean "checked and fine".
-
-The ZIP (with README) remains an optional fallback:
-<https://diagnorium.ru/download/diagnorium-go-preview.zip>.
-
-## Build and test
-
-Requires Go 1.27.
+Все доступные автоматические проверки одной командой:
 
 ```bash
-go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
+./scripts/check.sh
 ```
 
-The prototype still uses schema 0.2 because the 0.3 contract is not frozen.
-The rules version written into the JSON is `0.2.1` (it was updated separately from
-the JSON schema version).
+Скрипт запускает 14 Node-регрессий, Go-тесты, intake API regression, проверяет SHA-256 опубликованных файлов, кросс-сборку GUI и CLI под Windows x64 и (если найден `pwsh`) PowerShell-хелперы. Тесты не используют сеть для диагностики; Go может загрузить модули из `go.sum`.
 
-## Known gaps before a final release
+Вручную:
 
-1. GUI/WebView2 shell, complaint selection, in-app progress and a Cancel button.
-   Ctrl+C already uses the same context-cancel path as timeout.
-2. Moving to schema 0.3 while still reading 0.2 files.
-3. WMI is not suitable for per-second sampling: Performance Scan will use PDH.
-4. A wider Windows hardware matrix.
+```bash
+# Node-регрессии
+for f in prototype/tests/test_*.mjs; do node "$f"; done
 
-## Safety, contributions and license
+# Go
+cd go
+go test ./...
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+  -ldflags='-s -w -H=windowsgui' -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+  -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
 
-- [SECURITY.md](SECURITY.md) — how to report a vulnerability privately.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — scope, tests and pull-request rules.
-- Licensed under [Apache-2.0](LICENSE). The license covers the code; it does not
-  grant rights to the Diagnorium name or logo.
-- Reading the code and building it yourself is encouraged. Open source is not a
-  promise of absolute security.
+# Intake API (нужен Python с модулем cgi)
+python3 prototype/tests/test_intake.py
+```
+
+Опубликованные хэши и размеры — в [`landing/diagnorium/download/SHA256SUMS.txt`](landing/diagnorium/download/SHA256SUMS.txt); проверить скачанные файлы: `cd landing/diagnorium/download && shasum -a 256 -c SHA256SUMS.txt`. SHA-256 не заменяет чтение кода: он подтверждает только совпадение файла с опубликованным.
+
+Проверки на реальной Windows (WebView2, fallback, SmartScreen, DPI, экранный диктор, отмена/таймаут) — отдельный ручной гейт; автоматические тесты на macOS/Linux его не заменяют.
+
+## Что делает приложение
+
+- **Диагностика:** 15 модулей — система, BIOS, ОС, процессор, память, видео, тома, здоровье накопителей, автозагрузка, процессы, журналы сбоев, драйверы, антивирус, ACPI-датчики, размеры для очистки. Отчёт локальный, короткий: проблемы и что с ними делать, затем «Остальное в порядке» и «Что не проверено».
+- **Службы и сеть:** службы, драйверы, корневые сертификаты, TCP/UDP-соединения. Это не антивирус: подписи файлов, антивирус и брандмауэр не проверяются.
+- **Полезное:** официальные страницы антивирусных сканеров и удалённой помощи, а также раздел «Открытый код и проверка».
+- Диагностика — только чтение; она не устанавливает программы, не меняет настройки и не отправляет отчёт. Единственный сетевой обмен — переходы по кнопкам на внешние сайты и отправка заявки на индивидуальный разбор по явному действию пользователя.
+
+## Ограничения
+
+- Ограниченный preview; интерфейс и локальный отчёт пока на русском (EN-версия сайта и отчёта есть; GUI пока русский).
+- Сборка не подписана; SmartScreen предупреждает. Код открыт, но это не гарантия абсолютной безопасности.
+- WebView2 Runtime не входит в поставку. Без него открывается нативный fallback: он поддерживает клавиатуру, High Contrast и DPI, но не озвучивается экранным диктором.
+- Windows 10/11 x64; ARM64 и широкая матрица оборудования не проверялись. ACPI-датчик не равен температуре ядра; стресс-теста нет.
+- Правила анализатора — версия `0.2.1`, JSON-схема — `0.2`.
+
+## Лицензия и безопасность
+
+Код — [Apache-2.0](LICENSE); © 2026 Stepan Martyanov. См. [NOTICE](NOTICE), [SECURITY.md](SECURITY.md) и [CONTRIBUTING.md](CONTRIBUTING.md). Не публикуйте реальные отчёты: в них пути, имена компьютеров, служб и IP-адреса.

@@ -1,0 +1,28 @@
+[Unit]
+Description=Diagnorium secure report intake
+After=network.target postfix.service
+Wants=postfix.service
+
+[Service]
+Type=simple
+User=diagnorium-intake
+Group=diagnorium-intake
+WorkingDirectory=/opt/diagnorium-intake
+ExecStart=/usr/bin/python3 /opt/diagnorium-intake/app.py
+Environment=DIAGNORIUM_AUDIT_DIR=/var/lib/diagnorium/audit-requests
+Environment=DIAGNORIUM_INTAKE_PORT=8791
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/diagnorium/audit-requests
+RestrictAddressFamilies=AF_UNIX AF_INET
+
+[Install]
+WantedBy=multi-user.target

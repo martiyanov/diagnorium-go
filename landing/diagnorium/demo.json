@@ -1,0 +1,532 @@
+{
+  "schema_version": "0.2",
+  "agent": {
+    "name": "diagnorium-proto",
+    "version": "0.3.0-go-preview",
+    "rules_version": "0.2.1"
+  },
+  "run_id": "demo-2026-12-17-001",
+  "collected_at_utc": "2026-12-17T09:06:51Z",
+  "duration_sec": 18.4,
+  "elevated": true,
+  "diagnostics": {
+    "module_results": [
+      {
+        "id": "system.model",
+        "ok": true,
+        "duration_ms": 90,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "bios.summary",
+        "ok": true,
+        "duration_ms": 140,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "os.summary",
+        "ok": true,
+        "duration_ms": 120,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "cpu.summary",
+        "ok": true,
+        "duration_ms": 90,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "memory.usage",
+        "ok": true,
+        "duration_ms": 380,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "gpu.summary",
+        "ok": true,
+        "duration_ms": 110,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "volumes.summary",
+        "ok": true,
+        "duration_ms": 170,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "storage.health",
+        "ok": true,
+        "duration_ms": 820,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "startup.inventory",
+        "ok": true,
+        "duration_ms": 210,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "processes.snapshot",
+        "ok": true,
+        "duration_ms": 260,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "events.summary",
+        "ok": true,
+        "duration_ms": 1900,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "drivers.display_net",
+        "ok": true,
+        "duration_ms": 300,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "security.antivirus",
+        "ok": true,
+        "duration_ms": 200,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "thermal.acpi",
+        "ok": true,
+        "duration_ms": 160,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      },
+      {
+        "id": "cleanup.sizes",
+        "ok": true,
+        "duration_ms": 410,
+        "status": "ok",
+        "notes": [],
+        "error": null
+      }
+    ],
+    "errors": []
+  },
+  "system": {
+    "manufacturer": "HP",
+    "model": "HP Pavilion Laptop 15-ck0xx"
+  },
+  "bios": {
+    "version": "F.10",
+    "release_date": "2018-11-09"
+  },
+  "os": {
+    "caption": "Windows 11 Домашняя для одного языка",
+    "version": "10.0.26300",
+    "build": "26300",
+    "architecture": "64-bit",
+    "last_boot_utc": "2026-12-16T15:51:00Z",
+    "uptime_seconds": 61920,
+    "system_drive": "C:"
+  },
+  "cpu": {
+    "name": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "cores": 4,
+    "logical_processors": 8,
+    "max_clock_mhz": 1800,
+    "current_clock_mhz": 1600,
+    "load_percent": 20,
+    "socket_count": 1
+  },
+  "memory": {
+    "total_mb": 6030,
+    "available_mb": 698,
+    "load_percent": 88.4,
+    "commit_limit_mb": 13198,
+    "committed_mb": 7827,
+    "pages_input_per_sec": 729,
+    "pages_output_per_sec": 16637,
+    "page_faults_per_sec": 74303,
+    "modules": [
+      {
+        "slot": "Bottom-Slot 1(left)",
+        "capacity_gb": 2,
+        "speed_mhz": 2400,
+        "configured_clock_mhz": 2400,
+        "manufacturer": "Samsung",
+        "part_number": "M471A5644EB0-CRC"
+      },
+      {
+        "slot": "Bottom-Slot 2(right)",
+        "capacity_gb": 4,
+        "speed_mhz": 2400,
+        "configured_clock_mhz": 2400,
+        "manufacturer": "Micron",
+        "part_number": "4ATF51264HZ-2G6E1"
+      }
+    ],
+    "pagefiles": [
+      {
+        "name": "D:\\pagefile.sys",
+        "allocated_mb": 7168,
+        "current_usage_mb": 502,
+        "peak_usage_mb": 0
+      }
+    ]
+  },
+  "gpus": [
+    {
+      "name": "Intel(R) UHD Graphics 620",
+      "driver_version": "23.20.16.4973",
+      "driver_date": "2018-02-28",
+      "adapter_ram_mb": null
+    },
+    {
+      "name": "NVIDIA GeForce 940MX",
+      "driver_version": "30.0.14.7219",
+      "driver_date": "2021-09-23",
+      "adapter_ram_mb": 2048
+    }
+  ],
+  "volumes": [
+    {
+      "drive_letter": "C:",
+      "file_system": "NTFS",
+      "size_gb": 117.9,
+      "free_gb": 21.2,
+      "free_percent": 17.9,
+      "media_type": "SSD",
+      "disk_number": 1,
+      "media_type_source": "Get-Disk.MediaType via partition.disk_number"
+    },
+    {
+      "drive_letter": "D:",
+      "file_system": "NTFS",
+      "size_gb": 917.1,
+      "free_gb": 690.0,
+      "free_percent": 75.2,
+      "media_type": "HDD",
+      "disk_number": 0,
+      "media_type_source": "Get-Disk.MediaType via partition.disk_number"
+    },
+    {
+      "drive_letter": "E:",
+      "file_system": "NTFS",
+      "size_gb": 14.4,
+      "free_gb": 1.7,
+      "free_percent": 11.8,
+      "media_type": "SSD",
+      "disk_number": 1,
+      "media_type_source": "Get-Disk.MediaType via partition.disk_number"
+    }
+  ],
+  "disks": [
+    {
+      "friendly_name": "ST1000LM035-1RK172",
+      "media_type": "HDD",
+      "bus_type": "SATA",
+      "health_status": "Healthy",
+      "operational_status": "OK",
+      "size_gb": 931.5,
+      "temperature_c": 34,
+      "power_on_hours": 4514,
+      "wear": 0,
+      "read_errors_total": 0,
+      "read_errors_uncorrected": 0,
+      "write_errors_total": null,
+      "write_errors_uncorrected": null,
+      "read_latency_max_ms": null,
+      "write_latency_max_ms": null,
+      "smart_counters_available": true
+    },
+    {
+      "friendly_name": "SanDisk SD9SN8W-128G-1006",
+      "media_type": "SSD",
+      "bus_type": "SATA",
+      "health_status": "Healthy",
+      "operational_status": "OK",
+      "size_gb": 119.2,
+      "temperature_c": 49,
+      "power_on_hours": 4735,
+      "wear": 0,
+      "read_errors_total": 0,
+      "read_errors_uncorrected": 0,
+      "write_errors_total": null,
+      "write_errors_uncorrected": null,
+      "read_latency_max_ms": null,
+      "write_latency_max_ms": null,
+      "smart_counters_available": true
+    }
+  ],
+  "startup": {
+    "count": 10,
+    "entries": [
+      {
+        "name": "AnyDesk",
+        "scope": "common"
+      },
+      {
+        "name": "Lss",
+        "scope": "common"
+      },
+      {
+        "name": "Registration Agent",
+        "scope": "common"
+      },
+      {
+        "name": "OneDrive",
+        "scope": "user"
+      },
+      {
+        "name": "Zoom",
+        "scope": "user"
+      },
+      {
+        "name": "Lesta Game Center",
+        "scope": "user"
+      },
+      {
+        "name": "MicrosoftEdgeAutoLaunch",
+        "scope": "user"
+      },
+      {
+        "name": "GoogleChromeAutoLaunch",
+        "scope": "user"
+      },
+      {
+        "name": "GoogleUpdaterTaskUser",
+        "scope": "user"
+      },
+      {
+        "name": "SecurityHealth",
+        "scope": "user"
+      }
+    ],
+    "scope_note": "Win32_StartupCommand: неполный список задач, служб и UWP."
+  },
+  "processes": {
+    "count": 246,
+    "thread_count": 3330,
+    "top_memory": [
+      {
+        "name": "TiWorker",
+        "pid": 17948,
+        "ws_mb": 1347,
+        "private_mb": 524,
+        "cpu_seconds": 0.1
+      },
+      {
+        "name": "Memory Compression",
+        "pid": 2556,
+        "ws_mb": 395,
+        "private_mb": 3,
+        "cpu_seconds": 0.0
+      },
+      {
+        "name": "avp",
+        "pid": 4464,
+        "ws_mb": 171,
+        "private_mb": 530,
+        "cpu_seconds": 0.0
+      },
+      {
+        "name": "explorer",
+        "pid": 24480,
+        "ws_mb": 123,
+        "private_mb": 143,
+        "cpu_seconds": 95.5
+      },
+      {
+        "name": "Taskmgr",
+        "pid": 41548,
+        "ws_mb": 114,
+        "private_mb": 75,
+        "cpu_seconds": 34.2
+      },
+      {
+        "name": "chrome",
+        "pid": 36796,
+        "ws_mb": 112,
+        "private_mb": 135,
+        "cpu_seconds": 59.2
+      }
+    ],
+    "top_cpu": [
+      {
+        "name": "chrome",
+        "pid": 26836,
+        "cpu_percent_raw": 21.5,
+        "cpu_percent_normalized": 2.7
+      },
+      {
+        "name": "explorer",
+        "pid": 24480,
+        "cpu_percent_raw": 10.2,
+        "cpu_percent_normalized": 1.3
+      }
+    ],
+    "top_cpu_note": "cpu_percent_raw is a formatted multi-logical-processor counter; cpu_percent_normalized divides it by logical processors."
+  },
+  "events": {
+    "window_days": 14,
+    "bugchecks": [
+      {
+        "time_utc": "2026-12-10T10:34:11Z",
+        "code": "0x9F",
+        "provider": "Microsoft-Windows-WER-SystemErrorReporting",
+        "id": 1001
+      },
+      {
+        "time_utc": "2026-12-14T16:01:32Z",
+        "code": "0x9F",
+        "provider": "Microsoft-Windows-WER-SystemErrorReporting",
+        "id": 1001
+      }
+    ],
+    "kernel_power_41_count": 6,
+    "unexpected_shutdown_count": 6,
+    "whea": [
+      {
+        "time_utc": "2026-12-14T16:01:48Z",
+        "id": 17,
+        "provider": "Microsoft-Windows-WHEA-Logger"
+      }
+    ],
+    "app_hangs": [
+      {
+        "time_utc": "2026-12-14T15:58:11Z",
+        "app": "userinit.exe",
+        "provider": "Application Hang"
+      },
+      {
+        "time_utc": "2026-12-14T15:46:42Z",
+        "app": "StartMenuExperienceHost.exe",
+        "provider": "Application Hang"
+      },
+      {
+        "time_utc": "2026-12-13T19:51:44Z",
+        "app": "avpui.exe",
+        "provider": "Application Hang"
+      },
+      {
+        "time_utc": "2026-12-10T11:32:22Z",
+        "app": "LockApp.exe",
+        "provider": "Application Hang"
+      }
+    ],
+    "update_failures": [
+      {
+        "time_utc": "2026-12-16T13:32:19Z",
+        "code": "0x80070306",
+        "provider": "Microsoft-Windows-WindowsUpdateClient",
+        "id": 20
+      },
+      {
+        "time_utc": "2026-12-16T15:02:35Z",
+        "code": "0x8024200B",
+        "provider": "Microsoft-Windows-WindowsUpdateClient",
+        "id": 20
+      }
+    ],
+    "system_error_groups": [
+      {
+        "provider": "CProCtrl",
+        "id": 292,
+        "count": 157
+      },
+      {
+        "provider": "Microsoft-Windows-DistributedCOM",
+        "id": 10016,
+        "count": 89
+      },
+      {
+        "provider": "BTHUSB",
+        "id": 34,
+        "count": 75
+      },
+      {
+        "provider": "Microsoft-Windows-Time-Service",
+        "id": 134,
+        "count": 31
+      }
+    ],
+    "update_success_count": 0,
+    "update_success_after_last_failure": false,
+    "truncated": {
+      "system_errors": false,
+      "bugchecks": false,
+      "whea": false,
+      "app_hangs": false,
+      "update_failures": false,
+      "update_successes": false
+    }
+  },
+  "drivers": [
+    {
+      "category": "display",
+      "name": "Intel(R) UHD Graphics 620",
+      "version": "23.20.16.4973",
+      "date": "2018-02-28"
+    },
+    {
+      "category": "display",
+      "name": "NVIDIA GeForce 940MX",
+      "version": "30.0.14.7219",
+      "date": "2021-09-23"
+    }
+  ],
+  "antivirus": [
+    {
+      "name": "Kaspersky",
+      "registration_source": "SecurityCenter2"
+    }
+  ],
+  "thermal": {
+    "acpi_zones_c": [
+      67.1
+    ],
+    "note": "ACPI thermal-zone readings are not always a live CPU temperature and do not prove absence of overheating. A separate stress test was not part of this scan."
+  },
+  "cleanup": [
+    {
+      "id": "user_temp",
+      "label": "Временные файлы пользователя",
+      "size_mb": 7.3,
+      "file_count": null,
+      "old_file_count": null,
+      "truncated": false,
+      "size_kind": "logical_not_reclaimable"
+    },
+    {
+      "id": "livekernel_dumps",
+      "label": "Дампы LiveKernelReports",
+      "size_mb": 1770,
+      "file_count": 1,
+      "old_file_count": 1,
+      "truncated": false,
+      "size_kind": "logical_not_reclaimable"
+    }
+  ]
+}

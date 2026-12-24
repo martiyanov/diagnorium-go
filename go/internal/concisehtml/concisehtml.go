@@ -1,0 +1,838 @@
+// Package concisehtml renders the short, plain-Russian user report for a
+// Diagnorium quick check. The old 636 KB site-style report stays in
+// internal/reporthtml for the legacy web page; the GUI now writes this report:
+// verdict first, then only things worth attention, then "everything else is OK".
+// No scripts, no forms, no external resources, no network.
+package concisehtml
+
+import (
+	"bytes"
+	"html/template"
+	"math"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
+)
+
+var moduleNames = map[string]string{
+	"system.model":        "Модель компьютера",
+	"bios.summary":        "BIOS",
+	"os.summary":          "Операционная система",
+	"cpu.summary":         "Процессор",
+	"memory.usage":        "Память",
+	"gpu.summary":         "Видеокарта",
+	"volumes.summary":     "Диски и место",
+	"storage.health":      "Состояние дисков",
+	"startup.inventory":   "Автозагрузка",
+	"processes.snapshot":  "Запущенные программы",
+	"events.summary":      "Журнал сбоев",
+	"drivers.display_net": "Драйверы",
+	"security.antivirus":  "Защита от вирусов",
+	"thermal.acpi":        "Датчик температуры",
+	"cleanup.sizes":       "Размер временных файлов",
+}
+
+const (
+	sevHigh = 3
+	sevMed  = 2
+	sevInfo = 1
+	sevLow  = 0
+)
+
+type finding struct {
+	Severity int
+	Label    string
+	Title    string
+	What     string
+	Detail   string
+	Action   string
+	Category string
+}
+
+type kv struct {
+	Label string
+	Value string
+}
+
+type view struct {
+	Title      string
+	Headline   string
+	Lead       string
+	Passport   string
+	Date       string
+	Duration   string
+	Serious    []finding
+	Notes      []finding
+	OKLine     string
+	NotChecked []string
+	Technical  []kv
+	Version    string
+}
+
+func labelFor(sev int) string {
+	switch sev {
+	case sevHigh:
+		return "Важно"
+	case sevMed:
+		return "Стоит исправить"
+	case sevInfo:
+		return "К сведению"
+	default:
+		return "Мелочь"
+	}
+}
+
+func fnum(v float64) string { return strings.ReplaceAll(strconv.FormatFloat(v, 'f', 1, 64), ".", ",") }
+func inum(v float64) string { return strconv.FormatInt(int64(math.Round(v)), 10) }
+
+func plural(n int, one, few, many string) string {
+	m10, m100 := n%10, n%100
+	if m10 == 1 && m100 != 11 {
+		return one
+	}
+	if m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) {
+		return few
+	}
+	return many
+}
+
+func parseDate(s string) (time.Time, bool) {
+	s = strings.TrimSpace(s)
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t, true
+		}
+	}
+	if t, err := time.Parse(time.RFC3339, s); err == nil {
+		return t, true
+	}
+	return time.Time{}, false
+}
+
+func ageYears(date string, ref time.Time) (float64, bool) {
+	t, ok := parseDate(date)
+	if !ok {
+		return 0, false
+	}
+	return ref.Sub(t).Hours() / 24 / 365.25, true
+}
+
+var (
+	reGPUClock = regexp.MustCompile(`\(R\)|\(TM\)| CPU| @`)
+	reClock    = regexp.MustCompile(`(\d+)\.(\d+)\s*GHz`)
+)
+
+func cleanCPU(s string) string {
+	s = strings.TrimSpace(s)
+	s = reGPUClock.ReplaceAllString(s, "")
+	s = reClock.ReplaceAllString(s, ", $1,$2 ГГц")
+	s = strings.Join(strings.Fields(s), " ")
+	return s
+}
+
+func cleanOS(s string, build string) string {
+	s = strings.TrimSpace(s)
+	s = strings.ReplaceAll(s, "Майкрософт ", "")
+	s = strings.Join(strings.Fields(s), " ")
+	if build != "" && !strings.Contains(s, build) {
+		s += " (сборка " + build + ")"
+	}
+	return s
+}
+
+func driverDate(version string, date *string) string {
+	if date == nil || strings.TrimSpace(*date) == "" {
+		return ""
+	}
+	return ruDate(*date)
+}
+
+func ruDate(s string) string {
+	if t, ok := parseDate(s); ok {
+		return t.Format("02.01.2006")
+	}
+	return s
+}
+
+func ruDiskStatus(s string) string {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "healthy":
+		return "исправен"
+	case "ok":
+		return "в порядке"
+	case "unknown":
+		return "неизвестно"
+	case "warning":
+		return "предупреждение"
+	default:
+		return s
+	}
+}
+
+// Generate builds the standalone concise report.
+func Generate(r *reportmodel.Report) ([]byte, error) {
+	if r == nil {
+		return nil, nil
+	}
+	v := buildView(r)
+	var buf bytes.Buffer
+	if err := template.Must(template.New("concise").Parse(pageTemplate)).Execute(&buf, v); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func buildView(r *reportmodel.Report) view {
+	ref := time.Now()
+	if t, err := time.Parse(time.RFC3339, r.CollectedAtUTC); err == nil {
+		ref = t
+	}
+	v := view{
+		Title:   "Отчёт о проверке — Diagnorium",
+		Version: r.Agent.Version,
+		Date:    ref.Local().Format("02.01.2006, 15:04"),
+		Duration: func() string {
+			if r.DurationSec <= 0 {
+				return ""
+			}
+			return fnum(r.DurationSec) + " с"
+		}(),
+	}
+
+	var all []finding
+	add := func(f finding) { f.Label = labelFor(f.Severity); all = append(all, f) }
+	catHas := map[string]bool{}
+	mark := func(cat string) { catHas[cat] = true }
+
+	// --- Passport -----------------------------------------------------------
+	var parts []string
+	if osName := cleanOS(r.OS.Caption, r.OS.Build); osName != "" {
+		parts = append(parts, osName)
+	}
+	if cpu := cleanCPU(r.CPU.Name); cpu != "" {
+		parts = append(parts, cpu)
+	}
+	if r.Memory.TotalMB != nil {
+		parts = append(parts, fnum(*r.Memory.TotalMB/1024)+" ГБ памяти")
+	}
+	sysVol := ""
+	for _, vol := range r.Volumes {
+		if strings.EqualFold(strings.TrimSpace(vol.DriveLetter), strings.TrimSpace(r.OS.SystemDrive)) && strings.TrimSpace(vol.DriveLetter) != "" {
+			sysVol = strings.TrimSpace(vol.DriveLetter)
+			if vol.FreeGB != nil {
+				parts = append(parts, sysVol+" — "+fnum(*vol.FreeGB)+" ГБ свободно")
+			}
+			break
+		}
+	}
+	if sysVol == "" && len(r.Volumes) > 0 && r.Volumes[0].FreeGB != nil {
+		sysVol = strings.TrimSpace(r.Volumes[0].DriveLetter)
+		parts = append(parts, sysVol+" — "+fnum(*r.Volumes[0].FreeGB)+" ГБ свободно")
+	}
+	v.Passport = strings.Join(parts, " · ")
+
+	// --- Disk health --------------------------------------------------------
+	var badDisk []string
+	for _, d := range r.Disks {
+		health := strings.ToLower(strings.TrimSpace(d.HealthStatus))
+		op := strings.ToLower(strings.TrimSpace(d.OperationalStatus))
+		reasons := []string{}
+		if health != "" && health != "healthy" && health != "ok" && health != "unknown" && health != "unknown failure" {
+			reasons = append(reasons, "Windows сообщает о состоянии «"+d.HealthStatus+"»")
+		}
+		if strings.Contains(op, "warning") || strings.Contains(op, "unhealthy") || strings.Contains(op, "degraded") || strings.Contains(op, "error") || strings.Contains(op, "fail") || strings.Contains(op, "stressed") {
+			reasons = append(reasons, "состояние работы «"+d.OperationalStatus+"»")
+		}
+		if d.ReadErrorsUncorrected != nil && *d.ReadErrorsUncorrected > 0 {
+			reasons = append(reasons, "неисправленные ошибки чтения: "+inum(*d.ReadErrorsUncorrected))
+		}
+		if d.WriteErrorsUncorrected != nil && *d.WriteErrorsUncorrected > 0 {
+			reasons = append(reasons, "неисправленные ошибки записи: "+inum(*d.WriteErrorsUncorrected))
+		}
+		if len(reasons) > 0 {
+			badDisk = append(badDisk, d.FriendlyName+": "+strings.Join(reasons, "; "))
+		}
+	}
+	if len(badDisk) > 0 {
+		mark("disk")
+		add(finding{Severity: sevHigh, Category: "disk",
+			Title:  "Есть признаки проблемы с накопителем",
+			What:   "Windows сообщает о нештатном состоянии диска или об ошибках чтения/записи. Это повод сначала позаботиться о сохранности файлов.",
+			Detail: "Подробности: " + strings.Join(badDisk, " · "),
+			Action: "Сохраните важные файлы на отдельный носитель и проверьте накопитель. Пока риск потери данных не оценён, не запускайте тяжёлые операции вроде переноса системы или восстановления.",
+		})
+	}
+
+	// --- Low disk space -----------------------------------------------------
+	for i := range r.Volumes {
+		vol := &r.Volumes[i]
+		if sysVol != "" && !strings.EqualFold(strings.TrimSpace(vol.DriveLetter), sysVol) {
+			continue
+		}
+		if vol.FreeGB == nil || vol.FreePercent == nil {
+			continue
+		}
+		if *vol.FreeGB < 12 || *vol.FreePercent < 10 {
+			mark("space")
+			action := "Освободите место штатными средствами Windows: удалите ненужные файлы и программы, очистите корзину. Не удаляйте вручную папки Windows и Program Files."
+			if len(badDisk) > 0 {
+				action = "Сначала сохраните важные файлы и оцените состояние диска. Чистку отложите до этого."
+			}
+			add(finding{Severity: sevHigh, Category: "space",
+				Title:  "На системном диске " + strings.TrimSpace(vol.DriveLetter) + " мало свободного места",
+				What:   "Когда на системном диске мало места, обновления Windows и программы могут работать нестабильно.",
+				Detail: "Свободно " + fnum(*vol.FreeGB) + " ГБ (" + fnum(*vol.FreePercent) + "%).",
+				Action: action,
+			})
+		}
+	}
+
+	// --- Memory pressure ----------------------------------------------------
+	if r.Memory.LoadPercent != nil || (r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil) {
+		load := 0.0
+		if r.Memory.LoadPercent != nil {
+			load = *r.Memory.LoadPercent
+		} else if *r.Memory.TotalMB > 0 {
+			load = (1 - *r.Memory.AvailableMB / *r.Memory.TotalMB) * 100
+		}
+		pressure := load >= 80 || (r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil && *r.Memory.TotalMB > 0 && *r.Memory.AvailableMB / *r.Memory.TotalMB <= 0.1)
+		if pressure {
+			mark("memory")
+			sev := sevMed
+			if load >= 90 {
+				sev = sevHigh
+			}
+			detail := "Занято " + fnum(load) + "% оперативной памяти."
+			if r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil {
+				detail = "Занято " + fnum(load) + "%: свободно " + fnum(*r.Memory.AvailableMB) + " МБ из " + fnum(*r.Memory.TotalMB) + " МБ."
+			}
+			add(finding{Severity: sev, Category: "memory",
+				Title:  "На момент проверки память загружена почти полностью",
+				What:   "Свободной памяти мало, поэтому компьютер может подтормаживать. Один замер не доказывает, что причина именно в этом.",
+				Detail: detail,
+				Action: "Закройте лишние вкладки и программы и повторите проверку. Если память снова занята почти полностью, сначала проверьте, какая программа её занимает; решение об увеличении памяти принимайте по точной модели компьютера.",
+			})
+		}
+	}
+
+	// --- Pagefile on HDD ----------------------------------------------------
+	for _, pf := range r.Memory.Pagefiles {
+		if len(pf.Name) < 2 {
+			continue
+		}
+		drive := strings.ToUpper(pf.Name[:1])
+		for _, vol := range r.Volumes {
+			if !strings.EqualFold(strings.TrimSpace(vol.DriveLetter), drive+":") || vol.MediaType == nil {
+				continue
+			}
+			mt := strings.ToLower(*vol.MediaType)
+			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
+				mark("pagefile")
+				add(finding{Severity: sevMed, Category: "pagefile",
+					Title:  "Файл подкачки находится на медленном диске",
+					What:   "Windows использует файл подкачки, когда не хватает памяти. Если он на жёстком диске, это может добавлять замедление.",
+					Detail: "Файл подкачки: " + pf.Name + "; диск " + drive + ": определён как жёсткий.",
+					Action: "Не меняйте настройки подкачки без резервной копии. Если в компьютере есть быстрый SSD и на нём достаточно места, специалист может рассмотреть перенос файла подкачки на него.",
+				})
+			}
+		}
+	}
+
+	// --- Events -------------------------------------------------------------
+	days := r.Events.WindowDays
+	if days <= 0 {
+		days = 14
+	}
+	if len(r.Events.Bugchecks) > 0 {
+		mark("events")
+		add(finding{Severity: sevHigh, Category: "events",
+			Title:  "Windows аварийно завершалась",
+			What:   "В журнале есть запись о критической ошибке Windows. Код ошибки помогает сузить причину, но сам по себе её не называет.",
+			Detail: "Аварийных завершений: " + strconv.Itoa(len(r.Events.Bugchecks)) + ".",
+			Action: "Сохраните код и дату ошибки. Проверьте обновления Windows и драйверы на сайте производителя вашей модели. Если ошибка повторится, нужен разбор специалистом.",
+		})
+	} else if len(r.Events.WHEA) > 0 {
+		mark("events")
+		add(finding{Severity: sevMed, Category: "events",
+			Title:  "В журнале есть сообщения об ошибках оборудования",
+			What:   "Windows зафиксировала аппаратные ошибки. Это признак, а не установленный диагноз.",
+			Detail: "Сообщений об ошибках оборудования: " + strconv.Itoa(len(r.Events.WHEA)) + ".",
+			Action: "Проверьте обновления и драйверы для точной модели компьютера. Если сообщения повторяются, покажите журнал специалисту.",
+		})
+	}
+	if r.Events.UnexpectedShutdownCount > 0 && len(r.Events.Bugchecks) == 0 {
+		if r.Events.UnexpectedShutdownCount >= 2 {
+			mark("events")
+			add(finding{Severity: sevMed, Category: "events",
+				Title:  "Windows выключалась неожиданно",
+				What:   "В журнале есть несколько случаев, когда Windows не завершилась обычным способом. Причина не установлена.",
+				Detail: "Неожиданных выключений за " + strconv.Itoa(days) + " дн.: " + strconv.Itoa(r.Events.UnexpectedShutdownCount) + ".",
+				Action: "Проверьте питание и батарею, установите обновления Windows и драйверы. Если компьютер выключается снова, обратитесь к специалисту — нужно смотреть журнал и дампы.",
+			})
+		} else {
+			mark("events")
+			add(finding{Severity: sevInfo, Category: "events",
+				Title:  "Зафиксировано неожиданное выключение",
+				What:   "За " + strconv.Itoa(days) + " дней Windows один раз завершилась без обычного выключения. Это бывает при сбое питания, виртуальной машины или программы.",
+				Detail: "Неожиданных выключений: " + strconv.Itoa(r.Events.UnexpectedShutdownCount) + ".",
+				Action: "Если это было плановое выключение или сбой виртуальной машины, ничего делать не нужно. Если повторится — проверьте питание и обновления.",
+			})
+		}
+	}
+	if len(r.Events.AppHangs) >= 2 {
+		mark("events")
+		add(finding{Severity: sevMed, Category: "events",
+			Title:  "Программы периодически перестают отвечать",
+			What:   "Журнал Windows фиксирует зависания приложений. Он подтверждает симптом, но не называет его причину.",
+			Detail: "Случаев зависания: " + strconv.Itoa(len(r.Events.AppHangs)) + ".",
+			Action: "Установите обновления Windows и драйверы. Если зависает конкретная программа, переустановите её; если зависает вся система — проверьте память и накопитель.",
+		})
+	}
+	if len(r.Events.UpdateFailures) > 0 {
+		mark("events")
+		add(finding{Severity: sevMed, Category: "events",
+			Title:  "В истории обновлений Windows были ошибки",
+			What:   "Некоторые попытки установить обновления раньше не удались. Это история за период; сейчас обновления могут работать нормально.",
+			Detail: "Неудачных попыток: " + strconv.Itoa(len(r.Events.UpdateFailures)) + ".",
+			Action: "Откройте «Центр обновления Windows» и проверьте, установлены ли последние обновления. Если ошибки повторяются, воспользуйтесь средствами восстановления Microsoft.",
+		})
+	}
+
+	// --- Drivers / BIOS / startup ------------------------------------------
+	if len(r.GPUs) > 0 {
+		var old []string
+		basic := false
+		for _, g := range r.GPUs {
+			if g.DriverDate == nil {
+				continue
+			}
+			age, ok := ageYears(*g.DriverDate, ref)
+			if !ok || age < 3 {
+				continue
+			}
+			name := g.Name
+			if name == "" {
+				name = "Видеокарта"
+			}
+			if strings.Contains(strings.ToLower(name), "базовый видеоадаптер") || strings.Contains(strings.ToLower(name), "basic display") {
+				basic = true
+				old = append(old, "базовый драйвер Windows, "+driverDate(g.DriverVersion, g.DriverDate))
+			} else {
+				old = append(old, name+": драйвер от "+driverDate(g.DriverVersion, g.DriverDate))
+			}
+		}
+		if len(old) > 0 {
+			mark("gpu")
+			if basic {
+				var nonBasic []string
+				for _, g := range r.GPUs {
+					if g.Name != "" && !strings.Contains(strings.ToLower(g.Name), "базовый видеоадаптер") {
+						nonBasic = append(nonBasic, g.Name)
+					}
+				}
+				title := "Установлен базовый драйвер видеокарты"
+				what := "Windows использует встроенный базовый драйвер. Для рабочего стола и офисных задач этого достаточно; для игр и графики нужен драйвер производителя видеокарты."
+				action := "Если изображение чёткое и игры не нужны, ничего делать не нужно. Если нужны игры, графика или вы видите мерцание — установите драйвер с сайта производителя видеокарты или компьютера."
+				if len(nonBasic) > 0 {
+					what = "Для части видеоадаптеров Windows использует базовый драйвер; для игр и графики нужен драйвер производителя."
+				}
+				add(finding{Severity: sevInfo, Category: "gpu",
+					Title: title, What: what,
+					Detail: "Драйвер: " + strings.Join(old, "; ") + ".",
+					Action: action,
+				})
+			} else {
+				add(finding{Severity: sevInfo, Category: "gpu",
+					Title:  "Драйвер видеокарты давно не обновлялся",
+					What:   "Сам по себе возраст драйвера не означает ошибку или причину тормозов. Это наблюдение, а не диагноз.",
+					Detail: "Драйвер: " + strings.Join(old, "; ") + ".",
+					Action: "Если есть жалобы на изображение или игры, проверьте обновление на сайте производителя видеокарты или компьютера. Если жалоб нет, можно не трогать.",
+				})
+			}
+		}
+	}
+	if age, ok := ageYears(func() string {
+		if r.BIOS.ReleaseDate != nil {
+			return *r.BIOS.ReleaseDate
+		}
+		return ""
+	}(), ref); ok && age >= 5 {
+		mark("bios")
+		add(finding{Severity: sevInfo, Category: "bios",
+			Title:  "BIOS давно не обновлялся",
+			What:   "Дата BIOS сама по себе не доказывает проблему. Обновление прошивки — отдельная операция с риском, а не автоматическая рекомендация.",
+			Detail: "BIOS " + r.BIOS.Version + " от " + ruDate(*r.BIOS.ReleaseDate) + ".",
+			Action: "Проверьте на сайте производителя, есть ли для вашей точной модели исправления. Без необходимости и без резервной копии прошивку не обновляйте.",
+		})
+	}
+	if r.Startup.Count >= 15 {
+		mark("startup")
+		add(finding{Severity: sevLow, Category: "startup",
+			Title:  "Много программ в автозагрузке",
+			What:   "Большое число записей может замедлять вход в Windows, но само число ещё не доказывает причину.",
+			Detail: "Видимых записей автозагрузки: " + strconv.Itoa(r.Startup.Count) + ".",
+			Action: "Отключайте только те программы, которыми не пользуетесь. Антивирус, драйверы и средства удалённого доступа оставляйте включёнными.",
+		})
+	}
+
+	// --- Sort and split -----------------------------------------------------
+	sort.SliceStable(all, func(i, j int) bool { return all[i].Severity > all[j].Severity })
+	for _, f := range all {
+		if f.Severity >= sevMed {
+			v.Serious = append(v.Serious, f)
+		} else {
+			v.Notes = append(v.Notes, f)
+		}
+	}
+	serious, notes := len(v.Serious), len(v.Notes)
+	switch {
+	case serious > 0:
+		v.Headline = "Найдено " + strconv.Itoa(serious) + " " + plural(serious, "замечание", "замечания", "замечаний")
+		v.Lead = "Ниже — что не так и что с этим сделать. Остальные выполненные проверки прошли без замечаний."
+	case notes > 0:
+		v.Headline = "Серьёзных проблем не найдено"
+		v.Lead = "Есть " + strconv.Itoa(notes) + " " + plural(notes, "наблюдение", "наблюдения", "наблюдений") + " — что стоит проверить. Остальные выполненные проверки прошли без замечаний."
+	default:
+		v.Headline = "Проблем не найдено"
+		v.Lead = "Проверки, которые удалось выполнить, прошли без замечаний."
+	}
+
+	// --- What was not checked ----------------------------------------------
+	// Positive "everything is OK" lines below are only allowed for modules
+	// that actually completed. A failed collector must never turn into
+	// "the log is clean" just because no event finding was produced.
+	moduleGood := map[string]bool{}
+	for _, m := range r.Diagnostics.ModuleResults {
+		st := strings.ToLower(strings.TrimSpace(m.Status))
+		if st == "ok" || st == "partial" {
+			moduleGood[m.ID] = true
+		}
+	}
+	noModuleInfo := len(r.Diagnostics.ModuleResults) == 0
+	moduleOK := func(id string) bool { return noModuleInfo || moduleGood[id] }
+	seenMissing := map[string]bool{}
+	for _, m := range r.Diagnostics.ModuleResults {
+		name := moduleNames[m.ID]
+		if name == "" {
+			name = "Одна из проверок"
+		}
+		st := strings.ToLower(strings.TrimSpace(m.Status))
+		if st == "ok" || st == "partial" {
+			continue
+		}
+		if st == "skipped" {
+			if m.ID == "cleanup.sizes" {
+				v.NotChecked = append(v.NotChecked, "Размер временных файлов не проверялся: это необязательная проверка.")
+			} else {
+				v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не запускалась.")
+			}
+			seenMissing[m.ID] = true
+			continue
+		}
+		if m.ID == "thermal.acpi" {
+			v.NotChecked = append(v.NotChecked, "Датчик температуры не ответил. В виртуальной машине это обычная ситуация; на обычном компьютере проверка всё равно не измеряет температуру под нагрузкой.")
+		} else {
+			reason := ""
+			if m.Error != nil && strings.TrimSpace(*m.Error) != "" {
+				reason = " (" + plainError(*m.Error) + ")"
+			}
+			v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не выполнена"+reason+".")
+		}
+		seenMissing[m.ID] = true
+	}
+	for id, name := range moduleNames {
+		if seenMissing[id] {
+			continue
+		}
+		present := false
+		for _, m := range r.Diagnostics.ModuleResults {
+			if m.ID == id {
+				present = true
+				break
+			}
+		}
+		if !present && len(r.Diagnostics.ModuleResults) > 0 {
+			v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не запускалась.")
+		}
+	}
+	if !r.Elevated {
+		v.NotChecked = append(v.NotChecked, "Проверка шла без прав администратора — часть данных могла быть недоступна.")
+	}
+	smartMissing := 0
+	for _, d := range r.Disks {
+		if !d.SmartCountersAvailable {
+			smartMissing++
+		}
+	}
+	if smartMissing > 0 {
+		v.NotChecked = append(v.NotChecked, "Windows не сообщил счётчики самодиагностики накопителя: состояние диска оценено только по общему статусу.")
+	}
+	v.NotChecked = append(v.NotChecked, "Список автозагрузки неполный: задачи и службы Windows в него не входят.")
+	if !seenMissing["thermal.acpi"] {
+		v.NotChecked = append(v.NotChecked, "Температура под нагрузкой не измерялась — проверка не создаёт нагрузку.")
+	}
+
+	// --- Brief "everything else is OK" -------------------------------------
+	var ok []string
+	if moduleOK("memory.usage") && r.Memory.TotalMB != nil && r.Memory.LoadPercent != nil && !catHas["memory"] {
+		ok = append(ok, "память (занято "+fnum(*r.Memory.LoadPercent)+"%)")
+	}
+	if moduleOK("volumes.summary") && r.Volumes != nil && !catHas["space"] && sysVol != "" {
+		for _, vol := range r.Volumes {
+			if strings.EqualFold(strings.TrimSpace(vol.DriveLetter), sysVol) && vol.FreeGB != nil {
+				ok = append(ok, "свободное место на "+sysVol+" ("+fnum(*vol.FreeGB)+" ГБ)")
+				break
+			}
+		}
+	}
+	if moduleOK("storage.health") && !catHas["disk"] {
+		healthy := false
+		for _, d := range r.Disks {
+			if strings.EqualFold(strings.TrimSpace(d.HealthStatus), "healthy") || strings.EqualFold(strings.TrimSpace(d.OperationalStatus), "ok") {
+				healthy = true
+				break
+			}
+		}
+		if healthy {
+			ok = append(ok, "состояние диска (Windows сообщает, что исправен)")
+		}
+	}
+	if moduleOK("startup.inventory") && !catHas["startup"] && r.Startup.Count > 0 {
+		ok = append(ok, "видимые записи автозагрузки ("+strconv.Itoa(r.Startup.Count)+")")
+	}
+	if moduleOK("events.summary") && !catHas["events"] {
+		ok = append(ok, "журнал без аварий, зависаний и ошибок обновлений")
+	}
+	if moduleOK("gpu.summary") && !catHas["gpu"] && len(r.GPUs) > 0 {
+		ok = append(ok, "драйвер видеокарты")
+	}
+	if moduleOK("bios.summary") && !catHas["bios"] && r.BIOS.ReleaseDate != nil && *r.BIOS.ReleaseDate != "" {
+		ok = append(ok, "BIOS")
+	}
+	if len(ok) > 0 {
+		v.OKLine = strings.Join(ok, "; ") + "."
+	}
+
+	// --- Hidden technical appendix for a specialist ------------------------
+	if r.CPU.Name != "" {
+		cpu := cleanCPU(r.CPU.Name)
+		if r.CPU.Cores > 0 {
+			cpu += "; ядер: " + strconv.Itoa(r.CPU.Cores) + ", потоков: " + strconv.Itoa(r.CPU.LogicalProcessors)
+		}
+		if r.CPU.LoadPercent != nil {
+			cpu += "; загрузка в момент проверки: " + inum(*r.CPU.LoadPercent) + "%"
+		}
+		v.Technical = append(v.Technical, kv{"Процессор", cpu})
+	}
+	if r.Memory.TotalMB != nil {
+		mem := fnum(*r.Memory.TotalMB/1024) + " ГБ"
+		if r.Memory.AvailableMB != nil {
+			mem += "; свободно " + inum(*r.Memory.AvailableMB) + " МБ"
+		}
+		if r.Memory.LoadPercent != nil {
+			mem += "; занято " + fnum(*r.Memory.LoadPercent) + "%"
+		}
+		v.Technical = append(v.Technical, kv{"Память", mem})
+	}
+	for _, vol := range r.Volumes {
+		s := strings.TrimSpace(vol.DriveLetter)
+		if !strings.HasSuffix(s, ":") {
+			s += ":"
+		}
+		if vol.SizeGB != nil {
+			s += ": всего " + fnum(*vol.SizeGB) + " ГБ"
+		}
+		if vol.FreeGB != nil {
+			s += ", свободно " + fnum(*vol.FreeGB) + " ГБ"
+		}
+		if vol.FreePercent != nil {
+			s += " (" + fnum(*vol.FreePercent) + "%)"
+		}
+		v.Technical = append(v.Technical, kv{"Диск", s})
+	}
+	for _, d := range r.Disks {
+		s := d.FriendlyName + ": состояние — " + ruDiskStatus(d.HealthStatus) + "; работа — " + ruDiskStatus(d.OperationalStatus)
+		if d.SmartCountersAvailable {
+			s += "; счётчики самодиагностики доступны"
+		} else {
+			s += "; счётчики самодиагностики недоступны"
+		}
+		v.Technical = append(v.Technical, kv{"Накопитель", s})
+	}
+	v.Technical = append(v.Technical, kv{"Автозагрузка", strconv.Itoa(r.Startup.Count) + " " + plural(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей")})
+	if days > 0 {
+		ev := "за " + strconv.Itoa(days) + " дн.: аварийных завершений — " + strconv.Itoa(len(r.Events.Bugchecks)) +
+			", ошибок оборудования — " + strconv.Itoa(len(r.Events.WHEA)) +
+			", зависаний — " + strconv.Itoa(len(r.Events.AppHangs)) +
+			", ошибок обновлений — " + strconv.Itoa(len(r.Events.UpdateFailures)) +
+			", неожиданных выключений — " + strconv.Itoa(r.Events.UnexpectedShutdownCount)
+		v.Technical = append(v.Technical, kv{"Журнал сбоев", ev})
+	}
+	okCount, skipCount, errCount := 0, 0, 0
+	for _, m := range r.Diagnostics.ModuleResults {
+		switch strings.ToLower(m.Status) {
+		case "ok", "partial":
+			okCount++
+		case "skipped":
+			skipCount++
+		default:
+			errCount++
+		}
+	}
+	v.Technical = append(v.Technical, kv{"Проверки", "выполнено " + strconv.Itoa(okCount) + ", без данных " + strconv.Itoa(errCount) + ", пропущено " + strconv.Itoa(skipCount)})
+	if r.DurationSec > 0 {
+		v.Technical = append(v.Technical, kv{"Время проверки", fnum(r.DurationSec) + " с"})
+	}
+	if r.Elevated {
+		v.Technical = append(v.Technical, kv{"Права", "с правами администратора"})
+	} else {
+		v.Technical = append(v.Technical, kv{"Права", "без прав администратора"})
+	}
+	return v
+}
+
+func plainError(s string) string {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "go_collector_error", "collector_error", "error":
+		return "сборщик не смог получить данные"
+	case "timeout":
+		return "истекло время ожидания"
+	case "access_denied":
+		return "нет доступа"
+	case "not_requested":
+		return "не запрашивалась"
+	default:
+		return "данные получить не удалось"
+	}
+}
+
+const pageTemplate = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{{.Title}}</title>
+<style>
+:root{--paper:#f7f4ea;--card:#fffdf6;--ink:#20211e;--text:#2a2b26;--muted:#565a4e;--dim:#6b6f62;--line:#d8d3c1;--lime:#d8f45b;--red:#a83420}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;background:var(--paper);color:var(--text);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";display:block;height:5px;background:var(--ink)}
+.page{max-width:860px;margin:0 auto;padding:28px 36px 42px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px}
+.brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:24px;color:var(--ink);letter-spacing:-.02em}
+.brand i{display:inline-block;width:22px;height:22px;line-height:21px;text-align:center;background:var(--ink);color:var(--lime);font-style:normal;font-size:15px;margin-right:8px;vertical-align:2px}
+.meta{font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
+.lead{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:680px}
+.passport{font-size:13px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin:0 0 30px}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:34px 0 14px;color:var(--ink)}
+.issue{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);padding:18px 20px;margin:0 0 14px}
+.issue.medium{border-left-color:#b7791f}
+.issue.high{border-left-color:var(--red)}
+.issue.info{border-left-color:#8a9a3a}
+.issue.low{border-left-color:var(--dim)}
+.tag{font-family:Consolas,"Courier New",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.issue.high .tag{color:var(--red)}
+.issue h3{font-size:19px;line-height:1.35;margin:0 0 7px;font-weight:650}
+.issue p{margin:0 0 9px}
+.issue .detail{font-size:13px;color:var(--dim)}
+.action{background:var(--paper);border:1px solid var(--line);padding:11px 14px;margin-top:11px}
+.action b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.action p{margin:0}
+.ok{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lime);padding:15px 18px;margin:12px 0 0}
+.ok h2{font-size:21px;margin:0 0 5px}
+.ok p{margin:0}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:0 0 5px}
+.small{font-size:13px;color:var(--muted)}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+td{border-top:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+td:first-child{width:170px;color:var(--muted)}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}}
+@media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok{break-inside:avoid}details{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <div class="brand"><i>D</i>Diagnorium</div>
+  <div class="meta">Отчёт о проверке<br>{{.Date}}{{if .Duration}} · {{.Duration}}{{end}}</div>
+</header>
+<main>
+<h1>{{.Headline}}</h1>
+<p class="lead">{{.Lead}}</p>
+<p class="passport">{{.Passport}}</p>
+
+{{if .Serious}}
+<section>
+<h2>Что требует внимания</h2>
+{{range .Serious}}
+<article class="issue {{if eq .Severity 3}}high{{else}}medium{{end}}">
+  <p class="tag">{{.Label}}</p>
+  <h3>{{.Title}}</h3>
+  <p>{{.What}}</p>
+  {{if .Detail}}<p class="detail">{{.Detail}}</p>{{end}}
+  <div class="action"><b>Что сделать</b><p>{{.Action}}</p></div>
+</article>
+{{end}}
+</section>
+{{end}}
+
+{{if .Notes}}
+<section>
+<h2>Что стоит проверить</h2>
+{{range .Notes}}
+<article class="issue {{if eq .Severity 1}}info{{else}}low{{end}}">
+  <p class="tag">{{.Label}}</p>
+  <h3>{{.Title}}</h3>
+  <p>{{.What}}</p>
+  {{if .Detail}}<p class="detail">{{.Detail}}</p>{{end}}
+  <div class="action"><b>Что сделать</b><p>{{.Action}}</p></div>
+</article>
+{{end}}
+</section>
+{{end}}
+
+{{if .OKLine}}
+<section class="ok">
+  <h2>Остальное в порядке</h2>
+  <p>{{.OKLine}}</p>
+</section>
+{{end}}
+
+{{if .NotChecked}}
+<section>
+<h2>Что не проверено</h2>
+<ul class="small">
+{{range .NotChecked}}<li>{{.}}</li>{{end}}
+</ul>
+</section>
+{{end}}
+
+{{if .Technical}}
+<details>
+<summary>Подробные измерения для специалиста</summary>
+<table>
+{{range .Technical}}<tr><td>{{.Label}}</td><td>{{.Value}}</td></tr>{{end}}
+</table>
+</details>
+{{end}}
+
+<footer>
+Это снимок на момент проверки, а не постоянное наблюдение. Diagnorium только читает данные, ничего не меняет в системе и не является антивирусом.
+{{if .Version}} Версия {{.Version}}.{{end}}
+</footer>
+</main>
+</div>
+</body>
+</html>
+`

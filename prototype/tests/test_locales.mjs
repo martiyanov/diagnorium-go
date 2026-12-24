@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const site = path.resolve(here, "..", "..", "landing", "diagnorium");
+const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
+
+// slug is the URL directory, hreflang is the BCP 47 code used in <link>.
+const locales = [
+  { key: "ru", slug: "", lang: "ru", hreflang: "ru", inlang: "ru-RU", og: "ru_RU", native: "Русский", menu: "Язык" },
+  { key: "en", slug: "en", lang: "en", hreflang: "en", inlang: "en-US", og: "en_US", native: "English", menu: "Language" },
+  { key: "es", slug: "es", lang: "es", hreflang: "es", inlang: "es-ES", og: "es_ES", native: "Español", menu: "Idioma" },
+  { key: "zh-cn", slug: "zh-cn", lang: "zh-CN", hreflang: "zh-CN", inlang: "zh-CN", og: "zh_CN", native: "简体中文", menu: "语言" },
+  { key: "hi", slug: "hi", lang: "hi", hreflang: "hi", inlang: "hi-IN", og: "hi_IN", native: "हिन्दी", menu: "भाषा" },
+  { key: "ar", slug: "ar", lang: "ar", hreflang: "ar", inlang: "ar", og: "ar_AR", native: "العربية", menu: "اللغة" },
+  { key: "pt-br", slug: "pt-br", lang: "pt-BR", hreflang: "pt-BR", inlang: "pt-BR", og: "pt_BR", native: "Português (Brasil)", menu: "Idioma" },
+  { key: "de", slug: "de", lang: "de", hreflang: "de", inlang: "de-DE", og: "de_DE", native: "Deutsch", menu: "Sprache" },
+  { key: "ja", slug: "ja", lang: "ja", hreflang: "ja", inlang: "ja-JP", og: "ja_JP", native: "日本語", menu: "言語" },
+];
+
+// Official localized Omarchy "Getting Started" pages (they contain the Rufus install steps).
+const omarchyGuide = {
+  ru: "https://ru.omarchy.org/manual/getting-started/",
+  en: "https://omarchy.org/manual/getting-started/",
+  es: "https://omarchy.mx/manual/getting-started/",
+  "zh-cn": "https://zh.omarchy.org/manual/getting-started/",
+  hi: "https://omarchy.in/manual/getting-started/",
+  ar: "https://omarchy.ae/manual/getting-started/",
+  "pt-br": "https://pt-br.omarchy.org/manual/getting-started/",
+  de: "https://de.omarchy.org/manual/getting-started/",
+  ja: "https://omarchy.jp/manual/getting-started/",
+};
+
+const url = (locale, page) =>
+  locale.key === "ru"
+    ? `https://diagnorium.ru/${page}`
+    : `https://diagnorium.com/${locale.slug}/${page}`;
+
+function pageFile(locale, page) {
+  const dir = locale.key === "ru" ? "" : locale.slug + "/";
+  return dir + page + "index.html";
+}
+
+function head(s) {
+  return s.slice(0, s.indexOf("</head>"));
+}
+
+function jsonLd(s) {
+  const m = s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(m, "JSON-LD block is missing");
+  return JSON.parse(m[1]);
+}
+
+function hasPathInLd(obj, expected) {
+  return JSON.stringify(obj).includes(JSON.stringify(expected));
+}
+
+const pages = ["", "beyond-windows/"];
+for (const page of pages) {
+  for (const locale of locales) {
+    const rel = pageFile(locale, page);
+    const s = read(rel);
+    const h = head(s);
+    const expectedCanonical = url(locale, page);
+
+    assert.match(s, new RegExp(`<html lang="${locale.lang}"`), `${rel}: html lang`);
+    if (locale.key === "ar") assert.match(s, /<html lang="ar" dir="rtl">/, `${rel}: Arabic must be RTL`);
+    else assert.doesNotMatch(s, /<html[^>]*\sdir="rtl"/, `${rel}: unexpected RTL`);
+
+    assert.ok(
+      h.includes(`<link rel="canonical" href="${expectedCanonical}">`),
+      `${rel}: canonical`,
+    );
+    assert.ok(
+      h.includes(`<meta property="og:url" content="${expectedCanonical}">`),
+      `${rel}: og:url`,
+    );
+    assert.equal((s.match(/<link rel="alternate" hreflang=/g) || []).length, 10, `${rel}: 9 locales + x-default`);
+    assert.equal((s.match(/rel="alternate" hreflang="x-default"/g) || []).length, 1, `${rel}: one x-default`);
+
+    for (const other of locales) {
+      assert.ok(
+        h.includes(`hreflang="${other.hreflang}" href="${url(other, page)}"`),
+        `${rel}: hreflang for ${other.key}`,
+      );
+    }
+    assert.ok(h.includes(`hreflang="x-default" href="${url(locales[1], page)}"`), `${rel}: x-default points to English`);
+
+    assert.ok(h.includes(`<meta property="og:locale" content="${locale.og}">`), `${rel}: og:locale`);
+    assert.equal((h.match(/property="og:locale:alternate"/g) || []).length, 8, `${rel}: og locale alternates`);
+    for (const other of locales) {
+      if (other.key !== locale.key) {
+        assert.ok(h.includes(`<meta property="og:locale:alternate" content="${other.og}">`), `${rel}: alternate ${other.key}`);
+      }
+    }
+
+    const ld = jsonLd(s);
+    assert.ok(ld["@graph"], `${rel}: @graph is missing`);
+    assert.equal(ld["@graph"][0].inLanguage, locale.inlang, `${rel}: WebPage inLanguage`);
+    if (page === "") {
+      const app = ld["@graph"].find((x) => x["@type"] === "SoftwareApplication");
+      assert.ok(app, `${rel}: SoftwareApplication block`);
+      assert.equal(app.name, "Diagnorium", `${rel}: app name brand`);
+      const org = ld["@graph"].find((x) => x["@type"] === "Organization");
+      assert.ok(org, `${rel}: Organization block`);
+      assert.equal(org.name, "Diagnorium", `${rel}: publisher brand`);
+      assert.equal(app.publisher["@id"], org["@id"], `${rel}: app publisher reference`);
+      assert.equal(app.softwareVersion, "0.3.0-go-preview", `${rel}: software version`);
+      assert.equal(app.inLanguage, locale.inlang, `${rel}: app inLanguage`);
+    }
+    assert.ok(hasPathInLd(ld, expectedCanonical), `${rel}: JSON-LD page URL`);
+
+    const menu = s.match(/<details class="lang-switch">([\s\S]*?)<\/details>/);
+    assert.ok(menu, `${rel}: language menu missing`);
+    assert.ok(menu[1].includes('aria-current="page"'), `${rel}: current language is marked in the menu`);
+    for (const other of locales) {
+      assert.ok(menu[1].includes(`href="${url(other, page)}"`), `${rel}: link to ${other.key}`);
+      assert.ok(menu[1].includes(`>${other.native}</a>`), `${rel}: native language label ${other.key}`);
+    }
+    assert.ok(menu[1].includes(`<summary aria-label="${locale.menu}">`), `${rel}: menu summary must be labelled`);
+
+    if (page === "") {
+      assert.equal((s.match(/data-hero-report/g) || []).length, 1, `${rel}: expected one hero report excerpt`);
+      assert.equal((s.match(/data-scope-list/g) || []).length, 1, `${rel}: expected one scope table`);
+      assert.equal((s.match(/<span class="scope-num">/g) || []).length, 8, `${rel}: expected eight scope rows`);
+      const howHref = (s.match(/<section id="how"[\s\S]*?<a class="btn ghost" href="([^"]+)"/) || [])[1];
+      const expectedHowHref = locale.key === "ru" || locale.key === "en" ? "report/" : "/en/report/";
+      assert.equal(howHref, expectedHowHref, `${rel}: how-to report link must lead to the report in the right language`);
+    }
+
+    if (page === "beyond-windows/") {
+      const guideLinks = [...s.matchAll(/href="(https:\/\/[^"]*\/manual\/getting-started\/)"/g)].map((m) => m[1]);
+      assert.equal(guideLinks.length, 2, `${rel}: expected two Omarchy Getting Started links`);
+      for (const href of guideLinks) {
+        assert.equal(href, omarchyGuide[locale.key], `${rel}: Omarchy install guide must be in the page language`);
+      }
+    }
+
+    if (locale.key !== "ru" && locale.key !== "en") {
+      assert.doesNotMatch(s, /Windows is slow and glitchy again\./, `${rel}: English headline left untranslated`);
+      assert.equal((s.match(/href="\/en\/report\//g) || []).length > 0, true, `${rel}: report link`);
+      assert.doesNotMatch(s, /href="\/(?:es|zh-cn|hi|ar|pt-br|de|ja)\/report\//, `${rel}: report must not point to an absent locale report`);
+      if (page === "") assert.ok(s.includes("0.3.0-go-preview"), `${rel}: exact product version is missing`);
+    }
+  }
+}
+
+// Regression checks for mistakes found during translation QA.
+const stale = {
+  "es/index.html": ["Los programas se acabaron", "Se necesitan años para arrancar", "sin animaciones"],
+  "zh-cn/index.html": ["节目不见了", "Windows 后的生活", "无啦啦队", "收藏家"],
+  "hi/index.html": ["विंडोज़ फिर से धीमी और गड़बड़ है", "इसे बूट करने और जागने में उम्र लग जाती है", "डायग्नोरियम"],
+  "ar/index.html": ["بقايا الطعام", "الأسئلة المتداولة"],
+  "pt-br/index.html": ["As sobras permanecem", "panacéia"],
+  "ja/index.html": [
+    "Windows 後の生活", "I use Windows 7/8 or a 32-bit system", "The collector is not digitally signed",
+    "Source code, tests and the import graph", "Windows is slow and glitchy again", "アパッチ", "電報",
+  ],
+  "ja/beyond-windows/index.html": [
+    "Windows with a different wallpaper", "Microsoft Office was rewritten in Rust", "Keyboard navigation,",
+    "It also depends on hardware", "Games: many work", "It needs updates, free space",
+  ],
+};
+for (const [rel, values] of Object.entries(stale)) {
+  const s = read(rel);
+  for (const v of values) assert.ok(!s.includes(v), `${rel}: stale translation still present: ${v}`);
+}
+
+for (const rel of ["ja/index.html", "ja/beyond-windows/index.html"]) {
+  assert.ok(read(rel).includes("Diagnorium"), `${rel}: brand name was lost`);
+}
+
+assert.match(read("style.css"), /\.lang-switch \{/);
+assert.match(read("style.css"), /\.lang-list \{/);
+assert.match(read("style.css"), /\.hero-report \{/);
+assert.match(read("style.css"), /\.scope-list \{/);
+assert.match(read("assets/fonts/fonts.css"), /IBM Plex Sans Variable/);
+
+const sitemap = read("sitemap-en.xml");
+for (const locale of locales) {
+  if (locale.key === "ru") continue;
+  for (const page of pages) assert.ok(sitemap.includes(`<loc>${url(locale, page)}</loc>`), `sitemap: ${locale.key} ${page}`);
+}
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 16);
+assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
+assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 2);
+
+console.log("Localization regression: OK (9 locales, home + Beyond)");

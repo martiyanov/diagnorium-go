@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 之后 — Diagnorium</title>
+<meta name="description" content="Windows 玩够了？诚实地看待 Omarchy，一个基于 Arch 的 Linux 系统：工作、游戏、限制以及如何安全地尝试它。">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/zh-cn/beyond-windows/">
+<meta property="og:title" content="Windows 之后 — Diagnorium">
+<meta property="og:description" content="诚实地看待 Omarchy，一个基于 Arch 的 Linux 系统：工作、游戏、限制以及如何安全地尝试它。">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/zh-cn/beyond-windows/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows 之后 — Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows 之后 — Diagnorium">
+<meta name="twitter:description" content="诚实地看待 Omarchy，一个基于 Arch 的 Linux 系统：工作、游戏、限制以及如何安全地尝试它。">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="Windows 之后 — Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../../style.css?v=fb380c938429">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/zh-cn/beyond-windows/#webpage",
+      "url": "https://diagnorium.com/zh-cn/beyond-windows/",
+      "name": "Windows 之后 — Diagnorium",
+      "description": "Windows 玩够了？诚实地看待 Omarchy，一个基于 Arch 的 Linux 系统：工作、游戏、限制以及如何安全地尝试它。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-18",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/en/#website",
+        "url": "https://diagnorium.com/en/",
+        "name": "Diagnorium",
+        "inLanguage": "zh-CN",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/step_n_m"
+      ]
+    }
+  ]
+}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/beyond-windows/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/beyond-windows/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/beyond-windows/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/beyond-windows/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/beyond-windows/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/beyond-windows/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/beyond-windows/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/beyond-windows/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/beyond-windows/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Diagnorium — 主页">
+      <img class="brand-mark" src="../../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="导航">
+      <a href="../#how">它是如何运作的</a>
+      <a href="/en/report/?demo=1">报告示例</a>
+      <a href="./" aria-current="page">Windows 之后</a>
+      <a href="https://links.martiyanov.com/">所有项目</a>
+      <details class="lang-switch"><summary aria-label="语言">中文</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/beyond-windows/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/beyond-windows/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/beyond-windows/" hreflang="es" lang="es">Español</a></li><li><a href="https://diagnorium.com/zh-cn/beyond-windows/" hreflang="zh-cn" lang="zh-CN" aria-current="page">简体中文</a></li><li><a href="https://diagnorium.com/hi/beyond-windows/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/beyond-windows/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/beyond-windows/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/beyond-windows/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/beyond-windows/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
+  </header>
+
+  <main>
+    <section class="beyond-hero">
+      <div>
+        <div class="pill"><span class="dot"></span> 超越Windows</div>
+        <h1>Windows 玩够了？<br>也许硬件不是问题。</h1>
+        <p class="lead">如果您厌倦了 Windows 并且调整没有帮助，您可以考虑使用不同的操作系统。 Omarchy 是一个基于 Arch 的现代 Linux 环境。不是万能药，也不是硬件升级的替代品，而是一个有趣的替代方案。</p>
+        <div class="cta">
+          <a class="btn primary" href="https://omarchy.org/" target="_blank" rel="noopener">奥马奇网站 ↗</a>
+          <a class="btn ghost" href="../">← 返回Diagnorium</a>
+        </div>
+        <p class="tiny">独立推荐。 Diagnorium 不隶属于 Omarchy 开发人员。</p>
+      </div>
+      <aside class="omarchy-card" aria-label="简而言之奥马奇">
+        <div class="mini-kicker">简而言之</div>
+        <div class="omarchy-word">奥玛奇</div>
+        <p>带有 Hyprland 窗口管理器的基于 Arch 的 Linux 系统。键盘驱动的现代开发工具和代理 AI 工作流程。</p>
+        <div class="tag-row"><span class="tag">架构Linux</span><span class="tag">海普兰</span><span class="tag">人工智能代理</span></div>
+      </aside>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">它是什么</div>
+      <h2>Omarchy 不是“具有不同壁纸的 Windows”</h2>
+      <p>Omarchy 是一个基于 Arch 的现代 Linux 发行版，带有 Hyprland 窗口管理器。它提供了一种不同的方法：可配置的环境、键盘驱动的导航和现代开发工具。官方网站称该项目为“Beautiful, fun &amp;agentic Linux”；的 <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">手册</a> 确实涵盖了人工智能代理、本地模型和碰撞诊断。</p>
+      <p>它不是 Windows 的官方替代品，也不是“适合所有人的 Linux”。但如果您想看看另一个桌面，这是一个现代的选择。</p>
+    </section>
+
+    <section class="beyond-block" id="ram-or-omarchy">
+      <div class="eyebrow">两种选择</div>
+      <h2>购买更多内存还是尝试 Omarchy？</h2>
+      <p>他们回答不同的问题。首先，诊断显示 PC 是否内存不足。</p>
+      <div class="beyond-grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">＋</div>
+          <h3>购买更多内存</h3>
+          <p>如果报告确认存在短缺：内存几乎已满并且页面文件写入处于活动状态。这是硬件升级。它可以帮助应用程序，但不会删除 Windows 后台活动。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">↗</div>
+          <h3>尝试奥马奇</h3>
+          <p>如果硬件很好但您想要另一个系统。 Linux 在空闲时可能使用较少的内存，但并非总是如此。如果您缺少 RAM，Omarchy 将不会添加它。</p>
+        </article>
+      </div>
+      <p class="subnote">其中之一不会取代另一个：更改操作系统并不是内存升级。但作为替代方案——购买内存或更换系统——这个问题是公平的。</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">工作</div>
+      <h2>浏览器、文档、开发</h2>
+      <p>它附带一个浏览器、LibreOffice、一个编辑器和一个终端。 LibreOffice 可打开 Word、Excel 和 PowerPoint 文件。 Microsoft Word、Excel、PowerPoint、Teams 和 OneDrive 可以添加为 <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">Microsoft 365 网络应用</a> — 需要一个帐户和互联网连接。一个 <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Windows虚拟机</a> 适用于完整的桌面 Office。</p>
+      <div class="fact-check">
+        <span class="label">事实核查</span>
+        <strong>“Microsoft Office 是用 Rust 重写的”——不完全是。</strong>
+        <p>微软尚未发布完全用 Rust 重写的 Word、Excel 和 PowerPoint 的正式版本。但有一个独立的项目， <a href="https://getartcraft.com/apps" target="_blank" rel="noopener">艺术工艺</a>：它的 WordCraft、GridCraft、DeckCraft 和 PhotoCraft 是洁净室 Rust 实现。它们不是 Microsoft Office；而是 Microsoft Office。 WordCraft 和 PhotoCraft 仍处于 alpha 阶段。</p>
+      </div>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">游戏</div>
+      <h2>很多游戏。不是全部。</h2>
+      <p>Steam和Proton、Lutris等工具可以运行很多Windows游戏。但兼容性并不普遍：具有反作弊功能的网络游戏通常无法运行。在切换之前检查您的库和特定游戏。请参阅 <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">游戏篇</a> 官方手册的详细信息。</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">要记住什么</div>
+      <h2>移动不是“加快速度”按钮</h2>
+      <ul class="notes-list">
+        <li><strong>先备份一下。</strong> 完整的 Omarchy 安装会擦除所选驱动器。双启动需要可用空间并且 BitLocker 在 Windows 中已关闭。</li>
+        <li><strong>安装程序从 USB 记忆棒上的 ISO 运行。</strong> 在Windows上，使用Rufus来编写它。在安装程序的欢迎屏幕上按空格键即可尝试 Omarchy，而无需触摸磁盘。</li>
+        <li><strong>检查兼容性。</strong> 打印机、Wi-Fi 适配器、专业软件和游戏可能无法正常工作。</li>
+        <li><strong>有一个学习曲线。</strong> 键盘导航、不同的桌面和基于文本的配置都需要时间。</li>
+        <li><strong>Linux 也会变慢并积累数据。</strong> 它需要更新、可用空间和可用的驱动程序。不保证切换后的加速。</li>
+      </ul>
+      <p class="source-note">对照检查 <a href="https://zh.omarchy.org/manual/getting-started/" target="_blank" rel="noopener">入门</a>, <a href="https://omarchy.org/manual/ai/" target="_blank" rel="noopener">人工智能</a>, <a href="https://omarchy.org/manual/gaming/" target="_blank" rel="noopener">游戏</a>, <a href="https://omarchy.org/manual/web-apps/" target="_blank" rel="noopener">网络应用程序</a> 和 <a href="https://omarchy.org/manual/windows-vm/" target="_blank" rel="noopener">Windows虚拟机</a>。 2026 年 12 月。</p>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">简而言之</div>
+      <h2>真、假或“视情况而定”</h2>
+      <ul class="truth-list">
+        <li><b class="truth-yes">真实</b><span>Omarchy基于Arch Linux并使用Hyprland；它包括与人工智能代理一起工作的工具。</span></li>
+        <li><b>这取决于</b><span>“Microsoft Office 被 Rust 重写”：微软尚未发布这样的官方版本。独立的 ArtCraft 项目对 Rust 进行了重新实现——WordCraft、GridCraft、DeckCraft 和 PhotoCraft——但它们不是 Microsoft Office。</span></li>
+        <li><b class="truth-no">神话</b><span>“它可以从任何环境安装。”您需要 U 盘上的 ISO，或者支持的 Mac 的单独安装程序；有一个实时模式，无需安装即可尝试。</span></li>
+        <li><b class="truth-no">神话</b><span>“Linux 永远不会变得缓慢或混乱。”它还取决于硬件、内存、驱动程序和可用空间。</span></li>
+        <li><b>这取决于</b><span>游戏：许多游戏通过 Steam 和 Proton 运行，但并非全部，尤其是那些带有反作弊功能的游戏。</span></li>
+      </ul>
+    </section>
+
+    <section class="beyond-block">
+      <div class="eyebrow">尝试一下</div>
+      <h2>从官方手册开始</h2>
+      <p>它解释了要求、ISO 选项、与 Windows 一起安装和实时模式。如果某些重要功能不起作用，Windows 可以保留在第二个分区上。但先备份一下。</p>
+      <div class="beyond-bottom">
+        <a class="btn primary" href="https://zh.omarchy.org/manual/getting-started/" target="_blank" rel="noopener">安装指南 →</a>
+        <a class="btn ghost" href="https://omarchy.org/" target="_blank" rel="noopener">奥马奇网站 ↗</a>
+        <p class="tiny">链接转到官方网站。 Diagnorium 不收取任何佣金，也不隶属于该项目。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫</span>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="../">Diagnorium主页</a>
+        <a href="https://links.martiyanov.com/">所有项目</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">讽刺剧</span> ·Windows必死无疑？首先我们来看看它出了什么问题。然后我们将决定：修复或更换。</p>
+    <p class="footer-note">Diagnorium 是一个独立项目。不隶属于 Microsoft 或 Omarchy。</p>
+  </footer>
+</div>
+<script src="../../assets/easter.js" defer></script>
+</body>
+</html>

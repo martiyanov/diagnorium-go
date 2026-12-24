@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report — Diagnorium</title>
+<meta name="description" content="Local Diagnorium report viewer. Data is not sent to a server.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/report/">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/report/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/report/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/report/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../../report/report.css?v=dac7f4dd7ed6">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="../" aria-label="Diagnorium — home">
+    <img class="brand-mark" src="../../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+  </a>
+  <nav class="top-nav" aria-label="Navigation">
+    <a href="../#how">How it works</a>
+    <a href="../">Download</a>
+    <a href="https://diagnorium.ru/report/" hreflang="ru" lang="ru">RU</a>
+  </nav>
+</header>
+
+<main>
+  <section id="loader" class="loader">
+    <div class="pill"><span class="dot"></span> The report is built in your browser</div>
+    <h1>Let’s open your report</h1>
+    <p class="lead">Choose <code>JSON</code> — the file saved by the collector. It stays on your computer: this page sends nothing anywhere.</p>
+
+    <label class="drop" id="drop" for="file">
+      <span class="drop-icon" aria-hidden="true">⇧</span>
+      <strong>Drop the JSON here or click to choose it</strong>
+      <span class="drop-hint">JSON from the collector or a saved Diagnorium HTML report</span>
+      <input id="file" type="file" accept=".json,application/json,.html,text/html" aria-label="Choose the report JSON file">
+    </label>
+    <p id="file-name" class="file-name" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="loader-actions">
+      <a class="btn ghost" href="../#how">Where do I get the file?</a>
+      <a class="btn ghost" id="demo-link" href="?demo=1">See an example on real data</a>
+    </div>
+    <p class="small-note">If you opened this page from the archive rather than the website, go to the <a href="../">main page</a> and open “Example”.</p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="result-top"></div>
+    <section class="report-review" id="report-review" hidden aria-labelledby="report-review-title">
+      <details class="report-review-details">
+        <summary id="report-review-title">Individual review of this report <span>— a free pilot</span></summary>
+        <div class="report-review-body">
+          <p class="report-review-lead">You already have the automatic report, and it stays on your computer. The individual review is a free pilot: I will look at the report, with AI help where useful, and reply by email. This is not an instant AI reply; I answer in order of arrival, and the time depends on the number of requests.</p>
+          <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-report-from-viewer data-rate="Too many requests. Wait {seconds} sec and try again." data-sending="Sending…" data-error="Could not send. Try again or email support@diagnorium.com.">
+            <input type="hidden" name="lang" value="en">
+            <label class="form-field"><span>Reply email and report copy *</span><input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+            <label class="form-field"><span>Short description of the problem (optional)</span><input type="text" name="message" maxlength="500"></label>
+            <label class="form-consent"><input type="checkbox" name="consent" value="yes" required><span>I checked the file and agree to send it for an individual review. I understand it may contain app names, devices and paths.</span></label>
+            <label class="form-consent"><input type="checkbox" name="personal_consent" value="yes" required><span>I agree to the processing of personal data in this request, including the attached report file, for the individual review and for replying to me. <a href="../../en/privacy/">Privacy policy</a>.</span></label>
+            <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn primary" type="submit">Send for individual review</button>
+            <p class="audit-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </details>
+    </section>
+    <div id="report"></div>
+    <aside class="report-alt">
+      <b>First — without buying anything</b>
+      <p>If Windows annoys you, you do not have to buy more memory or other hardware right away. First you can try Omarchy, a free alternative operating system. It adds no resources and is not a replacement for an upgrade.</p>
+      <a href="../beyond-windows/#ram-or-omarchy">Compare the options →</a>
+    </aside>
+    <aside class="report-alt report-monitor">
+      <b>After the check — watch it live</b>
+      <p>If you are comfortable in a terminal, <a href="https://martiyanov.github.io/lmon/">lmon</a> is a separate open-source utility by the same author: one line per second shows CPU, memory, swap, temperature, disk and network in colour — “is everything calm?”. Windows 10+, Linux and macOS; no account and no telemetry. Some readings depend on the OS, drivers and settings. It is not part of Diagnorium and not a cure: lmon keeps no history and does not prove that a cleanup helped; it shows what is happening now — after setup or during work.</p>
+      <a href="https://martiyanov.github.io/lmon/">Install and modes →</a>
+    </aside>
+    <aside class="report-audit">
+      <b>Need an individual review?</b>
+      <p>This is a free pilot: I will look at the report, with AI help where useful, and reply by email. Submit the request in the block above — there is no need to choose the loaded JSON again. Or email <a href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">support@diagnorium.com</a>. Before sending, check the file — it may contain app names, devices and paths. For repair shops and IT teams, <a href="../#business">terms are available on request</a>.</p>
+      <a href="#report-review">Go to the request form ↑</a> · <a href="../remote-help/">Remote help →</a>
+    </aside>
+    <div class="after-report">
+      <button type="button" class="btn" id="print">Print / save as PDF</button>
+      <button type="button" class="btn" id="download-html">Download the report as one HTML file</button>
+      <button type="button" class="btn" id="share-result" aria-controls="share-panel" aria-expanded="false">Share the result</button>
+      <button type="button" class="btn ghost" id="again">Choose another file</button>
+    </div>
+    <div class="share-panel" id="share-panel" hidden>
+      <b class="share-title">Share the result</b>
+      <p class="share-lead">The text and card contain only aggregate numbers: no computer name, paths or program names.</p>
+      <p class="share-text" id="share-text"></p>
+      <div class="share-actions">
+        <button type="button" class="btn" id="share-copy">Copy text</button>
+        <button type="button" class="btn" id="share-native">Share…</button>
+        <button type="button" class="btn ghost" id="share-card">Download PNG card</button>
+        <button type="button" class="btn ghost" id="share-close">Hide</button>
+      </div>
+      <img class="share-preview" id="share-preview" alt="Diagnorium result card" hidden>
+      <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+      <p class="share-story">Did it get better? <a href="https://t.me/step_n_m" target="_blank" rel="noopener">Tell us what changed</a> — we may feature your story (with your consent) on social media.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© 2026 · Diagnorium · 0.3.0-go-preview</span>
+  <a href="../">← Home</a>
+</footer>
+</div>
+<script type="module" src="report.en.js?v=194fd7947f45"></script>
+<script src="../../assets/audit-form.js?v=91752e07e4cb" defer></script>
+</body>
+</html>

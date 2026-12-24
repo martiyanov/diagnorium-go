@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://diagnorium.ru/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://diagnorium.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://diagnorium.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/"/>
+    <image:image>
+      <image:loc>https://diagnorium.ru/og-image-ru.png</image:loc>
+      <image:title>Diagnorium — бесплатная диагностика Windows</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/beyond-windows/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://diagnorium.com/es/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://diagnorium.com/de/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/beyond-windows/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"/>
+  </url>
+</urlset>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт — Diagnorium</title>
+<meta name="description" content="Локальный просмотр отчёта Diagnorium. Содержимое отчёта не отправляется на сервер.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.ru/report/">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/report/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/report/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/report/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="report.css?v=dac7f4dd7ed6">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="../" aria-label="Diagnorium — на главную">
+    <img class="brand-mark" src="../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+  </a>
+  <nav class="top-nav" aria-label="Навигация">
+    <a href="../#how">Как это работает</a>
+    <a href="../">Скачать Diagnorium</a>
+    <a href="https://diagnorium.com/en/report/" hreflang="en" lang="en">EN</a>
+  </nav>
+</header>
+
+<main>
+  <section id="loader" class="loader">
+    <div class="pill"><span class="dot"></span> Отчёт формируется у вас в браузере</div>
+    <h1>Откройте отчёт</h1>
+    <p class="lead">Выберите файл отчёта, который сохранил Diagnorium, или готовый отчёт, скачанный с этой страницы. При просмотре содержимое отчёта не отправляется на сервер.</p>
+
+    <label class="drop" id="drop" for="file">
+      <span class="drop-icon" aria-hidden="true">⇧</span>
+      <strong>Перетащите файл сюда или нажмите, чтобы выбрать</strong>
+      <span class="drop-hint">Файл отчёта от Diagnorium или готовый отчёт одним файлом</span>
+      <input id="file" type="file" accept=".json,application/json,.html,text/html" aria-label="Выбрать файл отчёта">
+    </label>
+    <p id="file-name" class="file-name" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="loader-actions">
+      <a class="btn ghost" href="../#how">Где взять файл?</a>
+      <a class="btn ghost" id="demo-link" href="?demo=1">Посмотреть пример отчёта</a>
+    </div>
+    <p class="small-note">Если страница открыта не с сайта, вернитесь на <a href="../">основную страницу</a> и откройте «Пример».</p>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="result-top"></div>
+    <section class="report-review" id="report-review" hidden aria-labelledby="report-review-title">
+      <details class="report-review-details">
+        <summary id="report-review-title">Индивидуальный разбор этого отчёта <span>— бесплатный пилот</span></summary>
+        <div class="report-review-body">
+          <p class="report-review-lead">Автоматический отчёт уже перед вами и остаётся на вашем компьютере. Индивидуальный разбор сейчас бесплатен: я изучу отчёт, при необходимости с помощью ИИ, и отвечу на вашу почту в порядке очереди. Это не мгновенный ответ; срок зависит от объёма заявок.</p>
+          <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-report-from-viewer data-rate="Слишком часто. Подождите {seconds} сек. и попробуйте снова." data-sending="Отправляем…" data-error="Не удалось отправить. Попробуйте ещё раз или напишите на support@diagnorium.com.">
+            <input type="hidden" name="lang" value="ru">
+            <label class="form-field"><span>Электронная почта для ответа и копии отчёта *</span><input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+            <label class="form-field"><span>Коротко о проблеме (необязательно)</span><input type="text" name="message" maxlength="500"></label>
+            <label class="form-consent"><input type="checkbox" name="consent" value="yes" required><span>Я проверил файл и согласен передать его для индивидуального разбора. Понимаю, что в нём могут быть имена приложений, устройств и путей.</span></label>
+            <label class="form-consent"><input type="checkbox" name="personal_consent" value="yes" required><span>Даю согласие на обработку персональных данных заявки, включая приложенный файл отчёта, для проведения индивидуального разбора и ответа на обращение. <a href="../privacy/">Политика обработки данных</a>.</span></label>
+            <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn primary" type="submit">Отправить на индивидуальный разбор</button>
+            <p class="audit-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </details>
+    </section>
+    <div id="report"></div>
+    <aside class="report-alt">
+      <b>Если Windows не подходит</b>
+      <p>Если диагностика не подтверждает необходимость апгрейда, а вы хотите уйти с Windows, можно присмотреться к Omarchy. Это альтернатива системе, а не замена модернизации: она не добавляет ресурсов и не гарантирует ускорение.</p>
+      <a href="../beyond-windows/#ram-or-omarchy">Сравнить варианты →</a>
+    </aside>
+    <aside class="report-alt report-monitor">
+      <b>После настройки — наблюдать за состоянием</b>
+      <p>Если вы умеете работать с командной строкой, есть отдельная открытая утилита того же автора — <a href="https://martiyanov.github.io/lmon/">lmon</a>. Раз в секунду она показывает процессор, память, файл подкачки, температуру, диск и сеть; часть показателей зависит от операционной системы, драйверов и настроек. lmon не хранит историю и показывает только текущее состояние. Это не часть Diagnorium и не замена повторной проверке.</p>
+      <a href="https://martiyanov.github.io/lmon/">Установка и режимы lmon →</a>
+    </aside>
+    <aside class="report-audit">
+      <b>Нужен индивидуальный разбор?</b>
+      <p>Это бесплатный пилот: я изучу отчёт, при необходимости с помощью ИИ, и отвечу на вашу почту. Заявку можно отправить в блоке выше — файл уже выбран, повторно загружать его не нужно. Или напишите на <a href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">support@diagnorium.com</a>. Перед отправкой проверьте файл — в нём могут быть имена приложений, устройств и путей. Для мастеров и ИТ-служб — <a href="../#business">условия по запросу</a>.</p>
+      <a href="#report-review">К заявке ↑</a> · <a href="../remote-help/">Удалённая настройка →</a>
+    </aside>
+    <div class="after-report">
+      <button type="button" class="btn" id="print">Печать или сохранение в PDF</button>
+      <button type="button" class="btn" id="download-html">Скачать отчёт одним файлом</button>
+      <button type="button" class="btn" id="share-result" aria-controls="share-panel" aria-expanded="false">Поделиться результатом</button>
+      <button type="button" class="btn ghost" id="again">Выбрать другой файл</button>
+    </div>
+    <div class="share-panel" id="share-panel" hidden>
+      <b class="share-title">Поделиться результатом</b>
+      <p class="share-lead">Карточка и текст содержат только сводные показатели проверки — без имени компьютера, путей к файлам и названий программ.</p>
+      <p class="share-text" id="share-text"></p>
+      <div class="share-actions">
+        <button type="button" class="btn" id="share-copy">Скопировать текст</button>
+        <button type="button" class="btn" id="share-native">Поделиться…</button>
+        <button type="button" class="btn ghost" id="share-card">Скачать карточку PNG</button>
+        <button type="button" class="btn ghost" id="share-close">Скрыть</button>
+      </div>
+      <img class="share-preview" id="share-preview" alt="Карточка результата Diagnorium" hidden>
+      <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+      <p class="share-story">Помогли рекомендации? <a href="https://t.me/step_n_m" target="_blank" rel="noopener">Расскажите о результате в Telegram</a> — с вашего согласия лучшие истории опубликуем.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© 2026 · Diagnorium · 0.3.0-go-preview</span>
+  <a href="../">← На главную</a>
+</footer>
+</div>
+<script type="module" src="report.js?v=373acffc9f5c"></script>
+<script src="../assets/audit-form.js?v=91752e07e4cb" defer></script>
+</body>
+</html>

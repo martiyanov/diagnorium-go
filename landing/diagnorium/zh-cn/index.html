@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 又慢又出问题。让我们找出原因——Diagnorium</title>
+<meta name="description" content="Windows 又慢又出问题？ Diagnorium 检查真正的原因：内存、启动、磁盘和错误。免费本地诊断，无需安装。">
+<meta property="og:title" content="Windows 又慢又出问题。让我们找出原因——Diagnorium">
+<meta property="og:description" content="Windows 又慢又出问题？ Diagnorium 检查真正的原因：内存、启动、磁盘和错误。免费本地诊断，无需安装。">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/zh-cn/">
+<link rel="canonical" href="https://diagnorium.com/zh-cn/">
+<meta name="theme-color" content="#f7f4ea">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="../style.css?v=fb380c938429">
+<!-- 搜索引擎优化：开始 -->
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows 又慢又出问题。让我们找出原因——Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows 又慢又出问题。让我们找出原因——Diagnorium">
+<meta name="twitter:description" content="Windows 又慢又出问题？ Diagnorium 检查真正的原因：内存、启动、磁盘和错误。免费本地诊断，无需安装。">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="Windows 又慢又出问题。让我们找出原因——Diagnorium">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/zh-cn/#webpage",
+      "url": "https://diagnorium.com/zh-cn/",
+      "name": "Windows 又慢又出问题。让我们找出原因——Diagnorium",
+      "description": "Windows 又慢又出问题？ Diagnorium 检查真正的原因：内存、启动、磁盘和错误。免费本地诊断，无需安装。",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/zh-cn/#website",
+        "url": "https://diagnorium.com/zh-cn/",
+        "name": "Diagnorium",
+        "inLanguage": "zh-CN",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "about": {
+        "@id": "https://diagnorium.com/zh-cn/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "dateModified": "2026-12-18",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://diagnorium.com/zh-cn/#software",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.com/zh-cn/",
+      "description": "Windows 又慢又出问题？ Diagnorium 检查真正的原因：内存、启动、磁盘和错误。免费本地诊断，无需安装。",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "System diagnostics",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "0.3.0-go-preview",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://diagnorium.com/download/Diagnorium.exe",
+      "image": "https://diagnorium.com/og-image-en.png",
+      "featureList": [
+        "免费本地 Windows 10/11 x64 诊断",
+        "检查内存、驱动器、事件日志、驱动程序和 ACPI 传感器",
+        "包含证据、限制和置信度的报告",
+        "无需安装、无需帐户或远程访问"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "斯捷潘·马尔蒂亚诺夫",
+        "url": "https://t.me/step_n_m"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/zh-cn/#faq",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/zh-cn/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "真的免费吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "是的。 Diagnorium 是免费的，我想了解它有多有用。运行它不需要帐户或付款。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么 Windows 在运行时会发出警告？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "该工具尚未经过数字签名。 Windows 可能会警告未知发布者或阻止启动。源代码已在 GitHub 上提供，您可以查看。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我使用 Windows 7/8 或 32 位系统 — 可以吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。Diagnorium 需要 Windows 10/11 x64。不支持 Windows 7/8 和 32 位系统。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "你会看我的报告吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会自动发送：报告页面不会上传文件。如需试点个别报告解读，可以把 JSON 发到 support@diagnorium.com。发送前请检查 JSON：其中可能包含应用名称、设备和路径。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么报告中可能缺少 TEMP 大小？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "默认快速模式不测量 TEMP 或更新缓存大小。使用 -include-cleanup-sizes 运行收集器来执行此操作；扫描受文件数量和时间的限制。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "查看文件后会发生什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "它保留在采集器保存的地方。您可以关闭报告并像删除任何其他文件一样删除该文件。收集者不读取文件内容或密码；技术字段可能仍包含应用程序名称、设备和路径 - 在共享之前查看 JSON。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "您正在为 Linux 做宣传吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "是的。我支持 Linux，也支持摆脱企业限制的自由。但 Diagnorium 不承诺只要换系统就一定更快：它陈述事实，选哪个系统由你决定。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/step_n_m"
+      ]
+    }
+  ]
+}</script>
+<!-- 搜索引擎优化：结束 -->
+<meta name="yandex-verification" content="a92dfdb9ada89eb1">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Diagnorium — 主页">
+      <img class="brand-mark" src="../assets/logo.svg" width="36" height="36" alt="">
+      <span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="导航">
+      <a href="#how">它是如何运作的</a>
+      <a href="#ai-audit">个别解读</a><a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">开源</a>
+      <a href="/en/report/?demo=1">报告示例</a>
+      <a href="beyond-windows/">Windows 之后</a>
+      <details class="lang-switch"><summary aria-label="语言">中文</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/" hreflang="es" lang="es">Español</a></li><li><a href="https://diagnorium.com/zh-cn/" hreflang="zh-cn" lang="zh-CN" aria-current="page">简体中文</a></li><li><a href="https://diagnorium.com/hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="pill"><span class="dot"></span> 免费 Windows 诊断</div>
+        <h1>Windows 又慢又出问题。<br><em class="hero-question">让我们找出原因以及如何解决它。</em></h1>
+        <p class="lead">Windows 会收集临时文件，后台应用程序会占用内存，启动速度会变慢，错误会堆积起来。 Diagnorium 可帮助您找出干扰计算机的因素：需要修复什么、需要调整什么以及何时值得考虑更换系统。没有魔法，也没有“双倍快”的承诺。</p>
+        <div class="cta">
+          <a class="btn primary" href="../download/Diagnorium.exe" download>下载 Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/en/report/?demo=1">查看示例报告</a>
+        </div>
+        <p class="tiny">该文件尚未经过数字签名。Windows 可能会提示发布者未知或阻止启动。 <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">开源</a></p>
+        <p class="tiny">Windows 10/11 x64 · 您的文件随身携带 · <a href="#how">如何运行 ↓</a></p>
+      </div>
+
+      <aside class="hero-report" data-hero-report data-hero-slider role="region" aria-label="报告示例">
+        <div class="hr-ruler" aria-hidden="true"></div>
+        <div class="hr-top"><span class="hr-kicker">报告示例</span><span class="hr-count">15 / 15 项检查</span></div>
+        <p class="hr-device" dir="ltr">HP Pavilion Laptop 15-ck0xx <span>Windows 11 · 17.12.2026</span></p>
+        <div class="hs-track" data-hs-track tabindex="0" role="group" aria-label="示例报告幻灯片">
+            <article class="hs-slide is-active" data-hs-slide aria-label="1 / 5 — 蓝屏">
+              <div class="hs-bluescreen" aria-hidden="true">
+                <span class="hs-bs-face" dir="ltr">:(</span>
+                <span class="hs-bs-line">Windows 已停止</span>
+                <span class="hs-bs-code">bugcheck 0x9F</span>
+              </div>
+              <h2 class="hs-title">蓝屏</h2>
+              <p class="hs-body">14 天内 <b>2 次异常关机</b>、<b>6 次意外重启</b>，还有一条 WHEA 事件。报告把它列为带代码 <code>0x9F</code> 的发现，而不是猜测。</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="2 / 5 — 内存" aria-hidden="true" inert>
+              <h2 class="hs-title">内存快满了</h2>
+              <div class="hr-measures hs-measure">
+                <div class="hr-measure">
+                  <div class="hr-measure-head"><span>内存 <small>已用</small></span><b>88.4%</b></div>
+                  <progress class="hr-bar" max="100" value="88.4" aria-hidden="true">88.4%</progress>
+                </div>
+              </div>
+              <p class="hs-body">5.9 GB 中<b>只剩 0.7 GB</b>。这是检查什么占用内存的理由，不是马上买内存条的理由。</p>
+              <p class="hs-caption">这是检查时的快照，不是长期诊断。</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="3 / 5 — 磁盘" aria-hidden="true" inert>
+              <h2 class="hs-title">系统在 SSD，页面文件在 HDD</h2>
+              <div class="hs-diskline"><span><b>C:</b> 系统</span><strong>SSD</strong></div>
+              <div class="hs-diskline"><span><b>页面文件</b> D:\pagefile.sys</span><strong>HDD</strong></div>
+              <div class="hr-measures hs-measure">
+                <div class="hr-measure">
+                  <div class="hr-measure-head"><span>磁盘 C: <small>可用</small></span><b>17.9%</b></div>
+                  <progress class="hr-bar hr-bar-free" max="100" value="17.9" aria-hidden="true">17.9%</progress>
+                </div>
+              </div>
+              <p class="hs-body">可用空间 <b>17.9%</b>。有时要改的是设置，而不是买新硬盘。</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="4 / 5 — 先做什么" aria-hidden="true" inert>
+              <h2 class="hs-title">先做什么</h2>
+              <ol class="hs-steps">
+                <li><span class="hs-step-n">01</span><span>保存 bugcheck 代码，检查驱动程序和更新。</span></li>
+                <li><span class="hs-step-n">02</span><span>关掉不需要的程序，再测一次内存。</span></li>
+                <li><span class="hs-step-n">03</span><span>清理空间，并检查页面文件为什么在 HDD 上。</span></li>
+              </ol>
+              <p class="hs-caption">报告列出 8 条发现和 1 条高优先级。这不是最终诊断。</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="5 / 5 — 结论" aria-hidden="true" inert>
+              <h2 class="hs-title">先检查。再购买。</h2>
+              <div class="hs-stats">
+                <div class="hs-stat"><b>15 / 15</b><span>项检查</span></div>
+                <div class="hs-stat"><b>8</b><span>条发现</span></div>
+                <div class="hs-stat"><b>1</b><span>高优先级</span></div>
+              </div>
+              <p class="hs-body">免费，无需安装。文件留在您手中。</p>
+              <a class="hs-cta" href="#how">如何下载和运行 <span aria-hidden="true">↓</span></a>
+            </article>
+        </div>
+        <div class="hs-controls" data-hs-controls>
+          <button type="button" class="hs-arrow" data-hs-prev aria-label="上一张幻灯片" disabled><span class="hs-arrow-icon" aria-hidden="true">←</span></button>
+          <div class="hs-pages" role="group" aria-label="幻灯片">
+            <button type="button" class="hs-page" data-hs-page aria-current="true" aria-label="01 — 蓝屏">01</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="02 — 内存">02</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="03 — 磁盘">03</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="04 — 先做什么">04</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="05 — 结论">05</button>
+          </div>
+          <button type="button" class="hs-arrow" data-hs-next aria-label="下一张幻灯片"><span class="hs-arrow-icon" aria-hidden="true">→</span></button>
+          <span class="hs-counter" aria-hidden="true"><span data-hs-current>01</span> / 05</span>
+        </div>
+        <p class="hs-status" data-hs-status role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="hr-note">演示数据 · 不是您的电脑</p>
+      </aside>
+    </section>
+
+    <section class="scope" aria-labelledby="scope-title">
+      <div class="scope-head"><h2 class="scope-title" id="scope-title">检查什么</h2></div>
+      <ol class="scope-list" data-scope-list>
+        <li><span class="scope-num">01</span><span>内存</span></li>
+        <li><span class="scope-num">02</span><span>驱动器和可用空间</span></li>
+        <li><span class="scope-num">03</span><span>TEMP 和更新缓存（扩展检查）</span></li>
+        <li><span class="scope-num">04</span><span>启动项</span></li>
+        <li><span class="scope-num">05</span><span>崩溃日志</span></li>
+        <li><span class="scope-num">06</span><span>驱动程序</span></li>
+        <li><span class="scope-num">07</span><span>进程</span></li>
+        <li><span class="scope-num">08</span><span>ACPI 传感器读数</span></li>
+      </ol>
+    </section>
+
+
+<section id="how" class="section quick-install" aria-labelledby="how-title">
+      <div class="eyebrow">无需安装</div>
+      <h2 id="how-title">下载 EXE 并运行</h2>
+      <p class="quick-install-lead">只有一个文件，无需解压：<code>Diagnorium.exe</code>。下载后双击即可。无需安装、无需修改系统，也不需要管理员权限。</p>
+      <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
+      <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>下载 Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">打开报告页面</a></p>
+      <p class="quick-install-meta">该文件尚未经过数字签名。Windows 可能会提示发布者未知或阻止启动。 <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">开源</a> · <a href="/en/report/?demo=1">查看示例报告</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · 无需安装 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.3.0-go-preview-win-x64.zip" download>含 README 的 ZIP</a></p>
+            <div class="steps">
+        <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
+        <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>The short report is saved locally and opens from the app. It lists only problems and what to do, then what else is OK and what was not checked.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">你会看到什么</div>
+      <h2>清晰的报告：事实、假设和限制</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">◎</div>
+          <h3>它看起来像什么</h3>
+          <p>例如：内存几乎已满、页面文件写入 HDD、日志中的崩溃或挂起事件，或者长时间未更新的图形驱动程序。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">§</div>
+          <h3>为什么我们这么认为</h3>
+          <p>每个点都包含数字、事件或 Windows 存储状态。其次是信心：在某些地方它是事实，在某些地方只是检查的理由。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">↗</div>
+          <h3>接下来做什么</h3>
+          <p>要检查什么、丢失哪些数据，以及为什么 Diagnorium 在不知道您的型号、插槽和兼容性的情况下不选择特定的 RAM 套件或 SSD。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">◌</div>
+          <h3>数据缺失的地方</h3>
+          <p>一个单独的部分显示了哪些检查已完成、哪些检查是部分的以及数据丢失的地方。如果快照为空或不完整，报告不会说“一切都很好”。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ai-audit" class="section audit-offer" aria-labelledby="ai-audit-title">
+      <div class="eyebrow">报告之后</div>
+      <h2 id="ai-audit-title">个别报告解读 — 试点</h2>
+      <p class="section-intro">基础报告免费，留在你的电脑上。如需进一步分析，请把 JSON 发到 support@diagnorium.com — 这是付费试点服务，不属于免费诊断。 <a href="#business">面向维修店和 IT 团队 →</a></p>
+      <div class="audit-grid">
+        <article class="audit-card">
+          <span class="audit-tag">个别解读 · 试点</span>
+          <h3>把 JSON 发来审核</h3>
+          <p>请将 JSON 作为附件发到邮箱。只有你亲自发送邮件时，报告才会离开你的电脑。</p>
+          <a class="btn primary" href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">给 support@diagnorium.com 写信</a>
+          <p class="tiny">发送前请检查文件：其中可能包含应用名称、设备和路径。</p>
+        </article>
+        <article class="audit-card" id="business">
+          <span class="audit-tag">企业</span>
+          <h3>面向维修店和 IT 团队</h3>
+          <p>需要多台电脑、维修前后报告对比，或长期服务客户？请说明需求——范围、格式和条件通过邮件讨论。公开价目表尚未发布。</p>
+          <a class="inline-link" href="mailto:support@diagnorium.com?subject=Diagnorium%20business">讨论合作条件</a>
+        </article>
+      </div>
+    <div class="audit-form" id="report-upload">
+      <h3>通过表单发送报告</h3>
+      <p class="audit-form-lead">HTTPS 上传。JSON 最大 2 MB；点击按钮后文件会发送到我们的服务器。申请将在 30 天后删除。</p>
+      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="请求过于频繁。请等待 {seconds} 秒后重试。" data-sending="正在发送…" data-success-confirm="申请已收到。编号：{id}。确认信和报告副本已发送到您填写的邮箱。" data-success="申请已收到。编号：{id}。回复将发送到您留下的邮箱。" data-error="发送失败。请重试，或写信至 support@diagnorium.com。">
+        <input type="hidden" name="lang" value="zh-cn">
+        <label class="form-field">
+          <span>JSON 报告</span>
+          <input type="file" name="report" accept=".json,application/json" required>
+          <small>最大 2 MB · JSON</small>
+        </label>
+        <div class="audit-form-row">
+          <label class="form-field">
+            <span>接收回复和报告副本的邮箱（可选）</span>
+            <input type="email" name="email" maxlength="254" autocomplete="email" required>
+          </label>
+          <label class="form-field">
+            <span>简要描述问题（可选）</span>
+            <input type="text" name="message" maxlength="500">
+          </label>
+        </div>
+        <label class="form-consent">
+          <input type="checkbox" name="consent" value="yes" required>
+          <span>我已检查文件，并同意将其发送用于个别报告解读。我了解文件中可能包含应用名称、设备和路径。</span>
+        </label>
+        <label class="form-consent">
+          <input type="checkbox" name="personal_consent" value="yes" required>
+          <span>我同意为回复此申请而处理我的个人数据（邮箱和消息）。<a href="/en/privacy/">隐私政策</a>。</span>
+        </label>
+        <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn primary" type="submit">发送到个别解读</button>
+        <p class="audit-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div></section><section class="faq">
+      <h2>常见问题</h2>
+      <details>
+        <summary>真的免费吗？</summary>
+        <p>是的。 Diagnorium 是免费的，我想了解它有多有用。运行它不需要帐户或付款。</p>
+      </details>
+      <details>
+        <summary>为什么 Windows 在运行时会发出警告？</summary>
+        <p>该工具尚未经过数字签名。 Windows 可能会警告未知发布者或阻止启动。源代码已在 GitHub 上提供，您可以查看。</p>
+      </details>
+      <details>
+        <summary>我使用 Windows 7/8 或 32 位系统 — 可以吗？</summary>
+        <p>不需要。Diagnorium 需要 Windows 10/11 x64。不支持 Windows 7/8 和 32 位系统。</p>
+      </details>
+      <details>
+        <summary>你会看我的报告吗？</summary>
+        <p>不会自动发送：报告页面不会上传文件。如需试点个别报告解读，可以把 JSON 发到 support@diagnorium.com。发送前请检查 JSON：其中可能包含应用名称、设备和路径。</p>
+      </details>
+      <details>
+        <summary>为什么报告中可能缺少 TEMP 大小？</summary>
+        <p>默认快速模式不测量 TEMP 或更新缓存大小。使用 -include-cleanup-sizes 运行收集器来执行此操作；扫描受文件数量和时间的限制。</p>
+      </details>
+      <details>
+        <summary>查看文件后会发生什么？</summary>
+        <p>它保留在采集器保存的地方。您可以关闭报告并像删除任何其他文件一样删除该文件。收集者不读取文件内容或密码；技术字段可能仍包含应用程序名称、设备和路径 - 在共享之前查看 JSON。</p>
+      </details>
+      <details>
+        <summary>您正在为 Linux 做宣传吗？</summary>
+        <p>是的。我支持 Linux，也支持摆脱企业限制的自由。但 Diagnorium 不承诺只要换系统就一定更快：它陈述事实，选哪个系统由你决定。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫 · 0.3.0-go-preview</span>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="beyond-windows/">Windows 之后</a>
+        <a href="https://links.martiyanov.com/">所有项目</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">讽刺剧</span> ·Windows必死无疑？首先我们来看看它出了什么问题。然后我们将决定：修复或更换。</p>
+    <p class="footer-note">Diagnorium 是一个独立项目。不隶属于 Microsoft 或 Omarchy。</p>
+  </footer>
+
+</div>
+<script src="../assets/easter.js" defer></script>
+<script src="/assets/audit-form.js?v=91752e07e4cb" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+</html>

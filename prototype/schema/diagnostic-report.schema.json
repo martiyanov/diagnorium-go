@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/diagnorium-report-0.2.schema.json",
+  "title": "Diagnorium — diagnostic snapshot 0.2",
+  "description": "Strict data contract for the read-only Windows collector 0.2. Null means unknown, not zero. module_results always contains all 15 expected IDs (a not-run cleanup is recorded as skipped). Units are binary: *_mb is bytes / 1024^2, *_gb is bytes / 1024^3; the UI labels them MB/GB as Windows does.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "agent", "run_id", "collected_at_utc", "duration_sec", "elevated",
+    "diagnostics", "system", "bios", "os", "cpu", "memory", "gpus", "volumes", "disks",
+    "startup", "processes", "events", "drivers", "antivirus", "thermal", "cleanup"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.2"},
+    "agent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version", "rules_version"],
+      "properties": {
+        "name": {"const": "diagnorium-proto"},
+        "version": {"type": "string"},
+        "rules_version": {"type": "string"}
+      }
+    },
+    "run_id": {"type": "string", "minLength": 1},
+    "collected_at_utc": {"type": "string", "format": "date-time"},
+    "duration_sec": {"type": "number", "minimum": 0},
+    "elevated": {"type": "boolean"},
+    "diagnostics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["module_results", "errors"],
+      "properties": {
+        "module_results": {
+          "type": "array", "minItems": 15, "maxItems": 15,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "ok", "status", "duration_ms", "error", "notes"],
+            "properties": {
+              "id": {"enum": [
+                "system.model", "bios.summary", "os.summary", "cpu.summary", "memory.usage",
+                "gpu.summary", "volumes.summary", "storage.health", "startup.inventory",
+                "processes.snapshot", "events.summary", "drivers.display_net",
+                "security.antivirus", "thermal.acpi", "cleanup.sizes"
+              ]},
+              "ok": {"type": "boolean"},
+              "status": {"enum": ["ok", "partial", "error", "timeout", "skipped"]},
+              "duration_ms": {"type": "integer", "minimum": 0},
+              "error": {"type": ["string", "null"], "maxLength": 80},
+              "notes": {"type": "array", "items": {"type": "string", "maxLength": 120}}
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["module", "error_class"],
+            "properties": {"module": {"type": "string"}, "error_class": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "system": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manufacturer", "model"],
+      "properties": {"manufacturer": {"type": "string"}, "model": {"type": "string"}}
+    },
+    "bios": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "release_date"],
+      "properties": {"version": {"type": "string"}, "release_date": {"type": ["string", "null"]}}
+    },
+    "os": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caption", "version", "build", "architecture", "system_drive", "last_boot_utc", "uptime_seconds"],
+      "properties": {
+        "caption": {"type": "string"}, "version": {"type": "string"}, "build": {"type": "string"},
+        "architecture": {"type": "string"}, "system_drive": {"type": "string", "pattern": "^[A-Za-z]:$"},
+        "last_boot_utc": {"type": ["string", "null"]}, "uptime_seconds": {"type": ["number", "null"]}
+      }
+    },
+    "cpu": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "socket_count", "cores", "logical_processors", "max_clock_mhz", "current_clock_mhz", "load_percent"],
+      "properties": {
+        "name": {"type": "string"}, "socket_count": {"type": "integer", "minimum": 1},
+        "cores": {"type": "integer", "minimum": 0}, "logical_processors": {"type": "integer", "minimum": 0},
+        "max_clock_mhz": {"$ref": "#/$defs/nullableNumber"},
+        "current_clock_mhz": {"$ref": "#/$defs/nullableNumber"},
+        "load_percent": {"anyOf": [{"$ref": "#/$defs/percent"}, {"type": "null"}]}
+      }
+    },
+    "memory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["total_mb", "available_mb", "load_percent", "commit_limit_mb", "committed_mb",
+        "pages_input_per_sec", "pages_output_per_sec", "page_faults_per_sec", "modules", "pagefiles"],
+      "properties": {
+        "total_mb": {"$ref": "#/$defs/nullableNumber"},
+        "available_mb": {"$ref": "#/$defs/nullableNumber"},
+        "load_percent": {"anyOf": [{"$ref": "#/$defs/percent"}, {"type": "null"}]},
+        "commit_limit_mb": {"$ref": "#/$defs/nullableNumber"},
+        "committed_mb": {"$ref": "#/$defs/nullableNumber"},
+        "pages_input_per_sec": {"$ref": "#/$defs/nullableNumber"},
+        "pages_output_per_sec": {"$ref": "#/$defs/nullableNumber"},
+        "page_faults_per_sec": {"$ref": "#/$defs/nullableNumber"},
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["slot", "capacity_gb", "speed_mhz", "configured_clock_mhz", "manufacturer", "part_number"],
+            "properties": {
+              "slot": {"type": "string"}, "capacity_gb": {"$ref": "#/$defs/nullableNumber"},
+              "speed_mhz": {"$ref": "#/$defs/nullableNumber"}, "configured_clock_mhz": {"$ref": "#/$defs/nullableNumber"},
+              "manufacturer": {"type": "string"}, "part_number": {"type": "string"}
+            }
+          }
+        },
+        "pagefiles": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "allocated_mb", "current_usage_mb", "peak_usage_mb"],
+            "properties": {
+              "name": {"type": "string"}, "allocated_mb": {"$ref": "#/$defs/nullableNumber"},
+              "current_usage_mb": {"$ref": "#/$defs/nullableNumber"}, "peak_usage_mb": {"$ref": "#/$defs/nullableNumber"}
+            }
+          }
+        }
+      }
+    },
+    "gpus": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "driver_version", "driver_date", "adapter_ram_mb"],
+        "properties": {
+          "name": {"type": "string"}, "driver_version": {"type": "string"},
+          "driver_date": {"type": ["string", "null"]}, "adapter_ram_mb": {"$ref": "#/$defs/nullableNumber"}
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["drive_letter", "file_system", "size_gb", "free_gb", "free_percent", "media_type", "media_type_source", "disk_number"],
+        "properties": {
+          "drive_letter": {"type": "string"}, "file_system": {"type": "string"},
+          "size_gb": {"$ref": "#/$defs/nullableNumber"}, "free_gb": {"$ref": "#/$defs/nullableNumber"},
+          "free_percent": {"anyOf": [{"$ref": "#/$defs/percent"}, {"type": "null"}]},
+          "media_type": {"type": ["string", "null"]}, "media_type_source": {"type": ["string", "null"]},
+          "disk_number": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "disks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["friendly_name", "media_type", "bus_type", "health_status", "operational_status", "size_gb",
+          "smart_counters_available", "temperature_c", "power_on_hours", "wear", "read_errors_total",
+          "read_errors_uncorrected", "write_errors_total", "write_errors_uncorrected", "read_latency_max_ms", "write_latency_max_ms"],
+        "properties": {
+          "friendly_name": {"type": "string"}, "media_type": {"type": "string"}, "bus_type": {"type": "string"},
+          "health_status": {"type": "string"}, "operational_status": {"type": "string"},
+          "size_gb": {"$ref": "#/$defs/nullableNumber"}, "smart_counters_available": {"type": "boolean"},
+          "temperature_c": {"$ref": "#/$defs/nullableNumber"}, "power_on_hours": {"$ref": "#/$defs/nullableNumber"},
+          "wear": {"$ref": "#/$defs/nullableNumber"}, "read_errors_total": {"$ref": "#/$defs/nullableNumber"},
+          "read_errors_uncorrected": {"$ref": "#/$defs/nullableNumber"}, "write_errors_total": {"$ref": "#/$defs/nullableNumber"},
+          "write_errors_uncorrected": {"$ref": "#/$defs/nullableNumber"}, "read_latency_max_ms": {"$ref": "#/$defs/nullableNumber"},
+          "write_latency_max_ms": {"$ref": "#/$defs/nullableNumber"}
+        }
+      }
+    },
+    "startup": {
+      "type": "object", "additionalProperties": false,
+      "required": ["count", "entries", "scope_note"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "scope_note": {"type": "string"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "scope"],
+            "properties": {"name": {"type": "string"}, "scope": {"enum": ["user", "machine", "common", "other"]}}
+          }
+        }
+      }
+    },
+    "processes": {
+      "type": "object", "additionalProperties": false,
+      "required": ["count", "thread_count", "top_memory", "top_cpu", "top_cpu_note"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0}, "thread_count": {"type": ["integer", "null"]},
+        "top_cpu_note": {"type": "string"},
+        "top_memory": {
+          "type": "array", "maxItems": 15,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "pid", "ws_mb", "private_mb", "cpu_seconds"],
+            "properties": {"name": {"type": "string"}, "pid": {"type": "integer"},
+              "ws_mb": {"$ref": "#/$defs/nullableNumber"}, "private_mb": {"$ref": "#/$defs/nullableNumber"},
+              "cpu_seconds": {"$ref": "#/$defs/nullableNumber"}}
+          }
+        },
+        "top_cpu": {
+          "type": "array", "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "pid", "cpu_percent_raw", "cpu_percent_normalized"],
+            "properties": {"name": {"type": "string"}, "pid": {"type": "integer"},
+              "cpu_percent_raw": {"$ref": "#/$defs/nullableNumber"}, "cpu_percent_normalized": {"$ref": "#/$defs/nullableNumber"}}
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object", "additionalProperties": false,
+      "required": ["window_days", "bugchecks", "kernel_power_41_count", "unexpected_shutdown_count", "whea",
+        "app_hangs", "update_failures", "update_success_count", "update_success_after_last_failure",
+        "system_error_groups", "truncated"],
+      "properties": {
+        "window_days": {"type": "integer", "minimum": 1, "maximum": 30},
+        "kernel_power_41_count": {"type": "integer", "minimum": 0},
+        "unexpected_shutdown_count": {"type": "integer", "minimum": 0},
+        "bugchecks": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false,
+            "required": ["time_utc", "code", "id", "provider"],
+            "properties": {"time_utc": {"type": ["string", "null"]}, "code": {"type": ["string", "null"]},
+              "id": {"type": "integer"}, "provider": {"type": "string"}}}
+        },
+        "whea": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false,
+            "required": ["time_utc", "id", "provider"],
+            "properties": {"time_utc": {"type": ["string", "null"]}, "id": {"type": "integer"}, "provider": {"type": "string"}}}
+        },
+        "app_hangs": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false,
+            "required": ["time_utc", "app", "provider"],
+            "properties": {"time_utc": {"type": ["string", "null"]}, "app": {"type": "string"}, "provider": {"type": "string"}}}
+        },
+        "update_failures": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false,
+            "required": ["time_utc", "code", "id", "provider"],
+            "properties": {"time_utc": {"type": ["string", "null"]}, "code": {"type": ["string", "null"]},
+              "id": {"type": "integer"}, "provider": {"type": "string"}}}
+        },
+        "update_success_count": {"type": "integer", "minimum": 0},
+        "update_success_after_last_failure": {"type": "boolean"},
+        "system_error_groups": {
+          "type": "array", "maxItems": 20,
+          "items": {"type": "object", "additionalProperties": false,
+            "required": ["provider", "id", "count"],
+            "properties": {"provider": {"type": "string"}, "id": {"type": "integer"}, "count": {"type": "integer"}}}
+        },
+        "truncated": {
+          "type": "object", "additionalProperties": false,
+          "required": ["system_errors", "bugchecks", "whea", "app_hangs", "update_failures", "update_successes"],
+          "properties": {
+            "system_errors": {"type": "boolean"}, "bugchecks": {"type": "boolean"},
+            "whea": {"type": "boolean"}, "app_hangs": {"type": "boolean"},
+            "update_failures": {"type": "boolean"}, "update_successes": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "drivers": {
+      "type": "array", "maxItems": 40,
+      "items": {"type": "object", "additionalProperties": false,
+        "required": ["category", "name", "version", "date"],
+        "properties": {"category": {"type": "string"}, "name": {"type": "string"},
+          "version": {"type": "string"}, "date": {"type": ["string", "null"]}}}
+    },
+    "antivirus": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": false,
+        "required": ["name", "registration_source"],
+        "properties": {"name": {"type": "string"}, "registration_source": {"const": "SecurityCenter2"}}}
+    },
+    "thermal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acpi_zones_c", "note"],
+      "properties": {"acpi_zones_c": {"type": "array", "items": {"type": "number"}}, "note": {"type": "string"}}
+    },
+    "cleanup": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": false,
+        "required": ["id", "label", "size_mb", "file_count", "old_file_count", "truncated", "size_kind"],
+        "properties": {"id": {"enum": ["user_temp", "windows_temp", "update_cache", "livekernel_dumps"]},
+          "label": {"type": "string"}, "size_mb": {"$ref": "#/$defs/nullableNumber"},
+          "file_count": {"type": ["integer", "null"]}, "old_file_count": {"type": ["integer", "null"]},
+          "truncated": {"type": "boolean"}, "size_kind": {"const": "logical_not_reclaimable"}}}
+    }
+  },
+  "$defs": {
+    "nullableNumber": {"type": ["number", "null"]},
+    "percent": {"type": "number", "minimum": 0, "maximum": 100}
+  }
+}

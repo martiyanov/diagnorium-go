@@ -1,6 +1,7 @@
-Diagnorium Go
+Diagnorium
 Copyright 2026 Stepan Martyanov
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 The Diagnorium name and logo are not licensed for reuse under Apache-2.0.
-Third-party Go modules keep their own licenses; see go.mod and go.sum.
+Third-party components keep their own licenses; see go.mod, go.sum,
+go/third_party/, and the LICENSE files next to bundled fonts and SDK files.

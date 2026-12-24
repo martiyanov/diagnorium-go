@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="color-scheme" content="light">
+<title>Diagnorium — проверка компьютера</title>
+<style>
+@font-face{font-family:'IBM Plex Sans Variable';font-style:normal;font-display:swap;font-weight:100 700;src:url(data:font/woff2;base64,{{FONT_SANS_CYR}}) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Sans Variable';font-style:normal;font-display:swap;font-weight:100 700;src:url(data:font/woff2;base64,{{FONT_SANS_LAT}}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Literata Variable';font-style:normal;font-display:swap;font-weight:200 900;src:url(data:font/woff2;base64,{{FONT_SERIF_CYR}}) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Literata Variable';font-style:normal;font-display:swap;font-weight:200 900;src:url(data:font/woff2;base64,{{FONT_SERIF_LAT}}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(data:font/woff2;base64,{{FONT_MONO_CYR}}) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(data:font/woff2;base64,{{FONT_MONO_LAT}}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--paper:#f7f4ea;--card:#fffdf6;--ink:#20211e;--text:#2a2b26;--muted:#565a4e;--dim:#6b6f62;--line:#d8d3c1;--line-ink:#20211e;--lime:#d8f45b;--red:#a83420;--sans:"IBM Plex Sans Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--serif:"Literata Variable",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",Consolas,monospace;--pad:40px;--gap:24px}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";display:block;height:5px;background:var(--ink)}
+button{font:inherit;color:inherit;border-radius:0}
+button,a,summary{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.42}
+[hidden]{display:none!important}
+::selection{background:var(--lime);color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:10;background:var(--ink);color:var(--paper);padding:8px 12px;font-size:13px;text-decoration:none}
+.skip:focus{left:8px}
+.wrap{max-width:1020px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.topbar{border-bottom:1px solid var(--line)}
+.top-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:700;font-size:21px;letter-spacing:-.025em;text-decoration:none}
+.brand img{width:34px;height:34px;display:block}
+.meta{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.tabs{border-bottom:1px solid var(--line)}
+.tabs-inner{display:flex;align-items:stretch;gap:28px;min-height:48px}
+.tab{position:relative;display:flex;align-items:center;gap:9px;background:transparent;border:0;border-bottom:3px solid transparent;padding:14px 0 11px;margin-bottom:-1px;color:var(--muted);font:inherit;font-size:14px;font-weight:550;letter-spacing:.005em}
+.tab-num{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.04em;color:var(--dim)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lime);font-weight:650}
+.tab[aria-selected="true"] .tab-num{color:var(--ink)}
+.tab:disabled{opacity:.5}
+.tab-note{margin-left:auto;align-self:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+main{padding-top:26px;padding-bottom:18px;min-height:calc(100vh - 64px - 48px - 49px - 7px)}
+.hero{display:grid;grid-template-columns:minmax(0,640fr) minmax(300px,340fr);column-gap:36px;align-items:start}
+.kicker{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);border:1px solid var(--ink);flex:none}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.7vw,48px);line-height:1.04;letter-spacing:-.028em;color:var(--ink);margin:0 0 16px;max-width:640px;text-wrap:balance}
+.lead{font-size:17px;line-height:1.5;color:var(--text);margin:0 0 24px;max-width:570px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:650;line-height:1.2;text-decoration:none;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--card)}
+.btn.primary{background:var(--lime);border-color:var(--ink);font-weight:700}
+.btn.primary:hover:not(:disabled){background:#cde957}
+.btn.ghost{border-color:transparent;color:var(--muted);padding-left:10px;padding-right:10px;font-weight:550}
+.btn.ghost:hover:not(:disabled){color:var(--ink);background:transparent;text-decoration:underline;text-underline-offset:3px}
+.btn .arrow{font-family:var(--mono);font-size:15px;font-weight:500;transform:translateY(-1px)}
+.note{font-size:12px;line-height:1.55;color:var(--dim);margin:18px 0 0;max-width:560px}
+.context{border-top:1px solid var(--ink);padding-top:12px;min-width:0}
+.context-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+.context-head .count{color:var(--muted)}
+.scope{list-style:none;margin:6px 0 0;padding:0;counter-reset:none}
+.scope li{display:flex;gap:14px;align-items:flex-start;padding:11px 0 10px;border-bottom:1px solid var(--line)}
+.scope li:first-child{border-top:1px solid var(--line)}
+.scope .num{flex:none;width:22px;font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--dim);padding-top:2px}
+.scope .item{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scope b{font-size:14px;font-weight:600;line-height:1.35;color:var(--ink)}
+.scope small{font-size:11.5px;line-height:1.45;color:var(--dim)}
+.context-foot{font-size:11px;line-height:1.5;color:var(--dim);margin:12px 0 0}.result .scope li{padding:9px 0 8px}.result .scope b{font-size:13.5px}.result .scope small{font-size:11px;line-height:1.4}.result .context-foot{font-size:10.5px;margin-top:9px}
+.scan{max-width:770px}
+.scan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:28px}
+.scan-head .kicker{margin-bottom:12px}
+h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.1;color:var(--ink);margin:0 0 12px}
+.scan h2,.result h2{font-size:clamp(28px,3.4vw,36px)}
+.scan-count{flex:none;text-align:right;padding-top:3px}
+.scan-count b{display:block;font-family:var(--mono);font-weight:500;font-size:21px;line-height:1.2;color:var(--ink)}
+.scan-count span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.bar{height:10px;background:var(--card);border:1px solid var(--line);margin:26px 0 9px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--ink);transition:width .18s ease}
+.scan-statusline{display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--muted);min-height:20px}
+.scan-statusline .status{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--dim);text-transform:uppercase}
+.scan-actions{margin-top:24px}
+.scan-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.result{padding-top:2px}
+.result-head{max-width:690px}
+.result-head .kicker{margin-bottom:10px}
+.result-lead{font-size:15px;line-height:1.45;color:var(--text);margin:0 0 14px;max-width:620px}
+.result-grid{display:grid;grid-template-columns:minmax(0,640fr) minmax(300px,340fr);column-gap:36px;align-items:start}
+.stats{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:10px 0 9px;margin:0 0 14px}
+.stat{padding-right:18px}
+.stat+.stat{padding-left:20px;border-left:1px solid var(--line)}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:30px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.stat span{display:block;font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:5px}
+.stat.is-error b{color:var(--red)}
+.path-label{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+.path{font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin:0 0 14px;max-width:600px}
+.result .actions{margin-bottom:2px}.result .btn{min-height:42px}
+.error{border:1px solid #c98a7d;background:#f5e1db;color:#6d2118;padding:10px 13px;font-size:12.5px;line-height:1.5;margin:16px 0 0;max-width:620px}
+.after{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;max-width:760px}
+.after summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:9px}
+.after summary::-webkit-details-marker{display:none}
+.after summary::before{content:"+";font-family:var(--mono);font-size:14px;font-weight:500;color:var(--dim);width:12px}
+.after[open] summary::before{content:"–"}
+.after .after-body{padding-top:16px}
+.after .lead{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 14px;max-width:680px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.card{border-top:1px solid var(--ink);padding-top:12px}
+.card h3{font-size:14px;font-weight:650;margin:0 0 6px;letter-spacing:-.005em}
+.card p{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+.card .btn{min-height:38px;font-size:12.5px;padding:8px 13px}
+.links{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:8px 0 0}
+.links button{border:0;background:transparent;padding:2px 0;color:var(--ink);font-size:12px;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.links button:hover{text-decoration-color:var(--ink)}
+.warn{font-size:11px;line-height:1.5;color:var(--dim);margin:11px 0 0}
+.useful{padding-top:2px}
+.useful h1{max-width:760px}
+.useful .lead{max-width:680px}
+.useful .open-source{margin:18px 0 26px;border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--card)}
+.useful .open-source h3{margin-bottom:7px}
+.useful .open-source .links{margin-top:9px}
+.useful .open-source .warn{margin-top:8px}
+.useful .cards{margin-bottom:24px}
+.useful .card p{font-size:13.5px;max-width:560px}
+.useful .links{gap:6px;margin-top:12px}
+.useful .links button{font-size:13.5px;font-weight:550}
+.useful .choose{list-style:none;margin:10px 0 0;padding:0}
+.useful .choose li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
+.useful .choose li:first-child{border-top:0}
+.useful .choose b{flex:none;min-width:210px;font-weight:650;color:var(--ink)}
+.useful .choose span{color:var(--muted)}
+.inline-link{border:0;background:transparent;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+.inline-link:hover{text-decoration-color:var(--ink)}
+details.tools{margin-top:6px}
+details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink);padding:2px 0}
+.sec-intro{max-width:620px}
+.sec-intro .lead{margin-bottom:20px}
+.sec-progress{max-width:770px}
+.sec-progress .bar{margin-top:24px}
+.sec-result{max-width:780px}
+.sec-result .lead{font-size:16px;margin:0 0 16px}
+.sec-result .path{margin-bottom:20px}
+.sec-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 4px}
+.sec-quiet{margin-top:22px;border-top:1px solid var(--line);padding-top:13px;font-size:11.5px;line-height:1.55;color:var(--dim);max-width:720px}
+.foot{border-top:1px solid var(--line);min-height:49px;display:flex;align-items:center}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;align-items:center;width:100%;padding-top:9px;padding-bottom:9px}
+.foot span{font-family:var(--mono);font-size:9px;letter-spacing:.075em;text-transform:uppercase;color:var(--dim)}
+.foot .sep{color:var(--line);margin:0 6px}
+@media(max-width:880px){:root{--pad:28px}.hero,.result-grid{grid-template-columns:1fr;row-gap:30px}.context{border-top:1px solid var(--ink)}.scope{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scope li:first-child{border-top:1px solid var(--line)}.cards{grid-template-columns:1fr}.tab-note{display:none}main{padding-top:28px}.hero h1{max-width:680px}}
+@media(max-width:600px){:root{--pad:20px}.top-inner{min-height:60px}.meta{display:none}.scope{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.scan-head{display:block}.scan-count{text-align:left;margin-top:14px}.foot .wrap{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="topbar">
+  <div class="wrap top-inner">
+    <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.3.0-go-preview</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Режимы проверки">
+  <div class="wrap tabs-inner" role="tablist">
+    <button class="tab" id="tab-diagnostics" type="button" role="tab" aria-selected="true" aria-controls="panel-diagnostics" tabindex="0"><span class="tab-num">01</span> Диагностика</button>
+    <button class="tab" id="tab-security" type="button" role="tab" aria-selected="false" aria-controls="panel-security" tabindex="-1"><span class="tab-num">02</span> Службы и сеть</button>
+    <button class="tab" id="tab-useful" type="button" role="tab" aria-selected="false" aria-controls="panel-useful" tabindex="-1"><span class="tab-num">03</span> Полезное</button>
+    <span class="tab-note">Только чтение · без отправки данных</span>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <section id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics">
+    <div id="diag-idle" class="hero">
+      <div>
+        <p class="kicker"><span class="dot"></span> Протокол исследования · Windows</p>
+        <h1>Что мешает компьютеру работать?</h1>
+        <p class="lead">Проверим память, диски, автозагрузку и журналы сбоев. Покажем, на что стоит обратить внимание.</p>
+        <div class="actions">
+          <button class="btn primary" id="start-btn" type="button">Начать проверку <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="note" id="intro-note">Обычно занимает меньше минуты. Права администратора необязательны — без них часть показателей будет недоступна. Диагностика ничего не меняет в системе.</p>
+        <p class="error" id="idle-error" hidden></p>
+      </div>
+      <aside class="context" aria-label="Что проверяется">
+        <div class="context-head"><span>Что проверяется</span><span class="count">15 проверок</span></div>
+        <ol class="scope">
+          <li><span class="num">01</span><div class="item"><b>Память и процессы</b><small>занятая память, нагрузка и лишние процессы</small></div></li>
+          <li><span class="num">02</span><div class="item"><b>Диски и свободное место</b><small>тома, файл подкачки и остаток на системном диске</small></div></li>
+          <li><span class="num">03</span><div class="item"><b>Автозагрузка</b><small>программы и задачи, которые стартуют вместе с Windows</small></div></li>
+          <li><span class="num">04</span><div class="item"><b>Сбои и драйверы</b><small>журнал ошибок, неожиданные перезагрузки и датчики</small></div></li>
+        </ol>
+        <p class="context-foot">15 диагностических проверок · отчёт остаётся на этом компьютере</p>
+      </aside>
+    </div>
+
+    <div id="scan-panel" class="scan" hidden aria-live="polite">
+      <div class="scan-head">
+        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="scan-title">Проверяем компьютер</h2></div>
+        <div class="scan-count"><b id="progress-text">0 из 15</b><span>проверок</span></div>
+      </div>
+      <div class="bar" role="progressbar" id="scan-bar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" aria-label="Прогресс диагностики"><i id="bar-fill"></i></div>
+      <div class="scan-statusline"><span id="scan-status">Подготовка</span><span class="status">Только чтение</span></div>
+      <p class="error" id="scan-error" hidden></p>
+      <div class="actions scan-actions"><button class="btn ghost" id="cancel-btn" type="button">Отменить проверку</button></div>
+      <p class="scan-foot">Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.</p>
+    </div>
+
+    <div id="result" hidden>
+      <div class="result-head">
+        <p class="kicker"><span class="dot"></span> Проверка завершена</p>
+        <h2 id="result-title">Отчёт готов</h2>
+        <p class="result-lead" id="result-lead">Отчёт готов. В нём — находки, ограничения проверки и рекомендации.</p>
+      </div>
+      <div class="result-grid">
+        <div>
+          <div class="stats">
+            <div class="stat"><b id="stat-checks">—</b><span>успешно</span></div>
+            <div class="stat is-error"><b id="stat-errors">—</b><span>ошибка сбора</span></div>
+            <div class="stat"><b id="stat-skipped">—</b><span>пропущено</span></div>
+          </div>
+          <p class="path-label">Отчёт сохранён на этом компьютере</p>
+          <p class="path" id="report-path"></p>
+          <div class="actions">
+            <button class="btn primary" id="open-report-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
+            <button class="btn" id="browser-report-btn" type="button">В браузере</button>
+            <button class="btn ghost" id="folder-btn" type="button">Папка</button>
+            <button class="btn ghost" id="again-btn" type="button">Повторить</button>
+          </div>
+          <p class="error" id="result-error" hidden></p>
+        </div>
+        <aside class="context" aria-label="Что в отчёте">
+          <div class="context-head"><span>В отчёте</span><span class="count">HTML</span></div>
+          <ol class="scope">
+            <li><span class="num">01</span><div class="item"><b>Находки и ограничения</b><small>что найдено и каким проверкам доверять</small></div></li>
+            <li><span class="num">02</span><div class="item"><b>Что делать в первую очередь</b><small>рекомендации без лишних подробностей</small></div></li>
+            <li><span class="num">03</span><div class="item"><b>Паспорт устройства</b><small>ОС, память, диск, права, версия правил</small></div></li>
+          </ol>
+          <p class="context-foot">Diagnorium — диагностика, а не антивирус. Он не удаляет программы и не ставит диагноз «заражено».</p>
+        </aside>
+      </div>
+      <section id="next" hidden>
+        <details class="after">
+          <summary>Что делать дальше: антивирус и другие сканеры</summary>
+          <div class="after-body">
+            <p class="lead">Все антивирусные проверки и ссылки на удалённую помощь собраны во вкладке <button type="button" class="inline-link" id="open-useful-from-result">«Полезное»</button>. Ниже — краткая памятка.</p>
+            <p class="lead">Автоматический отчёт уже готов. Если хотите проверить компьютер антивирусом или другим защитным инструментом, выберите подходящий вариант ниже.</p>
+            <div class="cards">
+              <article class="card">
+                <h3>Если подозреваете вирусы</h3>
+                <p>Diagnorium не выполняет антивирусное сканирование. Для проверки используйте встроенную защиту Windows или дополнительный сканер; внешние инструменты могут изменять систему и удалять обнаруженные угрозы.</p>
+                <button class="btn primary" id="security-btn" type="button">Открыть «Безопасность Windows»</button>
+              </article>
+              <article class="card">
+                <h3>Другие официальные сканеры</h3>
+                <p>Diagnorium не скачивает и не запускает их сам — откроется официальная страница, где вы сами примете условия и запустите проверку.</p>
+                <details class="tools">
+                  <summary>Показать ссылки</summary>
+                  <div class="links">
+                    <button type="button" data-tool="safety">Официальная страница Microsoft Safety Scanner</button>
+                    <button type="button" data-tool="kvrt">Официальная инструкция Kaspersky Virus Removal Tool</button>
+                    <button type="button" data-tool="drweb">Официальная страница Dr.Web CureIt!</button>
+                    <button type="button" data-tool="eset">Официальная страница ESET Online Scanner</button>
+                  </div>
+                </details>
+                <p class="warn">Diagnorium не является антивирусом, не ставит диагноз «заражено» и не удаляет программы. Результат проверки смотрите в выбранном инструменте.</p>
+              </article>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
+    <div id="sec-idle" class="hero">
+      <div class="sec-intro">
+        <p class="kicker"><span class="dot"></span> Отдельная проверка · 4 модуля</p>
+        <h1>Проверка служб и соединений</h1>
+        <p class="lead">Службы, драйверы, сертификаты и сетевые соединения. Покажем факты, которые стоит проверить; не ставим диагноз «заражено» и ничего не меняем.</p>
+        <div class="actions">
+          <button class="btn primary" id="security-scan-btn" type="button">Запустить проверку служб и сети <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="note">Это не антивирус и не замена Защитнику Windows: подписи файлов, антивирус и брандмауэр не проверяются. Проверка добровольная. Отчёт содержит пути, IP-адреса и имена служб — не публикуйте его без необходимости.</p>
+        <p class="error" id="sec-idle-error" hidden></p>
+      </div>
+      <aside class="context" aria-label="Что проверяется в проверке служб и сети">
+        <div class="context-head"><span>Что проверяется</span><span class="count">4 модуля</span></div>
+        <ol class="scope">
+          <li><span class="num">01</span><div class="item"><b>Службы Windows</b><small>список, состояние и пути исполняемых файлов</small></div></li>
+          <li><span class="num">02</span><div class="item"><b>Системные драйверы</b><small>загруженные драйверы и их расположение</small></div></li>
+          <li><span class="num">03</span><div class="item"><b>Корневые сертификаты</b><small>сертификаты пользователя и компьютера</small></div></li>
+          <li><span class="num">04</span><div class="item"><b>TCP/UDP-соединения</b><small>слушатели, установленные соединения и процессы</small></div></li>
+        </ol>
+        <p class="context-foot">Отдельный отчёт · в него входят только эти четыре модуля</p>
+      </aside>
+    </div>
+
+    <div id="security-progress" class="sec-progress" hidden aria-live="polite">
+      <div class="scan-head">
+        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="sec-title">Проверяем службы, драйверы, сертификаты и сеть</h2></div>
+        <div class="scan-count"><b id="sec-progress-text">0 из 4</b><span>модулей</span></div>
+      </div>
+      <div class="bar" role="progressbar" id="sec-bar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Прогресс проверки служб и сети"><i id="sec-bar-fill"></i></div>
+      <div class="scan-statusline"><span id="sec-status">Подготовка</span><span class="status">Только чтение</span></div>
+      <p class="error" id="sec-error" hidden></p>
+      <div class="actions scan-actions"><button class="btn ghost" id="security-cancel-btn" type="button">Отменить проверку</button></div>
+      <p class="scan-foot">Можно продолжать пользоваться компьютером. Если закрыть окно, проверка остановится.</p>
+    </div>
+
+    <div id="security-result" class="sec-result" hidden aria-live="polite">
+      <p class="kicker"><span class="dot"></span> Проверка завершена</p>
+      <h2>Отчёт о службах и сети готов</h2>
+      <p class="lead" id="sec-summary"></p>
+      <p class="path-label">Отчёт сохранён на этом компьютере</p>
+      <p class="path" id="sec-path"></p>
+      <p class="error" id="sec-result-error" hidden></p>
+      <div class="sec-actions">
+        <button class="btn primary" id="sec-open-window-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn" id="sec-open-browser-btn" type="button">В браузере</button>
+        <button class="btn ghost" id="sec-open-folder-btn" type="button">Папка</button>
+        <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
+      </div>
+      <p class="sec-quiet"><b>Что дальше.</b> Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.</p>
+    </div>
+  </section>
+
+  <section id="panel-useful" role="tabpanel" aria-labelledby="tab-useful" hidden>
+    <div class="useful">
+      <p class="kicker"><span class="dot"></span> Проверки безопасности и помощь</p>
+      <h1>Полезные программы</h1>
+      <p class="lead">Официальные антивирусные проверки и программы для удалённой помощи. Diagnorium не скачивает и не запускает их сам — откроется сайт производителя, где вы сами примете условия и запустите инструмент.</p>
+      <article class="card open-source" id="open-source">
+        <h3>Открытый код и проверка</h3>
+        <p>Diagnorium открыт: исходный код, сайт и проверки — в публичном репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Его можно изучить, собрать приложение и запустить тесты самостоятельно.</p>
+        <p>Сборка не подписана, поэтому Windows SmartScreen предупреждает о неизвестном издателе. Проходить через это предупреждение не обязательно: если не доверяете неподписанному EXE, не запускайте его — проверьте исходники и SHA-256 или соберите из репозитория.</p>
+        <div class="links">
+          <button type="button" data-tool="repo">Открыть исходный код и инструкцию по проверке</button>
+        </div>
+      </article>
+      <div class="cards">
+        <article class="card">
+          <h3>Проверить компьютер антивирусом</h3>
+          <p>Это разовые проверки от известных производителей. Они могут найти и удалить угрозы; Diagnorium этого не делает. Скачивайте только с официальных страниц ниже.</p>
+          <div class="links">
+            <button type="button" data-tool="kvrt">Kaspersky Virus Removal Tool — официальная страница загрузки</button>
+            <button type="button" data-tool="drweb">Dr.Web CureIt! — официальная страница загрузки</button>
+            <button type="button" data-tool="safety">Microsoft Safety Scanner — официальная страница загрузки</button>
+            <button type="button" data-winsec="1">Открыть «Безопасность Windows»</button>
+          </div>
+          <p class="warn">Перед запуском сохраните важные файлы. Антивирусные инструменты могут менять систему и удалять обнаруженные программы — результат смотрите в самом инструменте.</p>
+        </article>
+        <article class="card">
+          <h3>Если нужна помощь мастера</h3>
+          <p>Мастер сможет подключиться к вашему рабочему столу и помочь. Запускайте удалённый доступ только по своей инициативе и только с тем, кому доверяете.</p>
+          <div class="links">
+            <button type="button" data-tool="rudesktop">RuDesktop — бесплатно до 2 часов в день</button>
+            <button type="button" data-tool="litemanager">LiteManager Free — бесплатно до 30 компьютеров</button>
+            <button type="button" data-tool="getscreen">Getscreen.me — через браузер, бесплатно 2 устройства</button>
+            <button type="button" data-tool="rustdesk">RustDesk — open source, нужен свой сервер</button>
+          </div>
+          <p class="warn"><b>Безопасность:</b> не сообщайте код подключения незнакомым людям. Если вам звонят «из поддержки» и просят доступ — скорее всего, это мошенники. После сеанса закройте программу удалённого доступа.</p>
+        </article>
+      </div>
+      <article class="card">
+        <h3>Как выбрать удалённый доступ</h3>
+        <ul class="choose">
+          <li><b>Разовая помощь</b><span>RuDesktop — российский сервис, бесплатно до 2 часов в день для личного использования.</span></li>
+          <li><b>Мастер обслуживает несколько ПК</b><span>LiteManager Free — российская программа, бесплатно до 30 компьютеров; есть режим техподдержки.</span></li>
+          <li><b>Посмотреть через браузер</b><span>Getscreen.me — бесплатно 2 устройства; разовые сессии быстрого доступа в бесплатный тариф не входят.</span></li>
+          <li><b>Нужен open source</b><span>RustDesk — свободный код, но в России публичные серверы блокируются: понадобится собственный сервер.</span></li>
+        </ul>
+        <p class="warn">AnyDesk, TeamViewer и Chrome Remote Desktop в России работают нестабильно или ограничены, поэтому мы их не рекомендуем. Это не антивирусы и не заменяют «Безопасность Windows».</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Только чтение · без отправки данных</span><span>Diagnorium <span class="sep">/</span> Windows 10 · 11 · x64</span></div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const win = window;
+  const dbg = (m) => { try { if (typeof win.uiLog === "function") win.uiLog(String(m)); } catch (_) {} };
+  dbg("boot; uiReady=" + typeof win.uiReady + "; uiLog=" + typeof win.uiLog);
+  window.addEventListener("error", (e) => dbg("JS error: " + (e.message || e.type) + " @ " + (e.filename || "") + ":" + (e.lineno || 0)));
+  window.addEventListener("unhandledrejection", (e) => dbg("JS rejection: " + String(e.reason && e.reason.message || e.reason)));
+
+  // Keep the shell narrow and self-contained: no navigation, forms, dropped files.
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
+  window.addEventListener("submit", (e) => e.preventDefault());
+  window.addEventListener("click", (e) => {
+    const a = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (a && (a.getAttribute("href") || "") !== "#") e.preventDefault();
+  });
+
+  const TOTAL = 15;
+  const SEC_TOTAL = 4;
+  let scanning = false;
+  let secScanning = false;
+  let activeTab = "diagnostics";
+
+  function setProgress(done, total, status) {
+    const t = total || TOTAL;
+    const pct = Math.max(0, Math.min(100, Math.round(done / t * 100)));
+    $("bar-fill").style.width = pct + "%";
+    $("progress-text").textContent = done + " из " + t;
+    if ($("scan-bar")) $("scan-bar").setAttribute("aria-valuemax", String(t));
+    if ($("scan-bar")) $("scan-bar").setAttribute("aria-valuenow", String(done));
+    if (status) $("scan-status").textContent = status;
+  }
+  function showError(el, msg) {
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+  function setTabsBusy() {
+    $("tab-diagnostics").disabled = secScanning;
+    $("tab-security").disabled = scanning;
+    $("tab-useful").disabled = scanning || secScanning;
+    $("security-scan-btn").disabled = scanning;
+    $("start-btn").disabled = secScanning;
+  }
+  function setScanning(on) {
+    scanning = on;
+    setTabsBusy();
+    if (on) {
+      $("diag-idle").hidden = true;
+      $("result").hidden = true;
+      $("next").hidden = true;
+      $("scan-panel").hidden = false;
+      $("cancel-btn").hidden = false;
+      $("cancel-btn").disabled = false;
+      showError($("scan-error"), "");
+      showError($("idle-error"), "");
+      setProgress(0, TOTAL, "Подготовка");
+      $("scan-title").textContent = "Проверяем компьютер";
+    } else {
+      $("scan-panel").hidden = true;
+    }
+  }
+  function backToIdle(message) {
+    scanning = false;
+    setTabsBusy();
+    $("scan-panel").hidden = true;
+    $("result").hidden = true;
+    $("next").hidden = true;
+    $("diag-idle").hidden = false;
+    showError($("idle-error"), message || "");
+    $("start-btn").focus({ preventScroll: true });
+  }
+
+  // Progress values come from Go as done/total.
+  window.__diagProgress = (p) => {
+    if (!scanning) return;
+    const done = Math.max(0, Math.min(Number(p && p.done) || 0, Number(p && p.total) || TOTAL));
+    setProgress(done, Number(p && p.total) || TOTAL, "Проверяем показатели…");
+  };
+  window.__diagDone = (r) => {
+    r = r || {};
+    scanning = false;
+    setTabsBusy();
+    $("scan-panel").hidden = true;
+    if (r.cancelled) {
+      backToIdle("Проверка отменена. Можно запустить её заново.");
+      return;
+    }
+    if (!r.ok) {
+      backToIdle(r.error || "Не удалось выполнить проверку. Попробуйте ещё раз.");
+      return;
+    }
+    $("result-title").textContent = "Отчёт готов";
+    const okCount = Number(r.okCount) || 0;
+    const errCount = Number(r.errorCount) || 0;
+    const total = Number(r.total) || TOTAL;
+    $("result-lead").textContent = errCount === 1
+      ? "Данные получены не полностью: одна проверка не дала данных. Ограничения указаны в отчёте."
+      : errCount > 1
+        ? "Данные получены не полностью: " + errCount + " проверки не дали данных. Ограничения указаны в отчёте."
+        : "Данные получены по всем проверкам. В отчёте — находки, ограничения и рекомендации.";
+    $("stat-checks").textContent = okCount + " / " + total;
+    $("stat-errors").textContent = String(errCount);
+    $("stat-errors").parentElement.classList.toggle("is-error", errCount > 0);
+    $("stat-skipped").textContent = String(Math.max(0, total - okCount - errCount));
+    $("report-path").textContent = r.path || "";
+    $("report-path").title = r.path || "";
+    $("diag-idle").hidden = true;
+    $("result").hidden = false;
+    $("next").hidden = false;
+    $("result-error").hidden = true;
+    $("open-report-btn").disabled = !r.path;
+    $("browser-report-btn").disabled = !r.path;
+    $("folder-btn").disabled = !r.path;
+    $("diag-idle").hidden = true;
+    window.scrollTo(0, 0);
+  };
+  window.__diagFail = (msg) => backToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
+
+  async function startScan() {
+    if (scanning || secScanning) return;
+    setScanning(true);
+    try { await win.startQuickScan(); }
+    catch (e) { window.__diagFail(String(e && e.message || e || "Не удалось запустить проверку.")); }
+  }
+  $("start-btn").addEventListener("click", startScan);
+  $("again-btn").addEventListener("click", startScan);
+  $("cancel-btn").addEventListener("click", async () => {
+    if (!scanning) return;
+    $("cancel-btn").disabled = true;
+    $("scan-title").textContent = "Останавливаем проверку";
+    $("scan-status").textContent = "Останавливаем…";
+    try { await win.cancelScan(); } catch (e) { /* the worker will report completion */ }
+  });
+
+  async function openReportWindow() {
+    try { await win.openReportWindow(); }
+    catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт.")); }
+  }
+  $("open-report-btn").addEventListener("click", openReportWindow);
+  $("browser-report-btn").addEventListener("click", async () => {
+    try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  $("folder-btn").addEventListener("click", async () => {
+    try { await win.openReportFolder(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  $("security-btn").addEventListener("click", async () => {
+    try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  document.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", async () => {
+    try { await win.openExternal(b.getAttribute("data-tool")); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  }));
+
+  // ---- extended security scan ----
+  function setSecProgress(done, total, status) {
+    const t = total || SEC_TOTAL;
+    const pct = Math.max(0, Math.min(100, Math.round(done / t * 100)));
+    $("sec-bar-fill").style.width = pct + "%";
+    $("sec-progress-text").textContent = done + " из " + t;
+    $("sec-bar").setAttribute("aria-valuemax", String(t));
+    $("sec-bar").setAttribute("aria-valuenow", String(done));
+    if (status) $("sec-status").textContent = status;
+  }
+  function setSecScanning(on) {
+    secScanning = on;
+    setTabsBusy();
+    if (on) {
+      $("sec-idle").hidden = true;
+      $("security-result").hidden = true;
+      $("security-progress").hidden = false;
+      $("security-cancel-btn").hidden = false;
+      $("security-cancel-btn").disabled = false;
+      showError($("sec-error"), "");
+      showError($("sec-idle-error"), "");
+      setSecProgress(0, SEC_TOTAL, "Подготовка");
+      $("sec-title").textContent = "Проверяем службы, драйверы, сертификаты и сеть";
+    } else {
+      $("security-progress").hidden = true;
+    }
+  }
+  function secBackToIdle(message) {
+    secScanning = false;
+    setTabsBusy();
+    $("security-progress").hidden = true;
+    $("security-result").hidden = true;
+    $("sec-idle").hidden = false;
+    showError($("sec-idle-error"), message || "");
+    $("security-scan-btn").focus({ preventScroll: true });
+  }
+  window.__secProgress = (p) => {
+    if (!secScanning) return;
+    const done = Math.max(0, Math.min(Number(p && p.done) || 0, Number(p && p.total) || SEC_TOTAL));
+    setSecProgress(done, Number(p && p.total) || SEC_TOTAL, "Проверяем…");
+  };
+  window.__secDone = (r) => {
+    r = r || {};
+    secScanning = false;
+    setTabsBusy();
+    $("security-progress").hidden = true;
+    if (r.cancelled) { secBackToIdle("Проверка отменена. Можно запустить её заново."); return; }
+    if (!r.ok) { secBackToIdle(r.error || "Не удалось выполнить проверку. Попробуйте ещё раз."); return; }
+    const ok = Number(r.okCount) || 0;
+    const bad = Number(r.errorCount) || 0;
+    const total = Number(r.total) || SEC_TOTAL;
+    $("sec-summary").textContent = bad > 0
+      ? "Данные получены не по всем разделам: успешно " + ok + " из " + total + ", с ошибками " + bad + ". Отчёт сохранён на компьютере."
+      : "Данные получены по всем " + total + " разделам. Отчёт сохранён на компьютере.";
+    $("sec-path").textContent = r.path || "";
+    $("sec-path").title = r.path || "";
+    $("sec-result-error").hidden = true;
+    $("sec-idle").hidden = true;
+    $("security-result").hidden = false;
+    $("sec-open-window-btn").disabled = !r.path;
+    $("sec-open-browser-btn").disabled = !r.path;
+    $("sec-open-folder-btn").disabled = !r.path;
+  };
+  window.__secFail = (msg) => secBackToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
+
+  async function startSecurity() {
+    if (secScanning || scanning) return;
+    setSecScanning(true);
+    try { await win.startSecurityScan(); }
+    catch (e) { window.__secFail(String(e && e.message || e || "Не удалось запустить проверку.")); }
+  }
+  $("security-scan-btn").addEventListener("click", startSecurity);
+  $("sec-again-btn").addEventListener("click", startSecurity);
+  $("security-cancel-btn").addEventListener("click", async () => {
+    if (!secScanning) return;
+    $("security-cancel-btn").disabled = true;
+    $("sec-title").textContent = "Останавливаем проверку";
+    $("sec-status").textContent = "Останавливаем…";
+    try { await win.cancelSecurityScan(); } catch (e) { /* completion is reported by Go */ }
+  });
+  async function secOpen(kind) {
+    const fn = kind === "window" ? "openSecurityReportWindow" : kind === "browser" ? "openSecurityReportInBrowser" : "openSecurityReportFolder";
+    try { await win[fn](); }
+    catch (e) {
+      const msg = String(e && e.message || e);
+      if ($("security-result").hidden === false) showError($("sec-result-error"), msg);
+      else showError($("sec-idle-error"), msg);
+    }
+  }
+  $("sec-open-window-btn").addEventListener("click", () => secOpen("window"));
+  $("sec-open-browser-btn").addEventListener("click", () => secOpen("browser"));
+  $("sec-open-folder-btn").addEventListener("click", () => secOpen("folder"));
+
+  // ---- tabs ----
+  function setTab(name) {
+    activeTab = (name === "security" || name === "useful") ? name : "diagnostics";
+    const tabNames = ["diagnostics", "security", "useful"];
+    tabNames.forEach((n) => {
+      const selected = n === activeTab;
+      $("tab-" + n).setAttribute("aria-selected", String(selected));
+      $("tab-" + n).tabIndex = selected ? 0 : -1;
+      $("panel-" + n).hidden = !selected;
+    });
+    $("main").scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+  $("tab-diagnostics").addEventListener("click", () => setTab("diagnostics"));
+  $("tab-security").addEventListener("click", () => setTab("security"));
+  $("tab-useful").addEventListener("click", () => setTab("useful"));
+  $("open-useful-from-result").addEventListener("click", () => setTab("useful"));
+  document.querySelectorAll("[data-winsec]").forEach((b) => b.addEventListener("click", async () => {
+    try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  }));
+  document.querySelector('.tabs-inner').addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const order = ["diagnostics", "security", "useful"];
+    let i = order.indexOf(activeTab);
+    for (let step = 0; step < order.length; step++) {
+      i = (i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length;
+      const next = order[i];
+      if (!$("tab-" + next).disabled) { setTab(next); $("tab-" + next).focus(); break; }
+    }
+  });
+
+  // ---- render-ready handshake ----
+  // The supervisor only accepts WebView2 startup after this signal. Wait for
+  // fonts and a couple of frames so a created-but-empty window is not treated
+  // as a successful render. In previews (no bound function) this is a no-op.
+  const announceReady = () => {
+    dbg("announceReady; uiReady=" + typeof win.uiReady);
+    if (typeof win.uiReady !== "function") return;
+    try { win.uiReady(); } catch (e) { dbg("uiReady call failed: " + String(e)); }
+  };
+  const afterPaint = () => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 40)));
+  });
+  dbg("fonts=" + (document.fonts ? "yes" : "no") + "; readyState=" + document.readyState);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { dbg("fonts.ready"); return afterPaint(); }).then(announceReady, (e) => { dbg("fonts error: " + String(e)); announceReady(); });
+  } else {
+    window.addEventListener("load", () => afterPaint().then(announceReady), { once: true });
+  }
+})();
+</script>
+</body>
+</html>
