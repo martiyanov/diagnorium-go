@@ -5,6 +5,7 @@ Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + n
 **Status:** limited preview `0.3.0-go-preview`. No public release yet. The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
 
 - Website: <https://diagnorium.com/en/> · Russian: <https://diagnorium.ru/>
+- Telegram channel: <https://t.me/diagnorium>
 - Example report: <https://diagnorium.com/en/report/?demo=1>
 - License: [Apache-2.0](LICENSE). The Diagnorium name and logo are not covered by the license.
 
@@ -28,7 +29,7 @@ Run all available automated checks:
 ./scripts/check.sh
 ```
 
-It runs 15 Node regressions, Go tests, the intake API regression, checks SHA-256 of published files, cross-builds the Windows x64 GUI and CLI, and runs PowerShell helpers when `pwsh` is found. The tests do not use the network for diagnostics; Go may download modules listed in `go.sum`.
+It runs 16 Node regressions, Go tests, the intake API regression, checks SHA-256 of published files, cross-builds the Windows x64 GUI and CLI, and runs PowerShell helpers when `pwsh` is found. The tests do not use the network for diagnostics; Go may download modules listed in `go.sum`.
 
 Manual commands:
 

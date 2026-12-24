@@ -69,6 +69,8 @@ Business / IT teams: terms are discussed on request at support@diagnorium.com;
 no public business prices. Base diagnostics stay free. Remote setup is a
 planned paid pilot; the site currently collects requests only.
 
+Telegram channel (daily news, RU): https://t.me/diagnorium
+Telegram chat (RU): https://t.me/+5u5NoPY73rc0M2Ri
 Source code: https://github.com/martiyanov/diagnorium-go
 Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v0.3.0-go-preview
 

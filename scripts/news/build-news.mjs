@@ -146,6 +146,7 @@ function nav(lang) {
       <a href="${en ? "/en/report/?demo=1" : "/report/?demo=1"}">${en ? "Example report" : "Пример отчёта"}</a>
       <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
       <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">${en ? "Open source" : "Открытый код"}</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">${en ? "Telegram channel" : "Telegram-канал"}</a>
       <details class="lang-switch"><summary aria-label="${en ? "Language" : "Язык"}">${en ? "EN" : "RU"}</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/news/" hreflang="ru" lang="ru"${en ? "" : ' aria-current="page"'}>Русский</a></li><li><a href="https://diagnorium.com/en/news/" hreflang="en" lang="en"${en ? ' aria-current="page"' : ""}>English</a></li></ul></details>
     </nav>
   </header>`;
@@ -158,6 +159,7 @@ function footer(lang) {
       <span>© 2026 · ${en ? "Stepan Martyanov" : "Степан Мартьянов"} · Diagnorium</span>
       <nav class="footer-links" aria-label="${en ? "Footer links" : "Ссылки в подвале"}">
         <a href="${en ? "/en/news/" : "/news/"}">${en ? "News" : "Новости"}</a>
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">${en ? "Telegram channel" : "Telegram-канал"}</a>
         <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
         <a href="https://links.martiyanov.com/">${en ? "All projects" : "Все проекты"}</a>
       </nav>
@@ -203,8 +205,8 @@ export function renderPage(lang, posts) {
     ? sorted.map((p) => renderPost(p, lang)).join("\n    ")
     : `<p class="news-empty">${en ? "The first issue is coming soon." : "Первый выпуск скоро появится."}</p>`;
   const hero = en
-    ? { kicker: "News · Diagnorium", title: 'What’s happening <em>around Windows</em>', lead: "Once a day — one or two fresh stories: how people speed up Windows, who moves to Linux, and which paid Windows programs are being rewritten in Rust. With primary sources and no press releases taken at face value.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a>` }
-    : { kicker: "Новости · Diagnorium", title: 'Что происходит <em>вокруг Windows</em>', lead: "Раз в день — одна-две свежие истории: как ускоряют Windows, кто переезжает на Linux и какие платные программы переписывают на Rust. Со ссылками на первоисточники и без пересказа пресс-релизов за истину.", meta: `Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a>` };
+    ? { kicker: "News · Diagnorium", title: 'What’s happening <em>around Windows</em>', lead: "Once a day — one or two fresh stories: how people speed up Windows, who moves to Linux, and which paid Windows programs are being rewritten in Rust. With primary sources and no press releases taken at face value.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
+    : { kicker: "Новости · Diagnorium", title: 'Что происходит <em>вокруг Windows</em>', lead: "Раз в день — одна-две свежие истории: как ускоряют Windows, кто переезжает на Linux и какие платные программы переписывают на Rust. Со ссылками на первоисточники и без пересказа пресс-релизов за истину.", meta: `Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>` };
   return `<!doctype html>
 <html lang="${en ? "en" : "ru"}">
 <head>
