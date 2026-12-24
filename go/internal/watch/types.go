@@ -48,8 +48,12 @@ type Episode struct {
 	PostSeconds     int       `json:"post_seconds"`
 	Complete        bool      `json:"complete"`
 	IntervalSeconds float64   `json:"interval_seconds"`
-	Samples         []Sample  `json:"samples"`
-	Note            string    `json:"note,omitempty"`
+	// Actual covered time on each side of the mark. Complete also requires
+	// enough coverage, not merely the presence of one post sample.
+	PreCoveredSeconds  float64  `json:"pre_covered_seconds,omitempty"`
+	PostCoveredSeconds float64  `json:"post_covered_seconds,omitempty"`
+	Samples            []Sample `json:"samples"`
+	Note               string   `json:"note,omitempty"`
 }
 
 // Collector obtains one Sample. Implementations may keep previous counter

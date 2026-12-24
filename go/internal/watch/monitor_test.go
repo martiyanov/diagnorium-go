@@ -72,6 +72,12 @@ func TestMonitorCaptureHasPreAndPost(t *testing.T) {
 	if !ep.Complete {
 		t.Fatalf("episode should be complete: %+v", ep.Note)
 	}
+	if ep.PreCoveredSeconds <= 0 || ep.PostCoveredSeconds <= 0 {
+		t.Fatalf("coverage not reported: pre=%v post=%v", ep.PreCoveredSeconds, ep.PostCoveredSeconds)
+	}
+	if !m.Status().Ready {
+		t.Fatal("buffer should report ready after the pre-window")
+	}
 	if len(ep.Samples) < 3 {
 		t.Fatalf("too few samples: %d", len(ep.Samples))
 	}
@@ -100,6 +106,30 @@ func TestMonitorCaptureHasPreAndPost(t *testing.T) {
 	if f.closed != 1 {
 		t.Fatalf("collector close count = %d", f.closed)
 	}
+}
+
+func TestCaptureBeforeBufferReadyIsIncomplete(t *testing.T) {
+	f := &fakeCollector{}
+	m := NewMonitor(f, Config{Interval: 20 * time.Millisecond, Pre: 200 * time.Millisecond, Post: 40 * time.Millisecond})
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { m.Run(ctx); close(done) }()
+	time.Sleep(35 * time.Millisecond)
+	if m.Status().Ready {
+		t.Fatal("buffer must not be ready before the pre-window")
+	}
+	ep, err := m.Capture(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ep.Complete {
+		t.Fatalf("short buffer must be marked incomplete; pre=%v post=%v", ep.PreCoveredSeconds, ep.PostCoveredSeconds)
+	}
+	if ep.Note == "" {
+		t.Fatal("incomplete episode needs a note")
+	}
+	cancel()
+	<-done
 }
 
 func TestMonitorRejectsSecondCaptureAndPause(t *testing.T) {
@@ -264,4 +294,27 @@ func TestRenderHTMLNullMetricsNotZero(t *testing.T) {
 	if strings.Contains(h, "0 %") && !strings.Contains(h, "0,0") {
 		// not necessarily wrong for other values; main thing is no fabricated CPU.
 	}
+}
+
+func TestConcurrentSaveAndDelete(t *testing.T) {
+	dir := t.TempDir()
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			ep := Episode{
+				SchemaVersion: 1, ID: "watch-race-" + string(rune('a'+i)), TriggeredAt: time.Now().UTC(),
+				PreSeconds: 60, PostSeconds: 60, IntervalSeconds: 5, Complete: true,
+				Samples: []Sample{{Time: time.Now().UTC()}},
+			}
+			_, _, _ = SaveEpisode(dir, ep)
+		}(i)
+	}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		_, _ = DeleteEpisodes(dir)
+	}()
+	wg.Wait()
 }

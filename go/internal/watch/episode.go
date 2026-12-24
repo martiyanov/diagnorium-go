@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,6 +17,12 @@ const (
 	maxEpisodeFiles = 20
 	maxEpisodeBytes = 50 << 20 // 50 MiB for episode JSON + HTML, as a safety cap
 )
+
+// episodeFileMu serialises writers/deleters of episode files. The tray is
+// single-threaded for UI actions, but package-level helpers can also be used
+// by tests or future callers; a concurrent save + delete must not observe a
+// half-written episode.
+var episodeFileMu sync.Mutex
 
 // DefaultDir returns %LOCALAPPDATA%\Diagnorium\Watch\Episodes on Windows
 // (os.UserCacheDir is %LocalAppData% there). On other systems it is the
@@ -40,6 +47,8 @@ func newEpisodeID(t time.Time) string {
 // both paths. Only watch-* episode files are ever pruned; other files in the
 // directory are left alone. HTML is rendered from the same Episode as JSON.
 func SaveEpisode(dir string, ep Episode) (jsonPath, htmlPath string, err error) {
+	episodeFileMu.Lock()
+	defer episodeFileMu.Unlock()
 	if dir == "" {
 		dir = DefaultDir()
 	}
@@ -184,6 +193,8 @@ func pruneEpisodes(dir string) error {
 // DeleteEpisodes removes only watch-*.json and watch-*.html files in dir.
 // Returns the number of removed files.
 func DeleteEpisodes(dir string) (int, error) {
+	episodeFileMu.Lock()
+	defer episodeFileMu.Unlock()
 	if dir == "" {
 		dir = DefaultDir()
 	}
@@ -212,6 +223,8 @@ func DeleteEpisodes(dir string) (int, error) {
 
 // LatestReport returns the newest watch-*.html in dir, or "" if none exists.
 func LatestReport(dir string) string {
+	episodeFileMu.Lock()
+	defer episodeFileMu.Unlock()
 	if dir == "" {
 		dir = DefaultDir()
 	}

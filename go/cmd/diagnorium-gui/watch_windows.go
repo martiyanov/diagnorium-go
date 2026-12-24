@@ -13,12 +13,14 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/lxn/walk"
 	"github.com/martiyanov/diagnorium-go/internal/watch"
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 //go:embed logo-48.png
@@ -48,14 +50,18 @@ type watchController struct {
 	logPath    string
 	smoke      bool
 	markWG     sync.WaitGroup
+	runDone    chan struct{}
 	mu         sync.Mutex
 	marking    bool
 	lastReport string
 	lastError  string
+	pre        time.Duration
 
-	markAct  *walk.Action
-	openAct  *walk.Action
-	pauseAct *walk.Action
+	statusAct    *walk.Action
+	markAct      *walk.Action
+	openAct      *walk.Action
+	pauseAct     *walk.Action
+	autostartAct *walk.Action
 }
 
 func watchSmokeLogPath() string {
@@ -122,6 +128,55 @@ func releaseWatchInstance() {
 	}
 }
 
+const (
+	watchRunKey   = `Software\Microsoft\Windows\CurrentVersion\Run`
+	watchRunValue = "DiagnoriumWatch"
+)
+
+func watchAutostartCommand() (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf(`"%s" --watch`, exe), nil
+}
+
+func isWatchAutostartEnabled() bool {
+	want, err := watchAutostartCommand()
+	if err != nil {
+		return false
+	}
+	k, err := registry.OpenKey(registry.CURRENT_USER, watchRunKey, registry.QUERY_VALUE)
+	if err != nil {
+		return false
+	}
+	defer k.Close()
+	got, _, err := k.GetStringValue(watchRunValue)
+	if err != nil {
+		return false
+	}
+	return strings.TrimSpace(got) == want
+}
+
+func setWatchAutostart(enabled bool) error {
+	k, err := registry.OpenKey(registry.CURRENT_USER, watchRunKey, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer k.Close()
+	if !enabled {
+		if err := k.DeleteValue(watchRunValue); err != nil && !errors.Is(err, registry.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	cmd, err := watchAutostartCommand()
+	if err != nil {
+		return err
+	}
+	return k.SetStringValue(watchRunValue, cmd)
+}
+
 func newWatchController(smoke bool) (*watchController, error) {
 	if err := acquireWatchInstance(); err != nil {
 		return nil, err
@@ -168,8 +223,9 @@ func newWatchController(smoke bool) (*watchController, error) {
 	}
 	c.m = watch.NewMonitor(watch.NewCollector(), cfg)
 	c.ctx, c.cancel = context.WithCancel(context.Background())
+	c.pre = cfg.Pre
 
-	if _, err := addWatchAction(ni, "Diagnorium Watch — наблюдение", nil, true); err != nil {
+	if c.statusAct, err = addWatchAction(ni, "Watch: накапливаю данные…", nil, true); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
@@ -186,6 +242,12 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, err
 	}
+	if c.autostartAct, err = addWatchAction(ni, "Запускать с Windows", func() { c.toggleAutostart() }, false); err != nil {
+		c.disposeWindow()
+		return nil, err
+	}
+	_ = c.autostartAct.SetCheckable(true)
+	_ = c.autostartAct.SetChecked(isWatchAutostartEnabled())
 	if _, err = addWatchAction(ni, "Удалить историю Watch…", func() { c.deleteHistory() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
@@ -221,8 +283,65 @@ func addWatchAction(ni *walk.NotifyIcon, text string, fn func(), disabled bool) 
 }
 
 func (c *watchController) start() {
-	go c.m.Run(c.ctx)
+	c.runDone = make(chan struct{})
+	go func() {
+		c.m.Run(c.ctx)
+		close(c.runDone)
+	}()
 	c.logf("COLLECTOR_READY")
+	c.armReadiness()
+}
+
+func (c *watchController) setStatus(text string) {
+	if c.statusAct != nil {
+		_ = c.statusAct.SetText(text)
+	}
+	if c.ni != nil {
+		_ = c.ni.SetToolTip("Diagnorium Watch — " + text)
+	}
+}
+
+// armReadiness updates the disabled header once the in-memory buffer covers
+// the requested pre-window. It is called on start and after resume.
+func (c *watchController) armReadiness() {
+	delay := c.pre
+	if delay <= 0 {
+		delay = 60 * time.Second
+	}
+	go func() {
+		t := time.NewTimer(delay)
+		defer t.Stop()
+		select {
+		case <-c.ctx.Done():
+			return
+		case <-t.C:
+		}
+		if c.ctx.Err() != nil {
+			return
+		}
+		c.mw.Synchronize(func() {
+			if c.m.Paused() || c.m.Capturing() {
+				return
+			}
+			c.setStatus("Watch: готов к записи")
+		})
+	}()
+}
+
+func (c *watchController) refreshStatus() {
+	if c.m.Paused() {
+		c.setStatus("Watch: пауза")
+		return
+	}
+	if c.m.Capturing() {
+		c.setStatus("Watch: идёт запись эпизода…")
+		return
+	}
+	if c.m.Status().Ready {
+		c.setStatus("Watch: готов к записи")
+	} else {
+		c.setStatus("Watch: накапливаю данные…")
+	}
 }
 
 func (c *watchController) mark() {
@@ -241,28 +360,29 @@ func (c *watchController) mark() {
 	c.marking = true
 	c.mu.Unlock()
 	_ = c.markAct.SetEnabled(false)
+	c.setStatus("Watch: идёт запись эпизода…")
 	c.markWG.Add(1)
 	c.logf("MARK_ACCEPTED")
 	go func() {
 		defer c.markWG.Done()
 		ep, err := c.m.Capture(c.ctx)
 		if err != nil {
-			c.finishMark(err, "", "")
+			c.finishMark(err, "", "", false)
 			return
 		}
 		jsonPath, htmlPath, err := watch.SaveEpisode(c.dir, ep)
 		if err != nil {
-			c.finishMark(err, "", "")
+			c.finishMark(err, "", "", false)
 			return
 		}
-		c.finishMark(nil, jsonPath, htmlPath)
+		c.finishMark(nil, jsonPath, htmlPath, ep.Complete)
 		if !c.smoke {
 			_ = openPath(htmlPath)
 		}
 	}()
 }
 
-func (c *watchController) finishMark(err error, jsonPath, htmlPath string) {
+func (c *watchController) finishMark(err error, jsonPath, htmlPath string, complete bool) {
 	c.mu.Lock()
 	c.marking = false
 	c.lastError = ""
@@ -277,6 +397,7 @@ func (c *watchController) finishMark(err error, jsonPath, htmlPath string) {
 		if c.ctx.Err() == nil {
 			c.mw.Synchronize(func() {
 				_ = c.markAct.SetEnabled(true)
+				c.refreshStatus()
 				_ = c.ni.ShowError("Diagnorium Watch", "Не удалось сохранить эпизод: "+err.Error())
 			})
 		}
@@ -289,6 +410,11 @@ func (c *watchController) finishMark(err error, jsonPath, htmlPath string) {
 	c.mw.Synchronize(func() {
 		_ = c.markAct.SetEnabled(true)
 		_ = c.openAct.SetEnabled(true)
+		if complete {
+			c.setStatus("Watch: готов к записи")
+		} else {
+			c.setStatus("Watch: эпизод неполный — буфер не покрыл окно")
+		}
 		_ = c.ni.ShowInfo("Diagnorium Watch", "Эпизод сохранён. Открываю отчёт в браузере.")
 	})
 }
@@ -325,16 +451,39 @@ func (c *watchController) togglePause() {
 	}
 	if p {
 		_ = c.pauseAct.SetText("Продолжить наблюдение")
+		c.setStatus("Watch: пауза")
 		c.logf("PAUSED")
 		c.info("Diagnorium Watch", "Наблюдение приостановлено. Нажмите «Продолжить наблюдение» в меню.")
 	} else {
 		_ = c.pauseAct.SetText("Приостановить наблюдение")
+		c.setStatus("Watch: накапливаю данные…")
 		c.logf("RESUMED")
+		c.armReadiness()
+	}
+}
+
+func (c *watchController) toggleAutostart() {
+	want := !isWatchAutostartEnabled()
+	if err := setWatchAutostart(want); err != nil {
+		c.logf("AUTOSTART_ERROR %v", err)
+		_ = c.autostartAct.SetChecked(!want)
+		c.info("Diagnorium Watch", "Не удалось изменить автозапуск: "+err.Error())
+		return
+	}
+	_ = c.autostartAct.SetChecked(want)
+	c.logf("AUTOSTART enabled=%v", want)
+	if want {
+		c.info("Diagnorium Watch", "Watch будет запускаться при входе в Windows. Если перенесёте EXE, автозапуск сломается — включите его заново в меню.")
+	} else {
+		c.info("Diagnorium Watch", "Автозапуск Watch выключен. Сейчас Watch не запустится сам при следующем входе в Windows.")
 	}
 }
 
 func (c *watchController) deleteHistory() {
-	if c.m.Capturing() {
+	c.mu.Lock()
+	busy := c.marking || c.m.Capturing()
+	c.mu.Unlock()
+	if busy {
 		c.info("Diagnorium Watch", "Идёт запись эпизода — дождитесь окончания.")
 		return
 	}
@@ -371,7 +520,14 @@ func (c *watchController) exit() {
 func (c *watchController) shutdown() {
 	c.cancel()
 	c.markWG.Wait()
-	_ = c.m.Close()
+	if c.runDone != nil {
+		select {
+		case <-c.runDone:
+			_ = c.m.Close()
+		case <-time.After(2 * time.Second):
+			c.logf("SHUTDOWN_TIMEOUT collector still running")
+		}
+	}
 	c.disposeWindow()
 	releaseWatchInstance()
 }
@@ -438,6 +594,14 @@ func runWatchSmoke() int {
 		return 1
 	}
 	c.logPath = logPath
+	if err := acquireWatchInstance(); errors.Is(err, errWatchAlreadyRunning) {
+		c.logf("SINGLE_INSTANCE_OK")
+	} else {
+		if err == nil {
+			releaseWatchInstance()
+		}
+		c.logf("SINGLE_INSTANCE_FAIL %v", err)
+	}
 	c.start()
 	ok := make(chan bool, 1)
 	go func() {

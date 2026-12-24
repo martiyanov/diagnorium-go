@@ -2,7 +2,7 @@
 
 Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
 
-**Status: `0.4.0` — public preview.** The site ships the GUI build
+**Status: `0.4.1` — public preview.** The site ships the GUI build
 (WebView2 window when available, native Walk fallback; progress, cancel,
 standalone HTML/JSON reports, next-step links) built from `cmd/diagnorium-gui`.
 The CLI remains in `cmd/diagnorium` for scripts. This repository is for people

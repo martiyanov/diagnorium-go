@@ -170,6 +170,35 @@ func (m *Monitor) LastError() string {
 	return m.lastErrText
 }
 
+// Status is a consistent snapshot of the buffer state for the tray UI.
+type Status struct {
+	Samples   int
+	Span      time.Duration
+	Ready     bool
+	Paused    bool
+	Capturing bool
+	LastError string
+}
+
+// Status reports whether the buffer already covers the whole pre-window.
+// The tray uses this to distinguish "still warming up" from "ready".
+func (m *Monitor) Status() Status {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st := Status{
+		Samples: len(m.ring), Paused: m.paused, Capturing: m.capturing,
+		LastError: m.lastErrText,
+	}
+	if len(m.ring) > 0 {
+		st.Span = time.Since(m.ring[0].Time)
+		if st.Span < 0 {
+			st.Span = 0
+		}
+	}
+	st.Ready = !st.Paused && len(m.ring) >= 2 && st.Span >= m.cfg.Pre
+	return st
+}
+
 // Capture records an episode: it snapshots the ring at the mark, keeps
 // sampling for cfg.Post (Run must be running), and returns the combined
 // measurements. A single Capture may run at a time. If ctx ends early the
@@ -222,34 +251,57 @@ func (m *Monitor) Capture(ctx context.Context) (Episode, error) {
 		}
 		add(s)
 	}
-	postCount := 0
 	for _, s := range after {
 		if !s.Time.After(trigger) {
 			continue
 		}
 		add(s)
-		postCount++
 	}
+	preCovered, postCovered := 0.0, 0.0
+	for _, s := range samples {
+		if s.Time.After(trigger) {
+			if v := s.Time.Sub(trigger).Seconds(); v > postCovered {
+				postCovered = v
+			}
+		} else if v := trigger.Sub(s.Time).Seconds(); v > preCovered {
+			preCovered = v
+		}
+	}
+	if preCovered > m.cfg.Pre.Seconds() {
+		preCovered = m.cfg.Pre.Seconds()
+	}
+	if postCovered > m.cfg.Post.Seconds() {
+		postCovered = m.cfg.Post.Seconds()
+	}
+	// Samples are spaced by Interval; allow at most 1.5 intervals of edge
+	// slack so an arbitrary trigger time does not mark a healthy capture bad.
+	slack := 1.5 * m.cfg.Interval.Seconds()
+	preOK := len(pre) > 0 && preCovered >= m.cfg.Pre.Seconds()-slack
+	postOK := postCovered > 0 && postCovered >= m.cfg.Post.Seconds()-slack
+	complete := !canceled && preOK && postOK
 
 	ep := Episode{
-		SchemaVersion:   1,
-		ID:              newEpisodeID(trigger),
-		Trigger:         "manual",
-		TriggeredAt:     trigger,
-		PreSeconds:      int(m.cfg.Pre / time.Second),
-		PostSeconds:     int(m.cfg.Post / time.Second),
-		Complete:        !canceled && postCount > 0,
-		IntervalSeconds: m.cfg.Interval.Seconds(),
-		Samples:         samples,
+		SchemaVersion:      1,
+		ID:                 newEpisodeID(trigger),
+		Trigger:            "manual",
+		TriggeredAt:        trigger,
+		PreSeconds:         int(m.cfg.Pre / time.Second),
+		PostSeconds:        int(m.cfg.Post / time.Second),
+		Complete:           complete,
+		IntervalSeconds:    m.cfg.Interval.Seconds(),
+		PreCoveredSeconds:  preCovered,
+		PostCoveredSeconds: postCovered,
+		Samples:            samples,
 	}
 	switch {
 	case canceled:
 		ep.Note = "Запись прервана до конца окна после отметки."
-	case postCount == 0:
-		ep.Note = "После отметки не успело прийти ни одного измерения."
-	case len(pre) == 0:
-		ep.Note = "Перед отметкой не было измерений — запись началась слишком поздно."
-		ep.Complete = false
+	case !preOK && !postOK:
+		ep.Note = "Недостаточно измерений до и после отметки: буфер ещё не успел наполниться или сбор прервался."
+	case !preOK:
+		ep.Note = "Недостаточно измерений до отметки: буфер ещё не покрыл окно 60 с (или сбор начался слишком поздно)."
+	case !postOK:
+		ep.Note = "Недостаточно измерений после отметки: сбор прервался до конца окна."
 	}
 	return ep, nil
 }
