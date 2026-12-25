@@ -2,7 +2,7 @@
 
 Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
 
-**Status: `0.5.9` — public preview.** The site ships the GUI build
+**Status: `1.0.0` — public release.** The site ships the GUI build
 (WebView2 window when available, native Walk fallback; progress, cancel,
 standalone HTML/JSON reports, next-step links) built from `cmd/diagnorium-gui`.
 The CLI remains in `cmd/diagnorium` for scripts. This repository is for people
@@ -52,7 +52,7 @@ not mean "checked and fine".
 The ZIP (with README) remains an optional fallback:
 <https://diagnorium.ru/download/diagnorium-go-preview.zip>.
 
-## GUI preview (23.12.2026)
+## GUI (23.12.2026)
 
 `cmd/diagnorium-gui` is a pure-Go WebView2 window (`CGO_ENABLED=0`,
 `-H=windowsgui`): no console, no localhost server and no installation. It runs
@@ -95,7 +95,7 @@ still required. The full plan is in
 The previous GUI plan and architecture are in
 [`docs/GUI-PLAN.md`](../docs/GUI-PLAN.md).
 
-Build the GUI preview:
+Build the GUI:
 
 ```bash
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \

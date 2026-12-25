@@ -1,4 +1,4 @@
-# Diagnorium GUI (Windows preview)
+# Diagnorium GUI (Windows)
 
 Native fallback (`walk`) требует application manifest с Common Controls v6.
 Манифест лежит в `diagnorium.manifest`; встроенные версии —

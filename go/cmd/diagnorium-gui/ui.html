@@ -161,7 +161,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .foot .wrap{display:flex;justify-content:space-between;gap:20px;align-items:center;width:100%;padding-top:9px;padding-bottom:9px}
 .foot span{font-family:var(--mono);font-size:9px;letter-spacing:.075em;text-transform:uppercase;color:var(--dim)}
 .foot .sep{color:var(--line);margin:0 6px}
-.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.home-card{display:flex;flex-direction:column;gap:8px}.home-card h3{font-size:18px;margin:0}.home-card p{flex:1;margin:0}.home-card .btn{align-self:flex-start}.home-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.back-row{margin:0 0 14px}.home-note{margin:14px 0 0}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.home-card{display:flex;flex-direction:column;gap:8px}.home-card h3{font-size:18px;margin:0}.home-card p{flex:1;margin:0}.home-card .btn{align-self:flex-start}.home-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.back-row{margin:0 0 14px}.home-note{margin:14px 0 0}
 .home-wrap{grid-column:1 / -1}
 #panel-home.is-netcheck .home-wrap{display:none}
 .netcheck-screen{padding-top:4px}
@@ -173,17 +173,23 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 #netcheck-open-note{margin:0 0 14px;color:var(--muted)}
 #netcheck-result .actions{margin-top:4px}
 .home .lead{display:none}
-.home-card{min-height:150px}
+.home h1{font-size:clamp(30px,3.9vw,40px);margin:0 0 8px;max-width:700px}
+.home-sub{font-size:16px;line-height:1.4;color:var(--text);margin:0 0 4px}
+.home-card{min-height:0;padding:14px 16px;gap:6px}
 .home-card h3{font-size:20px;font-weight:650;line-height:1.15}
-.home-card .small{min-height:38px}
+.home-card .small{min-height:0}
+.home-actions{margin-top:14px}
+.watch-live.is-off .watch-progress,.watch-live.is-off .watch-bottom{display:none}
+.watch-local{margin:5px 0 0;color:var(--muted)}
+.watch-live.is-running .watch-local,.watch-live.is-paused .watch-local{display:none}
 .home-links{align-items:center;border-top:1px solid var(--line);padding-top:12px}
 .home-local{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
-.watch-live{margin-top:18px;padding:16px 18px;border:1px solid var(--ink);background:var(--card)}
+.watch-live{margin-top:14px;padding:14px 18px;border:1px solid var(--ink);background:var(--card)}
 .watch-live-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
 .watch-live-head .label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
 .watch-live-head h3{margin:3px 0 0;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.1}
 .watch-live-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.watch-detail{margin:6px 0 0;min-height:20px}
+.watch-detail{margin:5px 0 0;min-height:0}
 .watch-progress{height:6px;margin:10px 0 3px;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .watch-progress span{display:block;height:100%;width:0;background:var(--ink)}
 .watch-bottom{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-top:9px}
@@ -207,41 +213,40 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.9</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.0.0</div>
   </div>
 </header>
 
 <main id="main" class="wrap">
   <section id="panel-home" class="hero home" aria-label="Главное">
     <div class="home-wrap">
-      <p class="kicker"><span class="dot"></span> Diagnorium · Windows 10 / 11 x64</p>
       <h1>Что нужно проверить?</h1>
+      <p class="home-sub">Диагностика компьютера и интернет-соединения</p>
       <div class="home-actions">
         <article class="card home-card">
-          <div class="label">01 · КОМПЬЮТЕР</div>
           <h3>Компьютер</h3>
           <p class="small">Память, диски, автозагрузка и ошибки.</p>
           <button class="btn primary" id="home-quick" type="button">Проверить →</button>
         </article>
         <article class="card home-card">
-          <div class="label">02 · ИНТЕРНЕТ</div>
           <h3>Интернет</h3>
-          <p class="small">Пинг, DNS, TCP, скорость и задержка.</p>
+          <p class="small">Скорость, задержки и стабильность соединения.</p>
           <button class="btn secondary" type="button" data-netcheck="1">Проверить →</button>
         </article>
       </div>
-      <article class="watch-live" id="watch-live" aria-live="polite">
+      <article class="watch-live is-off" id="watch-live" aria-live="polite">
         <div class="watch-live-head">
           <div>
-            <div class="label">НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА</div>
+            <div class="label">НАБЛЮДЕНИЕ</div>
             <h3 id="watch-state">Наблюдение выключено</h3>
           </div>
           <div class="watch-live-actions">
             <button class="btn primary" id="watch-start-btn" type="button">Начать наблюдение →</button>
-            <button class="btn secondary" id="watch-report-btn" type="button" hidden>Открыть отчёт →</button>
+            <button class="btn secondary" id="watch-report-btn" type="button" hidden>Последний отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail">Компьютер тормозит время от времени? Включите наблюдение. Когда он начнёт тормозить, нажмите «Сейчас тормозит» в трее. Программа сохранит данные за минуту до и после отметки. Работает в фоне, данные остаются на компьютере.</p>
+        <p class="small watch-detail" id="watch-detail">1. Включите наблюдение. 2. При замедлении нажмите «Сейчас тормозит» в трее. 3. Получите отчёт за минуту до и после отметки.</p>
+        <p class="small watch-local">Работает в фоне. Данные хранятся локально.</p>
         <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
           <div class="watch-metrics">
@@ -678,8 +683,9 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     const live = $("watch-live");
     live.classList.toggle("is-running", !!st.running);
     live.classList.toggle("is-paused", st.running && st.state === "paused");
+    live.classList.toggle("is-off", !st.running);
     let title = "Наблюдение выключено";
-    let detail = "Компьютер тормозит время от времени? Включите наблюдение. Когда он начнёт тормозить, нажмите «Сейчас тормозит» в трее. Программа сохранит данные за минуту до и после отметки. Работает в фоне, данные остаются на компьютере.";
+    let detail = "1. Включите наблюдение. 2. При замедлении нажмите «Сейчас тормозит» в трее. 3. Получите отчёт за минуту до и после отметки.";
     if (st.running) {
       if (st.state === "paused") { title = "На паузе"; detail = "Наблюдение приостановлено в меню трея."; }
       else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте наблюдение до конца записи."; }
@@ -701,7 +707,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("watch-episodes").textContent = st.episodes ? ("Эпизодов: " + st.episodes + (st.last_report_at ? " · последний " + st.last_report_at : "")) : "Эпизодов пока нет";
     const start = $("watch-start-btn"), report = $("watch-report-btn");
     if (start) start.hidden = !!st.running;
-    if (report) { report.hidden = !st.last_report; report.onclick = async () => { try { if (st.last_report) await win.openReportInBrowser(st.last_report); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
+    if (report) { report.hidden = !st.last_report; report.textContent = "Последний отчёт →"; report.onclick = async () => { try { if (st.last_report) await win.openReportInBrowser(st.last_report); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
   }
   async function refreshWatchLive() {
     if (typeof win.watchStatus !== "function") return;
