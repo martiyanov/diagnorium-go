@@ -209,11 +209,22 @@ function omarchyFirstHtml(data) {
 }
 
 const BALANCE_STATE_LABELS = {
-  alert: "Требует внимания",
+  alert: "Слабая сторона",
   warn: "Повод проверить",
-  ok: "Сигналов нет",
+  ok: "Сильная сторона",
   unknown: "Нет данных",
 };
+
+const BALANCE_GROUPS = [
+  { key: "alert", title: "Слабые стороны", note: "найдена проблема", mark: "!" },
+  { key: "warn", title: "Повод проверить", note: "замечание или сигнал", mark: "!" },
+  { key: "ok", title: "Сильные стороны", note: "по доступным данным перекоса нет", mark: "✓" },
+  { key: "unknown", title: "Нет данных", note: "измерение не удалось", mark: "?" },
+];
+
+function balanceMark(status) {
+  return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
+}
 
 function balancePoint(radius, degrees) {
   const a = (degrees * Math.PI) / 180;
@@ -243,15 +254,27 @@ function balanceHtml(balance) {
   if (!balance || !Array.isArray(balance.items) || !balance.items.length) return "";
   const items = balance.items;
   const top = items.find((item) => item.id === balance.top) || null;
-  const unknown = items.filter((item) => item.status === "unknown").length;
-  const centerKicker = top ? "Главный сигнал" : unknown ? "Картина неполная" : "По доступным данным";
-  const centerLabel = top ? top.label : unknown ? "Мало данных" : "Перекосов не видно";
+  const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
+  items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
   const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
-  const wedges = items.map((item, index) => `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path>`).join("");
+  const wedges = items.map((item, index) => {
+    const [ix, iy] = balancePoint(86, index * 60);
+    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+  }).join("");
   const topOverlay = topIndex >= 0
     ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex)}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
     : "";
-  const rows = items.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
+  const palette = [
+    ["alert", "!", "слабая"],
+    ["warn", "!", "проверить"],
+    ["ok", "✓", "сильная"],
+    ["unknown", "?", "нет данных"],
+  ];
+  const legend = palette.map(([status, mark, label]) => `<span class="balance-legend-item is-${status}"><i class="balance-chip" aria-hidden="true">${mark}</i>${label}</span>`).join("");
+  const groups = BALANCE_GROUPS.map((group) => {
+    const gi = items.filter((item) => item.status === group.key);
+    if (!gi.length) return "";
+    const groupRows = gi.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
         <span class="balance-dot" aria-hidden="true"></span>
         <div class="balance-copy">
           <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
@@ -260,13 +283,19 @@ function balanceHtml(balance) {
         </div>
         <span class="balance-state">${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
       </li>`).join("");
+    return `<div class="balance-group is-${group.key}">
+      <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
+      <ul class="balance-list">${groupRows}</ul>
+    </div>`;
+  }).join("");
+  const centerSub = [counts.warn ? `проверить: ${counts.warn}` : "", counts.unknown ? `нет данных: ${counts.unknown}` : ""].filter(Boolean).join(" · ");
   return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
     <div class="balance-head">
       <div>
         <div class="balance-kicker">Коротко о главном</div>
         <h3 id="report-balance-title">Колесо баланса</h3>
       </div>
-      <p class="balance-lead">Где в снимке виден перекос, а где не хватает данных. Сектора равные: это не балл и не оценка мощности.</p>
+      <p class="balance-lead">Слабые и сильные стороны снимка. Сектора равные: это не балл и не оценка мощности.</p>
     </div>
     <div class="balance-body">
       <div class="balance-visual" aria-hidden="true">
@@ -275,13 +304,17 @@ function balanceHtml(balance) {
           ${topOverlay}
         </svg>
         <div class="balance-center">
-          <span class="balance-center-kicker">${esc(centerKicker)}</span>
-          <strong>${esc(centerLabel)}</strong>
+          <span class="balance-center-kicker">Слабые и сильные</span>
+          <strong><span class="balance-count is-alert">слабых: ${counts.alert}</span><span class="balance-count is-ok">сильных: ${counts.ok}</span></strong>
+          ${centerSub ? `<span class="balance-center-sub">${centerSub}</span>` : ""}
         </div>
       </div>
-      <ul class="balance-list">${rows}</ul>
+      <div class="balance-side">
+        <div class="balance-legend" aria-hidden="true">${legend}</div>
+        ${groups}
+      </div>
     </div>
-    <p class="balance-note"><b>Как читать:</b> «Требует внимания» — есть находка; «Повод проверить» — замечание или сигнал; «Сигналов нет» — по доступным данным перекоса не видно; «Нет данных» — измерение не удалось. Колесо не оценивает мощность процессора и видеокарты, скорость в играх и температуру под нагрузкой; загрузка процессора — только на момент проверки, а HDD/SSD — тип носителя, а не замер скорости.</p>
+    <p class="balance-note"><b>Как читать:</b> «Слабая сторона» — есть находка; «Повод проверить» — замечание или сигнал; «Сильная сторона» — по доступным данным перекоса нет; «Нет данных» — измерение не удалось. Колесо не оценивает мощность процессора и видеокарты, скорость в играх и температуру под нагрузкой; загрузка процессора — только на момент проверки, а HDD/SSD — тип носителя, а не замер скорости.</p>
   </section>`;
 }
 

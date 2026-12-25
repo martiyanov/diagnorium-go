@@ -156,7 +156,11 @@ function makeReport() {
   assert.equal((html.match(/class="balance-wedge is-/g) || []).length, 6, "wheel must have six equal sectors");
   assert.equal((html.match(/class="balance-item is-/g) || []).length, 6, "wheel list must have six rows");
   assert.match(html, /class="balance-visual" aria-hidden="true"/);
-  assert.match(html, /<span class="balance-center-kicker">Главный сигнал<\/span>\s*<strong>Стабильность<\/strong>/);
+  assert.match(html, /<span class="balance-center-kicker">Слабые и сильные<\/span>\s*<strong><span class="balance-count is-alert">слабых: 1<\/span><span class="balance-count is-ok">сильных: 2<\/span><\/strong>/);
+  assert.match(html, /<h4>Слабые стороны<\/h4>/);
+  assert.match(html, /<h4>Сильные стороны<\/h4>/);
+  assert.match(html, /class="balance-wedge-icon is-alert"/);
+  assert.match(html, /class="balance-legend"/);
   assert.match(html, /class="balance-top-outline"/);
   assert.match(html, /class="balance-top-pointer"/);
   assert.match(html, /href="#finding-bugchecks">Подробнее →<\/a>/);

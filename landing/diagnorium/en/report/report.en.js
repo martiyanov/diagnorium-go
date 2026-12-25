@@ -206,11 +206,22 @@ function omarchyFirstHtml(data) {
 }
 
 const BALANCE_STATE_LABELS = {
-  alert: "Needs attention",
+  alert: "Weak side",
   warn: "Worth checking",
-  ok: "No signal",
+  ok: "Strong side",
   unknown: "No data",
 };
+
+const BALANCE_GROUPS = [
+  { key: "alert", title: "Weak sides", note: "a finding", mark: "!" },
+  { key: "warn", title: "Worth checking", note: "a note or signal", mark: "!" },
+  { key: "ok", title: "Strong sides", note: "no tilt in available data", mark: "✓" },
+  { key: "unknown", title: "No data", note: "measurement did not complete", mark: "?" },
+];
+
+function balanceMark(status) {
+  return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
+}
 
 function balancePoint(radius, degrees) {
   const a = (degrees * Math.PI) / 180;
@@ -240,15 +251,27 @@ function balanceHtml(balance) {
   if (!balance || !Array.isArray(balance.items) || !balance.items.length) return "";
   const items = balance.items;
   const top = items.find((item) => item.id === balance.top) || null;
-  const unknown = items.filter((item) => item.status === "unknown").length;
-  const centerKicker = top ? "Main signal" : unknown ? "Incomplete picture" : "From available data";
-  const centerLabel = top ? top.label : unknown ? "Not enough data" : "No imbalance seen";
+  const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
+  items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
   const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
-  const wedges = items.map((item, index) => `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path>`).join("");
+  const wedges = items.map((item, index) => {
+    const [ix, iy] = balancePoint(86, index * 60);
+    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+  }).join("");
   const topOverlay = topIndex >= 0
     ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex)}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
     : "";
-  const rows = items.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
+  const palette = [
+    ["alert", "!", "weak"],
+    ["warn", "!", "check"],
+    ["ok", "✓", "strong"],
+    ["unknown", "?", "no data"],
+  ];
+  const legend = palette.map(([status, mark, label]) => `<span class="balance-legend-item is-${status}"><i class="balance-chip" aria-hidden="true">${mark}</i>${label}</span>`).join("");
+  const groups = BALANCE_GROUPS.map((group) => {
+    const gi = items.filter((item) => item.status === group.key);
+    if (!gi.length) return "";
+    const groupRows = gi.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
         <span class="balance-dot" aria-hidden="true"></span>
         <div class="balance-copy">
           <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
@@ -257,13 +280,19 @@ function balanceHtml(balance) {
         </div>
         <span class="balance-state">${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
       </li>`).join("");
+    return `<div class="balance-group is-${group.key}">
+      <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
+      <ul class="balance-list">${groupRows}</ul>
+    </div>`;
+  }).join("");
+  const centerSub = [counts.warn ? `check: ${counts.warn}` : "", counts.unknown ? `no data: ${counts.unknown}` : ""].filter(Boolean).join(" · ");
   return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
     <div class="balance-head">
       <div>
         <div class="balance-kicker">At a glance</div>
         <h3 id="report-balance-title">Balance wheel</h3>
       </div>
-      <p class="balance-lead">Where this snapshot shows a tilt and where data is missing. The sectors are equal: this is neither a score nor a verdict on raw power.</p>
+      <p class="balance-lead">Weak and strong sides of this snapshot. The sectors are equal: this is neither a score nor a verdict on raw power.</p>
     </div>
     <div class="balance-body">
       <div class="balance-visual" aria-hidden="true">
@@ -272,13 +301,17 @@ function balanceHtml(balance) {
           ${topOverlay}
         </svg>
         <div class="balance-center">
-          <span class="balance-center-kicker">${esc(centerKicker)}</span>
-          <strong>${esc(centerLabel)}</strong>
+          <span class="balance-center-kicker">Weak and strong</span>
+          <strong><span class="balance-count is-alert">weak: ${counts.alert}</span><span class="balance-count is-ok">strong: ${counts.ok}</span></strong>
+          ${centerSub ? `<span class="balance-center-sub">${centerSub}</span>` : ""}
         </div>
       </div>
-      <ul class="balance-list">${rows}</ul>
+      <div class="balance-side">
+        <div class="balance-legend" aria-hidden="true">${legend}</div>
+        ${groups}
+      </div>
     </div>
-    <p class="balance-note"><b>How to read it:</b> “Needs attention” means a finding; “Worth checking” a note or signal; “No signal” means no tilt was seen in the available data; “No data” means the measurement did not complete. The wheel does not benchmark CPU/GPU power, in-game speed or temperature under load; CPU load is a single snapshot, and HDD/SSD is media type, not a speed test.</p>
+    <p class="balance-note"><b>How to read it:</b> “Weak side” means a finding; “Worth checking” a note or signal; “Strong side” means no tilt was seen in the available data; “No data” means the measurement did not complete. The wheel does not benchmark CPU/GPU power, in-game speed or temperature under load; CPU load is a single snapshot, and HDD/SSD is media type, not a speed test.</p>
   </section>`;
 }
 
