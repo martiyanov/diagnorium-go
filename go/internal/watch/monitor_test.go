@@ -238,7 +238,7 @@ func TestSaveEpisodeAndFeedbackSafeReport(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(html)
-	if !strings.Contains(h, "Diagnorium Watch") || !strings.Contains(h, "watch-test-001") {
+	if !strings.Contains(h, "Diagnorium Наблюдение") || !strings.Contains(h, "watch-test-001") {
 		t.Fatal("report header missing")
 	}
 	if strings.Contains(h, `<script>alert(1)</script>`) {

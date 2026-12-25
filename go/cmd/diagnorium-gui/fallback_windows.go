@@ -248,7 +248,7 @@ func fbFocusLabel(id string) string {
 		"link.winsec":     "Открыть Безопасность Windows",
 		"link.repo":       "Открыть исходный код Diagnorium на GitHub",
 		"link.feedback":   "Оставить отзыв о Diagnorium",
-		"watch.start":     "Запустить Diagnorium Watch — запись эпизодов",
+		"watch.start":     "Начать наблюдение — запись эпизодов",
 		"netcheck.start":  "Проверить интернет — пинг, скорость, bufferbloat",
 		"runtime.install": "Открыть страницу WebView2 на сайте Microsoft",
 	}
@@ -435,7 +435,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.6", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.7", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -523,7 +523,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	cardW := (x1 - x0 - 2*gap) / 3
 	cards := []struct{ num, title, desc, btn, id, kind string }{
 		{"01 · КОМПЬЮТЕР", "Компьютер", "Память, диски, автозагрузка и ошибки.", "Проверить  →", "home.quick", "primary"},
-		{"02 · ЗАМЕДЛЕНИЕ", "Замедление", "Watch запишет ±60 секунд вокруг торможения.", "К Watch  →", "home.watch", "secondary"},
+		{"02 · НАБЛЮДЕНИЕ", "Наблюдение", "Записывает, что происходило за минуту до и после отметки.", "Начать наблюдение  →", "home.watch", "secondary"},
 		{"03 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "secondary"},
 	}
 	for i, card := range cards {
@@ -537,8 +537,8 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	wy := y + 152
 	wh := 176
 	v.border(c, "line", walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh})
-	v.kicker(c, "WATCH · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
-	title, detail := "Наблюдение выключено", "Запустите Watch: он запишет ±60 секунд вокруг момента, когда стало тормозить."
+	v.kicker(c, "НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
+	title, detail := "Наблюдение выключено", "Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки."
 	stateColor := "muted"
 	if st.Running {
 		switch st.State {
@@ -546,7 +546,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 			title, detail, stateColor = "На паузе", "Наблюдение приостановлено в меню трея.", "red"
 		case "capturing":
 			title = "Записываю эпизод"
-			detail = fmt.Sprintf("Осталось %d с. Не закрывайте Watch до конца записи.", st.CaptureRemainingSecs)
+			detail = fmt.Sprintf("Осталось %d с. Не закрывайте наблюдение до конца записи.", st.CaptureRemainingSecs)
 			stateColor = "ink"
 		case "ready":
 			title, detail, stateColor = "Наблюдение активно", "Готов к записи. Отметьте «Сейчас тормозит» в меню трея.", "ink"
@@ -605,7 +605,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 		}
 		v.button(c, "home.watchreport", label, "secondary", x1-206, wy+wh-46, 190, 34, st.LastReport != "")
 	} else {
-		v.button(c, "home.watch", "Запустить Watch  →", "primary", x1-206, wy+wh-46, 190, 34, true)
+		v.button(c, "home.watch", "Начать наблюдение  →", "primary", x1-206, wy+wh-46, 190, 34, true)
 		if st.LastReport != "" {
 			v.button(c, "home.watchreport", "Последний отчёт", "ghost", x1-406, wy+wh-46, 180, 34, true)
 		}
@@ -754,12 +754,12 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	v.fill(c, "line", walk.Rectangle{X: leftX, Y: sy + 66, Width: stW, Height: 1})
 	v.text(c, "mono", "dim", "ОТЧЁТ СОХРАНЁН НА ЭТОМ КОМПЬЮТЕРЕ", walk.Rectangle{X: leftX, Y: sy + 76, Width: stW, Height: 14}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "muted", v.quickPath, walk.Rectangle{X: leftX, Y: sy + 91, Width: stW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+	v.text(c, "mono", "muted", filepath.Base(v.quickPath), walk.Rectangle{X: leftX, Y: sy + 91, Width: stW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 	by := sy + 120
-	v.button(c, "quick.open", "Открыть отчёт  →", "primary", leftX, by, 190, 42, true)
-	v.button(c, "quick.save", "Сохранить в…", "secondary", leftX+200, by, 130, 42, true)
-	v.button(c, "quick.folder", "Папка", "ghost", leftX+340, by, 78, 42, true)
-	v.button(c, "quick.again", "Повторить", "ghost", leftX+426, by, 105, 42, true)
+	v.button(c, "quick.open", "Открыть отчёт  →", "primary", leftX, by, 160, 42, true)
+	v.button(c, "quick.downloads", "В Загрузки", "secondary", leftX+168, by, 110, 42, true)
+	v.button(c, "quick.save", "Сохранить в…", "ghost", leftX+286, by, 110, 42, true)
+	v.button(c, "quick.again", "Повторить", "ghost", leftX+404, by, 90, 42, true)
 	if v.quickPath != "" {
 		v.text(c, "small", "dim", "Диагностика — не антивирус: она не удаляет программы и не ставит диагноз «заражено».", walk.Rectangle{X: leftX, Y: by + 56, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.button(c, "quick.windowssecurity", "Открыть «Безопасность Windows»  →", "ghost", leftX-10, by+78, 285, 32, true)
@@ -817,25 +817,25 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	v.text(c, "lead", "text", summary, walk.Rectangle{X: leftX, Y: top + 64, Width: leftW, Height: 44}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 	v.text(c, "mono", "dim", "ОТЧЁТ СОХРАНЁН НА ЭТОМ КОМПЬЮТЕРЕ", walk.Rectangle{X: leftX, Y: top + 116, Width: leftW, Height: 14}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "muted", v.secPath, walk.Rectangle{X: leftX, Y: top + 131, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+	v.text(c, "mono", "muted", filepath.Base(v.secPath), walk.Rectangle{X: leftX, Y: top + 131, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 	by := top + 164
-	v.button(c, "sec.open", "Открыть отчёт  →", "primary", leftX, by, 190, 42, true)
-	v.button(c, "sec.save", "Сохранить в…", "secondary", leftX+200, by, 130, 42, true)
-	v.button(c, "sec.folder", "Папка", "ghost", leftX+340, by, 78, 42, true)
-	v.button(c, "sec.again", "Повторить", "ghost", leftX+426, by, 105, 42, true)
+	v.button(c, "sec.open", "Открыть отчёт  →", "primary", leftX, by, 160, 42, true)
+	v.button(c, "sec.downloads", "В Загрузки", "secondary", leftX+168, by, 110, 42, true)
+	v.button(c, "sec.save", "Сохранить в…", "ghost", leftX+286, by, 110, 42, true)
+	v.button(c, "sec.again", "Повторить", "ghost", leftX+404, by, 90, 42, true)
 	v.text(c, "small", "dim", "Это факты для проверки, а не диагноз. Не удаляйте и не отключайте объекты вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.", walk.Rectangle{X: leftX, Y: by + 58, Width: leftW, Height: 44}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 }
 
 func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.kicker(c, "ДОПОЛНИТЕЛЬНО", x0, top)
 	v.text(c, "h2", "ink", "Ещё", walk.Rectangle{X: x0, Y: top + 24, Width: 700, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "body", "muted", "Watch, проверка сети, исходный код и обратная связь.", walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "body", "muted", "Наблюдение, проверка сети, исходный код и обратная связь.", walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	y := top + 108
 	v.text(c, "bold", "ink", "Запись эпизода и проверка сети", walk.Rectangle{X: x0, Y: y, Width: 500, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	by := y + 26
-	v.button(c, "watch.start", "Watch: запись эпизода", "primary", x0, by, 240, 40, true)
+	v.button(c, "watch.start", "Наблюдение: запись эпизода", "primary", x0, by, 240, 40, true)
 	v.button(c, "netcheck.start", "Проверить интернет", "secondary", x0+252, by, 220, 40, true)
-	v.text(c, "small", "dim", "Watch — эпизод замедления ±60 с. Сетевой тест — только по кнопке, до ~40 МБ трафика.", walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "small", "dim", "Наблюдение — эпизод замедления ±60 с. Сетевой тест — только по кнопке, до ~40 МБ трафика.", walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 
 	y2 := y + 100
 	v.text(c, "bold", "ink", "Открытый код и проверка", walk.Rectangle{X: x0, Y: y2, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
@@ -863,7 +863,7 @@ func (v *fbView) dispatch(id string) {
 		openLatestWatchReport()
 	case "home.watch":
 		if err := startWatchFromGUI(); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium Watch", "Не удалось запустить Watch: "+err.Error(), walk.MsgBoxIconWarning)
+			walk.MsgBox(v.mw, "Diagnorium Наблюдение", "Не удалось запустить наблюдение: "+err.Error(), walk.MsgBoxIconWarning)
 		}
 	case "home.netcheck":
 		if err := startNetcheckFromGUI(); err != nil {
@@ -904,7 +904,7 @@ func (v *fbView) dispatch(id string) {
 		}
 	case "watch.start":
 		if err := startWatchFromGUI(); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium Watch", "Не удалось запустить Watch: "+err.Error(), walk.MsgBoxIconWarning)
+			walk.MsgBox(v.mw, "Diagnorium Наблюдение", "Не удалось запустить наблюдение: "+err.Error(), walk.MsgBoxIconWarning)
 		}
 	case "netcheck.start":
 		if err := startNetcheckFromGUI(); err != nil {
@@ -918,6 +918,8 @@ func (v *fbView) dispatch(id string) {
 		v.openReport(v.quickPath)
 	case "quick.save":
 		v.saveReportAs(v.quickPath, false)
+	case "quick.downloads":
+		v.saveReportToDownloads(v.quickPath, false)
 	case "quick.folder":
 		v.openFolder(v.quickPath)
 	case "quick.windowssecurity":
@@ -932,6 +934,8 @@ func (v *fbView) dispatch(id string) {
 		v.openReport(v.secPath)
 	case "sec.save":
 		v.saveReportAs(v.secPath, true)
+	case "sec.downloads":
+		v.saveReportToDownloads(v.secPath, true)
 	case "sec.folder":
 		v.openFolder(v.secPath)
 	}
@@ -964,6 +968,20 @@ func (v *fbView) saveReportAs(path string, security bool) {
 	}
 	if dst != "" {
 		walk.MsgBox(v.mw, "Diagnorium", "Отчёт сохранён:\n"+dst, walk.MsgBoxIconInformation)
+	}
+}
+
+func (v *fbView) saveReportToDownloads(path string, security bool) {
+	if path == "" {
+		return
+	}
+	dst, err := saveReportToDownloadsFor(path, security)
+	if err != nil {
+		walk.MsgBox(v.mw, "Diagnorium", "Не удалось сохранить отчёт: "+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	if dst != "" {
+		walk.MsgBox(v.mw, "Diagnorium", "Отчёт сохранён в папке «Загрузки»:\n"+filepath.Base(dst), walk.MsgBoxIconInformation)
 	}
 }
 

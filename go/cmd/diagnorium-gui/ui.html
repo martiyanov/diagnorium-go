@@ -183,7 +183,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.6</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.7</div>
   </div>
 </header>
 
@@ -201,9 +201,9 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         </article>
         <article class="card home-card">
           <div class="label">02 · ЗАМЕДЛЕНИЕ</div>
-          <h3>Замедление</h3>
-          <p class="small">Watch запишет ±60 секунд вокруг торможения.</p>
-          <button class="btn secondary" type="button" data-watch="1">К Watch →</button>
+          <h3>Наблюдение</h3>
+          <p class="small">Записывает, что происходило за минуту до и после отметки о замедлении.</p>
+          <button class="btn secondary" type="button" data-watch="1">Начать наблюдение →</button>
         </article>
         <article class="card home-card">
           <div class="label">03 · ИНТЕРНЕТ</div>
@@ -215,16 +215,16 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <article class="watch-live" id="watch-live" aria-live="polite">
         <div class="watch-live-head">
           <div>
-            <div class="label">WATCH · ЗАПИСЬ ЭПИЗОДА</div>
+            <div class="label">НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА</div>
             <h3 id="watch-state">Наблюдение выключено</h3>
           </div>
           <div class="watch-live-actions">
-            <button class="btn primary" id="watch-start-btn" type="button">Запустить Watch →</button>
+            <button class="btn primary" id="watch-start-btn" type="button">Начать наблюдение →</button>
             <button class="btn secondary" id="watch-report-btn" type="button" hidden>Открыть отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail">Запустите Watch: он запишет ±60 секунд вокруг момента, когда стало тормозить.</p>
-        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс Watch" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
+        <p class="small watch-detail" id="watch-detail">Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки.</p>
+        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
           <div class="watch-metrics">
             <div><span>Процессор</span><b id="watch-cpu">—</b></div>
@@ -301,7 +301,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <button class="btn primary" id="open-report-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
             <button class="btn" id="browser-report-btn" type="button">В браузере</button>
             <button class="btn" id="save-report-btn" type="button">Сохранить в…</button>
-            <button class="btn ghost" id="folder-btn" type="button">Открыть папку</button>
+            <button class="btn" id="save-downloads-btn" type="button">В Загрузки</button>
             <button class="btn ghost" id="again-btn" type="button">Повторить</button>
           </div>
           <p class="small" id="save-note" hidden></p>
@@ -368,7 +368,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <button class="btn primary" id="sec-open-window-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="sec-open-browser-btn" type="button">В браузере</button>
         <button class="btn" id="sec-save-btn" type="button">Сохранить в…</button>
-        <button class="btn ghost" id="sec-open-folder-btn" type="button">Открыть папку</button>
+        <button class="btn" id="sec-downloads-btn" type="button">В Загрузки</button>
         <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
       </div>
       <p class="small" id="sec-save-note" hidden></p>
@@ -381,7 +381,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     <div class="useful">
       <p class="kicker"><span class="dot"></span> Дополнительно</p>
       <h1>Ещё</h1>
-      <p class="lead">Watch, проверка сети, исходный код и обратная связь. Всё остальное — на сайте.</p>
+      <p class="lead">Наблюдение, проверка сети, исходный код и обратная связь. Всё остальное — на сайте.</p>
       <article class="card open-source" id="open-source">
         <h3>Открытый код и проверка</h3>
         <p>Исходники, сайт и проверки — в репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.</p>
@@ -397,15 +397,15 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         </div>
       </article>
       <article class="card" id="watch">
-        <h3>Режим Watch — запись эпизода</h3>
-        <p>Если компьютер периодически тормозит, запустите Watch: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
+        <h3>Режим наблюдения — запись эпизода</h3>
+        <p>Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
         <div class="links">
-          <button type="button" data-watch="1">Запустить Diagnorium Watch</button>
+          <button type="button" data-watch="1">Начать наблюдение</button>
         </div>
       </article>
       <article class="card" id="netcheck">
         <h3>Проверить интернет</h3>
-        <p>Отдельная проверка соединения по кнопке: ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Это единственное действие Diagnorium, которое обращается к сети; в Quick Scan, Security Scan и Watch сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
+        <p>Отдельная проверка соединения по кнопке: ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
         <div class="links">
           <button type="button" data-netcheck="1">Проверить сеть</button>
         </div>
@@ -522,15 +522,15 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("stat-errors").textContent = String(errCount);
     $("stat-errors").parentElement.classList.toggle("is-error", errCount > 0);
     $("stat-skipped").textContent = String(Math.max(0, total - okCount - errCount));
-    $("report-path").textContent = r.path || "";
-    $("report-path").title = r.path || "";
+    $("report-path").textContent = baseName(r.path);
+    $("report-path").title = baseName(r.path);
     $("diag-idle").hidden = true;
     $("result").hidden = false;
     $("result-error").hidden = true;
     $("open-report-btn").disabled = !r.path;
     $("browser-report-btn").disabled = !r.path;
     $("save-report-btn").disabled = !r.path;
-    $("folder-btn").disabled = !r.path;
+    $("save-downloads-btn").disabled = !r.path;
     $("save-note").hidden = true;
     $("save-note").textContent = "";
     $("diag-idle").hidden = true;
@@ -554,6 +554,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try { await win.cancelScan(); } catch (e) { /* the worker will report completion */ }
   });
 
+  function baseName(p) { return String(p || "").split(/[\\/]/).pop(); }
   async function openReportWindow() {
     try { await win.openReportWindow(); }
     catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт.")); }
@@ -562,14 +563,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   $("browser-report-btn").addEventListener("click", async () => {
     try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
-  $("folder-btn").addEventListener("click", async () => {
-    try { await win.openReportFolder(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  $("save-downloads-btn").addEventListener("click", async () => {
+    try {
+      const saved = await win.saveReportToDownloads();
+      if (saved) {
+        $("save-note").textContent = "Сохранено в «Загрузки»: " + baseName(saved);
+        $("save-note").hidden = false;
+        showError($("result-error"), "");
+      }
+    } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
   $("save-report-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveReportAs();
       if (saved) {
-        $("save-note").textContent = "Сохранено: " + saved;
+        $("save-note").textContent = "Сохранено: " + baseName(saved);
         $("save-note").hidden = false;
         showError($("result-error"), "");
       }
@@ -590,10 +598,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     live.classList.toggle("is-running", !!st.running);
     live.classList.toggle("is-paused", st.running && st.state === "paused");
     let title = "Наблюдение выключено";
-    let detail = "Запустите Watch: он запишет ±60 секунд вокруг момента, когда стало тормозить.";
+    let detail = "Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки.";
     if (st.running) {
       if (st.state === "paused") { title = "На паузе"; detail = "Наблюдение приостановлено в меню трея."; }
-      else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте Watch до конца записи."; }
+      else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте наблюдение до конца записи."; }
       else if (st.state === "ready") { title = "Наблюдение активно"; detail = "Готов к записи. Отметьте «Сейчас тормозит» в меню трея."; }
       else { title = "Накапливаю данные"; detail = "Буфер: " + Math.round(st.span_seconds || 0) + " из " + (st.pre_seconds || 60) + " с. Ещё немного — и можно отмечать."; }
       if (st.last_error) detail += " · " + st.last_error;
@@ -619,12 +627,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try { renderWatchLive(await win.watchStatus()); } catch (_) {}
   }
   if ($("watch-start-btn")) $("watch-start-btn").addEventListener("click", async () => {
-    try { await win.startWatch(); showHomeNote("Watch запущен в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); setTimeout(refreshWatchLive, 500); }
+    try { await win.startWatch(); showHomeNote("Наблюдение запущено в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); setTimeout(refreshWatchLive, 500); }
     catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
   if (typeof win.watchStatus === "function") { refreshWatchLive(); setInterval(refreshWatchLive, 1000); }
   document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", async () => {
-    try { await win.startWatch(); showHomeNote("Watch запущен в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); }
+    try { await win.startWatch(); showHomeNote("Наблюдение запущено в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); }
     catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
   document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", async () => {
@@ -699,7 +707,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("sec-open-window-btn").disabled = !r.path;
     $("sec-open-browser-btn").disabled = !r.path;
     $("sec-save-btn").disabled = !r.path;
-    $("sec-open-folder-btn").disabled = !r.path;
+    $("sec-downloads-btn").disabled = !r.path;
     $("sec-save-note").hidden = true;
     $("sec-save-note").textContent = "";
   };
@@ -731,12 +739,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }
   $("sec-open-window-btn").addEventListener("click", () => secOpen("window"));
   $("sec-open-browser-btn").addEventListener("click", () => secOpen("browser"));
-  $("sec-open-folder-btn").addEventListener("click", () => secOpen("folder"));
+  $("sec-downloads-btn").addEventListener("click", async () => {
+    try {
+      const saved = await win.saveSecurityReportToDownloads();
+      if (saved) {
+        $("sec-save-note").textContent = "Сохранено в «Загрузки»: " + baseName(saved);
+        $("sec-save-note").hidden = false;
+        showError($("sec-result-error"), "");
+      }
+    } catch (e) { showError($("sec-result-error"), String(e && e.message || e)); }
+  });
   $("sec-save-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveSecurityReportAs();
       if (saved) {
-        $("sec-save-note").textContent = "Сохранено: " + saved;
+        $("sec-save-note").textContent = "Сохранено: " + baseName(saved);
         $("sec-save-note").hidden = false;
         showError($("sec-result-error"), "");
       }

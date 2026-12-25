@@ -58,7 +58,7 @@ func latestEpisodeInfo() (int, string, string) {
 // file means Watch is not running; the last report remains available.
 func readWatchStatus() watchLiveStatus {
 	out := watchLiveStatus{
-		State: "off", StatusText: "Watch не запущен",
+		State: "off", StatusText: "Наблюдение не запущено",
 		PreSeconds: 60, Running: false,
 	}
 	out.Episodes, out.LastReport, out.LastReportAt = latestEpisodeInfo()

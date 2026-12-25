@@ -12,6 +12,7 @@ import (
 
 	"github.com/lxn/walk"
 	"github.com/lxn/win"
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -25,9 +26,13 @@ func pickReportSavePath(src string, jsonAllowed bool) (string, error) {
 	if !jsonAllowed {
 		filter = "HTML-отчёт (*.html)|*.html"
 	}
+	initialDir := filepath.Dir(src)
+	if dir, derr := downloadsDir(); derr == nil {
+		initialDir = dir
+	}
 	dlg := &walk.FileDialog{
 		Title:          "Сохранить отчёт",
-		InitialDirPath: filepath.Dir(src),
+		InitialDirPath: initialDir,
 		FilePath:       filepath.Base(src),
 		Filter:         filter,
 		FilterIndex:    1,
@@ -141,6 +146,72 @@ func saveSecurityReportAsFor(src string) (string, error) {
 	}
 	if err := writeFileMode(dst, data); err != nil {
 		return "", fmt.Errorf("не удалось сохранить отчёт: %w", err)
+	}
+	return dst, nil
+}
+
+// downloadsDir returns the real user Downloads folder (localized name is
+// resolved by Windows Known Folders, not by an env-var path in the UI).
+func downloadsDir() (string, error) {
+	dir, err := windows.KnownFolderPath(windows.FOLDERID_Downloads, windows.KF_FLAG_DEFAULT)
+	if err == nil && strings.TrimSpace(dir) != "" {
+		return dir, nil
+	}
+	home, herr := os.UserHomeDir()
+	if herr != nil {
+		return "", herr
+	}
+	dir = filepath.Join(home, "Downloads")
+	if st, serr := os.Stat(dir); serr == nil && st.IsDir() {
+		return dir, nil
+	}
+	return "", errors.New("папка «Загрузки» не найдена")
+}
+
+func uniqueDownloadPath(dir, base string) string {
+	candidate := filepath.Join(dir, base)
+	if _, err := os.Stat(candidate); os.IsNotExist(err) {
+		return candidate
+	}
+	ext := filepath.Ext(base)
+	stem := strings.TrimSuffix(base, ext)
+	for i := 2; i < 1000; i++ {
+		candidate = filepath.Join(dir, fmt.Sprintf("%s-%d%s", stem, i, ext))
+		if _, err := os.Stat(candidate); os.IsNotExist(err) {
+			return candidate
+		}
+	}
+	return filepath.Join(dir, base)
+}
+
+// saveReportToDownloadsFor copies the report (HTML + optional JSON sidecar)
+// into the user's Downloads folder with a collision-free name. It is the
+// one-click path; saveReportAsFor remains the "any folder" dialog.
+func saveReportToDownloadsFor(src string, security bool) (string, error) {
+	if src == "" {
+		return "", errors.New("Отчёт ещё не готов.")
+	}
+	if _, err := os.Stat(src); err != nil {
+		return "", fmt.Errorf("отчёт не найден: %w", err)
+	}
+	dir, err := downloadsDir()
+	if err != nil {
+		return "", fmt.Errorf("не удалось найти папку «Загрузки»: %w", err)
+	}
+	dst := uniqueDownloadPath(dir, filepath.Base(src))
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return "", fmt.Errorf("не удалось прочитать отчёт: %w", err)
+	}
+	if err := writeFileMode(dst, data); err != nil {
+		return "", fmt.Errorf("не удалось сохранить отчёт в «Загрузки»: %w", err)
+	}
+	if !security {
+		srcJSON := strings.TrimSuffix(src, filepath.Ext(src)) + ".json"
+		if sidecar, err := os.ReadFile(srcJSON); err == nil && len(sidecar) > 0 {
+			dstJSON := strings.TrimSuffix(dst, filepath.Ext(dst)) + ".json"
+			_ = writeFileMode(dstJSON, sidecar) // HTML already saved; sidecar is best-effort
+		}
 	}
 	return dst, nil
 }

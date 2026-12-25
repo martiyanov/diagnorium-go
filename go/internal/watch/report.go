@@ -191,7 +191,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
 	}
 
-	// Descriptive three-window comparison (added in 0.5.6). This is a pure
+	// Descriptive three-window comparison (added in 0.5.7). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -280,7 +280,7 @@ func buildReportData(ep Episode) reportData {
 		"Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.",
 		"Нет GPU/FPS, температур и бенчмарков. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…+15 / +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.",
 		"CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат _Total, а не отдельный системный накопитель.",
-		"Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: Watch не отправляет их в сеть.",
+		"Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: наблюдение не отправляет их в сеть.",
 	}
 	return d
 }
@@ -425,7 +425,7 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(`<!doctype
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagnorium Watch — эпизод {{.Episode.ID}}</title>
+<title>Diagnorium Наблюдение — эпизод {{.Episode.ID}}</title>
 <style>
 :root{--paper:#F7F4EA;--ink:#20211E;--muted:#64655f;--line:#d9d5c8;--lime:#D8F45B;--card:#fffdf6;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -453,13 +453,13 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 </head>
 <body><main>
 <header>
-<div class="kicker">Diagnorium Watch · запись эпизода</div>
+<div class="kicker">Diagnorium Наблюдение · запись эпизода</div>
 <h1>Что происходило, когда стало тормозить</h1>
 <div><span class="badge">ЭПИЗОД {{.Episode.ID}}</span><span class="status{{if not .Episode.Complete}} bad{{end}}">{{.Status}}</span></div>
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.5.6 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 0.5.7 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
@@ -482,6 +482,6 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 {{if .Rows}}<table><thead><tr><th>Время</th><th>Фаза</th><th>CPU</th><th>Свободно RAM</th><th>Занято RAM</th><th>Commit</th><th>Диск, мс</th><th>Очередь</th><th>Топ-процесс</th></tr></thead><tbody>{{range .Rows}}<tr class="{{if eq .Phase "после"}}after{{end}}"><td class="mono">{{.Time}}</td><td>{{.Phase}}</td><td class="num">{{.CPU}}</td><td class="num">{{.Available}}</td><td class="num">{{.Load}}</td><td class="num">{{.Commit}}</td><td class="num">{{.DiskMs}}</td><td class="num">{{.DiskQueue}}</td><td>{{.Top}}</td></tr>{{end}}</tbody></table>{{else}}<p>Нет измерений.</p>{{end}}
 <h2>Ограничения</h2>
 <ul>{{range .Limitations}}<li>{{.}}</li>{{end}}</ul>
-<footer>Diagnorium Watch · локальный файл, без сети · не заключение; проверьте данные перед решениями.</footer>
+<footer>Diagnorium Наблюдение · локальный файл, без сети · не заключение; проверьте данные перед решениями.</footer>
 </main></body></html>
 `))

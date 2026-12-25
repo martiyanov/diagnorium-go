@@ -159,26 +159,28 @@ func runWebViewUI() int {
 	g := &gui{w: w}
 	logGUI("webview-ui: window created, runtime available=%v", webview2RuntimeAvailable())
 	for name, fn := range map[string]any{
-		"uiLog":               g.uiLog,
-		"uiReady":             g.uiReady,
-		"startQuickScan":      g.startQuickScan,
-		"cancelScan":          g.cancelScan,
-		"openReportWindow":    g.openReportWindow,
-		"openReportInBrowser": g.openReportInBrowser,
-		"openReportFolder":    g.openReportFolder,
-		"saveReportAs":        g.saveReportAs,
-		"openWindowsSecurity": g.openWindowsSecurity,
-		"openExternal":        g.openExternal,
-		"startWatch":          startWatchFromGUI,
-		"watchStatus":         watchStatusMap,
-		"startNetcheck":       startNetcheckFromGUI,
+		"uiLog":                 g.uiLog,
+		"uiReady":               g.uiReady,
+		"startQuickScan":        g.startQuickScan,
+		"cancelScan":            g.cancelScan,
+		"openReportWindow":      g.openReportWindow,
+		"openReportInBrowser":   g.openReportInBrowser,
+		"openReportFolder":      g.openReportFolder,
+		"saveReportAs":          g.saveReportAs,
+		"saveReportToDownloads": g.saveReportToDownloads,
+		"openWindowsSecurity":   g.openWindowsSecurity,
+		"openExternal":          g.openExternal,
+		"startWatch":            startWatchFromGUI,
+		"watchStatus":           watchStatusMap,
+		"startNetcheck":         startNetcheckFromGUI,
 
-		"startSecurityScan":           g.startSecurityScan,
-		"cancelSecurityScan":          g.cancelSecurityScan,
-		"openSecurityReportWindow":    g.openSecurityReportWindow,
-		"openSecurityReportInBrowser": g.openSecurityReportInBrowser,
-		"openSecurityReportFolder":    g.openSecurityReportFolder,
-		"saveSecurityReportAs":        g.saveSecurityReportAs,
+		"startSecurityScan":             g.startSecurityScan,
+		"cancelSecurityScan":            g.cancelSecurityScan,
+		"openSecurityReportWindow":      g.openSecurityReportWindow,
+		"openSecurityReportInBrowser":   g.openSecurityReportInBrowser,
+		"openSecurityReportFolder":      g.openSecurityReportFolder,
+		"saveSecurityReportAs":          g.saveSecurityReportAs,
+		"saveSecurityReportToDownloads": g.saveSecurityReportToDownloads,
 	} {
 		if err := w.Bind(name, fn); err != nil {
 			logGUI("webview-ui: bind %s failed: %v", name, err)
@@ -413,6 +415,9 @@ func (g *gui) openSecurityReportFolder() error {
 func (g *gui) saveSecurityReportAs() (string, error) {
 	return saveSecurityReportAsFor(g.securityReportPath())
 }
+func (g *gui) saveSecurityReportToDownloads() (string, error) {
+	return saveReportToDownloadsFor(g.securityReportPath(), true)
+}
 
 func (g *gui) securityReportPath() string {
 	g.mu.Lock()
@@ -455,6 +460,9 @@ func (g *gui) openReportInBrowser() error { return openReportFileFor(g.reportPat
 func (g *gui) openReportFolder() error    { return openReportFolderFor(g.reportPath()) }
 func (g *gui) saveReportAs() (string, error) {
 	return saveReportAsFor(g.reportPath())
+}
+func (g *gui) saveReportToDownloads() (string, error) {
+	return saveReportToDownloadsFor(g.reportPath(), false)
 }
 
 func openReportWindowFor(path string) error {

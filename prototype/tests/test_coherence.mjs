@@ -102,4 +102,9 @@ for (const f of ["landing/diagnorium/demo.json", "prototype/examples/demo-laptop
   assert.equal(JSON.parse(read(f)).agent?.rules_version, "0.2.1", `${f}: rules_version`);
 }
 
+// User-facing pages must use plain folder names, not Windows env-var paths.
+for (const rel of ["index.html", "en/index.html", "llms.txt", "report/index.html", "en/report/index.html"]) {
+  assert.doesNotMatch(fs.readFileSync(path.join(site, rel), "utf8"), /%LOCALAPPDATA%|%USERPROFILE%|%APPDATA%/i, `${rel}: env-var path in user-facing copy`);
+}
+
 console.log(`Coherence regression: OK (${checked} local references)`);
