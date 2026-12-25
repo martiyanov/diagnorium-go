@@ -2,12 +2,13 @@
 
 Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + native fallback), local HTML reports, website and tests.
 
-**Status:** limited public release `0.5.1` (25.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher. This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
+**Status:** public release `1.5.4` (25.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher; free SignPath Foundation code signing was applied for on 25.12.2026 — see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and [verify your download](https://diagnorium.com/en/download/). This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
 
 - Website: <https://diagnorium.com/en/> · Russian: <https://diagnorium.ru/>
 - Telegram channel: <https://t.me/diagnorium>
 - Example report: <https://diagnorium.com/en/report/?demo=1>
 - License: [Apache-2.0](LICENSE). The Diagnorium name and logo are not covered by the license.
+- Verify your download and code signing: <https://diagnorium.com/en/download/> · [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 
 ## What is new in 0.3.3 (24.12.2026)
 

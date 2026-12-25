@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <title>Проверка скачанного файла — Diagnorium</title>
+  <meta name="description" content="Контрольные суммы SHA-256, исходники и объяснение предупреждений Windows SmartScreen для бесплатной диагностики Diagnorium.">
+  <link rel="canonical" href="https://diagnorium.ru/download/">
+  <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/download/">
+  <link rel="alternate" hreflang="en" href="https://diagnorium.com/en/download/">
+  <link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/download/">
+  <link rel="stylesheet" href="../style.css?v=098675a42253">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../"><img class="brand-mark" src="../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span></a>
+    </header>
+    <main class="privacy-page wrap">
+      <p class="eyebrow"><a href="../">Diagnorium</a></p>
+      <h1>Проверка скачанного файла</h1>
+      <p class="lead">Скачайте Diagnorium только с официального сайта или из GitHub Releases, сверьте SHA-256 и прочитайте, что означает предупреждение Windows. Сборка <strong>1.5.4</strong> пока не подписана.</p>
+
+      <div class="disclaimer"><strong>Статус подписи.</strong> 1.5.4 (25.12.2026) не подписана. Мы подали заявку на бесплатную подпись кода для открытого проекта через SignPath.io. Если заявку одобрят, сертификат будет выпущен на <strong>SignPath Foundation</strong>, а подписанные релизы появятся на этой странице и в GitHub Releases. До этого мы не называем неподписанный файл проверенным издателем.</div>
+
+      <h2>Файлы релиза 1.5.4</h2>
+      <ul>
+        <li><a href="Diagnorium.exe" download>Diagnorium.exe</a> — <code>f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020</code></li>
+        <li><a href="Diagnorium-1.5.4-win-x64.zip" download>Diagnorium-1.5.4-win-x64.zip</a> — <code>1111e752765bb7d3135b643f6be991cdf57e13ea5b6b494d09f80f4a00ff6d89</code></li>
+        <li>CLI <code>diagnorium-cli-1.5.4-win-x64.exe</code> — <code>0eb465c93b9c533eb94f8e986564b893aac318b69d3631f3568416ec38a9a3a7</code>; файл и полный список — в <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.5.4">GitHub Release v1.5.4</a>.</li>
+      </ul>
+      <p>Все хэши также лежат в <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>. Исходный код — в <a href="https://github.com/martiyanov/diagnorium-go">martiyanov/diagnorium-go</a> (Apache-2.0).</p>
+
+      <h2>Как проверить хэш</h2>
+      <p><strong>Windows PowerShell:</strong></p>
+      <p><code>Get-FileHash .\Diagnorium.exe -Algorithm SHA256</code></p>
+      <p>Сравните значение в столбце <code>Hash</code> с SHA-256 выше. Без пробелов и других символов; совпадать должны все 64 знака. Для ZIP проверьте так же <code>Diagnorium-1.5.4-win-x64.zip</code>.</p>
+      <p><strong>macOS / Linux:</strong> <code>shasum -a 256 Diagnorium.exe</code>.</p>
+      <p>Хэш подтверждает, что файл совпадает с опубликованным. Он не доказывает, что программа безопасна; для этого читайте исходники и проверяйте, откуда скачан файл.</p>
+
+      <h2>Почему Windows пишет «Windows protected your PC»</h2>
+      <p>SmartScreen предупреждает, если не знает издателя или конкретный файл. Для неподписанной сборки это ожидаемо и не является вердиктом «вирус». Но и игнорировать предупреждение без проверки нельзя: скачивайте только с сайта <strong>diagnorium.ru / diagnorium.com</strong> или из нашего GitHub Releases и сверяйте SHA-256.</p>
+      <p>Если вы не доверяете неподписанному файлу, не запускайте его. Можно посмотреть исходники и тесты, дождаться подписанной версии или написать нам. Не отключайте SmartScreen и Microsoft Defender ради запуска. В Windows 11 дополнительно действует Smart App Control: он строже SmartScreen и может блокировать неподписанный код.</p>
+      <p>Браузерное предупреждение при скачивании — отдельная проверка (Chrome Safe Browsing или Microsoft Edge). Подпись не гарантирует его снятие: проверяйте адрес сайта и хэш файла. ZIP — просто удобная упаковка, а не способ обойти проверку.</p>
+
+      <h2>Подпись кода</h2>
+      <p><strong>Политика подписи кода:</strong> бесплатная подпись кода предоставляется SignPath.io, сертификат — SignPath Foundation. Заявка подана 25.12.2026; до её одобрения релизы остаются неподписанными. После подписания проверяйте файл командой <code>Get-AuthenticodeSignature .\Diagnorium.exe</code>: статус должен быть <code>Valid</code>, а сертификат — выпущен на SignPath Foundation. Сейчас статус ожидаемо <code>NotSigned</code>.</p>
+      <p>Полная политика: <a href="https://github.com/martiyanov/diagnorium-go/blob/main/CODE_SIGNING_POLICY.md">CODE_SIGNING_POLICY.md</a>. Как устроен проект и какие у него ограничения — в <a href="../">README</a> и <a href="../privacy/">политике обработки данных</a>.</p>
+
+      <h2>Что Diagnorium не делает</h2>
+      <ul>
+        <li>не отправляет отчёт на сервер и не содержит телеметрии приложения;</li>
+        <li>не устанавливает службы, драйверы и автозагрузку; портативная сборка ничего не меняет в системе;</li>
+        <li>не является антивирусом и не выносит вердикт «заражено»; проверяет доступные данные и честно показывает, чего не хватает.</li>
+      </ul>
+
+      <p class="disclaimer">Нашли расхождение хэша или подозрительное поведение? Напишите на <a href="mailto:support@diagnorium.com">support@diagnorium.com</a> или создайте issue в GitHub. Не публикуйте реальные отчёты: в них пути, имена компьютеров, служб и IP-адреса.</p>
+      <p><a href="../">← На главную</a> · <a href="../privacy/">Политика данных</a> · <a href="https://github.com/martiyanov/diagnorium-go/releases">GitHub Releases</a></p>
+    </main>
+
+    <footer class="footer"><span>© 2026 · Diagnorium</span><span><a href="../">← На главную</a></span></footer>
+  </div>
+</body>
+</html>

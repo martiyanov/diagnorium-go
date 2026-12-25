@@ -1,0 +1,38 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Test and build Windows artifacts
+        working-directory: go
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CGO_ENABLED = '0'
+          $env:GOOS = 'windows'
+          $env:GOARCH = 'amd64'
+          go test ./...
+          New-Item -ItemType Directory -Force dist | Out-Null
+          go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/Diagnorium.exe ./cmd/diagnorium-gui
+          go build -trimpath -ldflags="-s -w" -o dist/diagnorium-cli-win-x64.exe ./cmd/diagnorium
+          Get-FileHash dist/Diagnorium.exe -Algorithm SHA256
+          Get-FileHash dist/diagnorium-cli-win-x64.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnorium-windows
+          path: |
+            go/dist/Diagnorium.exe
+            go/dist/diagnorium-cli-win-x64.exe
+          if-no-files-found: error
