@@ -237,16 +237,23 @@ function buildBalance(data, findings, okIds) {
     low_disk_space: "space", many_startup: "startup", bugchecks: "stability",
     whea: "stability", unexpected_shutdowns: "stability", app_hangs: "stability",
   };
-  let top = null;
-  for (const f of findings) {
-    const sector = sectorByFinding[f.id];
-    const item = sector ? itemById.get(sector) : null;
-    if (item && (item.status === "alert" || item.status === "warn")) { top = item.id; break; }
+  for (const item of items) {
+    let level = 0;
+    if (item.status === "ok") level = 1;
+    else if (item.status === "alert") level = 4;
+    else if (item.status === "warn") {
+      const f = item.findingId ? byId.get(item.findingId) : null;
+      level = f && f.severity === "medium" ? 3 : 2;
+    }
+    item.level = level;
   }
-  if (!top) {
-    const first = items.find((item) => item.status === "alert") || items.find((item) => item.status === "warn");
-    top = first ? first.id : null;
-  }
+  // The constraint (longest column) is the top priority; ties keep the
+  // existing sector order. A level is a priority-of-attention step (0-4),
+  // never a score of hardware power or a diagnosis.
+  const candidates = items
+    .filter((item) => item.status === "alert" || item.status === "warn")
+    .sort((a, b) => b.level - a.level);
+  const top = candidates.length ? candidates[0].id : null;
   const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
   for (const item of items) counts[item.status] += 1;
   return { items, top, counts };

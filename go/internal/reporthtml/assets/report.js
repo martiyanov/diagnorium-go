@@ -209,16 +209,16 @@ function omarchyFirstHtml(data) {
 }
 
 const BALANCE_STATE_LABELS = {
-  alert: "Слабая сторона",
+  alert: "Узкое место",
   warn: "Повод проверить",
   ok: "Сильная сторона",
   unknown: "Нет данных",
 };
 
 const BALANCE_GROUPS = [
-  { key: "alert", title: "Слабые стороны", note: "найдена проблема", mark: "!" },
-  { key: "warn", title: "Повод проверить", note: "замечание или сигнал", mark: "!" },
-  { key: "ok", title: "Сильные стороны", note: "по доступным данным перекоса нет", mark: "✓" },
+  { key: "alert", title: "Узкие места", note: "сначала снять ограничение", mark: "!" },
+  { key: "warn", title: "Повод проверить", note: "следующий приоритет", mark: "!" },
+  { key: "ok", title: "Сильные стороны", note: "не трогать — запаса достаточно", mark: "✓" },
   { key: "unknown", title: "Нет данных", note: "измерение не удалось", mark: "?" },
 ];
 
@@ -226,27 +226,40 @@ function balanceMark(status) {
   return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
 }
 
+function balanceLevel(item) {
+  const n = Number(item && item.level);
+  if (Number.isFinite(n)) return Math.max(0, Math.min(4, n));
+  if (!item || item.status === "unknown") return 0;
+  if (item.status === "ok") return 1;
+  if (item.status === "alert") return 4;
+  return 2;
+}
+
 function balancePoint(radius, degrees) {
   const a = (degrees * Math.PI) / 180;
   return [120 + radius * Math.sin(a), 120 - radius * Math.cos(a)];
 }
 
-function balanceWedgePath(index) {
-  const pad = 2.6;
+// A radial column: inner radius 72, four 10-unit steps to 112. The height is
+// the priority of attention (1 = strong side, 4 = constraint), never a score.
+function balanceWedgePath(index, level) {
+  const pad = 3.2;
   const start = index * 60 - 30 + pad;
   const end = index * 60 + 30 - pad;
-  const [x1, y1] = balancePoint(100, start);
-  const [x2, y2] = balancePoint(100, end);
-  const [x3, y3] = balancePoint(72, end);
-  const [x4, y4] = balancePoint(72, start);
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A 100 100 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A 72 72 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  const r0 = 72;
+  const r1 = 72 + Math.max(1, Math.min(4, level || 0)) * 10;
+  const [x1, y1] = balancePoint(r1, start);
+  const [x2, y2] = balancePoint(r1, end);
+  const [x3, y3] = balancePoint(r0, end);
+  const [x4, y4] = balancePoint(r0, start);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${r0} ${r0} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
 }
 
 function balanceArrowPath(index) {
   const mid = index * 60;
-  const [bx1, by1] = balancePoint(107, mid - 4.5);
-  const [bx2, by2] = balancePoint(107, mid + 4.5);
-  const [tx, ty] = balancePoint(100.5, mid);
+  const [bx1, by1] = balancePoint(119, mid - 4.5);
+  const [bx2, by2] = balancePoint(119, mid + 4.5);
+  const [tx, ty] = balancePoint(112.2, mid);
   return `M ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} Z`;
 }
 
@@ -257,15 +270,17 @@ function balanceHtml(balance) {
   const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
   items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
   const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
+  const guides = [82, 92, 102, 112].map((r) => `<circle class="balance-guide" cx="120" cy="120" r="${r}"></circle>`).join("");
   const wedges = items.map((item, index) => {
-    const [ix, iy] = balancePoint(86, index * 60);
-    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+    const lvl = balanceLevel(item);
+    const [ix, iy] = balancePoint(72 + Math.max(1, lvl) * 5, index * 60);
+    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index, lvl)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
   }).join("");
   const topOverlay = topIndex >= 0
-    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex)}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
+    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceLevel(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
     : "";
   const palette = [
-    ["alert", "!", "слабая"],
+    ["alert", "!", "узкое место"],
     ["warn", "!", "проверить"],
     ["ok", "✓", "сильная"],
     ["unknown", "?", "нет данных"],
@@ -274,39 +289,58 @@ function balanceHtml(balance) {
   const groups = BALANCE_GROUPS.map((group) => {
     const gi = items.filter((item) => item.status === group.key);
     if (!gi.length) return "";
-    const groupRows = gi.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
+    const groupRows = gi.map((item) => {
+      const lvl = balanceLevel(item);
+      const pips = [1, 2, 3, 4].map((n) => `<i class="${n <= lvl ? "on" : ""}"></i>`).join("");
+      return `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
         <span class="balance-dot" aria-hidden="true"></span>
         <div class="balance-copy">
           <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
           <span class="balance-hint">${esc(item.hint)}</span>
           ${item.findingId ? `<a class="balance-more" href="#finding-${esc(item.findingId)}">Подробнее →</a>` : ""}
         </div>
-        <span class="balance-state">${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
-      </li>`).join("");
+        <span class="balance-state"><span class="balance-level" aria-hidden="true">${pips}</span>${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
+      </li>`;
+    }).join("");
     return `<div class="balance-group is-${group.key}">
       <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
       <ul class="balance-list">${groupRows}</ul>
     </div>`;
   }).join("");
-  const centerSub = [counts.warn ? `проверить: ${counts.warn}` : "", counts.unknown ? `нет данных: ${counts.unknown}` : ""].filter(Boolean).join(" · ");
+  const topLvl = top ? balanceLevel(top) : 0;
+  const centerKicker = top ? (topLvl >= 4 ? "Узкое место" : "Главный сигнал") : (counts.unknown ? "Картина неполная" : "Узких мест нет");
+  const centerTitle = top ? top.label : (counts.unknown ? "Мало данных" : "Сильные стороны");
+  const centerSub = top ? `уровень ${topLvl} из 4` : (counts.ok ? `сильных: ${counts.ok}` : "—");
+  let focusHtml;
+  if (top && topLvl >= 4) {
+    focusHtml = `<p class="balance-focus"><b>Сначала — узкое место.</b> Пока ограничение не снято, остальные сектора не требуют работы. Это приоритет по данным снимка, а не доказанная причина.</p>`;
+  } else if (top) {
+    focusHtml = `<p class="balance-focus is-soft"><b>Главный сигнал — ${esc(top.label)}.</b> Начните с него; сильные стороны пока не трогайте. Это приоритет по данным снимка.</p>`;
+  } else if (counts.unknown) {
+    focusHtml = `<p class="balance-focus is-soft"><b>Картина неполная.</b> Сначала соберите недостающие данные; выводов об узких местах нет.</p>`;
+  } else {
+    focusHtml = `<p class="balance-focus is-soft"><b>Узких мест не видно.</b> Сильные стороны можно не трогать.</p>`;
+  }
   return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
     <div class="balance-head">
       <div>
         <div class="balance-kicker">Коротко о главном</div>
         <h3 id="report-balance-title">Колесо баланса</h3>
       </div>
-      <p class="balance-lead">Слабые и сильные стороны снимка. Сектора равные: это не балл и не оценка мощности.</p>
+      <p class="balance-lead">Длина столбика — сила ограничения: 4 — узкое место, 3 — высокий приоритет, 2 — повод проверить, 1 — сильная сторона. Чем длиннее, тем раньше разбирать. Это приоритет внимания, не оценка мощности.</p>
     </div>
+    ${focusHtml}
     <div class="balance-body">
       <div class="balance-visual" aria-hidden="true">
         <svg class="balance-wheel" viewBox="0 0 240 240" focusable="false">
+          ${guides}
           ${wedges}
           ${topOverlay}
         </svg>
         <div class="balance-center">
-          <span class="balance-center-kicker">Слабые и сильные</span>
-          <strong><span class="balance-count is-alert">слабых: ${counts.alert}</span><span class="balance-count is-ok">сильных: ${counts.ok}</span></strong>
-          ${centerSub ? `<span class="balance-center-sub">${centerSub}</span>` : ""}
+          <span class="balance-center-kicker">${esc(centerKicker)}</span>
+          <strong>${esc(centerTitle)}</strong>
+          <span class="balance-center-sub">${esc(centerSub)}</span>
         </div>
       </div>
       <div class="balance-side">
@@ -314,7 +348,7 @@ function balanceHtml(balance) {
         ${groups}
       </div>
     </div>
-    <p class="balance-note"><b>Как читать:</b> «Слабая сторона» — есть находка; «Повод проверить» — замечание или сигнал; «Сильная сторона» — по доступным данным перекоса нет; «Нет данных» — измерение не удалось. Колесо не оценивает мощность процессора и видеокарты, скорость в играх и температуру под нагрузкой; загрузка процессора — только на момент проверки, а HDD/SSD — тип носителя, а не замер скорости.</p>
+    <p class="balance-note"><b>Как читать:</b> высота столбика — приоритет внимания по доступным данным (0–4), а не балл мощности и не доказанная причина. Сначала снимите ограничение; «Сильные стороны» не трогайте, пока оно не снято. Колесо не оценивает процессор и видеокарту, скорость в играх и температуру под нагрузкой; HDD/SSD — тип носителя, а не замер скорости.</p>
   </section>`;
 }
 

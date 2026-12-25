@@ -206,16 +206,16 @@ function omarchyFirstHtml(data) {
 }
 
 const BALANCE_STATE_LABELS = {
-  alert: "Weak side",
+  alert: "Constraint",
   warn: "Worth checking",
   ok: "Strong side",
   unknown: "No data",
 };
 
 const BALANCE_GROUPS = [
-  { key: "alert", title: "Weak sides", note: "a finding", mark: "!" },
-  { key: "warn", title: "Worth checking", note: "a note or signal", mark: "!" },
-  { key: "ok", title: "Strong sides", note: "no tilt in available data", mark: "✓" },
+  { key: "alert", title: "Constraints", note: "remove this first", mark: "!" },
+  { key: "warn", title: "Worth checking", note: "next priority", mark: "!" },
+  { key: "ok", title: "Strong sides", note: "leave alone while the constraint stands", mark: "✓" },
   { key: "unknown", title: "No data", note: "measurement did not complete", mark: "?" },
 ];
 
@@ -223,27 +223,40 @@ function balanceMark(status) {
   return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
 }
 
+function balanceLevel(item) {
+  const n = Number(item && item.level);
+  if (Number.isFinite(n)) return Math.max(0, Math.min(4, n));
+  if (!item || item.status === "unknown") return 0;
+  if (item.status === "ok") return 1;
+  if (item.status === "alert") return 4;
+  return 2;
+}
+
 function balancePoint(radius, degrees) {
   const a = (degrees * Math.PI) / 180;
   return [120 + radius * Math.sin(a), 120 - radius * Math.cos(a)];
 }
 
-function balanceWedgePath(index) {
-  const pad = 2.6;
+// A radial column: inner radius 72, four 10-unit steps to 112. The height is
+// the priority of attention (1 = strong side, 4 = constraint), never a score.
+function balanceWedgePath(index, level) {
+  const pad = 3.2;
   const start = index * 60 - 30 + pad;
   const end = index * 60 + 30 - pad;
-  const [x1, y1] = balancePoint(100, start);
-  const [x2, y2] = balancePoint(100, end);
-  const [x3, y3] = balancePoint(72, end);
-  const [x4, y4] = balancePoint(72, start);
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A 100 100 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A 72 72 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  const r0 = 72;
+  const r1 = 72 + Math.max(1, Math.min(4, level || 0)) * 10;
+  const [x1, y1] = balancePoint(r1, start);
+  const [x2, y2] = balancePoint(r1, end);
+  const [x3, y3] = balancePoint(r0, end);
+  const [x4, y4] = balancePoint(r0, start);
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${r0} ${r0} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
 }
 
 function balanceArrowPath(index) {
   const mid = index * 60;
-  const [bx1, by1] = balancePoint(107, mid - 4.5);
-  const [bx2, by2] = balancePoint(107, mid + 4.5);
-  const [tx, ty] = balancePoint(100.5, mid);
+  const [bx1, by1] = balancePoint(119, mid - 4.5);
+  const [bx2, by2] = balancePoint(119, mid + 4.5);
+  const [tx, ty] = balancePoint(112.2, mid);
   return `M ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} Z`;
 }
 
@@ -254,15 +267,17 @@ function balanceHtml(balance) {
   const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
   items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
   const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
+  const guides = [82, 92, 102, 112].map((r) => `<circle class="balance-guide" cx="120" cy="120" r="${r}"></circle>`).join("");
   const wedges = items.map((item, index) => {
-    const [ix, iy] = balancePoint(86, index * 60);
-    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+    const lvl = balanceLevel(item);
+    const [ix, iy] = balancePoint(72 + Math.max(1, lvl) * 5, index * 60);
+    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index, lvl)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
   }).join("");
   const topOverlay = topIndex >= 0
-    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex)}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
+    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceLevel(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
     : "";
   const palette = [
-    ["alert", "!", "weak"],
+    ["alert", "!", "constraint"],
     ["warn", "!", "check"],
     ["ok", "✓", "strong"],
     ["unknown", "?", "no data"],
@@ -271,39 +286,58 @@ function balanceHtml(balance) {
   const groups = BALANCE_GROUPS.map((group) => {
     const gi = items.filter((item) => item.status === group.key);
     if (!gi.length) return "";
-    const groupRows = gi.map((item) => `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
+    const groupRows = gi.map((item) => {
+      const lvl = balanceLevel(item);
+      const pips = [1, 2, 3, 4].map((n) => `<i class="${n <= lvl ? "on" : ""}"></i>`).join("");
+      return `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
         <span class="balance-dot" aria-hidden="true"></span>
         <div class="balance-copy">
           <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
           <span class="balance-hint">${esc(item.hint)}</span>
           ${item.findingId ? `<a class="balance-more" href="#finding-${esc(item.findingId)}">Details →</a>` : ""}
         </div>
-        <span class="balance-state">${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
-      </li>`).join("");
+        <span class="balance-state"><span class="balance-level" aria-hidden="true">${pips}</span>${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
+      </li>`;
+    }).join("");
     return `<div class="balance-group is-${group.key}">
       <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
       <ul class="balance-list">${groupRows}</ul>
     </div>`;
   }).join("");
-  const centerSub = [counts.warn ? `check: ${counts.warn}` : "", counts.unknown ? `no data: ${counts.unknown}` : ""].filter(Boolean).join(" · ");
+  const topLvl = top ? balanceLevel(top) : 0;
+  const centerKicker = top ? (topLvl >= 4 ? "Constraint" : "Main signal") : (counts.unknown ? "Incomplete picture" : "No constraints seen");
+  const centerTitle = top ? top.label : (counts.unknown ? "Not enough data" : "Strong sides");
+  const centerSub = top ? `level ${topLvl} of 4` : (counts.ok ? `strong: ${counts.ok}` : "—");
+  let focusHtml;
+  if (top && topLvl >= 4) {
+    focusHtml = `<p class="balance-focus"><b>Start with the constraint.</b> While it stands, the other sectors do not need work. This is a priority from the available snapshot, not a proven root cause.</p>`;
+  } else if (top) {
+    focusHtml = `<p class="balance-focus is-soft"><b>Main signal: ${esc(top.label)}.</b> Start there; leave the strong sides alone for now. This is a priority from the snapshot.</p>`;
+  } else if (counts.unknown) {
+    focusHtml = `<p class="balance-focus is-soft"><b>The picture is incomplete.</b> Collect the missing data first; no conclusion about constraints yet.</p>`;
+  } else {
+    focusHtml = `<p class="balance-focus is-soft"><b>No constraints seen.</b> You can leave the strong sides alone.</p>`;
+  }
   return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
     <div class="balance-head">
       <div>
         <div class="balance-kicker">At a glance</div>
         <h3 id="report-balance-title">Balance wheel</h3>
       </div>
-      <p class="balance-lead">Weak and strong sides of this snapshot. The sectors are equal: this is neither a score nor a verdict on raw power.</p>
+      <p class="balance-lead">Column height is the strength of the constraint: 4 — constraint, 3 — high priority, 2 — worth checking, 1 — strong side. The longer the column, the earlier to address it. This is priority of attention, not a power score.</p>
     </div>
+    ${focusHtml}
     <div class="balance-body">
       <div class="balance-visual" aria-hidden="true">
         <svg class="balance-wheel" viewBox="0 0 240 240" focusable="false">
+          ${guides}
           ${wedges}
           ${topOverlay}
         </svg>
         <div class="balance-center">
-          <span class="balance-center-kicker">Weak and strong</span>
-          <strong><span class="balance-count is-alert">weak: ${counts.alert}</span><span class="balance-count is-ok">strong: ${counts.ok}</span></strong>
-          ${centerSub ? `<span class="balance-center-sub">${centerSub}</span>` : ""}
+          <span class="balance-center-kicker">${esc(centerKicker)}</span>
+          <strong>${esc(centerTitle)}</strong>
+          <span class="balance-center-sub">${esc(centerSub)}</span>
         </div>
       </div>
       <div class="balance-side">
@@ -311,7 +345,7 @@ function balanceHtml(balance) {
         ${groups}
       </div>
     </div>
-    <p class="balance-note"><b>How to read it:</b> “Weak side” means a finding; “Worth checking” a note or signal; “Strong side” means no tilt was seen in the available data; “No data” means the measurement did not complete. The wheel does not benchmark CPU/GPU power, in-game speed or temperature under load; CPU load is a single snapshot, and HDD/SSD is media type, not a speed test.</p>
+    <p class="balance-note"><b>How to read it:</b> column height is priority of attention from the available data (0–4), not a power score and not a proven cause. Remove the constraint first; leave “Strong sides” alone while it stands. The wheel does not benchmark CPU/GPU, in-game speed or temperature under load; HDD/SSD is media type, not a speed test.</p>
   </section>`;
 }
 

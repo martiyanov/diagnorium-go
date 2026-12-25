@@ -32,6 +32,7 @@ assert.deepEqual(result.balance.items.map((item) => [item.id, item.status]), [
 ]);
 assert.deepEqual(result.balance.counts, { alert: 1, warn: 3, ok: 2, unknown: 0 });
 assert.equal(result.balance.items.find((item) => item.id === "stability").findingId, "bugchecks");
+assert.deepEqual(Object.fromEntries(result.balance.items.map((item) => [item.id, item.level])), { cpu: 1, memory: 3, disk: 3, space: 2, startup: 1, stability: 4 }, "balance priority levels");
 assert.match(result.balance.items.find((item) => item.id === "cpu").hint, /мощность процессора не измерялась/);
 assert.ok(!JSON.stringify(result.balance).includes("слаб"), "wheel must not call a CPU weak from a load snapshot");
 assert.ok(!JSON.stringify(result.balance).match(/\d+\s*\/\s*100|балл/i), "wheel must not invent a score");
