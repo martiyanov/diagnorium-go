@@ -21,6 +21,15 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 )
 
+// ModuleName maps a collector module ID to the same plain-Russian name the
+// report uses. Progress events use it so the UI never invents its own labels.
+func ModuleName(id string) string {
+	if name, ok := moduleNames[id]; ok {
+		return name
+	}
+	return id
+}
+
 var moduleNames = map[string]string{
 	"system.model":        "Модель компьютера",
 	"bios.summary":        "BIOS",

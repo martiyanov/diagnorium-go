@@ -25,6 +25,13 @@ func Run(ctx context.Context, cfg Config) Result {
 	}
 	started := time.Now()
 	res := Result{Version: cfg.Version, StartedAt: started.UTC()}
+	const netTotal = 6
+	progress := func(done int, stage, detail string) {
+		if cfg.OnProgress != nil {
+			cfg.OnProgress(Progress{Stage: stage, Label: netStageLabel(stage), Detail: detail, Done: done, Total: netTotal})
+		}
+	}
+	progress(0, "ping", "")
 
 	for _, host := range cfg.PingTargets {
 		if ctx.Err() != nil {
@@ -32,12 +39,14 @@ func Run(ctx context.Context, cfg Config) Result {
 		}
 		res.Ping = append(res.Ping, measurePing(ctx, cfg, host))
 	}
+	progress(1, "dns", pingDetail(res.Ping))
 	for _, host := range cfg.DNSTargets {
 		if ctx.Err() != nil {
 			break
 		}
 		res.DNS = append(res.DNS, measureDNS(ctx, cfg, host))
 	}
+	progress(2, "tcp", dnsDetail(res.DNS))
 	for _, target := range cfg.TCPTargets {
 		if ctx.Err() != nil {
 			break
@@ -45,6 +54,7 @@ func Run(ctx context.Context, cfg Config) Result {
 		res.TCP = append(res.TCP, measureTCP(ctx, cfg, target))
 	}
 
+	progress(3, "idle", tcpDetail(res.TCP))
 	if cfg.SkipSpeed {
 		res.Speed = SpeedResult{
 			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
@@ -54,6 +64,7 @@ func Run(ctx context.Context, cfg Config) Result {
 	} else {
 		res.Speed, res.Bufferbloat = measureSpeed(ctx, cfg)
 	}
+	progress(6, "done", speedDetail(res.Speed))
 
 	if ctx.Err() != nil {
 		res.Problems = append(res.Problems, "Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.")
@@ -294,10 +305,16 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 		}
 	}
 	bq.ProbeProtocol = protocol
+	if cfg.OnProgress != nil {
+		cfg.OnProgress(Progress{Stage: "idle", Label: netStageLabel("idle"), Detail: "Задержка без нагрузки…", Done: 3, Total: 6})
+	}
 
 	idleVals := probeSeries(ctx, probe, cfg.ProbeTarget, cfg.IdleCount, cfg.ProbeInterval, cfg.ProbeTimeout)
 	bq.Idle = snapshotProbes(idleVals)
 
+	if cfg.OnProgress != nil {
+		cfg.OnProgress(Progress{Stage: "download", Label: netStageLabel("download"), Detail: "Задержка без нагрузки: " + fmtN(bq.Idle.MedianMs, 1) + " мс", Done: 4, Total: 6})
+	}
 	// ---- download phase ----
 	stopDown := probeDuring(ctx, probe, cfg.ProbeTarget, cfg.ProbeInterval, cfg.ProbeTimeout)
 	dlBytes, dlSecs, dlErr := downloadPhase(ctx, cfg)
@@ -317,6 +334,13 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 	case <-time.After(cfg.RecoveryTime):
 	}
 
+	if cfg.OnProgress != nil {
+		dl := "Скачивание: " + fmtN(sr.DownloadMbps, 1) + " Мбит/с"
+		if sr.DownloadError != "" {
+			dl = "Скачивание не измерилось: " + shortNetError(sr.DownloadError)
+		}
+		cfg.OnProgress(Progress{Stage: "upload", Label: netStageLabel("upload"), Detail: dl, Done: 5, Total: 6})
+	}
 	// ---- upload phase ----
 	stopUp := probeDuring(ctx, probe, cfg.ProbeTarget, cfg.ProbeInterval, cfg.ProbeTimeout)
 	upBytes, upSecs, upErr := uploadPhase(ctx, cfg)

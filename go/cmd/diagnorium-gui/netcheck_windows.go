@@ -14,7 +14,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/netcheck"
 )
 
-const netcheckVersion = "0.5.8"
+const netcheckVersion = "0.5.9"
 
 // launchNetcheckProcess starts a separate --netcheck process: the GUI button
 // returns immediately, and the report opens in the default browser when ready.
@@ -31,22 +31,31 @@ func startNetcheckFromGUI() error {
 // GUI binary has no console), saves HTML+JSON to Reports and opens the HTML.
 // Network access happens only here, only after the user clicked the button or
 // ran --netcheck; normal scans and Watch never call this package.
+// writeNetcheckReport saves the network HTML report and its JSON sidecar under
+// the same local Reports folder as quick/security reports.
+func writeNetcheckReport(res netcheck.Result) (string, error) {
+	html, err := netcheck.RenderHTML(res, netcheckVersion)
+	if err != nil {
+		return "", err
+	}
+	path, err := saveReportHTMLPrefix(html, "diagnorium-netcheck-")
+	if err != nil {
+		return "", err
+	}
+	if data, jerr := json.MarshalIndent(res, "", "  "); jerr == nil {
+		_ = os.WriteFile(strings.TrimSuffix(path, filepath.Ext(path))+".json", append(data, '\n'), 0o600)
+	}
+	return path, nil
+}
+
 func runNetcheckGUI() int {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	res := netcheck.Run(ctx, netcheck.Config{Version: netcheckVersion})
-	html, err := netcheck.RenderHTML(res, netcheckVersion)
-	if err != nil {
-		messageBox("Не удалось сформировать отчёт о сети: "+err.Error(), "Diagnorium — проверка сети")
-		return 1
-	}
-	path, err := saveReportHTMLPrefix(html, "diagnorium-netcheck-")
+	path, err := writeNetcheckReport(res)
 	if err != nil {
 		messageBox("Не удалось сохранить отчёт о сети: "+err.Error(), "Diagnorium — проверка сети")
 		return 1
-	}
-	if data, jerr := json.MarshalIndent(res, "", "  "); jerr == nil {
-		_ = os.WriteFile(strings.TrimSuffix(path, filepath.Ext(path))+".json", append(data, '\n'), 0o600)
 	}
 	if err := openPath(path); err != nil {
 		messageBox("Отчёт о сети сохранён: "+path+". Но браузер не открылся: "+err.Error(), "Diagnorium — проверка сети")

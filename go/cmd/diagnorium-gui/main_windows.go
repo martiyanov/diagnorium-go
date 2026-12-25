@@ -22,6 +22,7 @@ import (
 
 	webview2 "github.com/jchv/go-webview2"
 	"github.com/martiyanov/diagnorium-go/internal/concisehtml"
+	"github.com/martiyanov/diagnorium-go/internal/netcheck"
 	"github.com/martiyanov/diagnorium-go/internal/quickrun"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 	"github.com/martiyanov/diagnorium-go/internal/securityscan"
@@ -31,9 +32,27 @@ import (
 //go:embed ui.html logo.svg fonts/*.woff2
 var guiAssets embed.FS
 
+type netProgressEvent struct {
+	Done   int    `json:"done"`
+	Total  int    `json:"total"`
+	Stage  string `json:"stage,omitempty"`
+	Label  string `json:"label,omitempty"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type netDoneEvent struct {
+	OK        bool   `json:"ok"`
+	Error     string `json:"error,omitempty"`
+	Path      string `json:"path,omitempty"`
+	Summary   string `json:"summary,omitempty"`
+	OpenError string `json:"openError,omitempty"`
+}
+
 type progressEvent struct {
-	Done  int `json:"done"`
-	Total int `json:"total"`
+	Done  int    `json:"done"`
+	Total int    `json:"total"`
+	Title string `json:"title,omitempty"`
+	Phase string `json:"phase,omitempty"`
 }
 
 type doneEvent struct {
@@ -61,6 +80,12 @@ type gui struct {
 	securityPath     string
 	securityGen      uint64
 	securityWG       sync.WaitGroup
+
+	netcheckRunning bool
+	netcheckCancel  context.CancelFunc
+	netcheckPath    string
+	netcheckGen     uint64
+	netcheckWG      sync.WaitGroup
 }
 
 func main() {
@@ -165,7 +190,8 @@ func runWebViewUI() int {
 		"openExternal":          g.openExternal,
 		"startWatch":            startWatchFromGUI,
 		"watchStatus":           watchStatusMap,
-		"startNetcheck":         startNetcheckFromGUI,
+		"startNetcheck":         g.startNetcheck,
+		"openNetcheckReport":    g.openNetcheckReport,
 
 		"startSecurityScan":             g.startSecurityScan,
 		"cancelSecurityScan":            g.cancelSecurityScan,
@@ -196,6 +222,9 @@ func runWebViewUI() int {
 	if g.securityCancel != nil {
 		g.securityCancel()
 	}
+	if g.netcheckCancel != nil {
+		g.netcheckCancel()
+	}
 	g.mu.Unlock()
 	// On window close, wait briefly for the security worker and its Job Object
 	// to be reaped; Job KILL_ON_JOB_CLOSE handles the process tree.
@@ -206,6 +235,62 @@ func runWebViewUI() int {
 	case <-time.After(5 * time.Second):
 	}
 	return 0
+}
+
+func (g *gui) startNetcheck() error {
+	g.mu.Lock()
+	if g.scanning || g.securityScanning || g.netcheckRunning {
+		g.mu.Unlock()
+		return errors.New("Проверка уже идёт. Дождитесь её окончания.")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	g.netcheckRunning = true
+	g.netcheckCancel = cancel
+	g.netcheckPath = ""
+	g.netcheckGen++
+	gen := g.netcheckGen
+	g.mu.Unlock()
+	g.netcheckWG.Add(1)
+	go g.runNetcheck(ctx, gen)
+	return nil
+}
+
+func (g *gui) openNetcheckReport() error {
+	g.mu.Lock()
+	path := g.netcheckPath
+	g.mu.Unlock()
+	return openReportFileFor(path)
+}
+
+func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
+	defer g.netcheckWG.Done()
+	runCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	res := netcheck.Run(runCtx, netcheck.Config{
+		Version: netcheckVersion,
+		OnProgress: func(p netcheck.Progress) {
+			g.emitFor(gen, "window.__netProgress", netProgressEvent{
+				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail,
+			})
+		},
+	})
+	path, saveErr := writeNetcheckReport(res)
+	g.mu.Lock()
+	if g.netcheckGen == gen {
+		g.netcheckRunning = false
+		g.netcheckCancel = nil
+		g.netcheckPath = path
+	}
+	g.mu.Unlock()
+	if saveErr != nil {
+		g.emitFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: "Не удалось сохранить отчёт о сети: " + saveErr.Error()})
+		return
+	}
+	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res)}
+	if err := openPath(path); err != nil {
+		done.OpenError = err.Error()
+	}
+	g.emitFor(gen, "window.__netDone", done)
 }
 
 func (g *gui) startQuickScan() error {
@@ -247,8 +332,11 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 	report, err := quickrun.RunQuick(ctx, quickrun.Options{
 		Workers: 4,
 		Timeout: timeout,
+		OnStart: func(p quickrun.Progress) {
+			g.emitFor(gen, "window.__diagProgress", progressEvent{Done: p.Done, Total: p.Total, Title: p.Title, Phase: "start"})
+		},
 		OnProgress: func(p quickrun.Progress) {
-			g.emitFor(gen, "window.__diagProgress", progressEvent{Done: p.Done, Total: p.Total})
+			g.emitFor(gen, "window.__diagProgress", progressEvent{Done: p.Done, Total: p.Total, Title: p.Title, Phase: "done"})
 		},
 	})
 	if err != nil {

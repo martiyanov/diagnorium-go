@@ -52,6 +52,7 @@ type fbView struct {
 
 	quickProgress int
 	quickTotal    int
+	quickStage    string
 	quickState    int // 0 idle, 1 running, 2 result
 	quickStatus   string
 	quickErr      string
@@ -232,13 +233,13 @@ func (v *fbView) onKeyDown(key walk.Key) {
 // fbFocusLabel returns the spoken name of a focusable action.
 func fbFocusLabel(id string) string {
 	labels := map[string]string{
-		"tab.diag": "Вкладка Диагностика", "tab.sec": "Вкладка Службы и сеть", "tab.useful": "Вкладка Полезное",
+		"tab.diag": "Вкладка Диагностика", "tab.sec": "Вкладка Службы, драйверы и подключения", "tab.useful": "Вкладка Полезное",
 		"quick.start": "Начать проверку", "quick.cancel": "Отменить проверку", "quick.open": "Открыть отчёт",
 		"quick.save": "Сохранить отчёт в другую папку", "quick.folder": "Папка с отчётом", "quick.again": "Повторить проверку",
 		"quick.windowssecurity": "Открыть Безопасность Windows",
-		"sec.start":             "Запустить проверку служб и сети", "sec.cancel": "Отменить проверку служб и сети",
+		"sec.start":             "Запустить проверку служб и подключений", "sec.cancel": "Отменить проверку служб и подключений",
 		"sec.open": "Открыть отчёт", "sec.save": "Сохранить отчёт в другую папку", "sec.folder": "Папка с отчётом",
-		"sec.again":      "Повторить проверку служб и сети",
+		"sec.again":      "Повторить проверку служб и подключений",
 		"link.kvrt":      "Kaspersky Virus Removal Tool — официальная страница загрузки",
 		"link.drweb":     "Dr.Web CureIt! — официальная страница загрузки",
 		"link.safety":    "Microsoft Safety Scanner — официальная страница загрузки",
@@ -435,7 +436,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.8", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.9", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -480,20 +481,20 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 
 func (v *fbView) tabBar(c *walk.Canvas, x0, x1, y int) {
 	if v.tab == -1 {
-		v.text(c, "mono", "dim", "ТРИ ДЕЙСТВИЯ · ЛОКАЛЬНО · БЕЗ ОТПРАВКИ ДАННЫХ", walk.Rectangle{X: x0, Y: y + 16, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "mono", "dim", "ДВА ДЕЙСТВИЯ · НАБЛЮДЕНИЕ · ЛОКАЛЬНО", walk.Rectangle{X: x0, Y: y + 16, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.fill(c, "line", walk.Rectangle{X: x0, Y: y + 49, Width: x1 - x0, Height: 1})
 		return
 	}
 	name := "Проверить компьютер"
 	if v.tab == 1 {
-		name = "Расширенная диагностика"
+		name = "Службы, драйверы и подключения"
 	} else if v.tab == 2 {
 		name = "О программе"
 	}
 	if v.quickState != 1 && v.secState != 1 {
 		v.hit("home", walk.Rectangle{X: x0 - 4, Y: y + 6, Width: 210, Height: 36})
 	}
-	v.text(c, "bold", "ink", "← На главную", walk.Rectangle{X: x0, Y: y + 10, Width: 190, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "bold", "ink", "← Назад", walk.Rectangle{X: x0, Y: y + 10, Width: 190, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "mono", "dim", " / ", walk.Rectangle{X: x0 + 188, Y: y + 12, Width: 24, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "bold", "muted", name, walk.Rectangle{X: x0 + 210, Y: y + 10, Width: 360, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "lime", walk.Rectangle{X: x0, Y: y + 46, Width: 140, Height: 3})
@@ -520,11 +521,10 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.text(c, "title", "ink", "Что нужно проверить?", walk.Rectangle{X: x0, Y: top + 20, Width: x1 - x0, Height: 54}, walk.TextLeft|walk.TextTop|walk.TextSingleLine)
 	y := top + 84
 	gap := 14
-	cardW := (x1 - x0 - 2*gap) / 3
+	cardW := (x1 - x0 - gap) / 2
 	cards := []struct{ num, title, desc, btn, id, kind string }{
 		{"01 · КОМПЬЮТЕР", "Компьютер", "Память, диски, автозагрузка и ошибки.", "Проверить  →", "home.quick", "primary"},
-		{"02 · НАБЛЮДЕНИЕ", "Наблюдение", "Записывает, что происходило за минуту до и после отметки.", "Начать наблюдение  →", "home.watch", "secondary"},
-		{"03 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "secondary"},
+		{"02 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "secondary"},
 	}
 	for i, card := range cards {
 		cx := x0 + i*(cardW+gap)
@@ -538,7 +538,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	wh := 176
 	v.border(c, "line", walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh})
 	v.kicker(c, "НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
-	title, detail := "Наблюдение выключено", "Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки."
+	title, detail := "Наблюдение выключено", "Тормозит время от времени? Включите наблюдение и нажмите «Сейчас тормозит» в трее. Запишем минуту до и после отметки."
 	stateColor := "muted"
 	if st.Running {
 		switch st.State {
@@ -612,7 +612,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	// Secondary navigation as one aligned row, not two floating links.
 	ly := wy + wh + 10
-	v.button(c, "home.extended", "Расширенная диагностика: службы, драйверы, сертификаты", "ghost", x0-10, ly, 560, 30, true)
+	v.button(c, "home.extended", "Службы, драйверы и подключения", "ghost", x0-10, ly, 400, 30, true)
 	v.button(c, "home.about", "О программе", "ghost", x1-180, ly, 180, 30, true)
 }
 
@@ -714,7 +714,11 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 			barW = 760
 		}
 		v.progress(c, x0, top+76, barW, 10, v.quickProgress, v.quickTotal)
-		v.text(c, "body", "muted", "Проверяем показатели…", walk.Rectangle{X: x0, Y: top + 94, Width: barW, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		stage := "Подготовка"
+		if v.quickStage != "" {
+			stage = "Сейчас: " + v.quickStage + " · готово " + fmt.Sprintf("%d из %d", v.quickProgress, v.quickTotal)
+		}
+		v.text(c, "body", "muted", stage, walk.Rectangle{X: x0, Y: top + 94, Width: barW, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.text(c, "mono", "dim", "ТОЛЬКО ЧТЕНИЕ", walk.Rectangle{X: x0, Y: top + 94, Width: barW, Height: 20}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 		v.button(c, "quick.cancel", "Отменить проверку", "ghost", x0, top+130, 180, 40, true)
 		v.text(c, "small", "dim", "Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.", walk.Rectangle{X: x0, Y: top + 186, Width: barW, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
@@ -783,11 +787,11 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 	busy := v.secState == 1
 	if v.secState == 0 {
 		v.kicker(c, "ОТДЕЛЬНАЯ ПРОВЕРКА · 4 МОДУЛЯ", leftX, top)
-		v.text(c, "title", "ink", "Проверка служб и соединений", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 90}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-		v.text(c, "lead", "text", "Службы, драйверы, сертификаты и сетевые соединения. Покажем факты, которые стоит проверить; не ставим диагноз «заражено» и ничего не меняем.", walk.Rectangle{X: leftX, Y: top + 112, Width: leftW - 20, Height: 56}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.text(c, "title", "ink", "Службы, драйверы и подключения", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 90}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.text(c, "lead", "text", "Отдельная проверка служб, драйверов, сертификатов и подключений. Это не тест скорости интернета — он кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.", walk.Rectangle{X: leftX, Y: top + 112, Width: leftW - 20, Height: 56}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		v.text(c, "small", "dim", "Это не антивирус: подписи файлов, антивирус и брандмауэр не проверяются. Отчёт содержит пути и IP-адреса — не публикуйте его без необходимости.", walk.Rectangle{X: leftX, Y: top + 170, Width: leftW - 20, Height: 42}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		by := top + 218
-		v.button(c, "sec.start", "Запустить проверку служб и сети  →", "primary", leftX, by, 340, 44, true)
+		v.button(c, "sec.start", "Проверить службы и подключения  →", "primary", leftX, by, 340, 44, true)
 		if v.secErr != "" {
 			v.text(c, "small", "red", v.secErr, walk.Rectangle{X: leftX, Y: by + 54, Width: leftW - 20, Height: 38}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		}
@@ -796,7 +800,7 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	if busy {
 		v.kicker(c, "ИДЁТ ПРОВЕРКА", leftX, top)
-		v.text(c, "h2", "ink", "Проверяем службы, драйверы, сертификаты и сеть", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 62}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.text(c, "h2", "ink", "Проверяем службы, драйверы и подключения", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 62}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		v.text(c, "stat", "ink", fmt.Sprintf("%d из %d", v.secProgress, v.secTotal), walk.Rectangle{X: x0, Y: top + 22, Width: x1 - x0, Height: 32}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 		v.text(c, "mono", "dim", "МОДУЛЕЙ", walk.Rectangle{X: x0, Y: top + 52, Width: x1 - x0, Height: 16}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 		barW := x1 - x0
@@ -810,7 +814,7 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 		return
 	}
 	v.kicker(c, "ПРОВЕРКА ЗАВЕРШЕНА", leftX, top)
-	v.text(c, "h2", "ink", "Отчёт о службах и сети готов", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "h2", "ink", "Отчёт о службах и подключениях готов", walk.Rectangle{X: leftX, Y: top + 24, Width: leftW, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	summary := fmt.Sprintf("Данные получены по всем %d разделам. Отчёт сохранён на компьютере.", v.secSum)
 	if v.secErrs > 0 {
 		summary = fmt.Sprintf("Данные получены не по всем разделам: успешно %d из %d, с ошибками %d. Отчёт сохранён на компьютере.", v.secOK, v.secSum, v.secErrs)
@@ -1023,6 +1027,7 @@ func (v *fbView) startQuick() {
 	v.mu.Unlock()
 	v.quickState = 1
 	v.quickProgress = 0
+	v.quickStage = ""
 	v.quickErr = ""
 	v.quickPath = ""
 	v.quickCanceled = false
@@ -1036,10 +1041,18 @@ func (v *fbView) startQuick() {
 		}
 		report, err := quickrun.RunQuick(ctx, quickrun.Options{
 			Workers: 4, Timeout: timeout,
+			OnStart: func(p quickrun.Progress) {
+				v.mw.Synchronize(func() {
+					v.quickStage = p.Title
+					v.quickTotal = p.Total
+					_ = v.Invalidate()
+				})
+			},
 			OnProgress: func(p quickrun.Progress) {
 				v.mw.Synchronize(func() {
 					v.quickProgress = p.Done
 					v.quickTotal = p.Total
+					v.quickStage = p.Title
 					_ = v.Invalidate()
 				})
 			},

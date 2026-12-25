@@ -96,9 +96,22 @@ type Bufferbloat struct {
 // ProbeFunc measures one latency probe and returns its duration.
 type ProbeFunc func(ctx context.Context, host string, timeout time.Duration) (time.Duration, error)
 
+// Progress is one stage update for the network test UI. Done is the number of
+// fully completed stages out of Total; Detail carries the latest measurement.
+type Progress struct {
+	Stage  string
+	Label  string
+	Detail string
+	Done   int
+	Total  int
+}
+
 // Config controls the bounded test. Zero values are filled by withDefaults.
 type Config struct {
 	Version string
+	// OnProgress, when set, is called from Run's goroutine between stages.
+	// Callers must not block the UI thread inside it.
+	OnProgress func(Progress)
 
 	PingTargets  []string
 	PingCount    int

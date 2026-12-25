@@ -13,14 +13,16 @@ import (
 	"math"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"time"
 
+	"github.com/martiyanov/diagnorium-go/internal/concisehtml"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 	"github.com/martiyanov/diagnorium-go/internal/scheduler"
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const Version = "0.5.8"
+const Version = "0.5.9"
 
 // Options controls a Quick Scan.
 type Options struct {
@@ -30,6 +32,10 @@ type Options struct {
 	// OnProgress is called after each module finishes, possibly from a worker
 	// goroutine. Do not block on the UI thread inside it.
 	OnProgress func(Progress)
+	// OnStart is called when a module actually begins, from the worker
+	// goroutine. It lets the UI name the current check instead of showing a
+	// generic "checking..." line.
+	OnStart func(Progress)
 }
 
 // Progress is one module completion event.
@@ -37,6 +43,8 @@ type Progress struct {
 	Done     int
 	Total    int
 	Module   string
+	Title    string
+	Phase    string // "start" or "done"
 	OK       bool
 	Status   string
 	Error    string
@@ -61,11 +69,23 @@ func RunQuick(ctx context.Context, opts Options) (*reportmodel.Report, error) {
 
 	tasks := wincollect.Tasks(opts.IncludeCleanup)
 	started := time.Now()
-	done := 0
+	var done atomic.Int64
+	if opts.OnStart != nil {
+		wrapped := make([]scheduler.Task, len(tasks))
+		for i := range tasks {
+			t := tasks[i]
+			wrapped[i] = t
+			wrapped[i].Run = func(ctx context.Context) (any, error) {
+				opts.OnStart(Progress{Done: int(done.Load()), Total: len(tasks), Module: t.ID, Title: concisehtml.ModuleName(t.ID), Phase: "start"})
+				return t.Run(ctx)
+			}
+		}
+		tasks = wrapped
+	}
 	results := scheduler.RunWithProgress(ctx, tasks, opts.Workers, func(res scheduler.Result) {
-		done++
+		d := int(done.Add(1))
 		if opts.OnProgress != nil {
-			p := Progress{Done: done, Total: len(tasks), Module: res.ID, Duration: res.Duration}
+			p := Progress{Done: d, Total: len(tasks), Module: res.ID, Title: concisehtml.ModuleName(res.ID), Phase: "done", Duration: res.Duration}
 			p.Status, p.OK = scheduler.Status(res)
 			if res.Err != nil {
 				p.Error = wincollect.ErrorClass(res.Err)

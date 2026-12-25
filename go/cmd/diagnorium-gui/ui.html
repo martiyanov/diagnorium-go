@@ -161,8 +161,17 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .foot .wrap{display:flex;justify-content:space-between;gap:20px;align-items:center;width:100%;padding-top:9px;padding-bottom:9px}
 .foot span{font-family:var(--mono);font-size:9px;letter-spacing:.075em;text-transform:uppercase;color:var(--dim)}
 .foot .sep{color:var(--line);margin:0 6px}
-.home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.home-card{display:flex;flex-direction:column;gap:8px}.home-card h3{font-size:18px;margin:0}.home-card p{flex:1;margin:0}.home-card .btn{align-self:flex-start}.home-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.back-row{margin:0 0 14px}.home-note{margin:14px 0 0}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.home-card{display:flex;flex-direction:column;gap:8px}.home-card h3{font-size:18px;margin:0}.home-card p{flex:1;margin:0}.home-card .btn{align-self:flex-start}.home-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.back-row{margin:0 0 14px}.home-note{margin:14px 0 0}
 .home-wrap{grid-column:1 / -1}
+#panel-home.is-netcheck .home-wrap{display:none}
+.netcheck-screen{padding-top:4px}
+.netcheck-screen h1{max-width:760px}
+.netcheck-screen .lead{font-size:16px;line-height:1.5;max-width:720px;margin:0 0 20px}
+.netcheck-screen .scan-head{margin-top:10px}
+.netcheck-screen #netcheck-result h2{font-family:var(--serif);font-size:30px;margin:6px 0 10px}
+#netcheck-summary{font-size:18px;line-height:1.5;color:var(--ink);max-width:720px;margin:0 0 12px}
+#netcheck-open-note{margin:0 0 14px;color:var(--muted)}
+#netcheck-result .actions{margin-top:4px}
 .home .lead{display:none}
 .home-card{min-height:150px}
 .home-card h3{font-size:20px;font-weight:650;line-height:1.15}
@@ -189,7 +198,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .watch-live.is-running{border-color:var(--ink)}
 @media(max-width:880px){.watch-live-head,.watch-bottom{flex-direction:column;align-items:flex-start}.watch-side{align-items:flex-start;text-align:left}.watch-live-actions{justify-content:flex-start}.home-local{margin-left:0}}
 @media(max-width:880px){:root{--pad:28px}.hero,.result-grid{grid-template-columns:1fr;row-gap:30px}.context{border-top:1px solid var(--ink)}.scope{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scope li:first-child{border-top:1px solid var(--line)}.cards{grid-template-columns:1fr}.tab-note{display:none}main{padding-top:28px}.hero h1{max-width:680px}}
-@media(max-width:600px){:root{--pad:20px}.top-inner{min-height:60px}.meta{display:none}.scope{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.scan-head{display:block}.scan-count{text-align:left;margin-top:14px}.foot .wrap{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(max-width:600px){.home-actions{grid-template-columns:1fr}:root{--pad:20px}.top-inner{min-height:60px}.meta{display:none}.scope{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.scan-head{display:block}.scan-count{text-align:left;margin-top:14px}.foot .wrap{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -198,7 +207,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.8</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.9</div>
   </div>
 </header>
 
@@ -215,13 +224,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <button class="btn primary" id="home-quick" type="button">Проверить →</button>
         </article>
         <article class="card home-card">
-          <div class="label">02 · ЗАМЕДЛЕНИЕ</div>
-          <h3>Наблюдение</h3>
-          <p class="small">Записывает, что происходило за минуту до и после отметки о замедлении.</p>
-          <button class="btn secondary" type="button" data-watch="1">Начать наблюдение →</button>
-        </article>
-        <article class="card home-card">
-          <div class="label">03 · ИНТЕРНЕТ</div>
+          <div class="label">02 · ИНТЕРНЕТ</div>
           <h3>Интернет</h3>
           <p class="small">Пинг, DNS, TCP, скорость и задержка.</p>
           <button class="btn secondary" type="button" data-netcheck="1">Проверить →</button>
@@ -238,7 +241,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <button class="btn secondary" id="watch-report-btn" type="button" hidden>Открыть отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail">Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки.</p>
+        <p class="small watch-detail" id="watch-detail">Компьютер тормозит время от времени? Включите наблюдение. Когда он начнёт тормозить, нажмите «Сейчас тормозит» в трее. Программа сохранит данные за минуту до и после отметки. Работает в фоне, данные остаются на компьютере.</p>
         <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
           <div class="watch-metrics">
@@ -254,14 +257,36 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </article>
       <p class="note home-note" id="home-note" hidden></p>
       <div class="home-links">
-        <button class="inline-link" id="home-extended" type="button">Расширенная диагностика: службы, драйверы, сертификаты</button>
+        <button class="inline-link" id="home-extended" type="button">Службы, драйверы и подключения</button>
         <button class="inline-link" id="home-about" type="button">О программе</button>
         <span class="home-local">Отчёты сохраняются локально</span>
       </div>
     </div>
+    <div class="netcheck-screen" id="netcheck-screen" hidden aria-live="polite">
+      <button class="btn ghost back-row" id="netcheck-back" type="button" hidden>← Назад</button>
+      <p class="kicker"><span class="dot"></span> Проверка интернета · только по кнопке</p>
+      <h1>Проверяем интернет</h1>
+      <p class="lead">Проверим DNS, TCP-доступность, задержку, скорость и задержку под нагрузкой. Обычно 10–40 секунд, до ~40 МБ трафика. Полный отчёт откроется в браузере.</p>
+      <div id="netcheck-progress">
+        <div class="scan-head">
+          <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="netcheck-stage">Подготовка</h2></div>
+          <div class="scan-count"><b id="netcheck-count">0 из 6</b><span>этапов</span></div>
+        </div>
+        <div class="bar" role="progressbar" id="netcheck-bar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Прогресс проверки интернета"><i id="netcheck-bar-fill"></i></div>
+        <div class="scan-statusline"><span id="netcheck-detail">Запускаем проверку…</span><span class="status">Только по кнопке</span></div>
+      </div>
+      <div id="netcheck-result" hidden>
+        <p class="kicker"><span class="dot"></span> Проверка завершена</p>
+        <h2>Что с интернетом</h2>
+        <p class="lead" id="netcheck-summary"></p>
+        <p class="small" id="netcheck-open-note"></p>
+        <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button">Проверить снова</button></div>
+      </div>
+      <p class="error" id="netcheck-error" hidden></p>
+    </div>
   </section>
   <section id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
+    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
     <div id="diag-idle" class="hero">
       <div>
         <p class="kicker"><span class="dot"></span> Протокол исследования · Windows</p>
@@ -340,19 +365,19 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   </section>
 
   <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
+    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
     <div id="sec-idle" class="hero">
       <div class="sec-intro">
         <p class="kicker"><span class="dot"></span> Отдельная проверка · 4 модуля</p>
-        <h1>Расширенная диагностика</h1>
-        <p class="lead">Службы, драйверы, сертификаты и сетевые соединения. Второй уровень: факты для проверки, без диагноза «заражено» и без изменений системы.</p>
+        <h1>Службы, драйверы и подключения</h1>
+        <p class="lead">Отдельная проверка служб, драйверов, сертификатов и сетевых соединений. Это не тест скорости интернета — он запускается кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.</p>
         <div class="actions">
-          <button class="btn primary" id="security-scan-btn" type="button">Запустить проверку служб и сети <span class="arrow" aria-hidden="true">→</span></button>
+          <button class="btn primary" id="security-scan-btn" type="button">Проверить службы, драйверы и подключения <span class="arrow" aria-hidden="true">→</span></button>
         </div>
         <p class="note">Это не антивирус и не замена Защитнику Windows: подписи файлов, антивирус и брандмауэр не проверяются. Проверка добровольная. Отчёт содержит пути, IP-адреса и имена служб — не публикуйте его без необходимости.</p>
         <p class="error" id="sec-idle-error" hidden></p>
       </div>
-      <aside class="context" aria-label="Что проверяется в проверке служб и сети">
+      <aside class="context" aria-label="Что проверяется в проверке служб, драйверов и подключений">
         <div class="context-head"><span>Что проверяется</span><span class="count">4 модуля</span></div>
         <ol class="scope">
           <li><span class="num">01</span><div class="item"><b>Службы Windows</b><small>список, состояние и пути исполняемых файлов</small></div></li>
@@ -366,10 +391,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 
     <div id="security-progress" class="sec-progress" hidden aria-live="polite">
       <div class="scan-head">
-        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="sec-title">Проверяем службы, драйверы, сертификаты и сеть</h2></div>
+        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="sec-title">Проверяем службы, драйверы и подключения</h2></div>
         <div class="scan-count"><b id="sec-progress-text">0 из 4</b><span>модулей</span></div>
       </div>
-      <div class="bar" role="progressbar" id="sec-bar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Прогресс проверки служб и сети"><i id="sec-bar-fill"></i></div>
+      <div class="bar" role="progressbar" id="sec-bar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Прогресс проверки служб, драйверов и подключений"><i id="sec-bar-fill"></i></div>
       <div class="scan-statusline"><span id="sec-status">Подготовка</span><span class="status">Только чтение</span></div>
       <p class="error" id="sec-error" hidden></p>
       <div class="actions scan-actions"><button class="btn ghost" id="security-cancel-btn" type="button">Отменить проверку</button></div>
@@ -378,7 +403,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 
     <div id="security-result" class="sec-result" hidden aria-live="polite">
       <p class="kicker"><span class="dot"></span> Проверка завершена</p>
-      <h2>Отчёт о службах и сети готов</h2>
+      <h2>Отчёт о службах и подключениях готов</h2>
       <p class="lead" id="sec-summary"></p>
       <p class="path-label">Отчёт сохранён на этом компьютере</p>
       <p class="path" id="sec-path"></p>
@@ -396,11 +421,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   </section>
 
   <section id="panel-useful" role="tabpanel" aria-labelledby="tab-useful" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
+    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
     <div class="useful">
       <p class="kicker"><span class="dot"></span> Дополнительно</p>
       <h1>Ещё</h1>
-      <p class="lead">Наблюдение, проверка сети, исходный код и обратная связь. Всё остальное — на сайте.</p>
+      <p class="lead">Наблюдение, проверка сети, открытый код и обратная связь.</p>
       <article class="card open-source" id="open-source">
         <h3>Открытый код и проверка</h3>
         <p>Исходники, сайт и проверки — в репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.</p>
@@ -512,8 +537,16 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   // Progress values come from Go as done/total.
   window.__diagProgress = (p) => {
     if (!scanning) return;
-    const done = Math.max(0, Math.min(Number(p && p.done) || 0, Number(p && p.total) || TOTAL));
-    setProgress(done, Number(p && p.total) || TOTAL, "Проверяем показатели…");
+    const total = Number(p && p.total) || TOTAL;
+    const done = Math.max(0, Math.min(Number(p && p.done) || 0, total));
+    const title = String((p && p.title) || "");
+    if (p && p.phase === "start") {
+      // Keep the bar where it is; just name the module that has just started.
+      $("scan-status").textContent = "Сейчас: " + (title || "проверка") + " · готово " + done + " из " + total;
+      return;
+    }
+    const text = title ? "Проверено " + done + " из " + total + ": " + title : "Проверяем показатели…";
+    setProgress(done, total, text);
   };
   window.__diagDone = (r) => {
     dbg("diagDone enter ok=" + (r && r.ok) + " summary=" + ((r && r.summary) || []).length);
@@ -646,7 +679,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     live.classList.toggle("is-running", !!st.running);
     live.classList.toggle("is-paused", st.running && st.state === "paused");
     let title = "Наблюдение выключено";
-    let detail = "Запустите наблюдение: оно запишет, что происходило за минуту до и после отметки.";
+    let detail = "Компьютер тормозит время от времени? Включите наблюдение. Когда он начнёт тормозить, нажмите «Сейчас тормозит» в трее. Программа сохранит данные за минуту до и после отметки. Работает в фоне, данные остаются на компьютере.";
     if (st.running) {
       if (st.state === "paused") { title = "На паузе"; detail = "Наблюдение приостановлено в меню трея."; }
       else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте наблюдение до конца записи."; }
@@ -683,15 +716,72 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try { await win.startWatch(); showHomeNote("Наблюдение запущено в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); }
     catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
-  document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", async () => {
-    try {
-      await win.startNetcheck();
-      const text = "Проверка сети запущена. Отчёт откроется в браузере через 10–40 секунд; тест использует до ~40 МБ трафика.";
-      const note = $("netcheck-note");
-      if (note) { note.hidden = false; note.textContent = text; }
-      showHomeNote(text);
-    } catch (e) { showError($("result-error"), String(e && e.message || e)); }
-  }));
+  // ---- network test screen (B60) ----
+  function setNetcheckProgress(done, total, stage, detail) {
+    const t = Number(total) || 6;
+    const d = Math.max(0, Math.min(Number(done) || 0, t));
+    $("netcheck-stage").textContent = stage || "Проверяем интернет";
+    $("netcheck-count").textContent = d + " из " + t;
+    $("netcheck-detail").textContent = detail || "Идёт измерение…";
+    $("netcheck-bar-fill").style.width = Math.round(d / t * 100) + "%";
+    $("netcheck-bar").setAttribute("aria-valuemax", String(t));
+    $("netcheck-bar").setAttribute("aria-valuenow", String(d));
+  }
+  function showNetcheckScreen() {
+    setTab("home");
+    $("panel-home").classList.add("is-netcheck");
+    $("netcheck-screen").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function hideNetcheckScreen() {
+    $("panel-home").classList.remove("is-netcheck");
+    $("netcheck-screen").hidden = true;
+    $("netcheck-error").hidden = true;
+    window.scrollTo(0, 0);
+  }
+  async function startNetcheck() {
+    $("netcheck-progress").hidden = false;
+    $("netcheck-result").hidden = true;
+    $("netcheck-back").hidden = true;
+    $("netcheck-error").hidden = true;
+    showNetcheckScreen();
+    setNetcheckProgress(0, 6, "Подготовка", "Запускаем проверку…");
+    try { await win.startNetcheck(); }
+    catch (e) {
+      $("netcheck-progress").hidden = true;
+      $("netcheck-back").hidden = false;
+      showError($("netcheck-error"), String(e && e.message || e || "Не удалось запустить проверку интернета."));
+    }
+  }
+  window.__netProgress = (p) => {
+    if (!p) return;
+    setNetcheckProgress(p.done, p.total, p.label || "Проверяем интернет", p.detail || "Идёт измерение…");
+  };
+  window.__netDone = (r) => {
+    r = r || {};
+    $("netcheck-progress").hidden = true;
+    $("netcheck-back").hidden = false;
+    if (!r.ok) {
+      $("netcheck-result").hidden = true;
+      showError($("netcheck-error"), r.error || "Не удалось выполнить проверку интернета.");
+      return;
+    }
+    $("netcheck-error").hidden = true;
+    $("netcheck-summary").textContent = r.summary || "";
+    $("netcheck-open-note").textContent = r.openError
+      ? "Отчёт сохранён, но браузер не открылся: " + r.openError + ". Нажмите кнопку ниже."
+      : "Полный отчёт открыт в системном браузере. Если закрыли вкладку — откройте её снова кнопкой ниже.";
+    $("netcheck-result").hidden = false;
+    $("netcheck-open-btn").disabled = !r.path;
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", startNetcheck));
+  $("netcheck-back").addEventListener("click", hideNetcheckScreen);
+  $("netcheck-again-btn").addEventListener("click", startNetcheck);
+  $("netcheck-open-btn").addEventListener("click", async () => {
+    try { await win.openNetcheckReport(); }
+    catch (e) { showError($("netcheck-error"), String(e && e.message || e || "Не удалось открыть отчёт.")); }
+  });
 
   // ---- extended security scan ----
   function setSecProgress(done, total, status) {
@@ -715,7 +805,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       showError($("sec-error"), "");
       showError($("sec-idle-error"), "");
       setSecProgress(0, SEC_TOTAL, "Подготовка");
-      $("sec-title").textContent = "Проверяем службы, драйверы, сертификаты и сеть";
+      $("sec-title").textContent = "Проверяем службы, драйверы и подключения";
     } else {
       $("security-progress").hidden = true;
     }
@@ -808,6 +898,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   function setTab(name) {
     const names = ["home", "diagnostics", "security", "useful"];
     activeTab = names.includes(name) ? name : "home";
+    if ($("panel-home") && $("netcheck-screen") && !$("netcheck-screen").hidden && name !== "home") hideNetcheckScreen();
     names.forEach((n) => { const el = $("panel-" + n); if (el) el.hidden = n !== activeTab; });
     $("main").scrollTop = 0;
     window.scrollTo(0, 0);

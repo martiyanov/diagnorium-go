@@ -1,6 +1,7 @@
 package netcheck
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -104,3 +105,26 @@ func TestSummaryNoSpeed(t *testing.T) {
 }
 
 func ptr(f float64) *float64 { return &f }
+
+func TestRunProgressStages(t *testing.T) {
+	srv, _, _ := localSpeedServer(t, false)
+	defer srv.Close()
+	cfg := localConfig(srv.URL)
+	seen := map[string]bool{}
+	var stages []string
+	cfg.OnProgress = func(p Progress) {
+		if p.Total != 6 || p.Done < 0 || p.Done > 6 || p.Label == "" {
+			t.Errorf("bad progress event: %+v", p)
+		}
+		if !seen[p.Stage] {
+			seen[p.Stage] = true
+			stages = append(stages, p.Stage)
+		}
+	}
+	Run(context.Background(), cfg)
+	for _, want := range []string{"ping", "dns", "tcp", "idle", "download", "upload", "done"} {
+		if !seen[want] {
+			t.Errorf("missing progress stage %q (got %v)", want, stages)
+		}
+	}
+}
