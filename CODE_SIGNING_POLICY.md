@@ -36,6 +36,8 @@ The current 1.5.4 release was built before this signing policy and before the CI
 - Security reports: see [SECURITY.md](https://github.com/martiyanov/diagnorium-go/blob/main/SECURITY.md) or email <support@diagnorium.com>.
 - Contributing and code review: see [CONTRIBUTING.md](https://github.com/martiyanov/diagnorium-go/blob/main/CONTRIBUTING.md).
 
+Release signing checklist and process: [docs/SIGNING-PROCESS.md](docs/SIGNING-PROCESS.md).
+
 ## Verification
 
 - Download page and verification guide: <https://diagnorium.ru/download/> (English: <https://diagnorium.com/en/download/>).

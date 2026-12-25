@@ -32,6 +32,10 @@
       </ul>
       <p>Все хэши также лежат в <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>. Исходный код — в <a href="https://github.com/martiyanov/diagnorium-go">martiyanov/diagnorium-go</a> (Apache-2.0).</p>
 
+
+      <h2>Проверка VirusTotal</h2>
+      <p>Отчёт по SHA-256 EXE: <a href="https://www.virustotal.com/gui/file/f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020">virustotal.com/gui/file/f790…</a>. На 25.12.2026: <strong>1 / 69</strong> — Trapmine (эвристика Malicious.high.ml.score); остальные 68 движков — без замечаний. Это единственное эвристическое срабатывание; мы открыто показываем результат и не скрываем его. ZIP и CLI в VirusTotal не загружались — для них сверяйте SHA-256 и смотрите исходники.</p>
+
       <h2>Как проверить хэш</h2>
       <p><strong>Windows PowerShell:</strong></p>
       <p><code>Get-FileHash .\Diagnorium.exe -Algorithm SHA256</code></p>
