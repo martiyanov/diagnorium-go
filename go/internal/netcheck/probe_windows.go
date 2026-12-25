@@ -41,6 +41,10 @@ type icmpEchoReply struct {
 
 func platformProbe() ProbeFunc { return icmpProbe }
 
+// platformProbeMethod is the human label of the default latency probe used
+// by the gateway check.
+const platformProbeMethod = "ICMP"
+
 // icmpProbe sends one IPv4 ICMP echo through iphlpapi.dll. This works without
 // raw sockets and without administrator rights; Windows may still block ICMP
 // by policy, in which case Run can fall back to a TCP latency probe.

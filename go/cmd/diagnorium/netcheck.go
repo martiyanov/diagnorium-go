@@ -41,6 +41,22 @@ func runNetcheck(args []string) int {
 	fmt.Println("Network test: DNS/TCP/ICMP, speed and bufferbloat; up to ~40 MB, this can take ~10-40 seconds.")
 	res := netcheck.Run(ctx, netcheck.Config{Version: version, SkipSpeed: *skipSpeed})
 
+	if len(res.Connection.Links) > 0 {
+		fmt.Println("connection chain:")
+		for _, l := range res.Connection.Links {
+			fmt.Printf("  %-14s %-10s %s", l.Title, l.State, l.Summary)
+			if l.Detail != "" {
+				fmt.Printf(" (%s)", l.Detail)
+			}
+			fmt.Println()
+		}
+		if res.Connection.Observation != "" {
+			fmt.Printf("  observation: %s\n", res.Connection.Observation)
+		}
+		for _, s := range res.Connection.WhatToDo {
+			fmt.Printf("  next: %s\n", s)
+		}
+	}
 	for _, p := range res.Ping {
 		if p.Received > 0 {
 			fmt.Printf("ping %-10s avg %.1f ms, loss %.0f%%, jitter %.1f ms, %d/%d\n", p.Host, p.AvgMs, p.LossPercent, p.JitterMs, p.Received, p.Sent)
@@ -63,7 +79,11 @@ func runNetcheck(args []string) int {
 		}
 	}
 	if res.Speed.Skipped {
-		fmt.Println("speed: skipped (-skip-speed)")
+		if res.Speed.SkipReason != "" {
+			fmt.Println("speed: skipped (" + res.Speed.SkipReason + ")")
+		} else {
+			fmt.Println("speed: skipped (-skip-speed)")
+		}
 	} else {
 		if res.Speed.DownloadBytes > 0 {
 			fmt.Printf("down %.1f Mbit/s (%.1f MB in %.1fs)\n", res.Speed.DownloadMbps, float64(res.Speed.DownloadBytes)/(1<<20), res.Speed.DownloadSeconds)

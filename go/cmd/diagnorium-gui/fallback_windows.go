@@ -9,9 +9,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"image/png"
 	"math"
 	"os"
 	"path/filepath"
@@ -484,14 +486,23 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	x0, x1 := pad, W-pad
 	contentW := x1 - x0
 
-	// Header: D / Scan brand mark, wordmark, right-side meta. The coral
-	// marker is the logo accent from the Protocol identity, not a CTA.
-	v.fill(c, "ink", walk.Rectangle{X: x0, Y: 18, Width: 28, Height: 28})
-	v.fill(c, "paper", walk.Rectangle{X: x0 + 18, Y: 20, Width: 8, Height: 8})
-	v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
-	v.text(c, "brand", "onPrimary", "D", walk.Rectangle{X: x0 + 1, Y: 16, Width: 24, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.1.2", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	// Header: the same D / Scan logo as the WebView2 UI and the site. The old
+	// hand-drawn "D in a square" no longer matches the brand.
+	logoDrawn := false
+	if im, derr := png.Decode(bytes.NewReader(watchIconPNG)); derr == nil {
+		if bmp, berr := walk.NewBitmapFromImage(im); berr == nil {
+			_ = c.DrawImageStretchedPixels(bmp, walk.Rectangle{X: x0, Y: 14, Width: 34, Height: 34})
+			bmp.Dispose()
+			logoDrawn = true
+		}
+	}
+	if !logoDrawn {
+		v.fill(c, "ink", walk.Rectangle{X: x0, Y: 18, Width: 28, Height: 28})
+		v.fill(c, "paper", walk.Rectangle{X: x0 + 18, Y: 20, Width: 8, Height: 8})
+		v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
+	}
+	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 42, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.1.3", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.

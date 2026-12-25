@@ -18,10 +18,19 @@ import (
 // Run executes the bounded network test in the foreground. It never runs in
 // the background and never sends results anywhere. When ctx is cancelled or
 // times out, it returns the partial Result with explicit error fields.
+//
+// The run starts with the connection chain "Компьютер → Роутер → Внешняя
+// сеть → DNS". When the adapter is off, there is no default route, or the
+// external reachability preflight gets no answer, the chain is reported right
+// away and the ping/DNS/TCP/speed scenario is not started: there is nothing
+// to measure and waiting for its timeouts would only delay the report.
 func Run(ctx context.Context, cfg Config) Result {
 	cfg = cfg.withDefaults()
 	if cfg.Probe == nil {
 		cfg.Probe = platformProbe()
+	}
+	if cfg.GatewayProbe == nil {
+		cfg.GatewayProbe = defaultGatewayProbe(cfg)
 	}
 	started := time.Now()
 	res := Result{Version: cfg.Version, StartedAt: started.UTC()}
@@ -31,6 +40,85 @@ func Run(ctx context.Context, cfg Config) Result {
 			cfg.OnProgress(Progress{Stage: stage, Label: netStageLabel(stage), Detail: detail, Done: done, Total: netTotal})
 		}
 	}
+	progressChain := func(done int, stage, detail string, chain []ChainLink) {
+		if cfg.OnProgress != nil {
+			cfg.OnProgress(Progress{Stage: stage, Label: netStageLabel(stage), Detail: detail, Done: done, Total: netTotal, Chain: chain})
+		}
+	}
+	addCancelProblem := func() {
+		res.Problems = append(res.Problems, "Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.")
+	}
+
+	// ---- connection chain: Компьютер → Роутер → Внешняя сеть → DNS ----
+	progressChain(0, "connection", "Проверяем сетевой адаптер и шлюз…", nil)
+
+	info, infoErr := cfg.NetworkInfo()
+	infoErrStr := ""
+	if infoErr != nil {
+		infoErrStr = infoErr.Error()
+	}
+	gateway := GatewayProbeResult{}
+	gatewayChecked := false
+	if infoErr == nil && info.AdapterUp && info.HasGateway {
+		gatewayChecked = true
+		gateway = cfg.GatewayProbe(ctx, info.Gateway, cfg.GatewayTimeout)
+	}
+	progressChain(0, "connection", interimDetail(info, infoErrStr, gateway, gatewayChecked), interimChain(info, infoErrStr, gateway, gatewayChecked))
+
+	skipReason := ""
+	switch {
+	case infoErr == nil && !info.AdapterUp:
+		skipReason = "сетевой адаптер не подключён"
+	case infoErr == nil && info.AdapterUp && info.RouteKnown && !info.HasGateway:
+		skipReason = "нет маршрута по умолчанию"
+	}
+	if skipReason == "" {
+		switch {
+		case ctx.Err() != nil:
+			skipReason = "проверка прервана"
+		case !preflightReachable(ctx, cfg):
+			if ctx.Err() != nil {
+				skipReason = "проверка прервана"
+			} else {
+				skipReason = "внешняя сеть недоступна"
+			}
+		}
+	}
+
+	if skipReason != "" {
+		// Nothing outside answered (or there is no adapter/route): report the
+		// chain at once and do not start the long ping/DNS/TCP/speed scenario.
+		if ctx.Err() != nil {
+			addCancelProblem()
+		}
+		res.Connection = ClassifyChain(ChainInput{
+			Info:            info,
+			InfoErr:         infoErrStr,
+			Gateway:         gateway,
+			GatewayChecked:  gatewayChecked,
+			PreflightFailed: skipReason == "внешняя сеть недоступна",
+			SkipReason:      skipReason,
+		})
+		reason := skipReason
+		if ctx.Err() != nil {
+			reason = "проверка прервана"
+		}
+		res.Speed = SpeedResult{
+			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
+			Skipped: true, SkipReason: reason,
+		}
+		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Тест скорости и bufferbloat не запускались: " + reason + "."}
+		if ctx.Err() == nil {
+			res.Problems = append(res.Problems, skipProblem(skipReason))
+		}
+		res.Connection.SpeedSkipped = true
+		res.Connection.SkipReason = reason
+		res.Connection.Facts = connectionFacts(info, infoErrStr, gateway, gatewayChecked, res, false)
+		res.DurationSeconds = time.Since(started).Seconds()
+		progressChain(0, "done", "Проверка завершена: тест скорости и bufferbloat не запускались ("+reason+")", res.Connection.Links)
+		return res
+	}
+
 	progress(0, "ping", "")
 
 	for _, host := range cfg.PingTargets {
@@ -54,20 +142,47 @@ func Run(ctx context.Context, cfg Config) Result {
 		res.TCP = append(res.TCP, measureTCP(ctx, cfg, target))
 	}
 
-	progress(3, "idle", tcpDetail(res.TCP))
+	res.Connection = ClassifyChain(ChainInput{
+		Info: info, InfoErr: infoErrStr,
+		Gateway: gateway, GatewayChecked: gatewayChecked,
+		ChecksRan: true,
+		Cancelled: ctx.Err() != nil,
+		Ping:      res.Ping, DNS: res.DNS, TCP: res.TCP,
+	})
+	progressChain(3, "idle", tcpDetail(res.TCP), res.Connection.Links)
+
 	if cfg.SkipSpeed {
 		res.Speed = SpeedResult{
 			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
-			Skipped: true,
+			Skipped: true, SkipReason: "измерение скорости отключено",
 		}
 		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Измерение скорости пропущено — bufferbloat не измерялся."}
+		res.Connection.SpeedSkipped = true
+		if res.Connection.SkipReason == "" {
+			res.Connection.SkipReason = "измерение скорости отключено"
+		}
+	} else if res.Connection.SpeedSkipped {
+		reason := res.Connection.SkipReason
+		if reason == "" {
+			reason = "внешняя сеть недоступна"
+		}
+		res.Speed = SpeedResult{
+			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
+			Skipped: true, SkipReason: reason,
+		}
+		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Тест скорости и bufferbloat не запускались: " + reason + "."}
 	} else {
 		res.Speed, res.Bufferbloat = measureSpeed(ctx, cfg)
 	}
-	progress(6, "done", speedDetail(res.Speed))
+
+	doneDetail := speedDetail(res.Speed)
+	if res.Speed.Skipped {
+		doneDetail = "Тест скорости не запускался: " + res.Speed.SkipReason
+	}
+	progressChain(6, "done", doneDetail, res.Connection.Links)
 
 	if ctx.Err() != nil {
-		res.Problems = append(res.Problems, "Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.")
+		addCancelProblem()
 	}
 	allPingFailed := len(res.Ping) > 0
 	for _, p := range res.Ping {
@@ -87,8 +202,24 @@ func Run(ctx context.Context, cfg Config) Result {
 	if allTCPFailed {
 		res.Problems = append(res.Problems, "Ни одно TCP-подключение к порту 443 не удалось; проверьте соединение, DNS и VPN.")
 	}
+	res.Connection.Facts = connectionFacts(info, infoErrStr, gateway, gatewayChecked, res, true)
 	res.DurationSeconds = time.Since(started).Seconds()
 	return res
+}
+
+func skipProblem(reason string) string {
+	switch reason {
+	case "сетевой адаптер не подключён":
+		return "Сетевой адаптер не подключён: проверка внешней сети, DNS и скорости не выполнялась."
+	case "нет маршрута по умолчанию":
+		return "Маршрут по умолчанию не найден: проверка внешней сети, DNS и скорости не выполнялась."
+	case "внешняя сеть недоступна":
+		return "Внешняя сеть недоступна: контрольные адреса не ответили. DNS и скорость не проверялись."
+	case "проверка прервана":
+		return "Проверка прервана до начала измерений."
+	default:
+		return "Проверка цепочки подключения не выполнена."
+	}
 }
 
 func measurePing(ctx context.Context, cfg Config, host string) PingTarget {

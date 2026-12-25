@@ -8,7 +8,7 @@ import (
 
 func TestSummaryGood(t *testing.T) {
 	res := Result{
-		Ping:        []PingTarget{{Host: "1.1.2.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
+		Ping:        []PingTarget{{Host: "1.1.3.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
 		DNS:         []DNSCheck{{Host: "ya.ru", DurationMs: 20, Addresses: []string{"1.2.3.4"}}},
 		TCP:         []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed:       SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 55.2, UploadMbps: 18.1},
@@ -32,7 +32,7 @@ func TestSummaryGood(t *testing.T) {
 
 func TestSummaryDNSProblem(t *testing.T) {
 	res := Result{
-		Ping:  []PingTarget{{Host: "1.1.2.1", Sent: 8, Received: 8, AvgMs: 25}},
+		Ping:  []PingTarget{{Host: "1.1.3.1", Sent: 8, Received: 8, AvgMs: 25}},
 		DNS:   []DNSCheck{{Host: "ya.ru", Error: "lookup failed"}, {Host: "google.com", Addresses: []string{"1.2.3.4"}}},
 		TCP:   []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed: SpeedResult{DownloadBytes: 1, DownloadMbps: 40},
@@ -50,7 +50,7 @@ func TestSummaryDNSProblem(t *testing.T) {
 
 func TestSummaryICMPBlockedIsNotBad(t *testing.T) {
 	res := Result{
-		Ping:  []PingTarget{{Host: "1.1.2.1", Sent: 8, Received: 0, LossPercent: 100}},
+		Ping:  []PingTarget{{Host: "1.1.3.1", Sent: 8, Received: 0, LossPercent: 100}},
 		DNS:   []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:   []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed: SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 30, UploadMbps: 10},
@@ -92,7 +92,7 @@ func TestSummaryCancelled(t *testing.T) {
 
 func TestSummaryNoSpeed(t *testing.T) {
 	res := Result{
-		Ping: []PingTarget{{Host: "1.1.2.1", Sent: 8, Received: 8, AvgMs: 30}},
+		Ping: []PingTarget{{Host: "1.1.3.1", Sent: 8, Received: 8, AvgMs: 30}},
 		DNS:  []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:  []TCPCheck{{Target: "ya.ru:443", OK: true}},
 	}

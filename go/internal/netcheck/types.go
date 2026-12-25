@@ -22,8 +22,81 @@ type Result struct {
 	TCP             []TCPCheck   `json:"tcp"`
 	Speed           SpeedResult  `json:"speed"`
 	Bufferbloat     Bufferbloat  `json:"bufferbloat"`
+	Connection      Connection   `json:"connection,omitempty"`
 	Problems        []string     `json:"problems,omitempty"`
 }
+
+// Link keys of the "Компьютер → Роутер → Внешняя сеть → DNS" chain.
+const (
+	LinkComputer = "computer"
+	LinkRouter   = "router"
+	LinkExternal = "external"
+	LinkDNS      = "dns"
+)
+
+// LinkState is the observed state of one link in the connection chain.
+// "partial" means some controls answered and some did not; "unknown" means
+// there is no data; "skipped" means the check was not run.
+type LinkState string
+
+const (
+	LinkOK      LinkState = "ok"
+	LinkPartial LinkState = "partial"
+	LinkFail    LinkState = "fail"
+	LinkUnknown LinkState = "unknown"
+	LinkSkipped LinkState = "skipped"
+)
+
+// ChainLink is one step of the connection chain with the observed state and
+// the facts behind it. The wording is an observation, not a provider verdict.
+type ChainLink struct {
+	Key     string    `json:"key"`
+	Title   string    `json:"title"`
+	State   LinkState `json:"state"`
+	Summary string    `json:"summary"`
+	Detail  string    `json:"detail,omitempty"`
+}
+
+// Connection is the "Компьютер → Роутер → Внешняя сеть → DNS" summary: the
+// four links, the observation, what to check next and the measured facts.
+type Connection struct {
+	Links        []ChainLink `json:"links"`
+	Observation  string      `json:"observation,omitempty"`
+	WhatToDo     []string    `json:"what_to_do,omitempty"`
+	Facts        []string    `json:"facts,omitempty"`
+	SpeedSkipped bool        `json:"speed_skipped,omitempty"`
+	SkipReason   string      `json:"speed_skip_reason,omitempty"`
+}
+
+// NetworkInfo is a snapshot of the active local adapter and default gateway.
+type NetworkInfo struct {
+	AdapterUp   bool   `json:"adapter_up"`
+	AdapterName string `json:"adapter_name,omitempty"`
+	AdapterType string `json:"adapter_type,omitempty"`
+	IP          string `json:"ip,omitempty"`
+	Gateway     string `json:"gateway,omitempty"`
+	HasGateway  bool   `json:"has_gateway,omitempty"`
+	// RouteKnown is true when the platform can tell whether a default route
+	// exists. On systems without that information HasGateway stays false and
+	// the router link is reported as unknown instead of failed.
+	RouteKnown bool `json:"route_known,omitempty"`
+}
+
+// GatewayProbeResult tells whether the local gateway answered ICMP or a TCP
+// fallback port (53/80/443) and how.
+type GatewayProbeResult struct {
+	OK     bool   `json:"ok"`
+	Method string `json:"method,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// NetworkInfoFunc returns the active adapter and default gateway. It is
+// injectable so the chain can be tested without touching real interfaces.
+type NetworkInfoFunc func() (NetworkInfo, error)
+
+// GatewayProbeFunc checks whether the local gateway answers. It is injectable
+// for the same reason.
+type GatewayProbeFunc func(ctx context.Context, gateway string, timeout time.Duration) GatewayProbeResult
 
 // PingTarget is a series of ICMP echo requests to one host.
 type PingTarget struct {
@@ -68,6 +141,7 @@ type SpeedResult struct {
 	DownloadError   string  `json:"download_error,omitempty"`
 	UploadError     string  `json:"upload_error,omitempty"`
 	Skipped         bool    `json:"skipped,omitempty"`
+	SkipReason      string  `json:"skip_reason,omitempty"`
 }
 
 // LatencyStats is the distribution of ICMP latency probes in one phase.
@@ -104,6 +178,9 @@ type Progress struct {
 	Detail string
 	Done   int
 	Total  int
+	// Chain is an optional snapshot of the connection chain for live UI
+	// updates. It is sent for the "connection", "idle" and "done" stages.
+	Chain []ChainLink
 }
 
 // Config controls the bounded test. Zero values are filled by withDefaults.
@@ -140,6 +217,12 @@ type Config struct {
 	Probe         ProbeFunc
 	HTTPClient    *http.Client
 	Resolver      *net.Resolver
+
+	// Connection chain (B68). Zero values use the platform adapter/gateway
+	// detection and a probe that tries ICMP and then TCP 53/80/443.
+	NetworkInfo    NetworkInfoFunc
+	GatewayProbe   GatewayProbeFunc
+	GatewayTimeout time.Duration
 }
 
 func (c Config) withDefaults() Config {
@@ -147,7 +230,7 @@ func (c Config) withDefaults() Config {
 		c.Version = "dev"
 	}
 	if len(c.PingTargets) == 0 {
-		c.PingTargets = []string{"1.1.2.1", "8.8.8.8", "9.9.9.9"}
+		c.PingTargets = []string{"1.1.3.1", "8.8.8.8", "9.9.9.9"}
 	}
 	if c.PingCount <= 0 {
 		c.PingCount = 8
@@ -162,7 +245,7 @@ func (c Config) withDefaults() Config {
 		c.DNSTargets = []string{"ya.ru", "diagnorium.ru", "google.com"}
 	}
 	if len(c.TCPTargets) == 0 {
-		c.TCPTargets = []string{"1.1.2.1:443", "ya.ru:443", "8.8.8.8:443"}
+		c.TCPTargets = []string{"1.1.3.1:443", "ya.ru:443", "8.8.8.8:443"}
 	}
 	if c.TCPTimeout <= 0 {
 		c.TCPTimeout = 4 * time.Second
@@ -204,13 +287,19 @@ func (c Config) withDefaults() Config {
 		c.ProbeInterval = 250 * time.Millisecond
 	}
 	if c.ProbeTarget == "" {
-		c.ProbeTarget = "1.1.2.1"
+		c.ProbeTarget = "1.1.3.1"
 	}
 	if c.HTTPClient == nil {
 		c.HTTPClient = &http.Client{}
 	}
 	if c.Resolver == nil {
 		c.Resolver = net.DefaultResolver
+	}
+	if c.NetworkInfo == nil {
+		c.NetworkInfo = platformNetworkInfo
+	}
+	if c.GatewayTimeout <= 0 {
+		c.GatewayTimeout = 1500 * time.Millisecond
 	}
 	return c
 }

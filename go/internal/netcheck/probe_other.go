@@ -16,6 +16,10 @@ func platformProbe() ProbeFunc {
 	}
 }
 
+// platformProbeMethod is the human label of the default latency probe used
+// by the gateway check.
+const platformProbeMethod = "TCP 443"
+
 func tcpProbeHost(ctx context.Context, host string, timeout time.Duration) (time.Duration, error) {
 	if timeout <= 0 {
 		timeout = time.Second

@@ -4,6 +4,8 @@ import "strings"
 
 func netStageLabel(stage string) string {
 	switch stage {
+	case "connection":
+		return "Проверяем подключение"
 	case "ping":
 		return "Проверяем задержку и потери (ICMP)"
 	case "dns":

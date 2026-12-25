@@ -33,19 +33,21 @@ import (
 var guiAssets embed.FS
 
 type netProgressEvent struct {
-	Done   int    `json:"done"`
-	Total  int    `json:"total"`
-	Stage  string `json:"stage,omitempty"`
-	Label  string `json:"label,omitempty"`
-	Detail string `json:"detail,omitempty"`
+	Done   int                  `json:"done"`
+	Total  int                  `json:"total"`
+	Stage  string               `json:"stage,omitempty"`
+	Label  string               `json:"label,omitempty"`
+	Detail string               `json:"detail,omitempty"`
+	Chain  []netcheck.ChainLink `json:"chain,omitempty"`
 }
 
 type netDoneEvent struct {
-	OK        bool   `json:"ok"`
-	Error     string `json:"error,omitempty"`
-	Path      string `json:"path,omitempty"`
-	Summary   string `json:"summary,omitempty"`
-	OpenError string `json:"openError,omitempty"`
+	OK         bool                `json:"ok"`
+	Error      string              `json:"error,omitempty"`
+	Path       string              `json:"path,omitempty"`
+	Summary    string              `json:"summary,omitempty"`
+	OpenError  string              `json:"openError,omitempty"`
+	Connection netcheck.Connection `json:"connection,omitempty"`
 }
 
 type progressEvent struct {
@@ -280,7 +282,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 		Version: netcheckVersion,
 		OnProgress: func(p netcheck.Progress) {
 			g.emitNetFor(gen, "window.__netProgress", netProgressEvent{
-				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail,
+				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail, Chain: p.Chain,
 			})
 		},
 	})
@@ -296,7 +298,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: "Не удалось сохранить отчёт о сети: " + saveErr.Error()})
 		return
 	}
-	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res)}
+	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res), Connection: res.Connection}
 	if err := openPath(path); err != nil {
 		done.OpenError = err.Error()
 	}

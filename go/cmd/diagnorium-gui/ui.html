@@ -264,9 +264,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .net-stage{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
 .net-stage b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
 .net-stage small{display:block;font:500 9.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;margin-top:3px;color:var(--muted)}
-.net-dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line2);margin-top:5px;flex:none;background:transparent}
+.net-dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line);margin-top:5px;flex:none;background:transparent}
 .net-stage.is-done .net-dot{background:var(--lime);border-color:var(--lime)}
-.net-stage.is-active .net-dot{background:var(--signal);border-color:var(--signal);box-shadow:0 0 0 3px #e2603822}
+.net-stage.is-active .net-dot{background:var(--signal);border-color:var(--signal)}
+.net-stage.is-skipped .net-dot{border-color:var(--line);background:transparent}
+.net-stage.is-skipped b{color:var(--muted);font-weight:500}
+.net-stage.is-skipped small{color:var(--muted)}
 .net-stage.is-active b{color:var(--ink)}
 .net-stage.is-active small{color:var(--signal)}
 .net-live{border:1px solid var(--line);background:var(--card);padding:16px 18px;border-radius:4px}
@@ -284,7 +287,34 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 #netcheck-result h2{font-family:var(--serif);font-size:32px;line-height:1.08;margin:4px 0 6px}
 #netcheck-result .lead{font-size:15px;margin:0 0 8px;max-width:720px}
 #netcheck-result .actions{margin-top:14px}
-@media(max-width:880px){.net-layout{grid-template-columns:1fr;gap:18px}}
+.net-chain{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:14px 18px 12px;margin:0 0 18px}
+.net-chain-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 0 6px}
+.net-chain-head .kicker{margin:0}
+.net-chain-route{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.net-chain-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.net-link{display:grid;grid-template-columns:9px 118px 112px minmax(0,1fr);align-items:baseline;column-gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.net-link:last-child{border-bottom:0;padding-bottom:2px}
+.net-link-dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--muted);background:transparent;transform:translateY(-1px)}
+.net-link-title{font-size:14px;font-weight:650;color:var(--ink)}
+.net-link-state{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.net-link-text{min-width:0}
+.net-link-text b{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink)}
+.net-link-detail{display:block;font-size:11.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.net-link[data-state="ok"] .net-link-dot{background:var(--lime);border-color:var(--lime)}
+.net-link[data-state="ok"] .net-link-state{color:var(--lime)}
+.net-link[data-state="partial"] .net-link-dot,.net-link[data-state="fail"] .net-link-dot{background:var(--signal);border-color:var(--signal)}
+.net-link[data-state="partial"] .net-link-state,.net-link[data-state="fail"] .net-link-state{color:#a83c1b}
+.net-link[data-state="pending"] .net-link-text b,.net-link[data-state="unknown"] .net-link-text b,.net-link[data-state="skipped"] .net-link-text b{color:var(--muted);font-weight:500}
+.net-outcome{border-top:1px solid var(--line);margin:16px 0 12px;padding-top:12px;display:grid;gap:12px}
+.net-outcome-block .net-outcome-label{display:block;font:500 9.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.net-outcome-block p{margin:0;font-size:15px;line-height:1.5;color:var(--ink);max-width:720px}
+.net-outcome-block ol,.net-outcome-block ul{margin:0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--text)}
+.net-outcome-block li{margin:0 0 4px}
+@media(max-width:880px){
+  .net-layout{grid-template-columns:1fr;gap:18px}
+  .net-link{grid-template-columns:9px minmax(0,1fr);row-gap:1px}
+  .net-link-title,.net-link-state,.net-link-text{grid-column:2}
+}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -294,7 +324,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.1.2</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.1.3</div>
   </div>
 </header>
 
@@ -356,8 +386,40 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <button class="btn ghost back-row" id="netcheck-back" type="button" hidden>← Назад</button>
       <p class="kicker"><span class="dot"></span> Проверка интернета</p>
       <h1>Проверка интернета</h1>
-      <p class="lead">Измеряем скорость и стабильность соединения.</p>
-      <p class="netcheck-warn">Проверка использует до ~40 МБ трафика и запускается только по кнопке. Отчёт остаётся на компьютере.</p>
+      <p class="lead">Проверяем цепочку «компьютер → роутер → внешняя сеть → DNS» и, если интернет есть, скорость и стабильность соединения.</p>
+      <p class="netcheck-warn">Проверка использует до ~40 МБ трафика и запускается только по кнопке. Если подключение не подтвердится, тест скорости и bufferbloat не запускаются. Отчёт остаётся на компьютере.</p>
+      <section class="net-chain" id="netcheck-chain" aria-labelledby="net-chain-title">
+        <div class="net-chain-head">
+          <span class="kicker" id="net-chain-title"><span class="dot"></span> Подключение</span>
+          <span class="net-chain-route" aria-hidden="true">Компьютер → Роутер → Внешняя сеть → DNS</span>
+        </div>
+        <ol class="net-chain-list" role="list">
+          <li class="net-link" data-link="computer" data-state="pending">
+            <span class="net-link-dot" aria-hidden="true"></span>
+            <span class="net-link-title">Компьютер</span>
+            <span class="net-link-state" id="netlink-computer-state">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-computer-summary">Сетевой адаптер и маршрут по умолчанию</b><span class="net-link-detail" id="netlink-computer-detail" hidden></span></span>
+          </li>
+          <li class="net-link" data-link="router" data-state="pending">
+            <span class="net-link-dot" aria-hidden="true"></span>
+            <span class="net-link-title">Роутер</span>
+            <span class="net-link-state" id="netlink-router-state">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-router-summary">Ответ шлюза: ICMP или TCP 53/80/443</b><span class="net-link-detail" id="netlink-router-detail" hidden></span></span>
+          </li>
+          <li class="net-link" data-link="external" data-state="pending">
+            <span class="net-link-dot" aria-hidden="true"></span>
+            <span class="net-link-title">Внешняя сеть</span>
+            <span class="net-link-state" id="netlink-external-state">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-external-summary">Контрольные адреса: ICMP и TCP :443</b><span class="net-link-detail" id="netlink-external-detail" hidden></span></span>
+          </li>
+          <li class="net-link" data-link="dns" data-state="pending">
+            <span class="net-link-dot" aria-hidden="true"></span>
+            <span class="net-link-title">DNS</span>
+            <span class="net-link-state" id="netlink-dns-state">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-dns-summary">Разрешение контрольных имён</b><span class="net-link-detail" id="netlink-dns-detail" hidden></span></span>
+          </li>
+        </ol>
+      </section>
       <div id="netcheck-progress">
         <div class="net-layout">
           <div class="net-stages" id="net-stages" role="list" aria-label="Этапы проверки интернета">
@@ -369,7 +431,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <div class="net-stage" data-stage="upload" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Задержка под нагрузкой</b><small id="net-st-upload">Ожидание</small></div></div>
           </div>
           <aside class="net-live" aria-label="Измерения">
-            <div class="net-live-head"><span class="kicker"><span class="dot"></span> Проверка скорости</span><b id="netcheck-count">0 из 6</b></div>
+            <div class="net-live-head"><span class="kicker"><span class="dot"></span> Ход проверки</span><b id="netcheck-count">0 из 6</b></div>
             <div class="bar" role="progressbar" id="netcheck-bar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Прогресс проверки интернета"><i id="netcheck-bar-fill"></i></div>
             <p class="net-live-stage" id="netcheck-stage">Подготовка</p>
             <p class="small net-live-detail" id="netcheck-detail">Запускаем проверку…</p>
@@ -384,8 +446,22 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </div>
       <div id="netcheck-result" hidden>
         <p class="kicker"><span class="dot"></span> Результат проверки</p>
-        <h2>Проверка интернета завершена</h2>
+        <h2 id="netcheck-result-title">Проверка интернета завершена</h2>
         <p class="lead" id="netcheck-summary"></p>
+        <div class="net-outcome" id="netcheck-outcome" hidden>
+          <div class="net-outcome-block" id="netcheck-observation-block" hidden>
+            <span class="net-outcome-label">Итог</span>
+            <p id="netcheck-observation"></p>
+          </div>
+          <div class="net-outcome-block" id="netcheck-todo-block" hidden>
+            <span class="net-outcome-label">Что делать</span>
+            <ol id="netcheck-todo"></ol>
+          </div>
+          <div class="net-outcome-block" id="netcheck-facts-block" hidden>
+            <span class="net-outcome-label">Факты</span>
+            <ul id="netcheck-facts"></ul>
+          </div>
+        </div>
         <p class="small" id="netcheck-open-note"></p>
         <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button">Проверить снова</button></div>
       </div>
@@ -541,7 +617,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </article>
       <article class="card" id="netcheck">
         <h3>Проверить интернет</h3>
-        <p>Отдельная проверка соединения по кнопке: ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
+        <p>Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
         <div class="links">
           <button type="button" data-netcheck="1">Проверить сеть</button>
         </div>
@@ -804,23 +880,60 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try { await win.startWatch(); }
     catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
-  // ---- network test screen (B60) ----
+  // ---- network test screen (B60 + B68 connection chain) ----
   const NET_STAGES = ["ping", "dns", "tcp", "idle", "download", "upload"];
   const NET_LABELS = { ping: "Задержка и потери", dns: "DNS", tcp: "Доступность серверов", idle: "Задержка без нагрузки", download: "Скорость соединения", upload: "Задержка под нагрузкой" };
+  const NET_LINKS = ["computer", "router", "external", "dns"];
+  const NET_LINK_PENDING = {
+    computer: "Сетевой адаптер и маршрут по умолчанию",
+    router: "Ответ шлюза: ICMP или TCP 53/80/443",
+    external: "Контрольные адреса: ICMP и TCP :443",
+    dns: "Разрешение контрольных имён"
+  };
+  const NET_LINK_STATE = { ok: "Есть", partial: "Частично", fail: "Нет", unknown: "Нет данных", skipped: "Не проверялось", pending: "Ожидание" };
+  let netSeenStages = {};
+  function setNetLink(key, state, summary, detail) {
+    const el = document.querySelector('.net-link[data-link="' + key + '"]'); if (!el) return;
+    const st = state || "unknown";
+    el.setAttribute("data-state", st);
+    const label = $("netlink-" + key + "-state"); if (label) label.textContent = NET_LINK_STATE[st] || NET_LINK_STATE.unknown;
+    const sm = $("netlink-" + key + "-summary"); if (sm) sm.textContent = summary || "";
+    const dt = $("netlink-" + key + "-detail"); if (dt) { dt.textContent = detail || ""; dt.hidden = !detail; }
+  }
+  function resetNetChain() { NET_LINKS.forEach((k) => setNetLink(k, "pending", NET_LINK_PENDING[k], "")); }
+  function renderNetChain(chain) {
+    if (!Array.isArray(chain)) return;
+    chain.forEach((l) => { if (l && NET_LINKS.indexOf(l.key) >= 0) setNetLink(l.key, l.state, l.summary, l.detail); });
+  }
   function resetNetLive() {
+    netSeenStages = {};
     $("net-live-download").textContent = "—"; $("net-live-upload").textContent = "—"; $("net-live-latency").textContent = "—";
-    NET_STAGES.forEach((s) => { const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (el) { el.classList.remove("is-done", "is-active"); const sm = $("net-st-" + s); if (sm) sm.textContent = "Ожидание"; } });
+    NET_STAGES.forEach((s) => { const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (el) { el.classList.remove("is-done", "is-active", "is-skipped"); const sm = $("net-st-" + s); if (sm) sm.textContent = "Ожидание"; } });
   }
   function setNetStageState(current, done) {
     NET_STAGES.forEach((s, i) => {
       const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (!el) return;
       const isDone = done >= NET_STAGES.length || i < NET_STAGES.indexOf(current);
       const isActive = current === s && !isDone;
-      el.classList.toggle("is-done", isDone); el.classList.toggle("is-active", isActive);
+      el.classList.toggle("is-done", isDone); el.classList.toggle("is-active", isActive); el.classList.remove("is-skipped");
       const sm = $("net-st-" + s); if (sm) sm.textContent = isDone ? "Готово" : isActive ? "Измеряем" : "Ожидание";
     });
   }
-  function setNetcheckProgress(done, total, stage, detail, stageKey) {
+  function finishNetStages() {
+    $("netcheck-count").textContent = "Готово";
+    $("netcheck-bar-fill").style.width = "100%";
+    $("netcheck-bar").setAttribute("aria-valuemax", "6");
+    $("netcheck-bar").setAttribute("aria-valuenow", "6");
+    NET_STAGES.forEach((s) => {
+      const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (!el) return;
+      const seen = !!netSeenStages[s];
+      el.classList.remove("is-active");
+      el.classList.toggle("is-done", seen);
+      el.classList.toggle("is-skipped", !seen);
+      const sm = $("net-st-" + s); if (sm) sm.textContent = seen ? "Готово" : "Пропущено";
+    });
+  }
+  function setNetcheckProgress(done, total, stage, detail, stageKey, chain) {
     const t = Number(total) || 6;
     const d = Math.max(0, Math.min(Number(done) || 0, t));
     $("netcheck-stage").textContent = stage || "Проверяем интернет";
@@ -829,8 +942,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("netcheck-bar-fill").style.width = Math.round(d / t * 100) + "%";
     $("netcheck-bar").setAttribute("aria-valuemax", String(t));
     $("netcheck-bar").setAttribute("aria-valuenow", String(d));
-    if (stageKey && stageKey !== "done") setNetStageState(stageKey, d);
-    if (stageKey === "done") setNetStageState("done", NET_STAGES.length);
+    if (stageKey && NET_STAGES.indexOf(stageKey) >= 0) {
+      netSeenStages[stageKey] = true;
+      setNetStageState(stageKey, d);
+    }
+    if (stageKey === "done") finishNetStages();
+    renderNetChain(chain);
     if (detail) {
       const dl = detail.match(/Скачивание:\s*([0-9.,]+\s*Мбит\/с)/i) || detail.match(/скачивание\s+([0-9.,]+\s*Мбит\/с)/i);
       if (dl) $("net-live-download").textContent = dl[1];
@@ -859,6 +976,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("netcheck-error").hidden = true;
     showNetcheckScreen();
     resetNetLive();
+    resetNetChain();
+    $("netcheck-result-title").textContent = "Проверка интернета завершена";
+    $("netcheck-outcome").hidden = true;
+    $("netcheck-todo").textContent = "";
+    $("netcheck-facts").textContent = "";
     $("netcheck-cancel-btn").disabled = false;
     $("netcheck-cancel-btn").hidden = false;
     setNetcheckProgress(0, 6, "Подготовка", "Запускаем проверку…");
@@ -871,8 +993,18 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }
   window.__netProgress = (p) => {
     if (!p) return;
-    setNetcheckProgress(p.done, p.total, p.label || "Проверяем интернет", p.detail || "Идёт измерение…", p.stage);
+    setNetcheckProgress(p.done, p.total, p.label || "Проверяем интернет", p.detail || "Идёт измерение…", p.stage, p.chain);
   };
+  function netHeadline(conn) {
+    const st = {};
+    ((conn && conn.links) || []).forEach((l) => { if (l && l.key) st[l.key] = l.state; });
+    if (st.computer === "fail" || st.external === "fail") return "Интернет не найден";
+    if (st.dns === "fail") return "Интернет есть, DNS не подтвердил работу";
+    if (st.dns === "partial" || st.external === "partial") return "Подключение работает частично";
+    if (st.router === "fail") return "Интернет работает, шлюз не ответил";
+    if (st.computer === "ok" && st.external === "ok" && st.dns === "ok") return "Интернет работает";
+    return "Проверка интернета завершена";
+  }
   window.__netDone = (r) => {
     r = r || {};
     $("netcheck-progress").hidden = true;
@@ -884,7 +1016,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       return;
     }
     $("netcheck-error").hidden = true;
+    const conn = r.connection || {};
+    renderNetChain(conn.links);
+    $("netcheck-result-title").textContent = netHeadline(conn);
     $("netcheck-summary").textContent = r.summary || "";
+    const todo = Array.isArray(conn.what_to_do) ? conn.what_to_do : [];
+    const facts = Array.isArray(conn.facts) ? conn.facts : [];
+    $("netcheck-outcome").hidden = !(conn.observation || todo.length || facts.length);
+    $("netcheck-observation-block").hidden = !conn.observation;
+    $("netcheck-observation").textContent = conn.observation || "";
+    $("netcheck-todo-block").hidden = !todo.length;
+    const todoEl = $("netcheck-todo"); todoEl.textContent = "";
+    todo.forEach((item) => { const li = document.createElement("li"); li.textContent = String(item); todoEl.appendChild(li); });
+    $("netcheck-facts-block").hidden = !facts.length;
+    const factsEl = $("netcheck-facts"); factsEl.textContent = "";
+    facts.forEach((item) => { const li = document.createElement("li"); li.textContent = String(item); factsEl.appendChild(li); });
     $("netcheck-open-note").textContent = r.openError
       ? "Отчёт сохранён, но браузер не открылся: " + r.openError + ". Нажмите кнопку ниже."
       : "Полный отчёт открыт в системном браузере. Если закрыли вкладку — откройте её снова кнопкой ниже.";

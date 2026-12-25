@@ -18,6 +18,9 @@ type dnsRow struct {
 type tcpRow struct {
 	Target, Time, Result string
 }
+type chainRow struct {
+	Title, State, StateLabel, Summary, Detail string
+}
 
 type reportView struct {
 	Version, When, Duration, ProbeProtocol string
@@ -39,6 +42,26 @@ type reportView struct {
 	BQNote, BQProtocol                     string
 	Problems, Notes                        []string
 	Summary                                string
+	ChainRows                              []chainRow
+	Observation                            string
+	WhatToDo                               []string
+	Facts                                  []string
+	SpeedSkipNote                          string
+}
+
+func chainStateLabel(s LinkState) string {
+	switch s {
+	case LinkOK:
+		return "есть"
+	case LinkPartial:
+		return "частично"
+	case LinkFail:
+		return "нет"
+	case LinkSkipped:
+		return "не проверялось"
+	default:
+		return "нет данных"
+	}
 }
 
 func fmtN(v float64, digits int) string {
@@ -97,6 +120,23 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 	if res.Bufferbloat.UploadDeltaMs != nil {
 		v.BQUploadLabel = BufferbloatLabel(*res.Bufferbloat.UploadDeltaMs)
 	}
+	if len(res.Connection.Links) == 4 {
+		for _, l := range res.Connection.Links {
+			v.ChainRows = append(v.ChainRows, chainRow{
+				Title: l.Title, State: string(l.State), StateLabel: chainStateLabel(l.State),
+				Summary: l.Summary, Detail: l.Detail,
+			})
+		}
+		v.Observation = res.Connection.Observation
+		v.WhatToDo = res.Connection.WhatToDo
+		v.Facts = res.Connection.Facts
+	}
+	if res.Speed.Skipped {
+		v.SpeedSkipNote = res.Speed.SkipReason
+		if v.SpeedSkipNote == "" {
+			v.SpeedSkipNote = res.Connection.SkipReason
+		}
+	}
 
 	pingOK, pingTotal := 0, len(res.Ping)
 	for _, p := range res.Ping {
@@ -109,12 +149,16 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		}
 		v.PingRows = append(v.PingRows, row)
 	}
-	v.PingCard = fmt.Sprintf("%d из %d узлов ответили", pingOK, pingTotal)
-	if pingTotal > 0 && pingOK == 0 {
-		v.PingNote = "ICMP не получил ответов. Провайдер или сеть может блокировать ICMP; это не обязательно потеря интернета — смотрите DNS и TCP."
-	}
-	if len(res.Ping) > 0 && res.Ping[0].Received > 0 {
-		v.PingCard = res.Ping[0].Host + ": " + fmtN(res.Ping[0].AvgMs, 1) + " мс, потери " + fmtN(res.Ping[0].LossPercent, 0) + "%"
+	if pingTotal == 0 {
+		v.PingCard = "не проверялось"
+	} else {
+		v.PingCard = fmt.Sprintf("%d из %d узлов ответили", pingOK, pingTotal)
+		if pingOK == 0 {
+			v.PingNote = "ICMP не получил ответов. Провайдер или сеть может блокировать ICMP; это не обязательно потеря интернета — смотрите DNS и TCP."
+		}
+		if res.Ping[0].Received > 0 {
+			v.PingCard = res.Ping[0].Host + ": " + fmtN(res.Ping[0].AvgMs, 1) + " мс, потери " + fmtN(res.Ping[0].LossPercent, 0) + "%"
+		}
 	}
 
 	dnsOK := 0
@@ -124,7 +168,11 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		}
 		v.DNSRows = append(v.DNSRows, dnsRow{Host: d.Host, Time: fmtN(d.DurationMs, 0) + " мс", Addresses: strings.Join(d.Addresses, ", "), Error: d.Error})
 	}
-	v.DNSCard = fmt.Sprintf("%d из %d имён разрешились", dnsOK, len(res.DNS))
+	if len(res.DNS) == 0 {
+		v.DNSCard = "не проверялось"
+	} else {
+		v.DNSCard = fmt.Sprintf("%d из %d имён разрешились", dnsOK, len(res.DNS))
+	}
 
 	tcpOK := 0
 	for _, t := range res.TCP {
@@ -133,7 +181,11 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		}
 		v.TCPRows = append(v.TCPRows, tcpRow{Target: t.Target, Time: fmtN(t.DurationMs, 0) + " мс", Result: map[bool]string{true: "подключение OK", false: "ошибка: " + t.Error}[t.OK]})
 	}
-	v.TCPCard = fmt.Sprintf("%d из %d TCP:443 доступны", tcpOK, len(res.TCP))
+	if len(res.TCP) == 0 {
+		v.TCPCard = "не проверялось"
+	} else {
+		v.TCPCard = fmt.Sprintf("%d из %d TCP:443 доступны", tcpOK, len(res.TCP))
+	}
 
 	if res.Speed.Skipped {
 		v.SpeedDown, v.SpeedUp = "—", "—"
@@ -159,10 +211,14 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		}
 		v.SpeedError = strings.Join(errs, "; ")
 	}
+	if res.Speed.Skipped && v.SpeedSkipNote == "" {
+		v.SpeedSkipNote = "измерение скорости отключено"
+	}
 
 	v.Problems = res.Problems
 	v.Notes = []string{
-		"Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.1.2.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.",
+		"Цепочка «Компьютер → Роутер → Внешняя сеть → DNS» проверяется локально: она показывает, какие звенья ответили, но не определяет однозначно, где обрыв. Шлюз может не отвечать на ICMP и порты при работающем интернете.",
+		"Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.1.3.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.",
 		"До ~40 МБ трафика; endpoint не сохраняет тела запросов. Скорость измеряется в пределах лимита и времени, а не как гарантированный максимум тарифа.",
 		"ICMP-потери могут быть блокировкой ICMP, а не потерей интернета. Скорость и задержка зависят от Wi-Fi, VPN, фоновых загрузок и тарифа — это ориентир, а не вывод «виноват провайдер». Bufferbloat — рост задержки под нагрузкой на одинаковом probe; оценка A–F не используется, источник ограничения не устанавливается.",
 	}
@@ -182,6 +238,15 @@ var netReportTemplate = template.Must(template.New("netcheck-report").Parse(stri
 <title>Diagnorium — проверка сети</title>
 <style>
 /*{{REPORT_STYLE}}*/
+table.chain td:first-child{width:120px;font-weight:600;color:var(--ink)}
+table.chain th:nth-child(2),table.chain td:nth-child(2){width:120px}
+.chain-state{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.chain-ok{color:var(--accent)}
+.chain-partial,.chain-fail{color:var(--signal-ink)}
+.chain-unknown,.chain-skipped{color:var(--muted)}
+.chain-detail{font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+h3.subhead{font-family:var(--sans);font-weight:650;font-size:17px;margin:22px 0 8px;color:var(--ink)}
+ol.todo{margin:8px 0 0;padding-left:22px}ol.todo li{margin:0 0 6px}
 </style>
 </head>
 <body><main>
@@ -194,6 +259,14 @@ var netReportTemplate = template.Must(template.New("netcheck-report").Parse(stri
 {{if .Summary}}<div class="summary"><div class="label">Коротко</div><p>{{.Summary}}</p></div>{{end}}
 {{if .Problems}}<div class="warn"><b>Замечания:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
 <p>Это разовая проверка соединения по вашему запросу. Она не запускается фоном и не входит в другие проверки Diagnorium. Ниже — измеренные факты; причина проблем не назначается.</p>
+{{if .ChainRows}}
+<h2>Подключение</h2>
+<p class="small">Цепочка: Компьютер → Роутер → Внешняя сеть → DNS. Проверка локальная: она показывает, какие звенья ответили, но не доказывает, где именно обрыв.</p>
+<table class="chain"><thead><tr><th>Звено</th><th>Статус</th><th>Что видно</th></tr></thead><tbody>{{range .ChainRows}}<tr><td>{{.Title}}</td><td><span class="chain-state chain-{{.State}}">{{.StateLabel}}</span></td><td><b>{{.Summary}}</b>{{if .Detail}}<br><span class="chain-detail">{{.Detail}}</span>{{end}}</td></tr>{{end}}</tbody></table>
+{{if .Observation}}<div class="note"><b>Наблюдение:</b> {{.Observation}}</div>{{end}}
+{{if .WhatToDo}}<h2>Что делать</h2><ol class="todo">{{range .WhatToDo}}<li>{{.}}</li>{{end}}</ol>{{end}}
+{{if .Facts}}<h3 class="subhead">Факты</h3><ul>{{range .Facts}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{end}}
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Пинг / ICMP</div><div class="value">{{.PingCard}}</div><div class="sub">до 3 узлов, по 8 проб; потери и jitter — в таблице</div></div>
@@ -205,20 +278,29 @@ var netReportTemplate = template.Must(template.New("netcheck-report").Parse(stri
 </div>
 {{if .SpeedError}}<div class="warn"><b>Скорость измерена не полностью:</b> {{.SpeedError}}. {{if .SpeedSkipped}}Измерение скорости пропущено.{{end}}</div>{{end}}
 <h2>Задержка и потери (ICMP)</h2>
+{{if .PingRows}}
 <table><thead><tr><th>Узел</th><th>Отправлено</th><th>Ответов</th><th>Потери</th><th>Среднее</th><th>Мин…макс</th><th>Jitter</th><th>Ошибка</th></tr></thead><tbody>{{range .PingRows}}<tr><td class="mono">{{.Host}}</td><td>{{.Sent}}</td><td>{{.Recv}}</td><td>{{.Loss}}</td><td>{{.Avg}}</td><td>{{.MinMax}}</td><td>{{.Jitter}}</td><td>{{.Error}}</td></tr>{{end}}</tbody></table>
+{{else}}<div class="note">ICMP-проверка не выполнялась: адаптер не подключён, внешняя сеть недоступна или проверка прервана.</div>{{end}}
 {{if .PingNote}}<div class="note">{{.PingNote}}</div>{{end}}
 <p class="small">Jitter — среднее абсолютное изменение RTT между соседними успешными пробами без пропуска; при потере серия сбрасывается. ICMP-потери не равны потере интернета.</p>
 <h2>DNS и TCP-доступность</h2>
+{{if .DNSRows}}
 <table><thead><tr><th>Имя</th><th>Время</th><th>Адреса</th><th>Ошибка</th></tr></thead><tbody>{{range .DNSRows}}<tr><td class="mono">{{.Host}}</td><td>{{.Time}}</td><td class="mono">{{.Addresses}}</td><td>{{.Error}}</td></tr>{{end}}</tbody></table>
+{{else}}<div class="note">DNS-проверка не выполнялась.</div>{{end}}
+{{if .TCPRows}}
 <table><thead><tr><th>TCP-цель</th><th>Время</th><th>Результат</th></tr></thead><tbody>{{range .TCPRows}}<tr><td class="mono">{{.Target}}</td><td>{{.Time}}</td><td>{{.Result}}</td></tr>{{end}}</tbody></table>
+{{else}}<div class="note">TCP-проверка не выполнялась.</div>{{end}}
 <h2>Скорость</h2>
+{{if .SpeedSkipped}}<div class="note"><b>Тест скорости и bufferbloat не запускались.</b>{{if .SpeedSkipNote}} Причина: {{.SpeedSkipNote}}.{{end}} Когда подключение не подтверждено, скорость не измеряется.</div>{{end}}
 <p class="small">Сервер: {{.SpeedName}} · {{.SpeedEndpoint}}. Объём ограничен; при быстром канале тест останавливается по времени, поэтому это не гарантированный максимум тарифа.</p>
 <div class="grid">
 <div class="card"><div class="label">Скачивание</div><div class="value">{{.SpeedDown}}</div><div class="sub">{{if .SpeedDownMeta}}{{.SpeedDownMeta}}{{else}}нет данных{{end}}</div></div>
 <div class="card"><div class="label">Отдача</div><div class="value">{{.SpeedUp}}</div><div class="sub">{{if .SpeedUpMeta}}{{.SpeedUpMeta}}{{else}}нет данных{{end}}</div></div>
 </div>
 <h2>Bufferbloat: задержка под нагрузкой</h2>
-{{if .BQSufficient}}
+{{if .SpeedSkipped}}
+<div class="note"><b>Bufferbloat не измерялся.</b>{{if .SpeedSkipNote}} {{.SpeedSkipNote}}.{{end}} Задержка под нагрузкой измеряется только вместе со скоростью.</div>
+{{else if .BQSufficient}}
 <p class="small">Одинаковый probe ({{.BQProtocol}}) в покое, во время скачивания и во время отдачи. Показана медиана, p95 и число валидных проб. Рост задержки под нагрузкой может влиять на звонки и игры; источник ограничения не установлен.</p>
 <table><thead><tr><th>Фаза</th><th>Задержка</th></tr></thead><tbody><tr><td>Без нагрузки</td><td>{{.BQIdle}}</td></tr><tr><td>При скачивании</td><td>{{.BQDown}} · изменение <b>{{.BQDownDelta}}</b>{{if .BQDownLabel}} ({{.BQDownLabel}}){{end}}</td></tr><tr><td>При отдаче</td><td>{{.BQUpload}} · изменение <b>{{.BQUploadDelta}}</b>{{if .BQUploadLabel}} ({{.BQUploadLabel}}){{end}}</td></tr></tbody></table>
 <p class="small">Шкала только описательная: до 15 мс — небольшой рост, 15–50 — заметный, 50–100 — значительный, более 100 — сильный. Оценка A–F не используется; «виноват провайдер» из этих данных не следует.</p>

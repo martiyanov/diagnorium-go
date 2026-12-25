@@ -1,6 +1,9 @@
 package netcheck
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 // Summary returns 2–3 plain-language sentences for the top of the network
 // report: is the internet working, what exactly is wrong (if anything), what
@@ -43,6 +46,11 @@ func Summary(res Result) string {
 	}
 	if cancelled {
 		return "Проверка интернета прервана, поэтому вывод неполный. Запустите тест ещё раз, когда сможете не закрывать приложение."
+	}
+	if len(res.Connection.Links) == 4 {
+		if s := chainSummary(res); s != "" {
+			return s
+		}
 	}
 
 	var problems, consequences, checks []string
@@ -153,7 +161,57 @@ func Summary(res Result) string {
 	} else {
 		third = "Проверьте Wi‑Fi, VPN и роутер: это ориентир, а не приговор провайдеру."
 	}
-	return strings.TrimSpace(first + " " + second + " " + third)
+	msg := strings.TrimSpace(first + " " + second + " " + third)
+	// The gateway can stay silent while the internet works (ICMP and ports
+	// blocked on the router). Say so instead of leaving a failed chain link
+	// unexplained next to a positive summary.
+	if len(res.Connection.Links) == 4 &&
+		stateOf(res.Connection.Links, LinkRouter) == LinkFail &&
+		stateOf(res.Connection.Links, LinkExternal) != LinkFail &&
+		stateOf(res.Connection.Links, LinkExternal) != LinkUnknown &&
+		stateOf(res.Connection.Links, LinkDNS) != LinkFail {
+		msg += " Шлюз не ответил на проверки, но внешняя сеть доступна — возможно, роутер не отвечает на ICMP и закрытые порты, а не обрыв."
+	}
+	return msg
+}
+
+// chainSummary turns a failed connection-chain link into 2–3 plain-language
+// sentences. It returns "" when the usual measurement summary should be used
+// (all links answered, or only the router missed while the internet works).
+func chainSummary(res Result) string {
+	links := res.Connection.Links
+	comp := stateOf(links, LinkComputer)
+	router := stateOf(links, LinkRouter)
+	ext := stateOf(links, LinkExternal)
+	dns := stateOf(links, LinkDNS)
+	compLink := linkOf(links, LinkComputer)
+	caveat := "Локальные измерения не всегда точно определяют место обрыва: это наблюдение, а не вывод о виновном."
+
+	switch {
+	case comp == LinkFail:
+		if strings.Contains(compLink.Summary, "маршрута") {
+			return "Сетевой адаптер подключён, но маршрут по умолчанию не найден, поэтому проверка внешней сети, DNS и скорости не выполнялась. Проверьте IP-адрес и шлюз в параметрах сети и повторите проверку. " + caveat
+		}
+		return "Сетевой адаптер не подключён, поэтому проверка внешней сети, DNS и скорости не выполнялась. Проверьте, включён ли Wi‑Fi или вставлен кабель, и запустите проверку снова. " + caveat
+	case ext == LinkFail:
+		prefix := "Адаптер подключён и шлюз отвечает, но контрольные внешние адреса и DNS недоступны."
+		check := "Проверьте подключение роутера к интернету и перезагрузите его; если проблема сохраняется, обратитесь к провайдеру."
+		if router == LinkFail {
+			prefix = "Адаптер подключён, но шлюз не ответил, а контрольные внешние адреса и DNS недоступны."
+			check = "Проверьте, включён ли роутер и подключён ли он к интернету; перезагрузите его и повторите проверку."
+		}
+		return prefix + " " + check + " " + caveat
+	case dns == LinkFail:
+		prefix := "Внешние адреса доступны"
+		if ext == LinkPartial {
+			prefix = "Внешние адреса доступны частично"
+		}
+		return prefix + ", но DNS не подтвердил работу: контрольные имена не разрешились. Проверьте DNS, VPN и прокси и повторите проверку. " + caveat
+	case dns == LinkPartial:
+		ok, total := countDNS(res.DNS)
+		return fmt.Sprintf("Внешние адреса доступны, но DNS подтвердил работу частично: разрешилось %d из %d контрольных имён. Проверьте DNS, VPN и прокси: часть сайтов может не открываться.", ok, total)
+	}
+	return ""
 }
 
 func maxBloat(res Result) float64 {
