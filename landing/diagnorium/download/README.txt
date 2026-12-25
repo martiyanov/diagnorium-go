@@ -1,7 +1,9 @@
-Diagnorium 1.1.3 — Windows 10 / 11 x64
+Diagnorium 1.1.4 — Windows 10 / 11 x64
 ======================================
 
-Что нового в 1.1.3
+Что нового в 1.1.4
+------------------
+• B35: в результате и проверке интернета — «Термины простыми словами» (CPU, SMART, WHEA, шлюз, DNS, ICMP, TCP :443, bufferbloat).
 ------------------
 • Native fallback показывает настоящий D/Scan вместо старой буквы в квадрате.
 • B68: проверка «Интернет» показывает цепочку «Компьютер → Роутер → Внешняя сеть → DNS»
@@ -107,4 +109,4 @@ Diagnorium 1.1.3 — Windows 10 / 11 x64
 Проект: https://diagnorium.ru/ · исходники: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; код, сайт, тесты и сборка)
 
-SHA-256 Diagnorium.exe: e5a8f4643fb29f400b369e09699402cf2eb86320f3974bed87a48a68f50d2ad7
+SHA-256 Diagnorium.exe: eb29bf3267403bbdf9f451dd0ca921dd1461541af90e9d212e205c67f40a9403

@@ -1,7 +1,9 @@
-Diagnorium 1.1.3 — Windows 10 / 11 x64
+Diagnorium 1.1.4 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.1.3
+What is new in 1.1.4
+--------------------
+• B35: plain-language glossary on the result and internet screens.
 --------------------
 • Native fallback now shows the real D/Scan instead of the old D-in-a-square.
 • B68: Internet check shows Computer → Router → External network → DNS chain and skips speed when offline.
@@ -88,4 +90,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: e5a8f4643fb29f400b369e09699402cf2eb86320f3974bed87a48a68f50d2ad7
+SHA-256 Diagnorium.exe: eb29bf3267403bbdf9f451dd0ca921dd1461541af90e9d212e205c67f40a9403
