@@ -1,7 +1,9 @@
-Diagnorium 1.1.1 — Windows 10 / 11 x64
+Diagnorium 1.1.2 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.1.1
+What is new in 1.1.2
+--------------------
+• Inner D block shifted 6 units left so it does not merge with the D arc at small sizes.
 --------------------
 • New D/Scan mark and icon in Protocol palette: dark D, coral window, light backing; ICO, favicon and site icons updated.
 • Previously in 1.1.0
@@ -83,4 +85,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 87214848f99b71f6c2007e61d285fa5920a6e237ec7d1d9fb77620ec5fcd83b4
+SHA-256 Diagnorium.exe: 20148c50487992a59c9a3f843138d89fae7410d2fef5a882a7c648ee7ae2047f
