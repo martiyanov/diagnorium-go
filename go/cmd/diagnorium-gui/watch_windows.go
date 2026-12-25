@@ -233,7 +233,7 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.markAct, err = addWatchAction(ni, "Сейчас тормозит", func() { c.mark() }, false); err != nil {
+	if c.markAct, err = addWatchAction(ni, "Сейчас тормозит — записать эпизод", func() { c.mark() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
@@ -389,6 +389,9 @@ func (c *watchController) mark() {
 	c.mu.Unlock()
 	_ = c.markAct.SetEnabled(false)
 	c.setStatus("Наблюдение: идёт запись эпизода…")
+	if !c.smoke {
+		c.info("Diagnorium Наблюдение", "Записываю эпизод: ещё ~60 с. Дождитесь отчёта — он откроется в браузере.")
+	}
 	c.markWG.Add(1)
 	c.logf("MARK_ACCEPTED")
 	go func() {

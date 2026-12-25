@@ -178,27 +178,25 @@ func runWebViewUI() int {
 	g := &gui{w: w}
 	logGUI("webview-ui: window created, runtime available=%v", webview2RuntimeAvailable())
 	for name, fn := range map[string]any{
-		"uiLog":                 g.uiLog,
-		"uiReady":               g.uiReady,
-		"startQuickScan":        g.startQuickScan,
-		"cancelScan":            g.cancelScan,
-		"openReportInBrowser":   g.openReportInBrowser,
-		"openReportFolder":      g.openReportFolder,
-		"saveReportAs":          g.saveReportAs,
-		"saveReportToDownloads": g.saveReportToDownloads,
-		"openWindowsSecurity":   g.openWindowsSecurity,
-		"openExternal":          g.openExternal,
-		"startWatch":            startWatchFromGUI,
-		"watchStatus":           watchStatusMap,
-		"startNetcheck":         g.startNetcheck,
-		"openNetcheckReport":    g.openNetcheckReport,
+		"uiLog":               g.uiLog,
+		"uiReady":             g.uiReady,
+		"startQuickScan":      g.startQuickScan,
+		"cancelScan":          g.cancelScan,
+		"openReportInBrowser": g.openReportInBrowser,
+		"openReportFolder":    g.openReportFolder,
+		"saveReportAs":        g.saveReportAs,
+		"openWindowsSecurity": g.openWindowsSecurity,
+		"openExternal":        g.openExternal,
+		"startWatch":          startWatchFromGUI,
+		"watchStatus":         watchStatusMap,
+		"startNetcheck":       g.startNetcheck,
+		"openNetcheckReport":  g.openNetcheckReport,
 
-		"startSecurityScan":             g.startSecurityScan,
-		"cancelSecurityScan":            g.cancelSecurityScan,
-		"openSecurityReportInBrowser":   g.openSecurityReportInBrowser,
-		"openSecurityReportFolder":      g.openSecurityReportFolder,
-		"saveSecurityReportAs":          g.saveSecurityReportAs,
-		"saveSecurityReportToDownloads": g.saveSecurityReportToDownloads,
+		"startSecurityScan":           g.startSecurityScan,
+		"cancelSecurityScan":          g.cancelSecurityScan,
+		"openSecurityReportInBrowser": g.openSecurityReportInBrowser,
+		"openSecurityReportFolder":    g.openSecurityReportFolder,
+		"saveSecurityReportAs":        g.saveSecurityReportAs,
 	} {
 		if err := w.Bind(name, fn); err != nil {
 			logGUI("webview-ui: bind %s failed: %v", name, err)
@@ -496,9 +494,6 @@ func (g *gui) openSecurityReportFolder() error {
 func (g *gui) saveSecurityReportAs() (string, error) {
 	return saveSecurityReportAsFor(g.securityReportPath())
 }
-func (g *gui) saveSecurityReportToDownloads() (string, error) {
-	return saveReportToDownloadsFor(g.securityReportPath(), true)
-}
 
 func (g *gui) securityReportPath() string {
 	g.mu.Lock()
@@ -538,9 +533,6 @@ func (g *gui) openReportInBrowser() error { return openReportFileFor(g.reportPat
 func (g *gui) openReportFolder() error    { return openReportFolderFor(g.reportPath()) }
 func (g *gui) saveReportAs() (string, error) {
 	return saveReportAsFor(g.reportPath())
-}
-func (g *gui) saveReportToDownloads() (string, error) {
-	return saveReportToDownloadsFor(g.reportPath(), false)
 }
 
 func openReportFileFor(path string) error {
@@ -719,11 +711,15 @@ func (g *gui) uiReady() bool {
 			case "useful":
 				// just show the tab; no scan
 			case "netcheck":
-				g.w.Eval(`document.querySelector("[data-netcheck]").click()`)
+				g.w.Dispatch(func() { g.w.Eval(`document.querySelector("[data-netcheck]").click()`) })
 			case "quick":
 				// Go through the real home button so the diagnostics tab,
 				// progress screen and result are what the user actually sees.
-				g.w.Eval(`document.getElementById("home-quick").click()`)
+				logGUI("smoke quick: clicking home-quick")
+				g.w.Dispatch(func() {
+					g.w.Eval(`document.getElementById("home-quick").click()`)
+					logGUI("smoke quick: eval dispatched")
+				})
 			case "repeat":
 				// Full UI path: click Start, wait for the Go scan to finish,
 				// click "Повторить", wait for the second result.

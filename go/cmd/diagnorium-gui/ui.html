@@ -182,6 +182,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .watch-live.is-off .watch-progress,.watch-live.is-off .watch-bottom{display:none}
 .watch-local{margin:5px 0 0;color:var(--muted)}
 .watch-live.is-running .watch-local,.watch-live.is-paused .watch-local{display:none}
+.watch-result{margin:6px 0 0;color:var(--text)}
+.watch-live.is-running .watch-result,.watch-live.is-paused .watch-result{display:none}
 .home-links{align-items:center;border-top:1px solid var(--line);padding-top:12px}
 .home-local{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
 .watch-live{margin-top:14px;padding:14px 18px;border:1px solid var(--ink);background:var(--card)}
@@ -213,7 +215,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.0.0</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.0.1</div>
   </div>
 </header>
 
@@ -245,7 +247,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <button class="btn secondary" id="watch-report-btn" type="button" hidden>Последний отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail">1. Включите наблюдение. 2. При замедлении нажмите «Сейчас тормозит» в трее. 3. Получите отчёт за минуту до и после отметки.</p>
+        <p class="small watch-detail" id="watch-detail">Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.</p>
+        <p class="small watch-result" id="watch-result">Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.</p>
         <p class="small watch-local">Работает в фоне. Данные хранятся локально.</p>
         <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
@@ -349,7 +352,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <div class="actions">
             <button class="btn primary" id="open-report-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
             <button class="btn" id="save-report-btn" type="button">Сохранить в…</button>
-            <button class="btn" id="save-downloads-btn" type="button">В Загрузки</button>
             <button class="btn ghost" id="again-btn" type="button">Повторить</button>
           </div>
           <p class="small" id="report-open-note">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
@@ -416,7 +418,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <div class="sec-actions">
         <button class="btn primary" id="sec-open-browser-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="sec-save-btn" type="button">Сохранить в…</button>
-        <button class="btn" id="sec-downloads-btn" type="button">В Загрузки</button>
         <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
       </div>
       <p class="small" id="sec-open-note">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
@@ -587,7 +588,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("result-error").hidden = true;
     $("open-report-btn").disabled = !r.path;
     $("save-report-btn").disabled = !r.path;
-    $("save-downloads-btn").disabled = !r.path;
     $("save-note").hidden = true;
     $("save-note").textContent = "";
     $("diag-idle").hidden = true;
@@ -598,6 +598,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   window.__diagFail = (msg) => backToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
 
   async function startScan() {
+    dbg("startScan called scanning=" + scanning + " sec=" + secScanning);
     if (scanning || secScanning) return;
     setScanning(true);
     try { await win.startQuickScan(); }
@@ -649,16 +650,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   $("open-report-btn").addEventListener("click", async () => {
     try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт в браузере.")); }
   });
-  $("save-downloads-btn").addEventListener("click", async () => {
-    try {
-      const saved = await win.saveReportToDownloads();
-      if (saved) {
-        $("save-note").textContent = "Сохранено в «Загрузки»: " + baseName(saved);
-        $("save-note").hidden = false;
-        showError($("result-error"), "");
-      }
-    } catch (e) { showError($("result-error"), String(e && e.message || e)); }
-  });
   $("save-report-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveReportAs();
@@ -685,7 +676,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     live.classList.toggle("is-paused", st.running && st.state === "paused");
     live.classList.toggle("is-off", !st.running);
     let title = "Наблюдение выключено";
-    let detail = "1. Включите наблюдение. 2. При замедлении нажмите «Сейчас тормозит» в трее. 3. Получите отчёт за минуту до и после отметки.";
+    let detail = "Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.";
     if (st.running) {
       if (st.state === "paused") { title = "На паузе"; detail = "Наблюдение приостановлено в меню трея."; }
       else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте наблюдение до конца записи."; }
@@ -850,7 +841,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("security-result").hidden = false;
     $("sec-open-browser-btn").disabled = !r.path;
     $("sec-save-btn").disabled = !r.path;
-    $("sec-downloads-btn").disabled = !r.path;
     $("sec-save-note").hidden = true;
     $("sec-save-note").textContent = "";
   };
@@ -879,16 +869,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       else showError($("sec-idle-error"), msg);
     }
   });
-  $("sec-downloads-btn").addEventListener("click", async () => {
-    try {
-      const saved = await win.saveSecurityReportToDownloads();
-      if (saved) {
-        $("sec-save-note").textContent = "Сохранено в «Загрузки»: " + baseName(saved);
-        $("sec-save-note").hidden = false;
-        showError($("sec-result-error"), "");
-      }
-    } catch (e) { showError($("sec-result-error"), String(e && e.message || e)); }
-  });
   $("sec-save-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveSecurityReportAs();
@@ -909,7 +889,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("main").scrollTop = 0;
     window.scrollTo(0, 0);
   }
-  if ($("home-quick")) $("home-quick").addEventListener("click", () => { setTab("diagnostics"); const b = $("start-btn"); if (b && !b.disabled) b.click(); });
+  if ($("home-quick")) $("home-quick").addEventListener("click", () => { dbg("home-quick clicked"); setTab("diagnostics"); const b = $("start-btn"); dbg("start-btn disabled=" + (b && b.disabled)); if (b && !b.disabled) b.click(); });
   if ($("home-extended")) $("home-extended").addEventListener("click", () => setTab("security"));
   if ($("home-about")) $("home-about").addEventListener("click", () => setTab("useful"));
   document.querySelectorAll("[data-home]").forEach((b) => b.addEventListener("click", () => setTab("home")));

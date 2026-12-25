@@ -1,4 +1,4 @@
-Diagnorium 1.0.0 — Windows 10 / 11 x64
+Diagnorium 1.0.1 — Windows 10 / 11 x64
 ======================================
 
 Free local Windows diagnostics: no installer, no system changes, no uploads
@@ -17,15 +17,14 @@ Run
 Report and saving
 -----------------
 The report is saved locally and opened with "Open report". In the result window:
-• "To Downloads" — one click, copies the HTML report (and its JSON sidecar) to Downloads;
-• "Save as…" — choose any folder and file name (HTML or JSON);
+• "Save as…" — choose any folder and file name (HTML or JSON); the dialog opens in Downloads;
 • "Open report" / "In browser" — view the report now.
 No hidden system folders to hunt for: the buttons put the file in Downloads or
 wherever you choose.
 
-What is new in 0.5.6–1.0.0
+What is new in 0.5.6–1.0.1
 --------------------------
-• Report saving: "To Downloads" and "Save as…" to any folder.
+• Report saving: "Save as…" to any folder (dialog starts in Downloads).
 • Observation (English: Watch): live status in the main
   window — progress, CPU, memory, disk, top process, episode count and the last
   report. The tray icon opens the main window; the menu has "It's slow now",
@@ -72,4 +71,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: d955aa668eef9be571fb36ec8bfdacddf4ccb9450d63f8c4cb2be5897018a018
+SHA-256 Diagnorium.exe: 6266e2f557d42083d812a55e79f9112a3a002568839c7df4ca9b27418411ad8e
