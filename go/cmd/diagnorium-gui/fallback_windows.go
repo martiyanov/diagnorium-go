@@ -420,7 +420,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.0", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.1", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -697,39 +697,21 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 }
 
 func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
-	v.kicker(c, "ПРОВЕРКИ БЕЗОПАСНОСТИ И ПОМОЩЬ", x0, top)
-	v.text(c, "h2", "ink", "Полезные программы", walk.Rectangle{X: x0, Y: top + 24, Width: 700, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "body", "muted", "Официальные проверки и удалённый доступ. Diagnorium не скачивает и не запускает их сам — откроется сайт производителя.", walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.kicker(c, "ДОПОЛНИТЕЛЬНО", x0, top)
+	v.text(c, "h2", "ink", "Ещё", walk.Rectangle{X: x0, Y: top + 24, Width: 700, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "body", "muted", "Watch, проверка сети, исходный код и обратная связь.", walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	y := top + 108
-	v.text(c, "bold", "ink", "Проверить компьютер антивирусом", walk.Rectangle{X: x0, Y: y, Width: 500, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "bold", "ink", "Запись эпизода и проверка сети", walk.Rectangle{X: x0, Y: y, Width: 500, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	by := y + 26
-	v.button(c, "link.kvrt", "Kaspersky Virus Removal Tool", "secondary", x0, by, 232, 40, true)
-	v.button(c, "link.drweb", "Dr.Web CureIt!", "secondary", x0+242, by, 160, 40, true)
-	v.button(c, "link.safety", "Microsoft Safety Scanner", "secondary", x0+412, by, 232, 40, true)
-	v.button(c, "link.winsec", "Безопасность Windows", "ghost", x0+654, by, 190, 40, true)
-	v.text(c, "small", "dim", "Откроется официальный сайт. Скачайте и запустите проверку сами; Diagnorium не является антивирусом.", walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.button(c, "watch.start", "Watch: запись эпизода", "primary", x0, by, 240, 40, true)
+	v.button(c, "netcheck.start", "Проверить интернет", "secondary", x0+252, by, 220, 40, true)
+	v.text(c, "small", "dim", "Watch — эпизод замедления ±60 с. Сетевой тест — только по кнопке, до ~40 МБ трафика.", walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 
 	y2 := y + 100
-	v.text(c, "bold", "ink", "Если нужна помощь мастера", walk.Rectangle{X: x0, Y: y2, Width: 500, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	by2 := y2 + 26
-	v.button(c, "link.rudesktop", "RuDesktop — 2 ч/день", "primary", x0, by2, 202, 40, true)
-	v.button(c, "link.litemanager", "LiteManager Free — 30 ПК", "secondary", x0+212, by2, 210, 40, true)
-	v.button(c, "link.getscreen", "Getscreen.me — браузер", "secondary", x0+432, by2, 200, 40, true)
-	v.button(c, "link.rustdesk", "RustDesk — open source", "secondary", x0+642, by2, 210, 40, true)
-	v.text(c, "small", "muted", "Разовая помощь — RuDesktop; несколько компьютеров — LiteManager Free; через браузер — Getscreen.me. RustDesk — open source, но в России нужен свой сервер.", walk.Rectangle{X: x0, Y: by2 + 46, Width: x1 - x0 - 10, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-	v.text(c, "small", "red", "Удалённый доступ — только по вашей инициативе и с тем, кому доверяете. Не сообщайте код незнакомым людям. После сеанса закройте программу.", walk.Rectangle{X: x0, Y: by2 + 88, Width: x1 - x0 - 10, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-
-	// Open source and the SmartScreen choice. Kept in the app itself so a user
-	// who does not want to run an unsigned EXE can inspect/build from the repo.
-	y3 := by2 + 126
-	v.text(c, "bold", "ink", "Открытый код и проверка", walk.Rectangle{X: x0, Y: y3, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.button(c, "link.repo", "Открыть исходный код и инструкцию по проверке", "primary", x1-340, y3-8, 340, 40, true)
-	// Keep the paragraph left of the button; otherwise its last words render
-	// underneath the button at the default 960x700 window size.
-	v.text(c, "small", "muted", "Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.", walk.Rectangle{X: x0, Y: y3 + 22, Width: x1 - x0 - 360, Height: 92}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-	v.button(c, "netcheck.start", "Проверить интернет", "secondary", x0, y3+114, 220, 28, true)
-	v.button(c, "watch.start", "Watch: запись эпизода", "primary", x1-420, y3+114, 220, 28, true)
-	v.button(c, "link.feedback", "Оставить отзыв", "secondary", x1-190, y3+114, 190, 28, true)
+	v.text(c, "bold", "ink", "Открытый код и проверка", walk.Rectangle{X: x0, Y: y2, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.button(c, "link.repo", "Открыть исходный код и инструкцию по проверке", "primary", x1-340, y2-8, 340, 40, true)
+	v.text(c, "small", "muted", "Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.", walk.Rectangle{X: x0, Y: y2 + 22, Width: x1 - x0 - 360, Height: 92}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	v.button(c, "link.feedback", "Оставить отзыв", "secondary", x1-190, y2+114, 190, 28, true)
 }
 
 func (v *fbView) dispatch(id string) {

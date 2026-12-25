@@ -191,7 +191,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
 	}
 
-	// Descriptive three-window comparison (added in 0.5.0). This is a pure
+	// Descriptive three-window comparison (added in 0.5.1). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -461,7 +461,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Это локальная запись измерений: она показывает, что происходило в системе до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.5.0 сохраняет факты и показывает, что изменилось около отметки; выводы о причине и рекомендации — отдельный этап.</p>
+<p>Это локальная запись измерений: она показывает, что происходило в системе до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.5.1 сохраняет факты и показывает, что изменилось около отметки; выводы о причине и рекомендации — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>

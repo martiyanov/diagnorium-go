@@ -44,7 +44,6 @@ for (const rel of homes) {
   assert.ok(!s.includes("data-pain-slider"), `${rel}: old pain slider is back`);
   assert.ok(!s.includes("pain-slider.js"), `${rel}: old slider script is back`);
   assert.ok(!s.includes("hero-audit"), `${rel}: old hero audit callout is back`);
-  assert.ok(s.includes('href="#business"'), `${rel}: business link must remain, now in the AI-audit section`);
   assert.ok(/hero-slider\.js/.test(s), `${rel}: hero slider script is missing`);
   assert.doesNotMatch(s, /style=/, `${rel}: inline style is blocked by CSP`);
 }

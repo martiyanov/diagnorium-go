@@ -1,13 +1,13 @@
 # Diagnorium
 
-> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 0.5.0, limited GUI preview). The GUI has Diagnostics, Security and Useful tabs; reports are short, plain-language, saved locally as HTML.
+> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 0.5.1, limited GUI preview). The GUI has three main actions: Quick Scan, Watch and Network Test, plus extended diagnostics and About; reports are short, plain-language, saved locally as HTML.
 
 Getting started (Windows 10/11 x64; portable, no installation):
 - Download the EXE: https://diagnorium.ru/download/Diagnorium.exe
 - Run it (double-click). No installer, no system changes, no administrator rights.
   The first screen is Diagnostics; press "Start scan".
 - Reports are saved in %LOCALAPPDATA%\Diagnorium\Reports and opened from the app; nothing is uploaded.
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.5.0-win-x64.zip
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.5.1-win-x64.zip
 - Checksums: https://diagnorium.ru/download/SHA256SUMS.txt
 - Unsigned preview: SmartScreen may warn — "More info" → "Run anyway".
 - Main UI uses WebView2. If absent, the built-in fallback opens immediately; the optional WebView2 button opens the official Microsoft page (Diagnorium does not download or run installers). The fallback does not expose screen-reader names; use WebView2 with a screen reader.
@@ -42,36 +42,23 @@ Technical:
 - The primary download is a standalone portable EXE; ZIP is an optional fallback
   with README. No installation, system changes or background services. Administrator
   rights are optional, but some counters are unavailable without them.
-- The report JSON is processed locally in the browser. It is uploaded only when the user explicitly submits the optional individual report review form (HTTPS, up to 2 MB); ordinary report viewing does not upload anything.
 - The full JSON may contain process names, device names and paths: review it before sending.
 - No accounts or payments. Yandex Metrica counts visits with cookies; Webvisor
   and clickmap are disabled. Report pages opened with #report=/#reportz= do not
   start analytics; URL and referrer fragments are stripped from Metrica calls.
-- The Go 0.5.0 GUI preview was run on real Windows 11 x64 and Windows 10 x64 (Quick, Security, cancel/repeat/timeouts, DPI, keyboard focus, Defender/SmartScreen); a wider hardware and ARM64 matrix is still ahead.
+- The Go 0.5.1 GUI preview was run on real Windows 11 x64 and Windows 10 x64 (Quick, Security, cancel/repeat/timeouts, DPI, keyboard focus, Defender/SmartScreen); a wider hardware and ARM64 matrix is still ahead.
 - The local report is a standalone HTML page; the old JSON report viewer remains for archive/demo.
 
 Downloads:
 - EXE: https://diagnorium.ru/download/Diagnorium.exe
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.5.0-win-x64.zip
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-0.5.1-win-x64.zip
 - https://diagnorium.ru/download/SHA256SUMS.txt
 
-Feedback: https://t.me/diagnorium
-Individual report review (optional, free pilot): send the JSON via the secure form at
-https://diagnorium.ru/#ai-audit (English: https://diagnorium.com/en/#ai-audit) or
-email it to support@diagnorium.com. This is not an instant AI reply: a person
-reviews the report and replies by email. A valid email address is required for a
-request. Upload is manual: the report page never uploads the file by itself. The
-JSON may contain app names, devices and paths, so review it first. The form stores
-the request privately for up to 30 days. An automated confirmation with a copy of
-the JSON report is sent to the required email; the site owner receives a
-notification with the report for every accepted request.
-Business / IT teams: terms are discussed on request at support@diagnorium.com;
-no public business prices. Base diagnostics stay free. Remote setup is a
-planned paid pilot; the site currently collects requests only.
+Feedback: email support@diagnorium.com or use the Telegram channel below.
 
 Telegram channel (daily news, RU): https://t.me/diagnorium
 Telegram chat (RU): https://t.me/+5u5NoPY73rc0M2Ri
 Source code: https://github.com/martiyanov/diagnorium-go
-Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v0.5.0
+Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v0.5.1
 
 Beyond Windows page: an independent, non-affiliated look at Omarchy (Arch Linux + Hyprland), with honest limits; no Rust-rewritten Microsoft Office claims, no installation from any environment, games are not all compatible.

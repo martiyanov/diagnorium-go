@@ -18,7 +18,6 @@ const assets = [
   ["report.css", "href", hash("report/report.css")],
   ["report.js", "src", hash("report/report.js")],
   ["report.en.js", "src", hash("en/report/report.en.js")],
-  ["audit-form.js", "src", hash("assets/audit-form.js")],
   ["hero-slider.js", "src", hash("assets/hero-slider.js")],
 ];
 

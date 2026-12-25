@@ -42,7 +42,7 @@ for (const file of walk(site)) {
 }
 
 // 2. Generic localization: resolve EN anchors from the page and never land on Russian home/report.
-for (const rel of ["en/index.html", "en/privacy/index.html", "en/remote-help/index.html", "en/beyond-windows/index.html"]) {
+for (const rel of ["en/index.html", "en/privacy/index.html", "en/beyond-windows/index.html"]) {
   const s = read("landing/diagnorium/" + rel);
   const baseDir = path.posix.dirname(rel);
   for (const m of s.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
@@ -53,7 +53,7 @@ for (const rel of ["en/index.html", "en/privacy/index.html", "en/remote-help/ind
     let target = raw.startsWith("/") ? path.posix.normalize(raw.slice(1)) : path.posix.normalize(path.posix.join(baseDir, raw));
     if (target === ".") target = "";
     // Shared assets/downloads live at the site root; pages and reports must stay in /en/.
-    const ruOnly = target === "" || /^(?:report|privacy|beyond-windows|remote-help)(?:\/|$)/.test(target);
+    const ruOnly = target === "" || /^(?:report|privacy|beyond-windows)(?:\/|$)/.test(target);
     assert.ok(!ruOnly, `${rel}: anchor ${href} points to a Russian-only page (resolved to ${target || "/"})`);
   }
 }
@@ -84,9 +84,8 @@ for (const rel of ["docs/post-diagnorium.md", "docs/post-diagnorium.en.md", "REA
   assert.doesNotMatch(s, /irm https?:\/\/[^\s`]+\/install\.ps1|Documents\\Diagnorium/i, `${rel}: old installer path/command`);
 }
 const llms = read("landing/diagnorium/llms.txt");
-assert.doesNotMatch(llms, /AI-audit form|optional reply|If an email was provided|portable EXE in the ZIP/i);
-assert.match(llms, /Individual report review/i);
-assert.match(llms, /A valid email address is required/i);
+assert.doesNotMatch(llms, /AI-audit form|optional reply|If an email was provided|portable EXE in the ZIP|#ai-audit/i);
+assert.doesNotMatch(llms, /Individual report review|report-request|#ai-audit/i);
 assert.match(llms, /#reportz=/);
 assert.match(llms, /no installer, no system changes/i);
 

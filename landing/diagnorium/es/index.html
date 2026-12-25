@@ -39,7 +39,8 @@
 <meta name="twitter:description" content="¿Windows vuelve a estar lento y con fallos? Diagnorium comprueba las causas reales: memoria, inicio, discos y errores. Diagnóstico local gratuito, sin instalación.">
 <meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
 <meta name="twitter:image:alt" content="Windows vuelve a estar lento y con fallos. Averigüemos por qué — Diagnorium">
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -82,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.5.0",
+      "softwareVersion": "0.5.1",
       "inLanguage": "es-ES",
       "isAccessibleForFree": true,
       "offers": {
@@ -143,31 +144,7 @@
           "name": "¿Verás mi informe?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Por sí sola, no: la página del informe no envía el archivo. Para la revisión individual piloto, puedes enviarlo a support@diagnorium.com. Antes de enviarlo, revisa el JSON: puede contener nombres de aplicaciones, dispositivos y rutas."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Por qué podrían faltar los tamaños TEMP en el informe?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "El modo rápido predeterminado no mide TEMP ni los tamaños de caché de actualización. Ejecute el recopilador con -include-cleanup-sizes para hacerlo; el análisis está limitado por el número de archivos y el tiempo."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué sucede con el archivo después de verlo?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Se queda donde lo guardó el recopilador. Puede cerrar el informe y eliminar el archivo como cualquier otro archivo. El recopilador no lee el contenido de los documentos ni las contraseñas; Los campos técnicos aún pueden contener nombres de aplicaciones, dispositivos y rutas; revise el JSON antes de compartirlo."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Estás haciendo campaña a favor de Linux?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Sí. Defiendo Linux y la libertad frente a las restricciones corporativas. Pero Diagnorium no promete que cambiar de sistema por sí solo acelere la computadora: muestra hechos y la elección del sistema es tuya."
+            "text": "No. El informe permanece en tu computadora y no se envía a ningún lugar. Puedes eliminar el archivo como cualquier otro. Los campos técnicos pueden incluir nombres de aplicaciones, dispositivos y rutas; revisa el archivo antes de compartirlo."
           }
         }
       ]
@@ -193,7 +170,8 @@
       ]
     }
   ]
-}</script>
+}
+</script>
 <!-- seo:fin -->
 <meta name="yandex-verification" content="a92dfdb9ada89eb1">
 <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
@@ -209,9 +187,9 @@
     </a>
     <nav class="top-nav" aria-label="Navegación">
       <a href="#how">como funciona</a>
-      <a href="#ai-audit">Revisión individual</a><a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código abierto</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código abierto</a>
       <a href="/en/report/?demo=1">Informe de ejemplo</a>
-      <a href="beyond-windows/">La vida después de Windows</a>
+      
       <details class="lang-switch"><summary aria-label="Idioma">ES</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/" hreflang="es" lang="es" aria-current="page">Español</a></li><li><a href="https://diagnorium.com/zh-cn/" hreflang="zh-cn" lang="zh-CN">简体中文</a></li><li><a href="https://diagnorium.com/hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
   </header>
 
@@ -226,7 +204,6 @@
           <a class="btn ghost" href="/en/report/?demo=1">Ver un informe de ejemplo</a>
         </div>
         <p class="tiny">El archivo aún no está firmado digitalmente. Windows puede advertir sobre un editor desconocido o bloquear el inicio. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código abierto</a></p>
-        <p class="tiny">Windows 10/11 x64 · su archivo permanece con usted · <a href="#how">Cómo ejecutar ↓</a></p>
       </div>
 
       <aside class="hero-report" data-hero-report data-hero-slider role="region" aria-label="Informe de ejemplo">
@@ -325,7 +302,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Descargar EXE para Windows <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">Abrir la página del informe</a></p>
       <p class="quick-install-meta">El archivo aún no está firmado digitalmente. Windows puede advertir sobre un editor desconocido o bloquear el inicio. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Código abierto</a> · <a href="/en/report/?demo=1">Ver un informe de ejemplo</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · sin instalación · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.0-win-x64.zip" download>ZIP con README</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · sin instalación · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.1-win-x64.zip" download>ZIP con README</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -359,59 +336,7 @@
         </article>
       </div>
     </section>
-
-    <section id="ai-audit" class="section audit-offer" aria-labelledby="ai-audit-title">
-      <div class="eyebrow">Después del informe</div>
-      <h2 id="ai-audit-title">Revisión individual del informe — piloto</h2>
-      <p class="section-intro">El informe básico es gratuito y se queda en tu computadora. Si quieres una revisión adicional, envía el JSON a support@diagnorium.com: es un servicio piloto de pago, separado del diagnóstico gratuito. <a href="#business">Para talleres y equipos de TI →</a></p>
-      <div class="audit-grid">
-        <article class="audit-card">
-          <span class="audit-tag">Revisión individual · piloto</span>
-          <h3>Envía el JSON para su revisión</h3>
-          <p>Adjunta JSON al correo. El informe solo sale de tu computadora si envías el correo tú mismo.</p>
-          <a class="btn primary" href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">Escribir a support@diagnorium.com</a>
-          <p class="tiny">Antes de enviarlo, revisa el archivo: puede contener nombres de aplicaciones, dispositivos y rutas.</p>
-        </article>
-        <article class="audit-card" id="business">
-          <span class="audit-tag">Empresas</span>
-          <h3>Para talleres y equipos de TI</h3>
-          <p>¿Varios equipos, comparación de informes antes y después o trabajo habitual con clientes? Cuéntanos la tarea: hablaremos del alcance, formato y condiciones por correo. Aún no hay tarifas públicas.</p>
-          <a class="inline-link" href="mailto:support@diagnorium.com?subject=Diagnorium%20business">Hablar de condiciones</a>
-        </article>
-      </div>
-    <div class="audit-form" id="report-upload">
-      <h3>Enviar el informe mediante el formulario</h3>
-      <p class="audit-form-lead">Subida por HTTPS. Archivo del informe de hasta 2 MB; al pulsar el botón, el archivo se envía a nuestro servidor. Eliminaremos la solicitud a los 30 días.</p>
-      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="Demasiadas solicitudes. Espera {seconds} s e inténtalo de nuevo." data-sending="Enviando…" data-success-confirm="Solicitud recibida. ID: {id}. Enviamos una confirmación y una copia del informe al email indicado." data-success="Solicitud recibida. ID: {id}. Responderemos al email que indiques." data-error="No se pudo enviar. Inténtalo de nuevo o escribe a support@diagnorium.com.">
-        <input type="hidden" name="lang" value="es">
-        <label class="form-field">
-          <span>Archivo del informe</span>
-          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
-          <small>hasta 2 MB · archivo guardado por Diagnorium</small>
-        </label>
-        <div class="audit-form-row">
-          <label class="form-field">
-            <span>Email para la respuesta y la copia del informe *</span>
-            <input type="email" name="email" maxlength="254" autocomplete="email" required>
-          </label>
-          <label class="form-field">
-            <span>Breve descripción del problema (opcional)</span>
-            <input type="text" name="message" maxlength="500">
-          </label>
-        </div>
-        <label class="form-consent">
-          <input type="checkbox" name="consent" value="yes" required>
-          <span>He revisado el archivo y acepto enviarlo para la revisión individual del informe. Entiendo que puede contener nombres de aplicaciones, dispositivos y rutas.</span>
-        </label>
-        <label class="form-consent">
-          <input type="checkbox" name="personal_consent" value="yes" required>
-          <span>Acepto el tratamiento de mis datos personales (email y mensaje) para responder a esta solicitud. <a href="/en/privacy/">Política de privacidad</a>.</span>
-        </label>
-        <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn primary" type="submit">Enviar a revisión individual</button>
-        <p class="audit-form-status" role="status" aria-live="polite"></p>
-      </form>
-    </div></section><section class="faq">
+<section class="faq">
       <h2>Preguntas frecuentes</h2>
       <details>
         <summary>¿Es realmente gratis?</summary>
@@ -427,26 +352,17 @@
       </details>
       <details>
         <summary>¿Verás mi informe?</summary>
-        <p>Por sí sola, no: la página del informe no envía el archivo. Para la revisión individual piloto, puedes enviarlo a support@diagnorium.com. Antes de enviarlo, revisa el JSON: puede contener nombres de aplicaciones, dispositivos y rutas.</p>
+        <p>No. El informe permanece en tu computadora y no se envía a ningún lugar. Puedes eliminar el archivo como cualquier otro. Los campos técnicos pueden incluir nombres de aplicaciones, dispositivos y rutas; revisa el archivo antes de compartirlo.</p>
       </details>
-      <details>
-        <summary>¿Por qué podrían faltar los tamaños TEMP en el informe?</summary>
-        <p>El modo rápido predeterminado no mide TEMP ni los tamaños de caché de actualización. Ejecute el recopilador con -include-cleanup-sizes para hacerlo; el análisis está limitado por el número de archivos y el tiempo.</p>
-      </details>
-      <details>
-        <summary>¿Qué sucede con el archivo después de verlo?</summary>
-        <p>Se queda donde lo guardó el recopilador. Puede cerrar el informe y eliminar el archivo como cualquier otro archivo. El recopilador no lee el contenido de los documentos ni las contraseñas; Los campos técnicos aún pueden contener nombres de aplicaciones, dispositivos y rutas; revise el JSON antes de compartirlo.</p>
-      </details>
-      <details>
-        <summary>¿Estás haciendo campaña a favor de Linux?</summary>
-        <p>Sí. Defiendo Linux y la libertad frente a las restricciones corporativas. Pero Diagnorium no promete que cambiar de sistema por sí solo acelere la computadora: muestra hechos y la elección del sistema es tuya.</p>
-      </details>
+      
+      
+      
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Stepan Martyanov · 0.5.0</span>
+      <span>© 2026 · Stepan Martyanov · 0.5.1</span>
       <nav class="footer-links" aria-label="Enlaces de pie de página">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Comentarios</a>
@@ -460,5 +376,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

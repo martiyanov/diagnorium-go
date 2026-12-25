@@ -65,25 +65,7 @@
 
   <section id="result" hidden aria-live="polite">
     <div id="result-top"></div>
-    <section class="report-review" id="report-review" hidden aria-labelledby="report-review-title">
-      <details class="report-review-details">
-        <summary id="report-review-title">Individual review of this report <span>— a free pilot</span></summary>
-        <div class="report-review-body">
-          <p class="report-review-lead">You already have the automatic report, and it stays on your computer. The individual review is a free pilot: I will look at the report, with AI help where useful, and reply by email. This is not an instant AI reply; I answer in order of arrival, and the time depends on the number of requests.</p>
-          <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-report-from-viewer data-rate="Too many requests. Wait {seconds} sec and try again." data-sending="Sending…" data-error="Could not send. Try again or email support@diagnorium.com.">
-            <input type="hidden" name="lang" value="en">
-            <label class="form-field"><span>Reply email and report copy *</span><input type="email" name="email" maxlength="254" autocomplete="email" required></label>
-            <label class="form-field"><span>Short description of the problem (optional)</span><input type="text" name="message" maxlength="500"></label>
-            <label class="form-consent"><input type="checkbox" name="consent" value="yes" required><span>I checked the file and agree to send it for an individual review. I understand it may contain app names, devices and paths.</span></label>
-            <label class="form-consent"><input type="checkbox" name="personal_consent" value="yes" required><span>I agree to the processing of personal data in this request, including the attached report file, for the individual review and for replying to me. <a href="../../en/privacy/">Privacy policy</a>.</span></label>
-            <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-            <button class="btn primary" type="submit">Send for individual review</button>
-            <p class="audit-form-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-      </details>
-    </section>
-    <div id="report"></div>
+<div id="report"></div>
     <aside class="report-alt">
       <b>First — without buying anything</b>
       <p>If Windows annoys you, you do not have to buy more memory or other hardware right away. First you can try Omarchy, a free alternative operating system. It adds no resources and is not a replacement for an upgrade.</p>
@@ -94,12 +76,7 @@
       <p>If you are comfortable in a terminal, <a href="https://martiyanov.github.io/lmon/">lmon</a> is a separate open-source utility by the same author: one line per second shows CPU, memory, swap, temperature, disk and network in colour — “is everything calm?”. Windows 10+, Linux and macOS; no account and no telemetry. Some readings depend on the OS, drivers and settings. It is not part of Diagnorium and not a cure: lmon keeps no history and does not prove that a cleanup helped; it shows what is happening now — after setup or during work.</p>
       <a href="https://martiyanov.github.io/lmon/">Install and modes →</a>
     </aside>
-    <aside class="report-audit">
-      <b>Need an individual review?</b>
-      <p>This is a free pilot: I will look at the report, with AI help where useful, and reply by email. Submit the request in the block above — there is no need to choose the loaded JSON again. Or email <a href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">support@diagnorium.com</a>. Before sending, check the file — it may contain app names, devices and paths. For repair shops and IT teams, <a href="../#business">terms are available on request</a>.</p>
-      <a href="#report-review">Go to the request form ↑</a> · <a href="../remote-help/">Remote help →</a>
-    </aside>
-    <div class="after-report">
+<div class="after-report">
       <button type="button" class="btn" id="print">Print / save as PDF</button>
       <button type="button" class="btn" id="download-html">Download the report as one HTML file</button>
       <button type="button" class="btn" id="share-result" aria-controls="share-panel" aria-expanded="false">Share the result</button>
@@ -123,12 +100,11 @@
 </main>
 
 <footer class="footer">
-  <span>© 2026 · Diagnorium · 0.5.0</span>
+  <span>© 2026 · Diagnorium · 0.5.1</span>
   <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
   <a href="../">← Home</a>
 </footer>
 </div>
 <script type="module" src="report.en.js?v=194fd7947f45"></script>
-<script src="../../assets/audit-form.js?v=04c2e5207d7e" defer></script>
 </body>
 </html>

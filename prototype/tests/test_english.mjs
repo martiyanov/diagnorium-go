@@ -47,7 +47,7 @@ assert.doesNotMatch(JSON.stringify(enLow), /[А-Яа-яЁё]/);
 
 const files = [
   "en/index.html", "en/report/index.html", "en/report/report.en.js",
-  "en/remote-help/index.html", "en/beyond-windows/index.html",
+  "en/beyond-windows/index.html",
   "assets/analyzer.en.js", "download/README.en.txt",
 ];
 for (const rel of files) {
@@ -64,14 +64,11 @@ assert.match(enReportSource, /function balanceHtml\(/, "English report must rend
 assert.match(enReportSource, /id="report-balance"/);
 assert.match(enReportSource, /Balance wheel/);
 assert.match(enReportSource, /Main signal/);
-const enRemoteHelp = fs.readFileSync(path.join(site, "en/remote-help/index.html"), "utf8");
 assert.match(enReport, /class="report-alt report-monitor"/);
 assert.match(enReport, /https:\/\/martiyanov\.github\.io\/lmon\//);
 assert.match(enReport, /separate open-source utility by the same author/);
 assert.match(enReport, /keeps no history and does not prove that a cleanup helped/);
-assert.match(enRemoteHelp, /https:\/\/martiyanov\.github\.io\/lmon\//);
-assert.match(enRemoteHelp, /separate open-source utility by the same author/);
-assert.ok(!enReport.includes("part of Diagnorium") && !enRemoteHelp.includes("part of Diagnorium") || /not part of Diagnorium/.test(enReport), "lmon must stay a separate project");
+assert.match(enReport, /not part of Diagnorium/);
 assert.match(enIndex, /Windows is slow and glitchy again\./);
 assert.match(enIndex, /Let’s find out why — and how to fix it\./);
 assert.match(fs.readFileSync(path.join(site, "en/beyond-windows/index.html"), "utf8"), /<html lang="en">/);
@@ -84,7 +81,7 @@ assert.match(enIndex, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enReport, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/report\/"/);
 assert.match(enIndex, /hreflang="en" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enIndex, /hreflang="ru" href="https:\/\/diagnorium\.ru\/"/);
-assert.match(enIndex, /href="\.\.\/download\/Diagnorium-0\.5\.0-win-x64\.zip"/);
+assert.match(enIndex, /href="\.\.\/download\/Diagnorium-0\.5\.1-win-x64\.zip"/);
 assert.doesNotMatch(enIndex + enReport, /martiyanov\.com\/diagnorium/);
 
 const ruIndex = fs.readFileSync(path.join(site, "index.html"), "utf8");

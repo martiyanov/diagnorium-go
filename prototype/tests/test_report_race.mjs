@@ -195,14 +195,10 @@ assert.match(reportSource, /https:\/\/ru\.omarchy\.org\/manual\/getting-started\
 
 {
   const reportPage = await fs.readFile(path.join(root, "landing", "diagnorium", "report", "index.html"), "utf8");
-  const remoteHelp = await fs.readFile(path.join(root, "landing", "diagnorium", "remote-help", "index.html"), "utf8");
   assert.match(reportPage, /class="report-alt report-monitor"/);
   assert.match(reportPage, /https:\/\/martiyanov\.github\.io\/lmon\//);
   assert.match(reportPage, /lmon не хранит историю и показывает только текущее состояние/);
   assert.match(reportPage, /отдельная открытая утилита того же автора/);
-  assert.match(remoteHelp, /https:\/\/martiyanov\.github\.io\/lmon\//);
-  assert.match(remoteHelp, /не часть Diagnorium/);
-  assert.match(remoteHelp, /не заменяет повторную проверку Diagnorium/);
   assert.ok(!reportPage.includes("lmon — часть Diagnorium"), "lmon must stay a separate project");
 }
 assert.match(reportSource, /https:\/\/ru\.omarchy\.org\/manual\/dual-boot-install\//);

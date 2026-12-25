@@ -40,11 +40,11 @@ for (const p of pages) {
   assert.equal(page.url, p.canonical);
   assert.equal(page.inLanguage, p.lang);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11");
-  assert.equal(app.softwareVersion, "0.5.0");
+  assert.equal(app.softwareVersion, "0.5.1");
   assert.equal(app.isAccessibleForFree, true);
   assert.equal(app.offers.price, "0");
   assert.equal(app.downloadUrl, p.archive);
-  assert.ok(faq.mainEntity.length >= 5);
+  assert.ok(faq.mainEntity.length === 4);
   for (const q of faq.mainEntity) {
     assert.ok(q.name && q.acceptedAnswer.text.length > 20);
   }
@@ -220,11 +220,6 @@ for (const rel of ["index.html", "en/index.html"]) {
   assert.doesNotMatch(s, /id="open-source"/);
   assert.doesNotMatch(s, /class="beyond-teaser"/);
 }
-for (const rel of ["remote-help/index.html", "en/remote-help/index.html"]) {
-  const s = read(rel);
-  assert.match(s, /id="remote-help"/);
-  assert.match(s, /id="remote-help-title"/);
-}
 
 for (const rel of ["index.html", "en/index.html"]) {
   const withoutInstallerBlock = read(rel)
@@ -237,14 +232,14 @@ assert.doesNotMatch(llmsWithoutInstallerBlock, /powershell|\.ps1/i, "PowerShell 
 for (const rel of ["index.html", "en/index.html", "llms.txt", "download/README.txt", "download/README.en.txt"]) {
   assert.doesNotMatch(read(rel), /diagnose-windows\.ps1|diagnorium-test(?:-0\.2)?\.zip|Windows PowerShell 5\.1|START-HERE/i, `legacy PowerShell 0.2 material is back in ${rel}`);
 }
-assert.match(read("index.html"), /href="download\/Diagnorium-0\.5\.0-win-x64\.zip"/);
-assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-0\.5\.0-win-x64\.zip"/);
-assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-0.5.0-win-x64.zip")), true);
+assert.match(read("index.html"), /href="download\/Diagnorium-0\.5\.1-win-x64\.zip"/);
+assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-0\.5\.1-win-x64\.zip"/);
+assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-0.5.1-win-x64.zip")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium.exe")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE-EN.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "archive", "0.2", "diagnose-windows.ps1")), true);
-assert.match(read("llms.txt"), /0\.5\.0/);
+assert.match(read("llms.txt"), /0\.5\.1/);
 
 const metrica = read("assets/metrica.js");
 assert.match(metrica, /115186874/);

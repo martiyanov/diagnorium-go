@@ -1,4 +1,4 @@
-Diagnorium 0.5.0 — Windows 10 / 11 x64
+Diagnorium 0.5.1 — Windows 10 / 11 x64
 =================================================
 
 Limited preview. No public release yet.
@@ -13,7 +13,7 @@ Run
    Reports are saved locally under %LOCALAPPDATA%\Diagnorium\Reports and open
    with the "Open report" button.
 
-What is new in 0.5.0
+What is new in 0.5.1
 --------------------
 • When the CPU is at 90% or higher during the check, the report shows the top
   five programs by average CPU load over 15 seconds.
@@ -31,7 +31,6 @@ same data next to it. The result screen has "Open folder" and "Save as…"
 buttons, so a copy of the report can be placed in any folder.
 
 The HTML file now contains the report data, so it can be opened in the viewer
-at https://diagnorium.com/en/report/ and attached to the individual review
 form — either as HTML or as JSON. The HTML also contains technical report
 data, so check the file before sending it. Diagnorium never uploads anything
 by itself: the file goes to the server only after you submit it.
@@ -96,4 +95,4 @@ Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/dia
 (Apache-2.0; code, site, tests and build)
 
 
-0.5.0: adds an experimental Diagnorium Watch mode — Useful → Start Diagnorium Watch. It records local slowdown episodes (60 s before/after a user mark); it does not determine a bottleneck or recommend upgrades. Autostart is off.
+0.5.1: adds an experimental Diagnorium Watch mode — Useful → Start Diagnorium Watch. It records local slowdown episodes (60 s before/after a user mark); it does not determine a bottleneck or recommend upgrades. Autostart is off.

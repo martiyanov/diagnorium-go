@@ -65,25 +65,7 @@
 
   <section id="result" hidden aria-live="polite">
     <div id="result-top"></div>
-    <section class="report-review" id="report-review" hidden aria-labelledby="report-review-title">
-      <details class="report-review-details">
-        <summary id="report-review-title">Индивидуальный разбор этого отчёта <span>— бесплатный пилот</span></summary>
-        <div class="report-review-body">
-          <p class="report-review-lead">Автоматический отчёт уже перед вами и остаётся на вашем компьютере. Индивидуальный разбор сейчас бесплатен: я изучу отчёт, при необходимости с помощью ИИ, и отвечу на вашу почту в порядке очереди. Это не мгновенный ответ; срок зависит от объёма заявок.</p>
-          <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-report-from-viewer data-rate="Слишком часто. Подождите {seconds} сек. и попробуйте снова." data-sending="Отправляем…" data-error="Не удалось отправить. Попробуйте ещё раз или напишите на support@diagnorium.com.">
-            <input type="hidden" name="lang" value="ru">
-            <label class="form-field"><span>Электронная почта для ответа и копии отчёта *</span><input type="email" name="email" maxlength="254" autocomplete="email" required></label>
-            <label class="form-field"><span>Коротко о проблеме (необязательно)</span><input type="text" name="message" maxlength="500"></label>
-            <label class="form-consent"><input type="checkbox" name="consent" value="yes" required><span>Я проверил файл и согласен передать его для индивидуального разбора. Понимаю, что в нём могут быть имена приложений, устройств и путей.</span></label>
-            <label class="form-consent"><input type="checkbox" name="personal_consent" value="yes" required><span>Даю согласие на обработку персональных данных заявки, включая приложенный файл отчёта, для проведения индивидуального разбора и ответа на обращение. <a href="../privacy/">Политика обработки данных</a>.</span></label>
-            <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-            <button class="btn primary" type="submit">Отправить на индивидуальный разбор</button>
-            <p class="audit-form-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-      </details>
-    </section>
-    <div id="report"></div>
+<div id="report"></div>
     <aside class="report-alt">
       <b>Если Windows не подходит</b>
       <p>Если диагностика не подтверждает необходимость апгрейда, а вы хотите уйти с Windows, можно присмотреться к Omarchy. Это альтернатива системе, а не замена модернизации: она не добавляет ресурсов и не гарантирует ускорение.</p>
@@ -94,12 +76,7 @@
       <p>Если вы умеете работать с командной строкой, есть отдельная открытая утилита того же автора — <a href="https://martiyanov.github.io/lmon/">lmon</a>. Раз в секунду она показывает процессор, память, файл подкачки, температуру, диск и сеть; часть показателей зависит от операционной системы, драйверов и настроек. lmon не хранит историю и показывает только текущее состояние. Это не часть Diagnorium и не замена повторной проверке.</p>
       <a href="https://martiyanov.github.io/lmon/">Установка и режимы lmon →</a>
     </aside>
-    <aside class="report-audit">
-      <b>Нужен индивидуальный разбор?</b>
-      <p>Это бесплатный пилот: я изучу отчёт, при необходимости с помощью ИИ, и отвечу на вашу почту. Заявку можно отправить в блоке выше — файл уже выбран, повторно загружать его не нужно. Или напишите на <a href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">support@diagnorium.com</a>. Перед отправкой проверьте файл — в нём могут быть имена приложений, устройств и путей. Для мастеров и ИТ-служб — <a href="../#business">условия по запросу</a>.</p>
-      <a href="#report-review">К заявке ↑</a> · <a href="../remote-help/">Удалённая настройка →</a>
-    </aside>
-    <div class="after-report">
+<div class="after-report">
       <button type="button" class="btn" id="print">Печать или сохранение в PDF</button>
       <button type="button" class="btn" id="download-html">Скачать отчёт одним файлом</button>
       <button type="button" class="btn" id="share-result" aria-controls="share-panel" aria-expanded="false">Поделиться результатом</button>
@@ -123,12 +100,11 @@
 </main>
 
 <footer class="footer">
-  <span>© 2026 · Diagnorium · 0.5.0</span>
+  <span>© 2026 · Diagnorium · 0.5.1</span>
   <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
   <a href="../">← На главную</a>
 </footer>
 </div>
 <script type="module" src="report.js?v=373acffc9f5c"></script>
-<script src="../assets/audit-form.js?v=04c2e5207d7e" defer></script>
 </body>
 </html>

@@ -39,7 +39,8 @@
 <meta name="twitter:description" content="विंडोज़ फिर से धीमा है और गड़बड़ कर रहा है? Diagnorium वास्तविक कारणों की जाँच करता है: मेमोरी, स्टार्टअप, डिस्क और त्रुटियाँ। निःशुल्क स्थानीय निदान, कोई इंस्टालेशन नहीं।">
 <meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
 <meta name="twitter:image:alt" content="विंडोज़ फिर से धीमा है और गड़बड़ कर रहा है। आइए जानें क्यों - Diagnorium">
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -82,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.5.0",
+      "softwareVersion": "0.5.1",
       "inLanguage": "hi-IN",
       "isAccessibleForFree": true,
       "offers": {
@@ -143,31 +144,7 @@
           "name": "क्या आप मेरी रिपोर्ट देखेंगे?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "अपने आप नहीं: रिपोर्ट पेज फ़ाइल अपलोड नहीं करता। पायलट व्यक्तिगत रिपोर्ट समीक्षा के लिए उसे support@diagnorium.com पर भेज सकते हैं। भेजने से पहले JSON जाँचें: उसमें ऐप, डिवाइस और पथ के नाम हो सकते हैं।"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "रिपोर्ट से TEMP आकार गायब क्यों हो सकते हैं?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "डिफ़ॉल्ट त्वरित मोड TEMP या अपडेट-कैश आकार को मापता नहीं है। ऐसा करने के लिए कलेक्टर को -include-cleanup-sizes के साथ चलाएँ; स्कैन फ़ाइल संख्या और समय से सीमित है।"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "फ़ाइल को देखने के बाद उसका क्या होता है?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "यह वहीं रहता है जहां कलेक्टर ने इसे बचाया था। आप रिपोर्ट को बंद कर सकते हैं और किसी अन्य फ़ाइल की तरह फ़ाइल को हटा सकते हैं। संग्राहक दस्तावेज़ सामग्री या पासवर्ड नहीं पढ़ता है; तकनीकी फ़ील्ड में अभी भी ऐप के नाम, डिवाइस और पथ शामिल हो सकते हैं - इसे साझा करने से पहले JSON की समीक्षा करें।"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "क्या आप Linux के लिए प्रचार कर रहे हैं?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "हाँ। मैं Linux और कॉर्पोरेट प्रतिबंधों से आज़ादी का समर्थन करता हूँ। पर Diagnorium यह वादा नहीं करता कि सिर्फ़ सिस्टम बदलने से कंप्यूटर तेज़ हो जाएगा: यह तथ्य दिखाता है, और सिस्टम का चुनाव आपका है।"
+            "text": "नहीं। रिपोर्ट आपके कंप्यूटर पर ही रहती है और कहीं अपलोड नहीं होती। आप फ़ाइल को किसी भी अन्य फ़ाइल की तरह हटा सकते हैं। तकनीकी फ़ील्ड में ऐप, डिवाइस और पथ के नाम हो सकते हैं — साझा करने से पहले फ़ाइल जाँचें।"
           }
         }
       ]
@@ -193,7 +170,8 @@
       ]
     }
   ]
-}</script>
+}
+</script>
 <!-- एसईओ: अंत -->
 <meta name="yandex-verification" content="a92dfdb9ada89eb1">
 <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/"><link rel="alternate" hreflang="en" href="https://diagnorium.com/en/"><link rel="alternate" hreflang="es" href="https://diagnorium.com/es/"><link rel="alternate" hreflang="zh-CN" href="https://diagnorium.com/zh-cn/"><link rel="alternate" hreflang="hi" href="https://diagnorium.com/hi/"><link rel="alternate" hreflang="ar" href="https://diagnorium.com/ar/"><link rel="alternate" hreflang="pt-BR" href="https://diagnorium.com/pt-br/"><link rel="alternate" hreflang="de" href="https://diagnorium.com/de/"><link rel="alternate" hreflang="ja" href="https://diagnorium.com/ja/"><link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="ja_JP"><script src="/assets/metrica.js" defer></script>
@@ -209,9 +187,9 @@
     </a>
     <nav class="top-nav" aria-label="नेविगेशन">
       <a href="#how">यह कैसे काम करता है</a>
-      <a href="#ai-audit">व्यक्तिगत समीक्षा</a><a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">खुला स्रोत</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">खुला स्रोत</a>
       <a href="/en/report/?demo=1">उदाहरण रिपोर्ट</a>
-      <a href="beyond-windows/">विंडोज़ के बाद का जीवन</a>
+      
       <details class="lang-switch"><summary aria-label="भाषा">हिन्दी</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/" hreflang="en" lang="en">English</a></li><li><a href="https://diagnorium.com/es/" hreflang="es" lang="es">Español</a></li><li><a href="https://diagnorium.com/zh-cn/" hreflang="zh-cn" lang="zh-CN">简体中文</a></li><li><a href="https://diagnorium.com/hi/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a></li><li><a href="https://diagnorium.com/ar/" hreflang="ar" lang="ar">العربية</a></li><li><a href="https://diagnorium.com/pt-br/" hreflang="pt-br" lang="pt-BR">Português (Brasil)</a></li><li><a href="https://diagnorium.com/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://diagnorium.com/ja/" hreflang="ja" lang="ja">日本語</a></li></ul></details></nav>
   </header>
 
@@ -226,7 +204,6 @@
           <a class="btn ghost" href="/en/report/?demo=1">एक उदाहरण रिपोर्ट देखें</a>
         </div>
         <p class="tiny">फ़ाइल अभी डिजिटल रूप से हस्ताक्षरित नहीं है। Windows किसी अज्ञात प्रकाशक के बारे में चेतावनी दे सकता है या लॉन्च को रोक सकता है। <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">खुला स्रोत</a></p>
-        <p class="tiny">विंडोज़ 10/11 x64 · आपकी फ़ाइल आपके पास रहती है · <a href="#how">कैसे चलाएँ ↓</a></p>
       </div>
 
       <aside class="hero-report" data-hero-report data-hero-slider role="region" aria-label="उदाहरण रिपोर्ट">
@@ -325,7 +302,7 @@
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Windows EXE डाउनलोड करें <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">रिपोर्ट पेज खोलें</a></p>
       <p class="quick-install-meta">फ़ाइल अभी डिजिटल रूप से हस्ताक्षरित नहीं है। Windows किसी अज्ञात प्रकाशक के बारे में चेतावनी दे सकता है या लॉन्च को रोक सकता है। <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">खुला स्रोत</a> · <a href="/en/report/?demo=1">एक उदाहरण रिपोर्ट देखें</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · बिना इंस्टॉल · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.0-win-x64.zip" download>README सहित ZIP</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · बिना इंस्टॉल · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.1-win-x64.zip" download>README सहित ZIP</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -359,59 +336,7 @@
         </article>
       </div>
     </section>
-
-    <section id="ai-audit" class="section audit-offer" aria-labelledby="ai-audit-title">
-      <div class="eyebrow">रिपोर्ट के बाद</div>
-      <h2 id="ai-audit-title">व्यक्तिगत रिपोर्ट समीक्षा — पायलट</h2>
-      <p class="section-intro">बेसिक रिपोर्ट मुफ़्त है और आपके कंप्यूटर पर ही रहती है। अगर अतिरिक्त समीक्षा चाहिए, तो JSON को support@diagnorium.com पर भेजें — यह एक पेड पायलट सेवा है, मुफ़्त निदान का हिस्सा नहीं। <a href="#business">मरम्मत की दुकानों और IT टीमों के लिए →</a></p>
-      <div class="audit-grid">
-        <article class="audit-card">
-          <span class="audit-tag">व्यक्तिगत समीक्षा · पायलट</span>
-          <h3>समीक्षा के लिए JSON भेजें</h3>
-          <p>ईमेल में JSON अटैच करें। रिपोर्ट तभी आपके कंप्यूटर से जाती है जब आप खुद ईमेल भेजते हैं।</p>
-          <a class="btn primary" href="mailto:support@diagnorium.com?subject=Diagnorium%20individual%20report%20review">support@diagnorium.com पर लिखें</a>
-          <p class="tiny">भेजने से पहले फ़ाइल जाँच लें: उसमें ऐप, डिवाइस और पथ के नाम हो सकते हैं।</p>
-        </article>
-        <article class="audit-card" id="business">
-          <span class="audit-tag">बिज़नेस</span>
-          <h3>मरम्मत की दुकानें और IT टीमें</h3>
-          <p>कई कंप्यूटर, पहले/बाद की रिपोर्ट की तुलना या ग्राहकों के साथ नियमित काम? अपनी ज़रूरत बताइए — दायरा, प्रारूप और शर्तें ईमेल पर तय करेंगे। सार्वजनिक कीमतें अभी तय नहीं हैं।</p>
-          <a class="inline-link" href="mailto:support@diagnorium.com?subject=Diagnorium%20business">शर्तों पर बात करें</a>
-        </article>
-      </div>
-    <div class="audit-form" id="report-upload">
-      <h3>फ़ॉर्म से रिपोर्ट भेजें</h3>
-      <p class="audit-form-lead">HTTPS अपलोड। रिपोर्ट फ़ाइल अधिकतम 2 MB; बटन दबाने के बाद फ़ाइल हमारे सर्वर पर भेजी जाती है। हम 30 दिनों बाद अनुरोध हटा देते हैं।</p>
-      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="बहुत ज़्यादा अनुरोध। {seconds} सेकंड रुककर फिर कोशिश करें।" data-sending="भेजा जा रहा है…" data-success-confirm="अनुरोध मिल गया। नंबर: {id}। पुष्टि और रिपोर्ट की एक प्रति आपके दिए email पर भेज दी गई है।" data-success="अनुरोध मिल गया। नंबर: {id}। जवाब आपके दिए email पर आएगा।" data-error="भेजा नहीं जा सका। फिर कोशिश करें या support@diagnorium.com पर लिखें।">
-        <input type="hidden" name="lang" value="hi">
-        <label class="form-field">
-          <span>रिपोर्ट फ़ाइल</span>
-          <input type="file" name="report" accept=".json,application/json,.html,text/html" required>
-          <small>2 MB तक · Diagnorium द्वारा सहेजी गई फ़ाइल</small>
-        </label>
-        <div class="audit-form-row">
-          <label class="form-field">
-            <span>जवाब और रिपोर्ट की प्रति के लिए email *</span>
-            <input type="email" name="email" maxlength="254" autocomplete="email" required>
-          </label>
-          <label class="form-field">
-            <span>समस्या के बारे में संक्षेप (वैकल्पिक)</span>
-            <input type="text" name="message" maxlength="500">
-          </label>
-        </div>
-        <label class="form-consent">
-          <input type="checkbox" name="consent" value="yes" required>
-          <span>मैंने फ़ाइल जाँच ली है और उसे व्यक्तिगत रिपोर्ट समीक्षा के लिए भेजने पर सहमत हूँ। मुझे पता है कि उसमें ऐप, डिवाइस और पथ के नाम हो सकते हैं।</span>
-        </label>
-        <label class="form-consent">
-          <input type="checkbox" name="personal_consent" value="yes" required>
-          <span>मैं इस अनुरोध का जवाब देने के लिए अपने व्यक्तिगत डेटा (email और संदेश) की प्रोसेसिंग से सहमत हूँ। <a href="/en/privacy/">गोपनीयता नीति</a>।</span>
-        </label>
-        <div class="form-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn primary" type="submit">व्यक्तिगत समीक्षा के लिए भेजें</button>
-        <p class="audit-form-status" role="status" aria-live="polite"></p>
-      </form>
-    </div></section><section class="faq">
+<section class="faq">
       <h2>अक्सर पूछे जाने वाले प्रश्न</h2>
       <details>
         <summary>क्या यह सचमुच मुफ़्त है?</summary>
@@ -427,26 +352,17 @@
       </details>
       <details>
         <summary>क्या आप मेरी रिपोर्ट देखेंगे?</summary>
-        <p>अपने आप नहीं: रिपोर्ट पेज फ़ाइल अपलोड नहीं करता। पायलट व्यक्तिगत रिपोर्ट समीक्षा के लिए उसे support@diagnorium.com पर भेज सकते हैं। भेजने से पहले JSON जाँचें: उसमें ऐप, डिवाइस और पथ के नाम हो सकते हैं।</p>
+        <p>नहीं। रिपोर्ट आपके कंप्यूटर पर ही रहती है और कहीं अपलोड नहीं होती। आप फ़ाइल को किसी भी अन्य फ़ाइल की तरह हटा सकते हैं। तकनीकी फ़ील्ड में ऐप, डिवाइस और पथ के नाम हो सकते हैं — साझा करने से पहले फ़ाइल जाँचें।</p>
       </details>
-      <details>
-        <summary>रिपोर्ट से TEMP आकार गायब क्यों हो सकते हैं?</summary>
-        <p>डिफ़ॉल्ट त्वरित मोड TEMP या अपडेट-कैश आकार को मापता नहीं है। ऐसा करने के लिए कलेक्टर को -include-cleanup-sizes के साथ चलाएँ; स्कैन फ़ाइल संख्या और समय से सीमित है।</p>
-      </details>
-      <details>
-        <summary>फ़ाइल को देखने के बाद उसका क्या होता है?</summary>
-        <p>यह वहीं रहता है जहां कलेक्टर ने इसे बचाया था। आप रिपोर्ट को बंद कर सकते हैं और किसी अन्य फ़ाइल की तरह फ़ाइल को हटा सकते हैं। संग्राहक दस्तावेज़ सामग्री या पासवर्ड नहीं पढ़ता है; तकनीकी फ़ील्ड में अभी भी ऐप के नाम, डिवाइस और पथ शामिल हो सकते हैं - इसे साझा करने से पहले JSON की समीक्षा करें।</p>
-      </details>
-      <details>
-        <summary>क्या आप Linux के लिए प्रचार कर रहे हैं?</summary>
-        <p>हाँ। मैं Linux और कॉर्पोरेट प्रतिबंधों से आज़ादी का समर्थन करता हूँ। पर Diagnorium यह वादा नहीं करता कि सिर्फ़ सिस्टम बदलने से कंप्यूटर तेज़ हो जाएगा: यह तथ्य दिखाता है, और सिस्टम का चुनाव आपका है।</p>
-      </details>
+      
+      
+      
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · स्टीफ़न मार्त्यानोव · 0.5.0</span>
+      <span>© 2026 · स्टीफ़न मार्त्यानोव · 0.5.1</span>
       <nav class="footer-links" aria-label="फ़ुटर लिंक">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">फ़ीडबैक</a>
@@ -460,5 +376,5 @@
 
 </div>
 <script src="../assets/easter.js" defer></script>
-<script src="/assets/audit-form.js?v=04c2e5207d7e" defer></script><script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
+<script src="../assets/hero-slider.js?v=0acf4407f022" defer></script></body>
 </html>

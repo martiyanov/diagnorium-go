@@ -156,13 +156,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.0</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.1</div>
   </div>
 </header>
 <nav class="tabs" aria-label="Режимы проверки">
   <div class="wrap tabs-inner" role="tablist">
     <button class="tab" id="tab-diagnostics" type="button" role="tab" aria-selected="true" aria-controls="panel-diagnostics" tabindex="0"><span class="tab-num">01</span> Диагностика</button>
-    <button class="tab" id="tab-security" type="button" role="tab" aria-selected="false" aria-controls="panel-security" tabindex="-1"><span class="tab-num">02</span> Службы и сеть</button>
+    <button class="tab" id="tab-security" type="button" role="tab" aria-selected="false" aria-controls="panel-security" tabindex="-1"><span class="tab-num">02</span> Расширенная диагностика</button>
     <button class="tab" id="tab-useful" type="button" role="tab" aria-selected="false" aria-controls="panel-useful" tabindex="-1"><span class="tab-num">03</span> Полезное</button>
     <span class="tab-note">Только чтение · без отправки данных</span>
   </div>
@@ -240,36 +240,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <p class="context-foot">Diagnorium — диагностика, а не антивирус. Он не удаляет программы и не ставит диагноз «заражено».</p>
         </aside>
       </div>
-      <section id="next" hidden>
-        <details class="after">
-          <summary>Что делать дальше: антивирус и другие сканеры</summary>
-          <div class="after-body">
-            <p class="lead">Все антивирусные проверки и ссылки на удалённую помощь собраны во вкладке <button type="button" class="inline-link" id="open-useful-from-result">«Полезное»</button>. Ниже — краткая памятка.</p>
-            <p class="lead">Автоматический отчёт уже готов. Если хотите проверить компьютер антивирусом или другим защитным инструментом, выберите подходящий вариант ниже.</p>
-            <div class="cards">
-              <article class="card">
-                <h3>Если подозреваете вирусы</h3>
-                <p>Diagnorium не выполняет антивирусное сканирование. Для проверки используйте встроенную защиту Windows или дополнительный сканер; внешние инструменты могут изменять систему и удалять обнаруженные угрозы.</p>
-                <button class="btn primary" id="security-btn" type="button">Открыть «Безопасность Windows»</button>
-              </article>
-              <article class="card">
-                <h3>Другие официальные сканеры</h3>
-                <p>Diagnorium не скачивает и не запускает их сам — откроется официальная страница, где вы сами примете условия и запустите проверку.</p>
-                <details class="tools">
-                  <summary>Показать ссылки</summary>
-                  <div class="links">
-                    <button type="button" data-tool="safety">Официальная страница Microsoft Safety Scanner</button>
-                    <button type="button" data-tool="kvrt">Официальная инструкция Kaspersky Virus Removal Tool</button>
-                    <button type="button" data-tool="drweb">Официальная страница Dr.Web CureIt!</button>
-                    <button type="button" data-tool="eset">Официальная страница ESET Online Scanner</button>
-                  </div>
-                </details>
-                <p class="warn">Diagnorium не является антивирусом, не ставит диагноз «заражено» и не удаляет программы. Результат проверки смотрите в выбранном инструменте.</p>
-              </article>
-            </div>
-          </div>
-        </details>
-      </section>
     </div>
   </section>
 
@@ -277,8 +247,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     <div id="sec-idle" class="hero">
       <div class="sec-intro">
         <p class="kicker"><span class="dot"></span> Отдельная проверка · 4 модуля</p>
-        <h1>Проверка служб и соединений</h1>
-        <p class="lead">Службы, драйверы, сертификаты и сетевые соединения. Покажем факты, которые стоит проверить; не ставим диагноз «заражено» и ничего не меняем.</p>
+        <h1>Расширенная диагностика</h1>
+        <p class="lead">Службы, драйверы, сертификаты и сетевые соединения. Второй уровень: факты для проверки, без диагноза «заражено» и без изменений системы.</p>
         <div class="actions">
           <button class="btn primary" id="security-scan-btn" type="button">Запустить проверку служб и сети <span class="arrow" aria-hidden="true">→</span></button>
         </div>
@@ -330,13 +300,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 
   <section id="panel-useful" role="tabpanel" aria-labelledby="tab-useful" hidden>
     <div class="useful">
-      <p class="kicker"><span class="dot"></span> Проверки безопасности и помощь</p>
-      <h1>Полезные программы</h1>
-      <p class="lead">Официальные антивирусные проверки и программы для удалённой помощи. Diagnorium не скачивает и не запускает их сам — откроется сайт производителя, где вы сами примете условия и запустите инструмент.</p>
+      <p class="kicker"><span class="dot"></span> Дополнительно</p>
+      <h1>Ещё</h1>
+      <p class="lead">Watch, проверка сети, исходный код и обратная связь. Всё остальное — на сайте.</p>
       <article class="card open-source" id="open-source">
         <h3>Открытый код и проверка</h3>
-        <p>Diagnorium открыт: исходный код, сайт и проверки — в публичном репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Его можно изучить, собрать приложение и запустить тесты самостоятельно.</p>
-        <p>Сборка не подписана, поэтому Windows SmartScreen предупреждает о неизвестном издателе. Проходить через это предупреждение не обязательно: если не доверяете неподписанному EXE, не запускайте его — проверьте исходники и SHA-256 или соберите из репозитория.</p>
+        <p>Исходники, сайт и проверки — в репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.</p>
         <div class="links">
           <button type="button" data-tool="repo">Открыть исходный код и инструкцию по проверке</button>
         </div>
@@ -362,40 +331,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <button type="button" data-netcheck="1">Проверить сеть</button>
         </div>
         <p id="netcheck-note" class="small" hidden></p>
-      </article>
-      <div class="cards">
-        <article class="card">
-          <h3>Проверить компьютер антивирусом</h3>
-          <p>Это разовые проверки от известных производителей. Они могут найти и удалить угрозы; Diagnorium этого не делает. Скачивайте только с официальных страниц ниже.</p>
-          <div class="links">
-            <button type="button" data-tool="kvrt">Kaspersky Virus Removal Tool — официальная страница загрузки</button>
-            <button type="button" data-tool="drweb">Dr.Web CureIt! — официальная страница загрузки</button>
-            <button type="button" data-tool="safety">Microsoft Safety Scanner — официальная страница загрузки</button>
-            <button type="button" data-winsec="1">Открыть «Безопасность Windows»</button>
-          </div>
-          <p class="warn">Перед запуском сохраните важные файлы. Антивирусные инструменты могут менять систему и удалять обнаруженные программы — результат смотрите в самом инструменте.</p>
-        </article>
-        <article class="card">
-          <h3>Если нужна помощь мастера</h3>
-          <p>Мастер сможет подключиться к вашему рабочему столу и помочь. Запускайте удалённый доступ только по своей инициативе и только с тем, кому доверяете.</p>
-          <div class="links">
-            <button type="button" data-tool="rudesktop">RuDesktop — бесплатно до 2 часов в день</button>
-            <button type="button" data-tool="litemanager">LiteManager Free — бесплатно до 30 компьютеров</button>
-            <button type="button" data-tool="getscreen">Getscreen.me — через браузер, бесплатно 2 устройства</button>
-            <button type="button" data-tool="rustdesk">RustDesk — open source, нужен свой сервер</button>
-          </div>
-          <p class="warn"><b>Безопасность:</b> не сообщайте код подключения незнакомым людям. Если вам звонят «из поддержки» и просят доступ — скорее всего, это мошенники. После сеанса закройте программу удалённого доступа.</p>
-        </article>
-      </div>
-      <article class="card">
-        <h3>Как выбрать удалённый доступ</h3>
-        <ul class="choose">
-          <li><b>Разовая помощь</b><span>RuDesktop — российский сервис, бесплатно до 2 часов в день для личного использования.</span></li>
-          <li><b>Мастер обслуживает несколько ПК</b><span>LiteManager Free — российская программа, бесплатно до 30 компьютеров; есть режим техподдержки.</span></li>
-          <li><b>Посмотреть через браузер</b><span>Getscreen.me — бесплатно 2 устройства; разовые сессии быстрого доступа в бесплатный тариф не входят.</span></li>
-          <li><b>Нужен open source</b><span>RustDesk — свободный код, но в России публичные серверы блокируются: понадобится собственный сервер.</span></li>
-        </ul>
-        <p class="warn">AnyDesk, TeamViewer и Chrome Remote Desktop в России работают нестабильно или ограничены, поэтому мы их не рекомендуем. Это не антивирусы и не заменяют «Безопасность Windows».</p>
       </article>
     </div>
   </section>
@@ -566,9 +501,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       }
     } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
-  $("security-btn").addEventListener("click", async () => {
-    try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
-  });
   document.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openExternal(b.getAttribute("data-tool")); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
@@ -705,7 +637,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   $("tab-diagnostics").addEventListener("click", () => setTab("diagnostics"));
   $("tab-security").addEventListener("click", () => setTab("security"));
   $("tab-useful").addEventListener("click", () => setTab("useful"));
-  $("open-useful-from-result").addEventListener("click", () => setTab("useful"));
   document.querySelectorAll("[data-winsec]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));

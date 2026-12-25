@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
 // Russian public copy, including generated report strings and JS dictionaries.
 const ruFiles = [
   "index.html", "beyond-windows/index.html", "report/index.html", "report/report.js",
-  "assets/analyzer.js", "assets/audit-form.js", "privacy/index.html", "remote-help/index.html",
+  "assets/analyzer.js", "privacy/index.html",
   "download/README.txt", "download/README.en.txt", "llms.txt",
 ];
 const informal = /(?<![А-Яа-яЁёA-Za-z])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твою|твоего|твоей|твоём|твоем|давай|попробуй|скачай|нажми|выбери|открой|запусти|проверь|напиши|посмотри|расскажи|сохрани|возьми|выполни|запиши|остановись|загрузись|устанавливай|перезагрузись|дождись|выключи)(?![А-Яа-яЁёA-Za-z])/i;
@@ -64,9 +64,9 @@ for (const [re, label] of [
 assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, из-за чего и что с этим делать\.<\/em><\/h1>/);
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-assert.doesNotMatch(pill, /0\.5\.0/, "version should not be in the hero pill");
+assert.doesNotMatch(pill, /0\.5\.1/, "version should not be in the hero pill");
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /0\.5\.0/, "version must be shown in the footer");
+assert.match(footer, /0\.5\.1/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 assert.match(footer, /links\.martiyanov\.com/, "all-projects link must remain in the footer");
