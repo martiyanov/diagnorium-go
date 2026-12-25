@@ -61,7 +61,7 @@ func (p *pdhQuery) open() error {
 	var q uintptr
 	rc, _, _ := procPdhOpenQuery.Call(0, 0, uintptr(unsafe.Pointer(&q)))
 	if rc != 0 {
-		return fmt.Errorf("PdhOpenQuery: код %d", rc)
+		return fmt.Errorf("%s", trf("PdhOpenQuery: код %d", "PdhOpenQuery: code %d", rc))
 	}
 	p.query = q
 	paths := map[string]string{
@@ -84,7 +84,7 @@ func (p *pdhQuery) open() error {
 	}
 	p.warmed = false
 	if len(p.counters) == 0 {
-		p.lastErr = "PDH: ни один счётчик не добавлен"
+		p.lastErr = tr("PDH: ни один счётчик не добавлен", "PDH: no counter was added")
 	} else {
 		p.lastErr = ""
 	}
@@ -121,7 +121,7 @@ func (p *pdhQuery) collect() pdhSample {
 	}
 	rc, _, _ := procPdhCollect.Call(p.query)
 	if rc != 0 {
-		p.lastErr = fmt.Sprintf("PdhCollectQueryData: код %d", rc)
+		p.lastErr = trf("PdhCollectQueryData: код %d", "PdhCollectQueryData: code %d", rc)
 		return out
 	}
 	if !p.warmed {

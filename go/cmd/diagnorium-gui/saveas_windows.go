@@ -13,25 +13,28 @@ import (
 	"github.com/lxn/walk"
 	"github.com/lxn/win"
 	"golang.org/x/sys/windows"
+
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 )
 
-const (
-	reportHTMLFilter = "HTML-отчёт (*.html)|*.html|JSON-отчёт (*.json)|*.json"
-)
+func reportHTMLFilter() string {
+	return applang.T("HTML-отчёт (*.html)|*.html|JSON-отчёт (*.json)|*.json",
+		"HTML report (*.html)|*.html|JSON report (*.json)|*.json")
+}
 
 // pickReportSavePath asks Windows where to put a copy of a finished report.
 // An empty path with a nil error means the user cancelled the dialog.
 func pickReportSavePath(src string, jsonAllowed bool) (string, error) {
-	filter := reportHTMLFilter
+	filter := reportHTMLFilter()
 	if !jsonAllowed {
-		filter = "HTML-отчёт (*.html)|*.html"
+		filter = applang.T("HTML-отчёт (*.html)|*.html", "HTML report (*.html)|*.html")
 	}
 	initialDir := filepath.Dir(src)
 	if dir, derr := downloadsDir(); derr == nil {
 		initialDir = dir
 	}
 	dlg := &walk.FileDialog{
-		Title:          "Сохранить отчёт",
+		Title:          applang.T("Сохранить отчёт", "Save report"),
 		InitialDirPath: initialDir,
 		FilePath:       filepath.Base(src),
 		Filter:         filter,
@@ -40,7 +43,7 @@ func pickReportSavePath(src string, jsonAllowed bool) (string, error) {
 	}
 	accepted, err := dlg.ShowSave(nil)
 	if err != nil {
-		return "", fmt.Errorf("не удалось открыть окно сохранения: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось открыть окно сохранения", "could not open the save dialog"), err)
 	}
 	if !accepted {
 		return "", nil
@@ -75,7 +78,8 @@ func readReportJSON(src string) ([]byte, error) {
 	}
 	m := embeddedReportDataRE.FindSubmatch(html)
 	if len(m) < 2 || len(m[1]) == 0 {
-		return nil, errors.New("в HTML-отчёте нет данных для JSON; выберите HTML")
+		return nil, errors.New(applang.T("в HTML-отчёте нет данных для JSON; выберите HTML",
+			"the HTML report has no data for JSON; choose HTML"))
 	}
 	return m[1], nil
 }
@@ -89,10 +93,10 @@ func writeFileMode(path string, data []byte) error {
 // sidecar's contents (or extracts it from the embedded data block).
 func saveReportAsFor(src string) (string, error) {
 	if src == "" {
-		return "", errors.New("Отчёт ещё не готов.")
+		return "", errors.New(applang.T("Отчёт ещё не готов.", "The report is not ready yet."))
 	}
 	if _, err := os.Stat(src); err != nil {
-		return "", fmt.Errorf("отчёт не найден: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("отчёт не найден", "report not found"), err)
 	}
 	dst, err := pickReportSavePath(src, true)
 	if err != nil || dst == "" {
@@ -104,16 +108,16 @@ func saveReportAsFor(src string) (string, error) {
 			return "", err
 		}
 		if err := writeFileMode(dst, data); err != nil {
-			return "", fmt.Errorf("не удалось сохранить JSON: %w", err)
+			return "", fmt.Errorf("%s: %w", applang.T("не удалось сохранить JSON", "could not save JSON"), err)
 		}
 		return dst, nil
 	}
 	data, err := os.ReadFile(src)
 	if err != nil {
-		return "", fmt.Errorf("не удалось прочитать отчёт: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось прочитать отчёт", "could not read the report"), err)
 	}
 	if err := writeFileMode(dst, data); err != nil {
-		return "", fmt.Errorf("не удалось сохранить отчёт: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось сохранить отчёт", "could not save the report"), err)
 	}
 	srcJSON := strings.TrimSuffix(src, filepath.Ext(src)) + ".json"
 	dstJSON := strings.TrimSuffix(dst, filepath.Ext(dst)) + ".json"
@@ -131,10 +135,10 @@ func saveReportAsFor(src string) (string, error) {
 // report has no JSON sidecar, so only the HTML filter is offered.
 func saveSecurityReportAsFor(src string) (string, error) {
 	if src == "" {
-		return "", errors.New("Отчёт ещё не готов.")
+		return "", errors.New(applang.T("Отчёт ещё не готов.", "The report is not ready yet."))
 	}
 	if _, err := os.Stat(src); err != nil {
-		return "", fmt.Errorf("отчёт не найден: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("отчёт не найден", "report not found"), err)
 	}
 	dst, err := pickReportSavePath(src, false)
 	if err != nil || dst == "" {
@@ -142,10 +146,10 @@ func saveSecurityReportAsFor(src string) (string, error) {
 	}
 	data, err := os.ReadFile(src)
 	if err != nil {
-		return "", fmt.Errorf("не удалось прочитать отчёт: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось прочитать отчёт", "could not read the report"), err)
 	}
 	if err := writeFileMode(dst, data); err != nil {
-		return "", fmt.Errorf("не удалось сохранить отчёт: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось сохранить отчёт", "could not save the report"), err)
 	}
 	return dst, nil
 }
@@ -165,7 +169,7 @@ func downloadsDir() (string, error) {
 	if st, serr := os.Stat(dir); serr == nil && st.IsDir() {
 		return dir, nil
 	}
-	return "", errors.New("папка «Загрузки» не найдена")
+	return "", errors.New(applang.T("папка «Загрузки» не найдена", "the Downloads folder was not found"))
 }
 
 func uniqueDownloadPath(dir, base string) string {
@@ -189,22 +193,22 @@ func uniqueDownloadPath(dir, base string) string {
 // one-click path; saveReportAsFor remains the "any folder" dialog.
 func saveReportToDownloadsFor(src string, security bool) (string, error) {
 	if src == "" {
-		return "", errors.New("Отчёт ещё не готов.")
+		return "", errors.New(applang.T("Отчёт ещё не готов.", "The report is not ready yet."))
 	}
 	if _, err := os.Stat(src); err != nil {
-		return "", fmt.Errorf("отчёт не найден: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("отчёт не найден", "report not found"), err)
 	}
 	dir, err := downloadsDir()
 	if err != nil {
-		return "", fmt.Errorf("не удалось найти папку «Загрузки»: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось найти папку «Загрузки»", "could not find the Downloads folder"), err)
 	}
 	dst := uniqueDownloadPath(dir, filepath.Base(src))
 	data, err := os.ReadFile(src)
 	if err != nil {
-		return "", fmt.Errorf("не удалось прочитать отчёт: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось прочитать отчёт", "could not read the report"), err)
 	}
 	if err := writeFileMode(dst, data); err != nil {
-		return "", fmt.Errorf("не удалось сохранить отчёт в «Загрузки»: %w", err)
+		return "", fmt.Errorf("%s: %w", applang.T("не удалось сохранить отчёт в «Загрузки»", "could not save the report to Downloads"), err)
 	}
 	if !security {
 		srcJSON := strings.TrimSuffix(src, filepath.Ext(src)) + ".json"

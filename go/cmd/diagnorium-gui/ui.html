@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{LANG}}" data-lang-setting="{{LANG_SETTING}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="color-scheme" content="light">
-<title>Diagnorium — проверка компьютера</title>
+<title>{{TITLE}}</title>
 <style>
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:400 700;src:url(data:font/woff2;base64,{{FONT_SANS_CYR}}) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Golos Text';font-style:normal;font-display:swap;font-weight:400 700;src:url(data:font/woff2;base64,{{FONT_SANS_LAT}}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -146,6 +146,13 @@ h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.
 .useful .choose span{color:var(--muted)}
 .inline-link{border:0;background:transparent;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .inline-link:hover{text-decoration-color:var(--ink)}
+.lang-card{margin:0 0 22px}
+.lang-options{display:flex;flex-direction:column;gap:7px;margin:10px 0 8px}
+.lang-option{display:flex;align-items:center;gap:9px;font-size:13.5px;line-height:1.4;color:var(--ink);cursor:pointer}
+.lang-option input{width:15px;height:15px;margin:0;accent-color:var(--lime);flex:none}
+.lang-option:has(input:disabled){color:var(--muted);cursor:default}
+.lang-restart{margin:8px 0 0}
+.lang-status{margin:8px 0 0;color:var(--muted)}
 details.tools{margin-top:6px}
 details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink);padding:2px 0}
 .sec-intro{max-width:620px}
@@ -332,161 +339,162 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 </style>
 </head>
 <body>
-<a class="skip" href="#main">К содержанию</a>
+<a class="skip" href="#main" data-i18n="skip">К содержанию</a>
 <header class="topbar">
   <div class="wrap top-inner">
-    <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.1.4</div>
+    <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.2.0</div>
   </div>
 </header>
 
 <main id="main" class="wrap">
-  <section id="panel-home" class="hero home" aria-label="Главное">
+  <section id="panel-home" class="hero home" aria-label="Главное" data-i18n-aria-label="a11y.home">
     <div class="home-wrap">
-      <h1>Что нужно проверить?</h1>
-      <p class="home-sub">Диагностика компьютера и интернет-соединения</p>
+      <h1 data-i18n="home.title">Что нужно проверить?</h1>
+      <p class="home-sub" data-i18n="home.sub">Диагностика компьютера и интернет-соединения</p>
       <div class="home-actions">
         <article class="card home-card">
           <span class="home-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="18" rx="2"/><path d="M10 28h12M16 22v6"/></svg></span>
-          <h3>Компьютер</h3>
-          <p class="small">Память, диски, автозагрузка и ошибки.</p>
-          <button class="btn primary" id="home-quick" type="button">Проверить →</button>
+          <h3 data-i18n="home.computer">Компьютер</h3>
+          <p class="small" data-i18n="home.computerDesc">Память, диски, автозагрузка и ошибки.</p>
+          <button class="btn primary" id="home-quick" type="button" data-i18n="home.check">Проверить →</button>
         </article>
         <article class="card home-card">
           <span class="home-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c5 4.5 5 19.5 0 24M16 4c-5 4.5-5 19.5 0 24"/></svg></span>
-          <h3>Интернет</h3>
-          <p class="small">Скорость, задержки и стабильность соединения.</p>
-          <button class="btn primary" type="button" data-netcheck="1">Проверить →</button>
+          <h3 data-i18n="home.internet">Интернет</h3>
+          <p class="small" data-i18n="home.internetDesc">Скорость, задержки и стабильность соединения.</p>
+          <button class="btn primary" type="button" data-netcheck="1" data-i18n="home.check">Проверить →</button>
         </article>
       </div>
       <article class="watch-live is-off" id="watch-live" aria-live="polite">
         <div class="watch-live-head">
           <div>
-            <div class="label">НАБЛЮДЕНИЕ</div>
-            <h3 id="watch-state">Наблюдение выключено</h3>
+            <div class="label" data-i18n="watch.kicker">НАБЛЮДЕНИЕ</div>
+            <h3 id="watch-state" data-i18n="watch.offTitle">Наблюдение выключено</h3>
           </div>
           <div class="watch-live-actions">
-            <button class="btn primary" id="watch-start-btn" type="button">Начать наблюдение →</button>
-            <button class="btn signal" id="watch-mark-btn" type="button" hidden>Сейчас тормозит</button>
-            <button class="btn secondary" id="watch-report-btn" type="button" hidden>Последний отчёт →</button>
+            <button class="btn primary" id="watch-start-btn" type="button" data-i18n="watch.start">Начать наблюдение →</button>
+            <button class="btn signal" id="watch-mark-btn" type="button" hidden data-i18n="watch.mark">Сейчас тормозит</button>
+            <button class="btn secondary" id="watch-report-btn" type="button" hidden data-i18n="watch.lastReport">Последний отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail">Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.</p>
-        <p class="small watch-result" id="watch-result">Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.</p>
-        <p class="small watch-local">Работает в фоне. Данные хранятся локально.</p>
-        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
+        <p class="small watch-detail" id="watch-detail" data-i18n="watch.offDetail">Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.</p>
+        <p class="small watch-result" id="watch-result" data-i18n="watch.resultInfo">Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.</p>
+        <p class="small watch-local" data-i18n="watch.local">Работает в фоне. Данные хранятся локально.</p>
+        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" data-i18n-aria-label="a11y.watchProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
           <div class="watch-metrics">
-            <div><span>Процессор</span><b id="watch-cpu">—</b></div>
-            <div><span>Память</span><b id="watch-memory">—</b></div>
-            <div><span>Диск · задержка</span><b id="watch-disk">—</b></div>
+            <div><span data-i18n="watch.cpu">Процессор</span><b id="watch-cpu">—</b></div>
+            <div><span data-i18n="watch.memory">Память</span><b id="watch-memory">—</b></div>
+            <div><span data-i18n="watch.disk">Диск · задержка</span><b id="watch-disk">—</b></div>
           </div>
           <div class="watch-side">
-            <span>Наибольшая нагрузка CPU: <b id="watch-top">—</b></span>
-            <span class="watch-episodes" id="watch-episodes">Эпизодов пока нет</span>
+            <span><span data-i18n="watch.topLabel">Наибольшая нагрузка CPU:</span> <b id="watch-top">—</b></span>
+            <span class="watch-episodes" id="watch-episodes" data-i18n="watch.noEpisodes">Эпизодов пока нет</span>
           </div>
         </div>
       </article>
       <p class="note home-note" id="home-note" hidden></p>
       <div class="home-links">
-        <button class="inline-link" id="home-extended" type="button">Службы, драйверы и подключения</button>
-        <button class="inline-link" id="home-about" type="button">О программе</button>
-        <span class="home-local">Отчёты сохраняются локально</span>
+        <button class="inline-link" id="home-extended" type="button" data-i18n="home.extended">Службы, драйверы и подключения</button>
+        <button class="inline-link" id="home-about" type="button" data-i18n="home.about">О программе</button>
+        <button class="inline-link" id="home-language" type="button" data-i18n-aria-label="a11y.homeLanguage" data-i18n="home.language">Language / Язык</button>
+        <span class="home-local" data-i18n="home.local">Отчёты сохраняются локально</span>
       </div>
     </div>
     <div class="netcheck-screen" id="netcheck-screen" hidden aria-live="polite">
-      <button class="btn ghost back-row" id="netcheck-back" type="button" hidden>← Назад</button>
-      <p class="kicker"><span class="dot"></span> Проверка интернета</p>
-      <h1>Проверка интернета</h1>
-      <p class="lead">Проверяем цепочку «компьютер → роутер → внешняя сеть → DNS» и, если интернет есть, скорость и стабильность соединения.</p>
-      <p class="netcheck-warn">Проверка использует до ~40 МБ трафика и запускается только по кнопке. Если подключение не подтвердится, тест скорости и bufferbloat не запускаются. Отчёт остаётся на компьютере.</p>
+      <button class="btn ghost back-row" id="netcheck-back" type="button" hidden data-i18n="common.back">← Назад</button>
+      <p class="kicker"><span class="dot"></span> <span data-i18n="net.title">Проверка интернета</span></p>
+      <h1 data-i18n="net.title">Проверка интернета</h1>
+      <p class="lead" data-i18n="net.lead">Проверяем цепочку «компьютер → роутер → внешняя сеть → DNS» и, если интернет есть, скорость и стабильность соединения.</p>
+      <p class="netcheck-warn" data-i18n="net.warn">Проверка использует до ~40 МБ трафика и запускается только по кнопке. Если подключение не подтвердится, тест скорости и bufferbloat не запускаются. Отчёт остаётся на компьютере.</p>
       <section class="net-chain" id="netcheck-chain" aria-labelledby="net-chain-title">
         <div class="net-chain-head">
-          <span class="kicker" id="net-chain-title"><span class="dot"></span> Подключение</span>
-          <span class="net-chain-route" aria-hidden="true">Компьютер → Роутер → Внешняя сеть → DNS</span>
+          <span class="kicker" id="net-chain-title"><span class="dot"></span> <span data-i18n="net.chain.title">Подключение</span></span>
+          <span class="net-chain-route" aria-hidden="true" data-i18n="net.chain.route">Компьютер → Роутер → Внешняя сеть → DNS</span>
         </div>
         <ol class="net-chain-list" role="list">
           <li class="net-link" data-link="computer" data-state="pending">
             <span class="net-link-dot" aria-hidden="true"></span>
-            <span class="net-link-title">Компьютер</span>
-            <span class="net-link-state" id="netlink-computer-state">Ожидание</span>
-            <span class="net-link-text"><b id="netlink-computer-summary">Сетевой адаптер и маршрут по умолчанию</b><span class="net-link-detail" id="netlink-computer-detail" hidden></span></span>
+            <span class="net-link-title" data-i18n="net.chain.computer">Компьютер</span>
+            <span class="net-link-state" id="netlink-computer-state" data-i18n="net.state.pending">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-computer-summary" data-i18n="net.chain.computerSummary">Сетевой адаптер и маршрут по умолчанию</b><span class="net-link-detail" id="netlink-computer-detail" hidden></span></span>
           </li>
           <li class="net-link" data-link="router" data-state="pending">
             <span class="net-link-dot" aria-hidden="true"></span>
-            <span class="net-link-title">Роутер</span>
-            <span class="net-link-state" id="netlink-router-state">Ожидание</span>
-            <span class="net-link-text"><b id="netlink-router-summary">Ответ шлюза: ICMP или TCP 53/80/443</b><span class="net-link-detail" id="netlink-router-detail" hidden></span></span>
+            <span class="net-link-title" data-i18n="net.chain.router">Роутер</span>
+            <span class="net-link-state" id="netlink-router-state" data-i18n="net.state.pending">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-router-summary" data-i18n="net.chain.routerSummary">Ответ шлюза: ICMP или TCP 53/80/443</b><span class="net-link-detail" id="netlink-router-detail" hidden></span></span>
           </li>
           <li class="net-link" data-link="external" data-state="pending">
             <span class="net-link-dot" aria-hidden="true"></span>
-            <span class="net-link-title">Внешняя сеть</span>
-            <span class="net-link-state" id="netlink-external-state">Ожидание</span>
-            <span class="net-link-text"><b id="netlink-external-summary">Контрольные адреса: ICMP и TCP :443</b><span class="net-link-detail" id="netlink-external-detail" hidden></span></span>
+            <span class="net-link-title" data-i18n="net.chain.external">Внешняя сеть</span>
+            <span class="net-link-state" id="netlink-external-state" data-i18n="net.state.pending">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-external-summary" data-i18n="net.chain.externalSummary">Контрольные адреса: ICMP и TCP :443</b><span class="net-link-detail" id="netlink-external-detail" hidden></span></span>
           </li>
           <li class="net-link" data-link="dns" data-state="pending">
             <span class="net-link-dot" aria-hidden="true"></span>
             <span class="net-link-title">DNS</span>
-            <span class="net-link-state" id="netlink-dns-state">Ожидание</span>
-            <span class="net-link-text"><b id="netlink-dns-summary">Разрешение контрольных имён</b><span class="net-link-detail" id="netlink-dns-detail" hidden></span></span>
+            <span class="net-link-state" id="netlink-dns-state" data-i18n="net.state.pending">Ожидание</span>
+            <span class="net-link-text"><b id="netlink-dns-summary" data-i18n="net.chain.dnsSummary">Разрешение контрольных имён</b><span class="net-link-detail" id="netlink-dns-detail" hidden></span></span>
           </li>
         </ol>
       </section>
       <div id="netcheck-progress">
         <div class="net-layout">
-          <div class="net-stages" id="net-stages" role="list" aria-label="Этапы проверки интернета">
-            <div class="net-stage" data-stage="ping" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Задержка и потери</b><small id="net-st-ping">Ожидание</small></div></div>
-            <div class="net-stage" data-stage="dns" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>DNS</b><small id="net-st-dns">Ожидание</small></div></div>
-            <div class="net-stage" data-stage="tcp" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Доступность серверов</b><small id="net-st-tcp">Ожидание</small></div></div>
-            <div class="net-stage" data-stage="idle" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Задержка без нагрузки</b><small id="net-st-idle">Ожидание</small></div></div>
-            <div class="net-stage" data-stage="download" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Скорость соединения</b><small id="net-st-download">Ожидание</small></div></div>
-            <div class="net-stage" data-stage="upload" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>Задержка под нагрузкой</b><small id="net-st-upload">Ожидание</small></div></div>
+          <div class="net-stages" id="net-stages" role="list" aria-label="Этапы проверки интернета" data-i18n-aria-label="a11y.netStages">
+            <div class="net-stage" data-stage="ping" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b data-i18n="net.stage.ping">Задержка и потери</b><small id="net-st-ping" data-i18n="net.state.pending">Ожидание</small></div></div>
+            <div class="net-stage" data-stage="dns" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b>DNS</b><small id="net-st-dns" data-i18n="net.state.pending">Ожидание</small></div></div>
+            <div class="net-stage" data-stage="tcp" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b data-i18n="net.stage.tcp">Доступность серверов</b><small id="net-st-tcp" data-i18n="net.state.pending">Ожидание</small></div></div>
+            <div class="net-stage" data-stage="idle" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b data-i18n="net.stage.idle">Задержка без нагрузки</b><small id="net-st-idle" data-i18n="net.state.pending">Ожидание</small></div></div>
+            <div class="net-stage" data-stage="download" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b data-i18n="net.stage.download">Скорость соединения</b><small id="net-st-download" data-i18n="net.state.pending">Ожидание</small></div></div>
+            <div class="net-stage" data-stage="upload" role="listitem"><span class="net-dot" aria-hidden="true"></span><div><b data-i18n="net.stage.upload">Задержка под нагрузкой</b><small id="net-st-upload" data-i18n="net.state.pending">Ожидание</small></div></div>
           </div>
-          <aside class="net-live" aria-label="Измерения">
-            <div class="net-live-head"><span class="kicker"><span class="dot"></span> Ход проверки</span><b id="netcheck-count">0 из 6</b></div>
-            <div class="bar" role="progressbar" id="netcheck-bar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Прогресс проверки интернета"><i id="netcheck-bar-fill"></i></div>
-            <p class="net-live-stage" id="netcheck-stage">Подготовка</p>
-            <p class="small net-live-detail" id="netcheck-detail">Запускаем проверку…</p>
+          <aside class="net-live" aria-label="Измерения" data-i18n-aria-label="a11y.netLive">
+            <div class="net-live-head"><span class="kicker"><span class="dot"></span> <span data-i18n="net.progress.kicker">Ход проверки</span></span><b id="netcheck-count" data-i18n="net.countInitial">0 из 6</b></div>
+            <div class="bar" role="progressbar" id="netcheck-bar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-label="Прогресс проверки интернета" data-i18n-aria-label="a11y.netBar"><i id="netcheck-bar-fill"></i></div>
+            <p class="net-live-stage" id="netcheck-stage" data-i18n="common.preparing">Подготовка</p>
+            <p class="small net-live-detail" id="netcheck-detail" data-i18n="net.starting">Запускаем проверку…</p>
             <div class="net-metrics">
-              <div><span>Загрузка</span><b id="net-live-download">—</b></div>
-              <div><span>Отдача</span><b id="net-live-upload">—</b></div>
-              <div><span>Задержка</span><b id="net-live-latency">—</b></div>
+              <div><span data-i18n="net.download">Загрузка</span><b id="net-live-download">—</b></div>
+              <div><span data-i18n="net.upload">Отдача</span><b id="net-live-upload">—</b></div>
+              <div><span data-i18n="net.latency">Задержка</span><b id="net-live-latency">—</b></div>
             </div>
-            <button class="btn ghost netcheck-cancel" id="netcheck-cancel-btn" type="button">Отменить проверку</button>
+            <button class="btn ghost netcheck-cancel" id="netcheck-cancel-btn" type="button" data-i18n="net.cancel">Отменить проверку</button>
           </aside>
         </div>
       </div>
       <div id="netcheck-result" hidden>
-        <p class="kicker"><span class="dot"></span> Результат проверки</p>
-        <h2 id="netcheck-result-title">Проверка интернета завершена</h2>
+        <p class="kicker"><span class="dot"></span> <span data-i18n="net.result.kicker">Результат проверки</span></p>
+        <h2 id="netcheck-result-title" data-i18n="net.doneTitle">Проверка интернета завершена</h2>
         <p class="lead" id="netcheck-summary"></p>
         <div class="net-outcome" id="netcheck-outcome" hidden>
           <div class="net-outcome-block" id="netcheck-observation-block" hidden>
-            <span class="net-outcome-label">Итог</span>
+            <span class="net-outcome-label" data-i18n="net.outcome">Итог</span>
             <p id="netcheck-observation"></p>
           </div>
           <div class="net-outcome-block" id="netcheck-todo-block" hidden>
-            <span class="net-outcome-label">Что делать</span>
+            <span class="net-outcome-label" data-i18n="net.todo">Что делать</span>
             <ol id="netcheck-todo"></ol>
           </div>
           <div class="net-outcome-block" id="netcheck-facts-block" hidden>
-            <span class="net-outcome-label">Факты</span>
+            <span class="net-outcome-label" data-i18n="net.facts">Факты</span>
             <ul id="netcheck-facts"></ul>
           </div>
         </div>
         <p class="small" id="netcheck-open-note"></p>
-        <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button">Проверить снова</button></div>
+        <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button"><span data-i18n="net.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button" data-i18n="net.again">Проверить снова</button></div>
         <details class="glossary" id="net-glossary">
-          <summary>Термины простыми словами</summary>
+          <summary data-i18n="gl.summary">Термины простыми словами</summary>
           <dl>
-            <div><dt>Шлюз (роутер)</dt><dd>Устройство, через которое компьютер выходит в локальную сеть и дальше в интернет.</dd></div>
-            <div><dt>DNS</dt><dd>Служба, которая переводит имя сайта в его сетевой адрес. Если DNS не работает, сайты могут не открываться даже при рабочем интернете.</dd></div>
-            <div><dt>ICMP</dt><dd>Служебные сигналы проверки связи (ping). Провайдер или роутер могут их блокировать — это не всегда значит, что интернета нет.</dd></div>
-            <div><dt>TCP :443</dt><dd>Проверка подключения к защищённым сайтам (HTTPS) по стандартному порту 443.</dd></div>
-            <div><dt>Задержка (мс)</dt><dd>Время отклика в миллисекундах: меньше — отзывчивее соединение. 24 мс — заметно лучше, чем 120 мс.</dd></div>
-            <div><dt>Bufferbloat</dt><dd>Рост задержки, когда канал загружен скачиванием или отдачей. Из-за него могут лагать звонки и игры, хотя скорость «по тесту» хорошая.</dd></div>
-            <div><dt>Мбит/с</dt><dd>Скорость передачи данных: чем больше, тем быстрее скачиваются файлы. Для видео и работы обычно достаточно десятков Мбит/с.</dd></div>
-            <div><dt>Потери пакетов</dt><dd>Доля служебных сигналов, которые не дошли. Заметные потери — повод проверить Wi‑Fi, роутер и загрузку канала.</dd></div>
+            <div><dt data-i18n="gl.net.gateway.title">Шлюз (роутер)</dt><dd data-i18n="gl.net.gateway.desc">Устройство, через которое компьютер выходит в локальную сеть и дальше в интернет.</dd></div>
+            <div><dt data-i18n="gl.net.dns.title">DNS</dt><dd data-i18n="gl.net.dns.desc">Служба, которая переводит имя сайта в его сетевой адрес. Если DNS не работает, сайты могут не открываться даже при рабочем интернете.</dd></div>
+            <div><dt data-i18n="gl.net.icmp.title">ICMP</dt><dd data-i18n="gl.net.icmp.desc">Служебные сигналы проверки связи (ping). Провайдер или роутер могут их блокировать — это не всегда значит, что интернета нет.</dd></div>
+            <div><dt data-i18n="gl.net.tcp.title">TCP :443</dt><dd data-i18n="gl.net.tcp.desc">Проверка подключения к защищённым сайтам (HTTPS) по стандартному порту 443.</dd></div>
+            <div><dt data-i18n="gl.net.latency.title">Задержка (мс)</dt><dd data-i18n="gl.net.latency.desc">Время отклика в миллисекундах: меньше — отзывчивее соединение. 24 мс — заметно лучше, чем 120 мс.</dd></div>
+            <div><dt data-i18n="gl.net.bufferbloat.title">Bufferbloat</dt><dd data-i18n="gl.net.bufferbloat.desc">Рост задержки, когда канал загружен скачиванием или отдачей. Из-за него могут лагать звонки и игры, хотя скорость «по тесту» хорошая.</dd></div>
+            <div><dt data-i18n="gl.net.mbps.title">Мбит/с</dt><dd data-i18n="gl.net.mbps.desc">Скорость передачи данных: чем больше, тем быстрее скачиваются файлы. Для видео и работы обычно достаточно десятков Мбит/с.</dd></div>
+            <div><dt data-i18n="gl.net.loss.title">Потери пакетов</dt><dd data-i18n="gl.net.loss.desc">Доля служебных сигналов, которые не дошли. Заметные потери — повод проверить Wi‑Fi, роутер и загрузку канала.</dd></div>
           </dl>
         </details>
       </div>
@@ -495,76 +503,76 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     </div>
   </section>
   <section id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
+    <button class="btn ghost back-row" type="button" data-home="1" data-i18n="common.back">← Назад</button>
     <div id="diag-idle" class="hero">
       <div>
-        <p class="kicker"><span class="dot"></span> Протокол исследования · Windows</p>
-        <h1>Что мешает компьютеру работать?</h1>
-        <p class="lead">Проверим память, диски, автозагрузку и журналы сбоев. Покажем, на что стоит обратить внимание.</p>
+        <p class="kicker"><span class="dot"></span> <span data-i18n="diag.kicker">Протокол исследования · Windows</span></p>
+        <h1 data-i18n="diag.title">Что мешает компьютеру работать?</h1>
+        <p class="lead" data-i18n="diag.lead">Проверим память, диски, автозагрузку и журналы сбоев. Покажем, на что стоит обратить внимание.</p>
         <div class="actions">
-          <button class="btn primary" id="start-btn" type="button">Начать проверку <span class="arrow" aria-hidden="true">→</span></button>
+          <button class="btn primary" id="start-btn" type="button"><span data-i18n="diag.start">Начать проверку</span> <span class="arrow" aria-hidden="true">→</span></button>
         </div>
-        <p class="note" id="intro-note">Обычно занимает меньше минуты. Права администратора необязательны — без них часть показателей будет недоступна. Диагностика ничего не меняет в системе.</p>
+        <p class="note" id="intro-note" data-i18n="diag.introNote">Обычно занимает меньше минуты. Права администратора необязательны — без них часть показателей будет недоступна. Диагностика ничего не меняет в системе.</p>
         <p class="error" id="idle-error" hidden></p>
       </div>
-      <aside class="context" aria-label="Что проверяется">
-        <div class="context-head"><span>Что проверяется</span><span class="count">15 проверок</span></div>
+      <aside class="context" aria-label="Что проверяется" data-i18n-aria-label="a11y.whatChecked">
+        <div class="context-head"><span data-i18n="diag.scope.title">Что проверяется</span><span class="count" data-i18n="diag.scope.count">15 проверок</span></div>
         <ol class="scope">
-          <li><span class="num">01</span><div class="item"><b>Память и процессы</b><small>занятая память, нагрузка и лишние процессы</small></div></li>
-          <li><span class="num">02</span><div class="item"><b>Диски и свободное место</b><small>тома, файл подкачки и остаток на системном диске</small></div></li>
-          <li><span class="num">03</span><div class="item"><b>Автозагрузка</b><small>программы и задачи, которые стартуют вместе с Windows</small></div></li>
-          <li><span class="num">04</span><div class="item"><b>Сбои и драйверы</b><small>журнал ошибок, неожиданные перезагрузки и датчики</small></div></li>
+          <li><span class="num">01</span><div class="item"><b data-i18n="diag.scope.memory.title">Память и процессы</b><small data-i18n="diag.scope.memory.desc">занятая память, нагрузка и лишние процессы</small></div></li>
+          <li><span class="num">02</span><div class="item"><b data-i18n="diag.scope.disks.title">Диски и свободное место</b><small data-i18n="diag.scope.disks.desc">тома, файл подкачки и остаток на системном диске</small></div></li>
+          <li><span class="num">03</span><div class="item"><b data-i18n="diag.scope.startup.title">Автозагрузка</b><small data-i18n="diag.scope.startup.desc">программы и задачи, которые стартуют вместе с Windows</small></div></li>
+          <li><span class="num">04</span><div class="item"><b data-i18n="diag.scope.crashes.title">Сбои и драйверы</b><small data-i18n="diag.scope.crashes.desc">журнал ошибок, неожиданные перезагрузки и датчики</small></div></li>
         </ol>
-        <p class="context-foot">15 диагностических проверок · отчёт остаётся на этом компьютере</p>
+        <p class="context-foot" data-i18n="diag.scope.foot">15 диагностических проверок · отчёт остаётся на этом компьютере</p>
       </aside>
     </div>
 
     <div id="scan-panel" class="scan" hidden aria-live="polite">
       <div class="scan-head">
-        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="scan-title">Проверяем компьютер</h2></div>
-        <div class="scan-count"><b id="progress-text">0 из 15</b><span>проверок</span></div>
+        <div><p class="kicker"><span class="dot"></span> <span data-i18n="diag.scan.kicker">Идёт проверка</span></p><h2 id="scan-title" data-i18n="diag.scan.title">Проверяем компьютер</h2></div>
+        <div class="scan-count"><b id="progress-text" data-i18n="diag.scan.countInitial">0 из 15</b><span data-i18n="diag.scan.checks">проверок</span></div>
       </div>
-      <div class="bar" role="progressbar" id="scan-bar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" aria-label="Прогресс диагностики"><i id="bar-fill"></i></div>
-      <div class="scan-statusline"><span id="scan-status">Подготовка</span><span class="status">Только чтение</span></div>
+      <div class="bar" role="progressbar" id="scan-bar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" aria-label="Прогресс диагностики" data-i18n-aria-label="a11y.diagBar"><i id="bar-fill"></i></div>
+      <div class="scan-statusline"><span id="scan-status" data-i18n="common.preparing">Подготовка</span><span class="status" data-i18n="common.readOnly">Только чтение</span></div>
       <p class="error" id="scan-error" hidden></p>
-      <div class="actions scan-actions"><button class="btn ghost" id="cancel-btn" type="button">Отменить проверку</button></div>
-      <p class="scan-foot">Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.</p>
+      <div class="actions scan-actions"><button class="btn ghost" id="cancel-btn" type="button" data-i18n="common.cancelCheck">Отменить проверку</button></div>
+      <p class="scan-foot" data-i18n="diag.scan.foot">Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.</p>
     </div>
 
     <div id="result" hidden>
       <div class="result-head">
-        <p class="kicker"><span class="dot"></span> Результат диагностики</p>
-        <h2 id="result-title">Отчёт готов</h2>
-        <p class="result-lead" id="result-lead">Проверка завершена. Ниже — основные выводы и что с ними делать.</p>
+        <p class="kicker"><span class="dot"></span> <span data-i18n="result.kicker">Результат диагностики</span></p>
+        <h2 id="result-title" data-i18n="result.title">Отчёт готов</h2>
+        <p class="result-lead" id="result-lead" data-i18n="result.leadOk">Проверка завершена. Ниже — основные выводы и что с ними делать.</p>
       </div>
-      <div class="result-stats" aria-label="Итоги проверки">
-        <div class="stat"><b id="stat-checks">—</b><span>Проверок выполнено</span></div>
-        <div class="stat is-error"><b id="stat-errors">—</b><span>Ошибки сбора</span></div>
-        <div class="stat"><b id="stat-skipped">—</b><span>Пропущено</span></div>
+      <div class="result-stats" aria-label="Итоги проверки" data-i18n-aria-label="a11y.resultStats">
+        <div class="stat"><b id="stat-checks">—</b><span data-i18n="result.stats.checks">Проверок выполнено</span></div>
+        <div class="stat is-error"><b id="stat-errors">—</b><span data-i18n="result.stats.errors">Ошибки сбора</span></div>
+        <div class="stat"><b id="stat-skipped">—</b><span data-i18n="result.stats.skipped">Пропущено</span></div>
       </div>
       <div class="actions result-actions">
-        <button class="btn primary" id="open-report-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
-        <button class="btn" id="save-report-btn" type="button">Сохранить в…</button>
-        <button class="btn ghost" id="again-btn" type="button">Повторить проверку</button>
+        <button class="btn primary" id="open-report-btn" type="button"><span data-i18n="result.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn" id="save-report-btn" type="button" data-i18n="result.save">Сохранить в…</button>
+        <button class="btn ghost" id="again-btn" type="button" data-i18n="result.again">Повторить проверку</button>
       </div>
-      <p class="small result-saved">Отчёт сохранён на компьютере</p>
-      <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате">
-        <p class="kicker"><span class="dot"></span> Коротко</p>
+      <p class="small result-saved" data-i18n="result.saved">Отчёт сохранён на компьютере</p>
+      <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате" data-i18n-aria-label="a11y.resultSummary">
+        <p class="kicker"><span class="dot"></span> <span data-i18n="result.short">Коротко</span></p>
         <div class="result-summary-list" id="result-summary-list"></div>
       </article>
       <p class="small" id="save-note" hidden></p>
       <p class="error" id="result-error" hidden></p>
       <details class="glossary" id="result-glossary">
-        <summary>Термины простыми словами</summary>
+        <summary data-i18n="gl.summary">Термины простыми словами</summary>
         <dl>
-          <div><dt>Процессор (CPU)</dt><dd>Главный вычислитель компьютера. Высокая загрузка в момент проверки — повод посмотреть, какие программы его занимают.</dd></div>
-          <div><dt>Оперативная память</dt><dd>Быстрая память для запущенных программ. Если она почти занята, компьютер может тормозить.</dd></div>
-          <div><dt>SSD и HDD</dt><dd>SSD — быстрый накопитель без движущихся частей, HDD — классический жёсткий диск; на HDD задержка обычно выше.</dd></div>
-          <div><dt>SMART</dt><dd>Встроенная самопроверка диска. «Healthy» означает «диск сообщает, что здоров», но не заменяет диагностику.</dd></div>
-          <div><dt>WHEA</dt><dd>Журнал аппаратных ошибок Windows. Запись там — факт события, а не готовый диагноз и не обязательно вина железа.</dd></div>
-          <div><dt>Аварийное завершение</dt><dd>Windows выключилась без штатного завершения: сбой, зависание или сброс питания.</dd></div>
-          <div><dt>Файл подкачки</dt><dd>Место на диске, куда Windows выгружает часть памяти, когда оперативной не хватает.</dd></div>
-          <div><dt>Автозагрузка</dt><dd>Программы, которые запускаются вместе с Windows. Много лишних записей — повод проверить список.</dd></div>
+          <div><dt data-i18n="gl.res.cpu.title">Процессор (CPU)</dt><dd data-i18n="gl.res.cpu.desc">Главный вычислитель компьютера. Высокая загрузка в момент проверки — повод посмотреть, какие программы его занимают.</dd></div>
+          <div><dt data-i18n="gl.res.ram.title">Оперативная память</dt><dd data-i18n="gl.res.ram.desc">Быстрая память для запущенных программ. Если она почти занята, компьютер может тормозить.</dd></div>
+          <div><dt data-i18n="gl.res.disk.title">SSD и HDD</dt><dd data-i18n="gl.res.disk.desc">SSD — быстрый накопитель без движущихся частей, HDD — классический жёсткий диск; на HDD задержка обычно выше.</dd></div>
+          <div><dt data-i18n="gl.res.smart.title">SMART</dt><dd data-i18n="gl.res.smart.desc">Встроенная самопроверка диска. «Healthy» означает «диск сообщает, что здоров», но не заменяет диагностику.</dd></div>
+          <div><dt data-i18n="gl.res.whea.title">WHEA</dt><dd data-i18n="gl.res.whea.desc">Журнал аппаратных ошибок Windows. Запись там — факт события, а не готовый диагноз и не обязательно вина железа.</dd></div>
+          <div><dt data-i18n="gl.res.crash.title">Аварийное завершение</dt><dd data-i18n="gl.res.crash.desc">Windows выключилась без штатного завершения: сбой, зависание или сброс питания.</dd></div>
+          <div><dt data-i18n="gl.res.pagefile.title">Файл подкачки</dt><dd data-i18n="gl.res.pagefile.desc">Место на диске, куда Windows выгружает часть памяти, когда оперативной не хватает.</dd></div>
+          <div><dt data-i18n="gl.res.startup.title">Автозагрузка</dt><dd data-i18n="gl.res.startup.desc">Программы, которые запускаются вместе с Windows. Много лишних записей — повод проверить список.</dd></div>
         </dl>
       </details>
       <span id="report-path" hidden></span>
@@ -572,92 +580,104 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   </section>
 
   <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
+    <button class="btn ghost back-row" type="button" data-home="1" data-i18n="common.back">← Назад</button>
     <div id="sec-idle" class="hero">
       <div class="sec-intro">
-        <p class="kicker"><span class="dot"></span> Отдельная проверка · 4 модуля</p>
-        <h1>Службы, драйверы и подключения</h1>
-        <p class="lead">Отдельная проверка служб, драйверов, сертификатов и сетевых соединений. Это не тест скорости интернета — он запускается кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.</p>
+        <p class="kicker"><span class="dot"></span> <span data-i18n="sec.kicker">Отдельная проверка · 4 модуля</span></p>
+        <h1 data-i18n="sec.title">Службы, драйверы и подключения</h1>
+        <p class="lead" data-i18n="sec.lead">Отдельная проверка служб, драйверов, сертификатов и сетевых соединений. Это не тест скорости интернета — он запускается кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.</p>
         <div class="actions">
-          <button class="btn primary" id="security-scan-btn" type="button">Проверить службы, драйверы и подключения <span class="arrow" aria-hidden="true">→</span></button>
+          <button class="btn primary" id="security-scan-btn" type="button"><span data-i18n="sec.start">Проверить службы, драйверы и подключения</span> <span class="arrow" aria-hidden="true">→</span></button>
         </div>
-        <p class="note">Это не антивирус и не замена Защитнику Windows: подписи файлов, антивирус и брандмауэр не проверяются. Проверка добровольная. Отчёт содержит пути, IP-адреса и имена служб — не публикуйте его без необходимости.</p>
+        <p class="note" data-i18n="sec.note">Это не антивирус и не замена Защитнику Windows: подписи файлов, антивирус и брандмауэр не проверяются. Проверка добровольная. Отчёт содержит пути, IP-адреса и имена служб — не публикуйте его без необходимости.</p>
         <p class="error" id="sec-idle-error" hidden></p>
       </div>
-      <aside class="context" aria-label="Что проверяется в проверке служб, драйверов и подключений">
-        <div class="context-head"><span>Что проверяется</span><span class="count">4 модуля</span></div>
+      <aside class="context" aria-label="Что проверяется в проверке служб, драйверов и подключений" data-i18n-aria-label="a11y.secChecked">
+        <div class="context-head"><span data-i18n="diag.scope.title">Что проверяется</span><span class="count" data-i18n="sec.scope.count">4 модуля</span></div>
         <ol class="scope">
-          <li><span class="num">01</span><div class="item"><b>Службы Windows</b><small>список, состояние и пути исполняемых файлов</small></div></li>
-          <li><span class="num">02</span><div class="item"><b>Системные драйверы</b><small>загруженные драйверы и их расположение</small></div></li>
-          <li><span class="num">03</span><div class="item"><b>Корневые сертификаты</b><small>сертификаты пользователя и компьютера</small></div></li>
-          <li><span class="num">04</span><div class="item"><b>TCP/UDP-соединения</b><small>слушатели, установленные соединения и процессы</small></div></li>
+          <li><span class="num">01</span><div class="item"><b data-i18n="sec.scope.services.title">Службы Windows</b><small data-i18n="sec.scope.services.desc">список, состояние и пути исполняемых файлов</small></div></li>
+          <li><span class="num">02</span><div class="item"><b data-i18n="sec.scope.drivers.title">Системные драйверы</b><small data-i18n="sec.scope.drivers.desc">загруженные драйверы и их расположение</small></div></li>
+          <li><span class="num">03</span><div class="item"><b data-i18n="sec.scope.certs.title">Корневые сертификаты</b><small data-i18n="sec.scope.certs.desc">сертификаты пользователя и компьютера</small></div></li>
+          <li><span class="num">04</span><div class="item"><b data-i18n="sec.scope.net.title">TCP/UDP-соединения</b><small data-i18n="sec.scope.net.desc">слушатели, установленные соединения и процессы</small></div></li>
         </ol>
-        <p class="context-foot">Отдельный отчёт · в него входят только эти четыре модуля</p>
+        <p class="context-foot" data-i18n="sec.scope.foot">Отдельный отчёт · в него входят только эти четыре модуля</p>
       </aside>
     </div>
 
     <div id="security-progress" class="sec-progress" hidden aria-live="polite">
       <div class="scan-head">
-        <div><p class="kicker"><span class="dot"></span> Идёт проверка</p><h2 id="sec-title">Проверяем службы, драйверы и подключения</h2></div>
-        <div class="scan-count"><b id="sec-progress-text">0 из 4</b><span>модулей</span></div>
+        <div><p class="kicker"><span class="dot"></span> <span data-i18n="diag.scan.kicker">Идёт проверка</span></p><h2 id="sec-title" data-i18n="sec.scan.title">Проверяем службы, драйверы и подключения</h2></div>
+        <div class="scan-count"><b id="sec-progress-text" data-i18n="sec.scan.countInitial">0 из 4</b><span data-i18n="sec.scan.modules">модулей</span></div>
       </div>
-      <div class="bar" role="progressbar" id="sec-bar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Прогресс проверки служб, драйверов и подключений"><i id="sec-bar-fill"></i></div>
-      <div class="scan-statusline"><span id="sec-status">Подготовка</span><span class="status">Только чтение</span></div>
+      <div class="bar" role="progressbar" id="sec-bar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-label="Прогресс проверки служб, драйверов и подключений" data-i18n-aria-label="a11y.secBar"><i id="sec-bar-fill"></i></div>
+      <div class="scan-statusline"><span id="sec-status" data-i18n="common.preparing">Подготовка</span><span class="status" data-i18n="common.readOnly">Только чтение</span></div>
       <p class="error" id="sec-error" hidden></p>
-      <div class="actions scan-actions"><button class="btn ghost" id="security-cancel-btn" type="button">Отменить проверку</button></div>
-      <p class="scan-foot">Можно продолжать пользоваться компьютером. Если закрыть окно, проверка остановится.</p>
+      <div class="actions scan-actions"><button class="btn ghost" id="security-cancel-btn" type="button" data-i18n="common.cancelCheck">Отменить проверку</button></div>
+      <p class="scan-foot" data-i18n="sec.scan.foot">Можно продолжать пользоваться компьютером. Если закрыть окно, проверка остановится.</p>
     </div>
 
     <div id="security-result" class="sec-result" hidden aria-live="polite">
-      <p class="kicker"><span class="dot"></span> Проверка завершена</p>
-      <h2>Отчёт о службах и подключениях готов</h2>
+      <p class="kicker"><span class="dot"></span> <span data-i18n="sec.result.kicker">Проверка завершена</span></p>
+      <h2 data-i18n="sec.result.title">Отчёт о службах и подключениях готов</h2>
       <p class="lead" id="sec-summary"></p>
-      <p class="path-label">Отчёт сохранён на этом компьютере</p>
+      <p class="path-label" data-i18n="sec.result.saved">Отчёт сохранён на этом компьютере</p>
       <p class="path" id="sec-path"></p>
       <p class="error" id="sec-result-error" hidden></p>
       <div class="sec-actions">
-        <button class="btn primary" id="sec-open-browser-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
-        <button class="btn" id="sec-save-btn" type="button">Сохранить в…</button>
-        <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
+        <button class="btn primary" id="sec-open-browser-btn" type="button"><span data-i18n="result.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn" id="sec-save-btn" type="button" data-i18n="result.save">Сохранить в…</button>
+        <button class="btn ghost" id="sec-again-btn" type="button" data-i18n="sec.again">Повторить</button>
       </div>
-      <p class="small" id="sec-open-note">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
+      <p class="small" id="sec-open-note" data-i18n="sec.openNote">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
       <p class="small" id="sec-save-note" hidden></p>
-      <p class="sec-quiet"><b>Что дальше.</b> Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.</p>
+      <p class="sec-quiet"><b data-i18n="sec.quietLead">Что дальше.</b> <span data-i18n="sec.quietText">Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.</span></p>
     </div>
   </section>
 
   <section id="panel-useful" role="tabpanel" aria-labelledby="tab-useful" hidden>
-    <button class="btn ghost back-row" type="button" data-home="1">← Назад</button>
+    <button class="btn ghost back-row" type="button" data-home="1" data-i18n="common.back">← Назад</button>
     <div class="useful">
-      <p class="kicker"><span class="dot"></span> Дополнительно</p>
-      <h1>Ещё</h1>
-      <p class="lead">Наблюдение, проверка сети, открытый код и обратная связь.</p>
+      <p class="kicker"><span class="dot"></span> <span data-i18n="useful.kicker">Дополнительно</span></p>
+      <h1 data-i18n="useful.title">Ещё</h1>
+      <p class="lead" data-i18n="useful.lead">Наблюдение, проверка сети, открытый код и обратная связь.</p>
+      <article class="card lang-card" id="language" tabindex="-1" aria-labelledby="lang-title">
+        <h3 id="lang-title" data-i18n="lang.title">Язык / Language</h3>
+        <p data-i18n="lang.lead">Выберите язык интерфейса Diagnorium.</p>
+        <div class="lang-options" id="lang-options" role="radiogroup" aria-labelledby="lang-title" aria-describedby="lang-restart">
+          <label class="lang-option"><input type="radio" name="ui-language" value="auto" checked><span data-i18n="lang.auto">Автоматически (язык Windows)</span></label>
+          <label class="lang-option"><input type="radio" name="ui-language" value="ru"><span data-i18n="lang.ru">Русский</span></label>
+          <label class="lang-option"><input type="radio" name="ui-language" value="en"><span data-i18n="lang.en">English</span></label>
+        </div>
+        <p class="small lang-restart" id="lang-restart" data-i18n="lang.restart">Изменения вступят в силу после перезапуска приложения</p>
+        <p class="small lang-status" id="lang-status" role="status" aria-live="polite" hidden></p>
+        <p class="error" id="lang-error" hidden></p>
+      </article>
       <article class="card open-source" id="open-source">
-        <h3>Открытый код и проверка</h3>
-        <p>Исходники, сайт и проверки — в репозитории <b>martiyanov/diagnorium-go</b> (Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.</p>
+        <h3 data-i18n="useful.opensource.title">Открытый код и проверка</h3>
+        <p><span data-i18n="useful.opensource.p1">Исходники, сайт и проверки — в репозитории</span> <b>martiyanov/diagnorium-go</b> <span data-i18n="useful.opensource.p2">(Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.</span></p>
         <div class="links">
-          <button type="button" data-tool="repo">Открыть исходный код и инструкцию по проверке</button>
+          <button type="button" data-tool="repo" data-i18n="useful.opensource.link">Открыть исходный код и инструкцию по проверке</button>
         </div>
       </article>
       <article class="card" id="feedback">
-        <h3>Обратная связь</h3>
-        <p>Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.</p>
+        <h3 data-i18n="useful.feedback.title">Обратная связь</h3>
+        <p data-i18n="useful.feedback.text">Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.</p>
         <div class="links">
-          <button type="button" data-tool="feedback">Оставить отзыв или предложение</button>
+          <button type="button" data-tool="feedback" data-i18n="useful.feedback.link">Оставить отзыв или предложение</button>
         </div>
       </article>
       <article class="card" id="watch">
-        <h3>Режим наблюдения — запись эпизода</h3>
-        <p>Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
+        <h3 data-i18n="useful.watch.title">Режим наблюдения — запись эпизода</h3>
+        <p data-i18n="useful.watch.text">Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
         <div class="links">
-          <button type="button" data-watch="1">Начать наблюдение</button>
+          <button type="button" data-watch="1" data-i18n="useful.watch.link">Начать наблюдение</button>
         </div>
       </article>
       <article class="card" id="netcheck">
-        <h3>Проверить интернет</h3>
-        <p>Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
+        <h3 data-i18n="useful.net.title">Проверить интернет</h3>
+        <p data-i18n="useful.net.text">Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
         <div class="links">
-          <button type="button" data-netcheck="1">Проверить сеть</button>
+          <button type="button" data-netcheck="1" data-i18n="useful.net.link">Проверить сеть</button>
         </div>
         <p id="netcheck-note" class="small" hidden></p>
       </article>
@@ -666,7 +686,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 </main>
 
 <footer class="foot">
-  <div class="wrap"><span>Только чтение · без отправки данных</span><span>Diagnorium <span class="sep">/</span> Windows 10 · 11 · x64</span></div>
+  <div class="wrap"><span data-i18n="footer.readonly">Только чтение · без отправки данных</span><span>Diagnorium <span class="sep">/</span> Windows 10 · 11 · x64</span></div>
 </footer>
 
 <script>
@@ -678,6 +698,587 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   dbg("boot; uiReady=" + typeof win.uiReady + "; uiLog=" + typeof win.uiLog);
   window.addEventListener("error", (e) => dbg("JS error: " + (e.message || e.type) + " @ " + (e.filename || "") + ":" + (e.lineno || 0)));
   window.addEventListener("unhandledrejection", (e) => dbg("JS rejection: " + String(e.reason && e.reason.message || e.reason)));
+
+  // B45: WebView2 interface strings, RU/EN. Static markup is translated via
+  // data-i18n="key" (and data-i18n-aria-label); dynamic strings use t("key", vars).
+  // Technical ids, JSON keys, paths and report content are not translated here.
+  const I18N = {
+    "ru": {
+      "meta.title": "Diagnorium — проверка компьютера",
+      "skip": "К содержанию",
+      "a11y.brand": "Diagnorium — главная",
+      "a11y.home": "Главное",
+      "a11y.watchProgress": "Прогресс наблюдения",
+      "a11y.netStages": "Этапы проверки интернета",
+      "a11y.netLive": "Измерения",
+      "a11y.netBar": "Прогресс проверки интернета",
+      "a11y.whatChecked": "Что проверяется",
+      "a11y.diagBar": "Прогресс диагностики",
+      "a11y.resultStats": "Итоги проверки",
+      "a11y.resultSummary": "Коротко о результате",
+      "a11y.secChecked": "Что проверяется в проверке служб, драйверов и подключений",
+      "a11y.secBar": "Прогресс проверки служб, драйверов и подключений",
+      "a11y.homeLanguage": "Language / Язык — перейти к выбору языка в разделе «О программе»",
+      "common.back": "← Назад",
+      "common.preparing": "Подготовка",
+      "common.readOnly": "Только чтение",
+      "common.stoppingTitle": "Останавливаем проверку",
+      "common.stopping": "Останавливаем…",
+      "common.savedPrefix": "Сохранено: ",
+      "common.cancelCheck": "Отменить проверку",
+      "common.of": "{done} из {total}",
+      "common.cancelled": "Проверка отменена. Можно запустить её заново.",
+      "unit.ms": "{v} мс",
+      "unit.mbps": "{v} Мбит/с",
+      "home.title": "Что нужно проверить?",
+      "home.sub": "Диагностика компьютера и интернет-соединения",
+      "home.computer": "Компьютер",
+      "home.computerDesc": "Память, диски, автозагрузка и ошибки.",
+      "home.check": "Проверить →",
+      "home.internet": "Интернет",
+      "home.internetDesc": "Скорость, задержки и стабильность соединения.",
+      "home.extended": "Службы, драйверы и подключения",
+      "home.about": "О программе",
+      "home.language": "Language / Язык",
+      "home.local": "Отчёты сохраняются локально",
+      "watch.kicker": "НАБЛЮДЕНИЕ",
+      "watch.offTitle": "Наблюдение выключено",
+      "watch.start": "Начать наблюдение →",
+      "watch.mark": "Сейчас тормозит",
+      "watch.lastReport": "Последний отчёт →",
+      "watch.offDetail": "Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.",
+      "watch.resultInfo": "Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.",
+      "watch.local": "Работает в фоне. Данные хранятся локально.",
+      "watch.cpu": "Процессор",
+      "watch.memory": "Память",
+      "watch.disk": "Диск · задержка",
+      "watch.topLabel": "Наибольшая нагрузка CPU:",
+      "watch.noEpisodes": "Эпизодов пока нет",
+      "watch.pausedTitle": "На паузе",
+      "watch.pausedDetail": "Наблюдение приостановлено в меню трея.",
+      "watch.capturingTitle": "Записываю эпизод",
+      "watch.capturingDetail": "Осталось {s} с. Не закрывайте наблюдение до конца записи — отчёт откроется в браузере.",
+      "watch.readyTitle": "Готово к записи",
+      "watch.readyDetail": "При замедлении нажмите «Сейчас тормозит» — здесь или в трее. Отчёт покажет, что менялось за минуту до и после.",
+      "watch.warmingTitle": "Накапливаю данные",
+      "watch.warmingDetail": "Буфер: {span} из {pre} с. Ещё немного — и можно будет нажать «Сейчас тормозит».",
+      "watch.markCapturing": "Записываю…",
+      "watch.markWarming": "Накапливаю…",
+      "watch.episodes": "Эпизодов: {n}",
+      "watch.episodesLast": "Эпизодов: {n} · последний {at}",
+      "net.title": "Проверка интернета",
+      "net.lead": "Проверяем цепочку «компьютер → роутер → внешняя сеть → DNS» и, если интернет есть, скорость и стабильность соединения.",
+      "net.warn": "Проверка использует до ~40 МБ трафика и запускается только по кнопке. Если подключение не подтвердится, тест скорости и bufferbloat не запускаются. Отчёт остаётся на компьютере.",
+      "net.chain.title": "Подключение",
+      "net.chain.route": "Компьютер → Роутер → Внешняя сеть → DNS",
+      "net.chain.computer": "Компьютер",
+      "net.chain.router": "Роутер",
+      "net.chain.external": "Внешняя сеть",
+      "net.chain.computerSummary": "Сетевой адаптер и маршрут по умолчанию",
+      "net.chain.routerSummary": "Ответ шлюза: ICMP или TCP 53/80/443",
+      "net.chain.externalSummary": "Контрольные адреса: ICMP и TCP :443",
+      "net.chain.dnsSummary": "Разрешение контрольных имён",
+      "net.stage.ping": "Задержка и потери",
+      "net.stage.connection": "Подключение",
+      "net.stage.dns": "DNS",
+      "net.stage.tcp": "Доступность серверов",
+      "net.stage.idle": "Задержка без нагрузки",
+      "net.stage.download": "Скорость соединения",
+      "net.stage.upload": "Задержка под нагрузкой",
+      "net.state.pending": "Ожидание",
+      "net.state.done": "Готово",
+      "net.state.measuring": "Измеряем",
+      "net.state.skipped": "Пропущено",
+      "net.state.ok": "Есть",
+      "net.state.partial": "Частично",
+      "net.state.fail": "Нет",
+      "net.state.unknown": "Нет данных",
+      "net.state.notChecked": "Не проверялось",
+      "net.progress.kicker": "Ход проверки",
+      "net.download": "Загрузка",
+      "net.upload": "Отдача",
+      "net.latency": "Задержка",
+      "net.countInitial": "0 из 6",
+      "net.checking": "Проверяем интернет",
+      "net.measuring": "Идёт измерение…",
+      "net.starting": "Запускаем проверку…",
+      "net.cancel": "Отменить проверку",
+      "net.result.kicker": "Результат проверки",
+      "net.doneTitle": "Проверка интернета завершена",
+      "net.outcome": "Итог",
+      "net.todo": "Что делать",
+      "net.facts": "Факты",
+      "net.openReport": "Открыть полный отчёт в браузере",
+      "net.again": "Проверить снова",
+      "net.openErrorNote": "Отчёт сохранён, но браузер не открылся: {err}. Нажмите кнопку ниже.",
+      "net.openNote": "Полный отчёт открыт в системном браузере. Если закрыли вкладку — откройте её снова кнопкой ниже.",
+      "net.failed": "Не удалось выполнить проверку интернета.",
+      "net.startFailed": "Не удалось запустить проверку интернета.",
+      "net.cancellingDetail": "Дождитесь остановки — отчёт покажет только выполненные этапы.",
+      "net.headline.noInternet": "Интернет не найден",
+      "net.headline.dns": "Интернет есть, DNS не подтвердил работу",
+      "net.headline.partial": "Подключение работает частично",
+      "net.headline.gateway": "Интернет работает, шлюз не ответил",
+      "net.headline.ok": "Интернет работает",
+      "net.headline.done": "Проверка интернета завершена",
+      "diag.kicker": "Протокол исследования · Windows",
+      "diag.title": "Что мешает компьютеру работать?",
+      "diag.lead": "Проверим память, диски, автозагрузку и журналы сбоев. Покажем, на что стоит обратить внимание.",
+      "diag.start": "Начать проверку",
+      "diag.introNote": "Обычно занимает меньше минуты. Права администратора необязательны — без них часть показателей будет недоступна. Диагностика ничего не меняет в системе.",
+      "diag.scope.title": "Что проверяется",
+      "diag.scope.count": "15 проверок",
+      "diag.scope.memory.title": "Память и процессы",
+      "diag.scope.memory.desc": "занятая память, нагрузка и лишние процессы",
+      "diag.scope.disks.title": "Диски и свободное место",
+      "diag.scope.disks.desc": "тома, файл подкачки и остаток на системном диске",
+      "diag.scope.startup.title": "Автозагрузка",
+      "diag.scope.startup.desc": "программы и задачи, которые стартуют вместе с Windows",
+      "diag.scope.crashes.title": "Сбои и драйверы",
+      "diag.scope.crashes.desc": "журнал ошибок, неожиданные перезагрузки и датчики",
+      "diag.scope.foot": "15 диагностических проверок · отчёт остаётся на этом компьютере",
+      "diag.scan.kicker": "Идёт проверка",
+      "diag.scan.title": "Проверяем компьютер",
+      "diag.scan.countInitial": "0 из 15",
+      "diag.scan.checks": "проверок",
+      "diag.scan.foot": "Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.",
+      "diag.progress.start": "Сейчас: {title} · готово {done} из {total}",
+      "diag.progress.fallbackTitle": "проверка",
+      "diag.progress.done": "Проверено {done} из {total}: {title}",
+      "diag.progress.measuring": "Проверяем показатели…",
+      "result.kicker": "Результат диагностики",
+      "result.title": "Отчёт готов",
+      "result.leadOk": "Проверка завершена. Ниже — основные выводы и что с ними делать.",
+      "result.leadPartial": "Проверка завершена, но часть данных недоступна — ограничения указаны в отчёте.",
+      "result.stats.checks": "Проверок выполнено",
+      "result.stats.errors": "Ошибки сбора",
+      "result.stats.skipped": "Пропущено",
+      "result.openReport": "Открыть полный отчёт в браузере",
+      "result.save": "Сохранить в…",
+      "result.again": "Повторить проверку",
+      "result.saved": "Отчёт сохранён на компьютере",
+      "result.short": "Коротко",
+      "result.actionPrefix": "Что сделать: ",
+      "gl.summary": "Термины простыми словами",
+      "gl.net.gateway.title": "Шлюз (роутер)",
+      "gl.net.gateway.desc": "Устройство, через которое компьютер выходит в локальную сеть и дальше в интернет.",
+      "gl.net.dns.title": "DNS",
+      "gl.net.dns.desc": "Служба, которая переводит имя сайта в его сетевой адрес. Если DNS не работает, сайты могут не открываться даже при рабочем интернете.",
+      "gl.net.icmp.title": "ICMP",
+      "gl.net.icmp.desc": "Служебные сигналы проверки связи (ping). Провайдер или роутер могут их блокировать — это не всегда значит, что интернета нет.",
+      "gl.net.tcp.title": "TCP :443",
+      "gl.net.tcp.desc": "Проверка подключения к защищённым сайтам (HTTPS) по стандартному порту 443.",
+      "gl.net.latency.title": "Задержка (мс)",
+      "gl.net.latency.desc": "Время отклика в миллисекундах: меньше — отзывчивее соединение. 24 мс — заметно лучше, чем 120 мс.",
+      "gl.net.bufferbloat.title": "Bufferbloat",
+      "gl.net.bufferbloat.desc": "Рост задержки, когда канал загружен скачиванием или отдачей. Из-за него могут лагать звонки и игры, хотя скорость «по тесту» хорошая.",
+      "gl.net.mbps.title": "Мбит/с",
+      "gl.net.mbps.desc": "Скорость передачи данных: чем больше, тем быстрее скачиваются файлы. Для видео и работы обычно достаточно десятков Мбит/с.",
+      "gl.net.loss.title": "Потери пакетов",
+      "gl.net.loss.desc": "Доля служебных сигналов, которые не дошли. Заметные потери — повод проверить Wi‑Fi, роутер и загрузку канала.",
+      "gl.res.cpu.title": "Процессор (CPU)",
+      "gl.res.cpu.desc": "Главный вычислитель компьютера. Высокая загрузка в момент проверки — повод посмотреть, какие программы его занимают.",
+      "gl.res.ram.title": "Оперативная память",
+      "gl.res.ram.desc": "Быстрая память для запущенных программ. Если она почти занята, компьютер может тормозить.",
+      "gl.res.disk.title": "SSD и HDD",
+      "gl.res.disk.desc": "SSD — быстрый накопитель без движущихся частей, HDD — классический жёсткий диск; на HDD задержка обычно выше.",
+      "gl.res.smart.title": "SMART",
+      "gl.res.smart.desc": "Встроенная самопроверка диска. «Healthy» означает «диск сообщает, что здоров», но не заменяет диагностику.",
+      "gl.res.whea.title": "WHEA",
+      "gl.res.whea.desc": "Журнал аппаратных ошибок Windows. Запись там — факт события, а не готовый диагноз и не обязательно вина железа.",
+      "gl.res.crash.title": "Аварийное завершение",
+      "gl.res.crash.desc": "Windows выключилась без штатного завершения: сбой, зависание или сброс питания.",
+      "gl.res.pagefile.title": "Файл подкачки",
+      "gl.res.pagefile.desc": "Место на диске, куда Windows выгружает часть памяти, когда оперативной не хватает.",
+      "gl.res.startup.title": "Автозагрузка",
+      "gl.res.startup.desc": "Программы, которые запускаются вместе с Windows. Много лишних записей — повод проверить список.",
+      "sec.kicker": "Отдельная проверка · 4 модуля",
+      "sec.title": "Службы, драйверы и подключения",
+      "sec.lead": "Отдельная проверка служб, драйверов, сертификатов и сетевых соединений. Это не тест скорости интернета — он запускается кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.",
+      "sec.start": "Проверить службы, драйверы и подключения",
+      "sec.note": "Это не антивирус и не замена Защитнику Windows: подписи файлов, антивирус и брандмауэр не проверяются. Проверка добровольная. Отчёт содержит пути, IP-адреса и имена служб — не публикуйте его без необходимости.",
+      "sec.scope.count": "4 модуля",
+      "sec.scope.services.title": "Службы Windows",
+      "sec.scope.services.desc": "список, состояние и пути исполняемых файлов",
+      "sec.scope.drivers.title": "Системные драйверы",
+      "sec.scope.drivers.desc": "загруженные драйверы и их расположение",
+      "sec.scope.certs.title": "Корневые сертификаты",
+      "sec.scope.certs.desc": "сертификаты пользователя и компьютера",
+      "sec.scope.net.title": "TCP/UDP-соединения",
+      "sec.scope.net.desc": "слушатели, установленные соединения и процессы",
+      "sec.scope.foot": "Отдельный отчёт · в него входят только эти четыре модуля",
+      "sec.scan.title": "Проверяем службы, драйверы и подключения",
+      "sec.scan.countInitial": "0 из 4",
+      "sec.scan.modules": "модулей",
+      "sec.scan.foot": "Можно продолжать пользоваться компьютером. Если закрыть окно, проверка остановится.",
+      "sec.scan.measuring": "Проверяем…",
+      "sec.result.kicker": "Проверка завершена",
+      "sec.result.title": "Отчёт о службах и подключениях готов",
+      "sec.result.saved": "Отчёт сохранён на этом компьютере",
+      "sec.again": "Повторить",
+      "sec.openNote": "Полный отчёт откроется в системном браузере — закроете как обычную вкладку.",
+      "sec.quietLead": "Что дальше.",
+      "sec.quietText": "Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.",
+      "sec.result.partial": "Данные получены не по всем разделам: успешно {ok} из {total}, с ошибками {bad}. Отчёт сохранён на компьютере.",
+      "sec.result.ok": "Данные получены по всем {total} разделам. Отчёт сохранён на компьютере.",
+      "useful.kicker": "Дополнительно",
+      "useful.title": "Ещё",
+      "useful.lead": "Наблюдение, проверка сети, открытый код и обратная связь.",
+      "useful.opensource.title": "Открытый код и проверка",
+      "useful.opensource.p1": "Исходники, сайт и проверки — в репозитории",
+      "useful.opensource.p2": "(Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.",
+      "useful.opensource.link": "Открыть исходный код и инструкцию по проверке",
+      "useful.feedback.title": "Обратная связь",
+      "useful.feedback.text": "Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.",
+      "useful.feedback.link": "Оставить отзыв или предложение",
+      "useful.watch.title": "Режим наблюдения — запись эпизода",
+      "useful.watch.text": "Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.",
+      "useful.watch.link": "Начать наблюдение",
+      "useful.net.title": "Проверить интернет",
+      "useful.net.text": "Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.",
+      "useful.net.link": "Проверить сеть",
+      "lang.title": "Язык / Language",
+      "lang.lead": "Выберите язык интерфейса Diagnorium.",
+      "lang.auto": "Автоматически (язык Windows)",
+      "lang.ru": "Русский",
+      "lang.en": "English",
+      "lang.restart": "Изменения вступят в силу после перезапуска приложения",
+      "lang.saved": "Сохранено. Изменения вступят в силу после перезапуска приложения.",
+      "lang.saveError": "Не удалось сохранить язык: {err}",
+      "lang.loadError": "Не удалось прочитать настройку языка: {err}",
+      "lang.unavailable": "Выбор языка доступен только в приложении Diagnorium.",
+      "errors.openReportBrowser": "Не удалось открыть отчёт в браузере.",
+      "errors.openReport": "Не удалось открыть отчёт.",
+      "errors.startCheck": "Не удалось запустить проверку. Попробуйте ещё раз.",
+      "errors.checkFailed": "Не удалось выполнить проверку. Попробуйте ещё раз.",
+      "footer.readonly": "Только чтение · без отправки данных"
+    },
+    "en": {
+      "meta.title": "Diagnorium — PC check",
+      "skip": "Skip to content",
+      "a11y.brand": "Diagnorium — home",
+      "a11y.home": "Home",
+      "a11y.watchProgress": "Watch progress",
+      "a11y.netStages": "Internet check stages",
+      "a11y.netLive": "Measurements",
+      "a11y.netBar": "Internet check progress",
+      "a11y.whatChecked": "What is checked",
+      "a11y.diagBar": "Diagnostic progress",
+      "a11y.resultStats": "Check totals",
+      "a11y.resultSummary": "Result summary",
+      "a11y.secChecked": "What the services, drivers and connections check covers",
+      "a11y.secBar": "Services, drivers and connections check progress",
+      "a11y.homeLanguage": "Language — go to the language setting in About",
+      "common.back": "← Back",
+      "common.preparing": "Preparing",
+      "common.readOnly": "Read-only",
+      "common.stoppingTitle": "Stopping the check",
+      "common.stopping": "Stopping…",
+      "common.savedPrefix": "Saved: ",
+      "common.cancelCheck": "Cancel check",
+      "common.of": "{done} of {total}",
+      "common.cancelled": "The check was cancelled. You can start it again.",
+      "unit.ms": "{v} ms",
+      "unit.mbps": "{v} Mbit/s",
+      "home.title": "What would you like to check?",
+      "home.sub": "Computer and internet connection diagnostics",
+      "home.computer": "Computer",
+      "home.computerDesc": "Memory, disks, startup apps and errors.",
+      "home.check": "Check →",
+      "home.internet": "Internet",
+      "home.internetDesc": "Connection speed, latency and stability.",
+      "home.extended": "Services, drivers and connections",
+      "home.about": "About",
+      "home.language": "Language / Язык",
+      "home.local": "Reports are kept locally",
+      "watch.kicker": "WATCH",
+      "watch.offTitle": "Watch is off",
+      "watch.start": "Start Watch →",
+      "watch.mark": "It’s slow now",
+      "watch.lastReport": "Latest report →",
+      "watch.offDetail": "If your computer slows down only sometimes: start Watch, and when it slows down press “It’s slow now” in the tray.",
+      "watch.resultInfo": "What you get: a report on what happened in the minute before and after you pressed the button — which programs were running and how the processor, memory and disk changed. It does not speed the computer up or name the cause automatically: the report shows facts and what to check.",
+      "watch.local": "Runs in the background. Data is stored locally.",
+      "watch.cpu": "CPU",
+      "watch.memory": "Memory",
+      "watch.disk": "Disk · latency",
+      "watch.topLabel": "Top CPU load:",
+      "watch.noEpisodes": "No episodes yet",
+      "watch.pausedTitle": "Paused",
+      "watch.pausedDetail": "Watch is paused from the tray menu.",
+      "watch.capturingTitle": "Recording an episode",
+      "watch.capturingDetail": "{s} s left. Do not close Watch before the recording ends — the report will open in the browser.",
+      "watch.readyTitle": "Ready to record",
+      "watch.readyDetail": "When the computer slows down, press “It’s slow now” — here or in the tray. The report will show what changed in the minute before and after.",
+      "watch.warmingTitle": "Collecting data",
+      "watch.warmingDetail": "Buffer: {span} of {pre} s. A little longer and you can press “It’s slow now”.",
+      "watch.markCapturing": "Recording…",
+      "watch.markWarming": "Collecting…",
+      "watch.episodes": "Episodes: {n}",
+      "watch.episodesLast": "Episodes: {n} · last {at}",
+      "net.title": "Internet check",
+      "net.lead": "We check the chain “computer → router → external network → DNS” and, if the internet is available, the connection’s speed and stability.",
+      "net.warn": "The check uses up to ~40 MB of traffic and starts only when you press the button. If the connection is not confirmed, the speed and bufferbloat tests do not run. The report stays on this computer.",
+      "net.chain.title": "Connection",
+      "net.chain.route": "Computer → Router → External network → DNS",
+      "net.chain.computer": "Computer",
+      "net.chain.router": "Router",
+      "net.chain.external": "External network",
+      "net.chain.computerSummary": "Network adapter and default route",
+      "net.chain.routerSummary": "Gateway reply: ICMP or TCP 53/80/443",
+      "net.chain.externalSummary": "Test addresses: ICMP and TCP :443",
+      "net.chain.dnsSummary": "Resolving test names",
+      "net.stage.ping": "Latency and loss",
+      "net.stage.connection": "Connection",
+      "net.stage.dns": "DNS",
+      "net.stage.tcp": "Server availability",
+      "net.stage.idle": "Latency without load",
+      "net.stage.download": "Connection speed",
+      "net.stage.upload": "Latency under load",
+      "net.state.pending": "Waiting",
+      "net.state.done": "Done",
+      "net.state.measuring": "Measuring",
+      "net.state.skipped": "Skipped",
+      "net.state.ok": "OK",
+      "net.state.partial": "Partial",
+      "net.state.fail": "Failed",
+      "net.state.unknown": "No data",
+      "net.state.notChecked": "Not checked",
+      "net.progress.kicker": "Check progress",
+      "net.download": "Download",
+      "net.upload": "Upload",
+      "net.latency": "Latency",
+      "net.countInitial": "0 of 6",
+      "net.checking": "Checking the internet",
+      "net.measuring": "Measuring…",
+      "net.starting": "Starting the check…",
+      "net.cancel": "Cancel check",
+      "net.result.kicker": "Check result",
+      "net.doneTitle": "Internet check complete",
+      "net.outcome": "Outcome",
+      "net.todo": "What to do",
+      "net.facts": "Facts",
+      "net.openReport": "Open the full report in the browser",
+      "net.again": "Check again",
+      "net.openErrorNote": "The report is saved, but the browser did not open: {err}. Use the button below.",
+      "net.openNote": "The full report is open in your system browser. If you closed the tab, open it again with the button below.",
+      "net.failed": "The internet check failed.",
+      "net.startFailed": "Could not start the internet check.",
+      "net.cancellingDetail": "Wait for the stop — the report will show only the stages that ran.",
+      "net.headline.noInternet": "No internet connection found",
+      "net.headline.dns": "The internet works, but DNS did not confirm it",
+      "net.headline.partial": "The connection is only partly working",
+      "net.headline.gateway": "The internet works, but the gateway did not respond",
+      "net.headline.ok": "The internet works",
+      "net.headline.done": "Internet check complete",
+      "diag.kicker": "Examination protocol · Windows",
+      "diag.title": "What keeps your computer from running well?",
+      "diag.lead": "We will check memory, disks, startup and crash logs, and show you what is worth a closer look.",
+      "diag.start": "Start the check",
+      "diag.introNote": "Usually takes less than a minute. Administrator rights are optional — without them some readings will be unavailable. Diagnostics changes nothing on your system.",
+      "diag.scope.title": "What is checked",
+      "diag.scope.count": "15 checks",
+      "diag.scope.memory.title": "Memory and processes",
+      "diag.scope.memory.desc": "used memory, load and extra processes",
+      "diag.scope.disks.title": "Disks and free space",
+      "diag.scope.disks.desc": "volumes, the page file and free space on the system drive",
+      "diag.scope.startup.title": "Startup apps",
+      "diag.scope.startup.desc": "programs and tasks that start with Windows",
+      "diag.scope.crashes.title": "Crashes and drivers",
+      "diag.scope.crashes.desc": "error log, unexpected restarts and sensors",
+      "diag.scope.foot": "15 diagnostic checks · the report stays on this computer",
+      "diag.scan.kicker": "Check in progress",
+      "diag.scan.title": "Checking your computer",
+      "diag.scan.countInitial": "0 of 15",
+      "diag.scan.checks": "checks",
+      "diag.scan.foot": "The check does not change settings or send data. If you close the window, it stops.",
+      "diag.progress.start": "Now: {title} · {done} of {total} done",
+      "diag.progress.fallbackTitle": "check",
+      "diag.progress.done": "Checked {done} of {total}: {title}",
+      "diag.progress.measuring": "Checking the readings…",
+      "result.kicker": "Diagnostic result",
+      "result.title": "Report ready",
+      "result.leadOk": "The check is complete. Below are the key findings and what to do about them.",
+      "result.leadPartial": "The check is complete, but some data was unavailable — the limitations are listed in the report.",
+      "result.stats.checks": "Checks completed",
+      "result.stats.errors": "Collection errors",
+      "result.stats.skipped": "Skipped",
+      "result.openReport": "Open the full report in the browser",
+      "result.save": "Save as…",
+      "result.again": "Repeat check",
+      "result.saved": "Report saved on this computer",
+      "result.short": "In short",
+      "result.actionPrefix": "What to do: ",
+      "gl.summary": "Terms in plain language",
+      "gl.net.gateway.title": "Gateway (router)",
+      "gl.net.gateway.desc": "The device through which the computer reaches the local network and then the internet.",
+      "gl.net.dns.title": "DNS",
+      "gl.net.dns.desc": "The service that turns a website name into its network address. If DNS is down, sites may not open even when the internet works.",
+      "gl.net.icmp.title": "ICMP",
+      "gl.net.icmp.desc": "Service signals used to test reachability (ping). Your ISP or router may block them — that does not always mean there is no internet.",
+      "gl.net.tcp.title": "TCP :443",
+      "gl.net.tcp.desc": "A connection test to secure (HTTPS) sites on the standard port 443.",
+      "gl.net.latency.title": "Latency (ms)",
+      "gl.net.latency.desc": "Response time in milliseconds: lower is more responsive. 24 ms feels noticeably better than 120 ms.",
+      "gl.net.bufferbloat.title": "Bufferbloat",
+      "gl.net.bufferbloat.desc": "Latency growth when the link is busy downloading or uploading. It can make calls and games lag even when the speed test looks good.",
+      "gl.net.mbps.title": "Mbit/s",
+      "gl.net.mbps.desc": "Data transfer rate: the higher, the faster files download. Tens of Mbit/s are usually enough for video and work.",
+      "gl.net.loss.title": "Packet loss",
+      "gl.net.loss.desc": "The share of test signals that never arrived. Noticeable loss is a reason to check Wi‑Fi, the router and the link load.",
+      "gl.res.cpu.title": "Processor (CPU)",
+      "gl.res.cpu.desc": "The computer’s main processor. High load during the check is a reason to see which programs are using it.",
+      "gl.res.ram.title": "RAM",
+      "gl.res.ram.desc": "Fast memory for running programs. If it is almost full, the computer may feel slow.",
+      "gl.res.disk.title": "SSD and HDD",
+      "gl.res.disk.desc": "An SSD is a fast drive with no moving parts; an HDD is a classic hard drive, usually with higher latency.",
+      "gl.res.smart.title": "SMART",
+      "gl.res.smart.desc": "A drive’s built-in self-check. “Healthy” means “the drive reports it is healthy”, but it does not replace diagnostics.",
+      "gl.res.whea.title": "WHEA",
+      "gl.res.whea.desc": "The Windows hardware error log. An entry there is a fact that something happened, not a diagnosis and not necessarily a hardware fault.",
+      "gl.res.crash.title": "Unexpected shutdown",
+      "gl.res.crash.desc": "Windows shut down without a normal shutdown: a crash, a freeze or a power loss.",
+      "gl.res.pagefile.title": "Page file",
+      "gl.res.pagefile.desc": "Disk space where Windows moves part of memory when RAM runs short.",
+      "gl.res.startup.title": "Startup apps",
+      "gl.res.startup.desc": "Programs that start with Windows. Many unnecessary entries are a reason to review the list.",
+      "sec.kicker": "Separate check · 4 modules",
+      "sec.title": "Services, drivers and connections",
+      "sec.lead": "A separate check of services, drivers, certificates and network connections. It is not an internet speed test — start that with the “Check internet” button on the home screen. Facts to review, without an “infected” verdict and without changing the system.",
+      "sec.start": "Check services, drivers and connections",
+      "sec.note": "This is not an antivirus and not a replacement for Windows Security: file signatures, antivirus and the firewall are not checked. The check is voluntary. The report contains paths, IP addresses and service names — do not publish it unless you need to.",
+      "sec.scope.count": "4 modules",
+      "sec.scope.services.title": "Windows services",
+      "sec.scope.services.desc": "list, state and executable paths",
+      "sec.scope.drivers.title": "System drivers",
+      "sec.scope.drivers.desc": "loaded drivers and where they are stored",
+      "sec.scope.certs.title": "Root certificates",
+      "sec.scope.certs.desc": "user and machine certificates",
+      "sec.scope.net.title": "TCP/UDP connections",
+      "sec.scope.net.desc": "listeners, established connections and processes",
+      "sec.scope.foot": "A separate report · only these four modules are included",
+      "sec.scan.title": "Checking services, drivers and connections",
+      "sec.scan.countInitial": "0 of 4",
+      "sec.scan.modules": "modules",
+      "sec.scan.foot": "You can keep using the computer. If you close the window, the check stops.",
+      "sec.scan.measuring": "Checking…",
+      "sec.result.kicker": "Check complete",
+      "sec.result.title": "The services and connections report is ready",
+      "sec.result.saved": "Report saved on this computer",
+      "sec.again": "Repeat",
+      "sec.openNote": "The full report will open in your system browser — close it like a normal tab.",
+      "sec.quietLead": "What next.",
+      "sec.quietText": "The report shows services, drivers, certificates and network connections — facts to review, not a diagnosis. If something looks suspicious, do not delete or disable it blindly: check the item and its signature first. Diagnorium does not include an antivirus scan.",
+      "sec.result.partial": "Data was received for {ok} of {total} sections; {bad} had errors. The report is saved on this computer.",
+      "sec.result.ok": "Data was received for all {total} sections. The report is saved on this computer.",
+      "useful.kicker": "More",
+      "useful.title": "More",
+      "useful.lead": "Watch, the internet check, open source and feedback.",
+      "useful.opensource.title": "Open source and verification",
+      "useful.opensource.p1": "Sources, the website and checks are in the repository",
+      "useful.opensource.p2": "(Apache-2.0). The build is not signed: SmartScreen warns, but you do not have to click through the warning; if you do not trust it, verify the SHA-256 or build it yourself.",
+      "useful.opensource.link": "Open the source code and verification guide",
+      "useful.feedback.title": "Feedback",
+      "useful.feedback.text": "Found a bug, an unclear result or have an idea? Write to us — it helps make Diagnorium more accurate. We are especially interested in what repair technicians and IT specialists think.",
+      "useful.feedback.link": "Send feedback or an idea",
+      "useful.watch.title": "Watch mode — episode recording",
+      "useful.watch.text": "If your computer slows down now and then, start Watch: it runs quietly in the tray and, when you press “It’s slow now”, saves measurements from before and after the mark to a local HTML report. This version does not detect the bottleneck or suggest upgrades automatically.",
+      "useful.watch.link": "Start Watch",
+      "useful.net.title": "Test internet",
+      "useful.net.text": "A separate connection check you start with a button: the chain “computer → router → external network → DNS”, then ICMP ping and loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat). If the connection is not confirmed, the speed test does not run. This is the only Diagnorium action that uses the network; the normal check, the extended check and Watch make no network requests. The report is local; the test uses up to ~40 MB of traffic and can take 10–40 seconds.",
+      "useful.net.link": "Check the network",
+      "lang.title": "Язык / Language",
+      "lang.lead": "Choose the Diagnorium interface language.",
+      "lang.auto": "System default",
+      "lang.ru": "Русский",
+      "lang.en": "English",
+      "lang.restart": "Changes take effect after restart",
+      "lang.saved": "Saved. Changes take effect after restart.",
+      "lang.saveError": "Could not save the language: {err}",
+      "lang.loadError": "Could not read the language setting: {err}",
+      "lang.unavailable": "Language selection is available in the Diagnorium app only.",
+      "errors.openReportBrowser": "Could not open the report in the browser.",
+      "errors.openReport": "Could not open the report.",
+      "errors.startCheck": "Could not start the check. Try again.",
+      "errors.checkFailed": "The check failed. Try again.",
+      "footer.readonly": "Read-only · no data sent"
+    }
+  };
+
+  const UI_LANG = (() => {
+    const raw = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
+    return raw === "en" ? "en" : "ru";
+  })();
+  function t(key, vars) {
+    const table = I18N[UI_LANG] || I18N.ru;
+    let s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : I18N.ru[key];
+    if (s === undefined) { dbg("i18n missing key: " + key); return key; }
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
+    return s;
+  }
+  function applyStaticLanguage() {
+    document.documentElement.lang = UI_LANG;
+    document.title = t("meta.title");
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label"))); });
+  }
+
+  // B45: the language block lives in "About". The GUI and Watch share one
+  // setting file (applang); a manual change is saved through the bridge and
+  // takes effect after the app restarts. Watch is a separate process and keeps
+  // running; we never stop or restart it from here.
+  function setLanguageRadios(value) {
+    document.querySelectorAll('input[name="ui-language"]').forEach((r) => { r.checked = r.value === value; });
+  }
+  async function initLanguageSettings() {
+    const radios = Array.from(document.querySelectorAll('input[name="ui-language"]'));
+    if (!radios.length) return;
+    const statusEl = $("lang-status");
+    const errEl = $("lang-error");
+    const showStatus = (msg) => { if (statusEl) { statusEl.hidden = !msg; statusEl.textContent = msg || ""; } };
+    const showErr = (msg) => { if (errEl) { errEl.hidden = !msg; errEl.textContent = msg || ""; } };
+    let saved = String(document.documentElement.getAttribute("data-lang-setting") || "auto");
+    if (saved !== "auto" && saved !== "ru" && saved !== "en") saved = "auto";
+    setLanguageRadios(saved);
+    const hasBridge = typeof win.getLanguageSetting === "function" && typeof win.setLanguageSetting === "function";
+    if (!hasBridge) {
+      // A static preview without the Go bridge: keep the page alive and say
+      // where the setting can actually be changed.
+      radios.forEach((r) => { r.disabled = true; });
+      showErr(t("lang.unavailable"));
+      return;
+    }
+    try {
+      const info = await win.getLanguageSetting();
+      if (info && (info.setting === "auto" || info.setting === "ru" || info.setting === "en")) {
+        saved = info.setting;
+        setLanguageRadios(saved);
+      }
+    } catch (e) {
+      showErr(t("lang.loadError", { err: String(e && e.message || e) }));
+    }
+    radios.forEach((r) => r.addEventListener("change", async () => {
+      if (!r.checked) return;
+      const value = r.value;
+      if (value === saved) { showErr(""); showStatus(""); return; }
+      radios.forEach((x) => { x.disabled = true; });
+      try {
+        await win.setLanguageSetting(value);
+        saved = value;
+        showErr("");
+        showStatus(t("lang.saved"));
+      } catch (e) {
+        setLanguageRadios(saved);
+        showStatus("");
+        showErr(t("lang.saveError", { err: String(e && e.message || e) }));
+      } finally {
+        radios.forEach((x) => { x.disabled = false; });
+      }
+    }));
+  }
+
+  applyStaticLanguage();
+  initLanguageSettings();
 
   // Keep the shell narrow and self-contained: no navigation, forms, dropped files.
   window.addEventListener("dragover", (e) => e.preventDefault());
@@ -695,11 +1296,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   let activeTab = "home";
 
   function setProgress(done, total, status) {
-    const t = total || TOTAL;
-    const pct = Math.max(0, Math.min(100, Math.round(done / t * 100)));
+    const tot = total || TOTAL;
+    const pct = Math.max(0, Math.min(100, Math.round(done / tot * 100)));
     $("bar-fill").style.width = pct + "%";
-    $("progress-text").textContent = done + " из " + t;
-    if ($("scan-bar")) $("scan-bar").setAttribute("aria-valuemax", String(t));
+    $("progress-text").textContent = t("common.of", { done: done, total: tot });
+    if ($("scan-bar")) $("scan-bar").setAttribute("aria-valuemax", String(tot));
     if ($("scan-bar")) $("scan-bar").setAttribute("aria-valuenow", String(done));
     if (status) $("scan-status").textContent = status;
   }
@@ -724,8 +1325,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       $("cancel-btn").disabled = false;
       showError($("scan-error"), "");
       showError($("idle-error"), "");
-      setProgress(0, TOTAL, "Подготовка");
-      $("scan-title").textContent = "Проверяем компьютер";
+      setProgress(0, TOTAL, t("common.preparing"));
+      $("scan-title").textContent = t("diag.scan.title");
     } else {
       $("scan-panel").hidden = true;
     }
@@ -748,10 +1349,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     const title = String((p && p.title) || "");
     if (p && p.phase === "start") {
       // Keep the bar where it is; just name the module that has just started.
-      $("scan-status").textContent = "Сейчас: " + (title || "проверка") + " · готово " + done + " из " + total;
+      $("scan-status").textContent = t("diag.progress.start", { title: title || t("diag.progress.fallbackTitle"), done: done, total: total });
       return;
     }
-    const text = title ? "Проверено " + done + " из " + total + ": " + title : "Проверяем показатели…";
+    const text = title ? t("diag.progress.done", { done: done, total: total, title: title }) : t("diag.progress.measuring");
     setProgress(done, total, text);
   };
   window.__diagDone = (r) => {
@@ -761,20 +1362,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     setTabsBusy();
     $("scan-panel").hidden = true;
     if (r.cancelled) {
-      backToIdle("Проверка отменена. Можно запустить её заново.");
+      backToIdle(t("common.cancelled"));
       return;
     }
     if (!r.ok) {
-      backToIdle(r.error || "Не удалось выполнить проверку. Попробуйте ещё раз.");
+      backToIdle(r.error || t("errors.checkFailed"));
       return;
     }
-    $("result-title").textContent = "Отчёт готов";
+    $("result-title").textContent = t("result.title");
     const okCount = Number(r.okCount) || 0;
     const errCount = Number(r.errorCount) || 0;
     const total = Number(r.total) || TOTAL;
     $("result-lead").textContent = errCount > 0
-      ? "Проверка завершена, но часть данных недоступна — ограничения указаны в отчёте."
-      : "Проверка завершена. Ниже — основные выводы и что с ними делать.";
+      ? t("result.leadPartial")
+      : t("result.leadOk");
     $("stat-checks").textContent = okCount + " / " + total;
     $("stat-errors").textContent = String(errCount);
     $("stat-errors").parentElement.classList.toggle("is-error", errCount > 0);
@@ -793,22 +1394,22 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     window.scrollTo(0, 0);
     dbg("diagDone shown resultHidden=" + $("result").hidden + " idleHidden=" + $("diag-idle").hidden);
   };
-  window.__diagFail = (msg) => backToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
+  window.__diagFail = (msg) => backToIdle(String(msg || t("errors.startCheck")));
 
   async function startScan() {
     dbg("startScan called scanning=" + scanning + " sec=" + secScanning);
     if (scanning || secScanning) return;
     setScanning(true);
     try { await win.startQuickScan(); }
-    catch (e) { window.__diagFail(String(e && e.message || e || "Не удалось запустить проверку.")); }
+    catch (e) { window.__diagFail(String(e && e.message || e || t("errors.startCheck"))); }
   }
   $("start-btn").addEventListener("click", startScan);
   $("again-btn").addEventListener("click", startScan);
   $("cancel-btn").addEventListener("click", async () => {
     if (!scanning) return;
     $("cancel-btn").disabled = true;
-    $("scan-title").textContent = "Останавливаем проверку";
-    $("scan-status").textContent = "Останавливаем…";
+    $("scan-title").textContent = t("common.stoppingTitle");
+    $("scan-status").textContent = t("common.stopping");
     try { await win.cancelScan(); } catch (e) { /* the worker will report completion */ }
   });
 
@@ -826,7 +1427,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       art.className = "summary-item " + (allowed[it.kind] ? it.kind : "check");
       const label = document.createElement("span");
       label.className = "s-label";
-      label.textContent = it.label || "Коротко";
+      label.textContent = it.label || t("result.short");
       const h = document.createElement("h3");
       h.textContent = it.title;
       const p = document.createElement("p");
@@ -837,7 +1438,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         const a = document.createElement("p");
         a.className = "s-action";
         const b = document.createElement("b");
-        b.textContent = "Что сделать: ";
+        b.textContent = t("result.actionPrefix");
         a.appendChild(b); a.appendChild(document.createTextNode(it.action));
         art.appendChild(a);
       }
@@ -846,13 +1447,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     box.hidden = !list.children.length;
   }
   $("open-report-btn").addEventListener("click", async () => {
-    try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт в браузере.")); }
+    try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e || t("errors.openReportBrowser"))); }
   });
   $("save-report-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveReportAs();
       if (saved) {
-        $("save-note").textContent = "Сохранено: " + baseName(saved);
+        $("save-note").textContent = t("common.savedPrefix") + baseName(saved);
         $("save-note").hidden = false;
         showError($("result-error"), "");
       }
@@ -866,7 +1467,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (note) { note.hidden = !text; note.textContent = text || ""; }
   }
   function fmtWatchPct(v) { return v === null || v === undefined ? "—" : Math.round(Number(v)) + "%"; }
-  function fmtWatchMs(v) { return v === null || v === undefined ? "—" : Number(v).toFixed(1) + " мс"; }
+  function fmtWatchMs(v) { return v === null || v === undefined ? "—" : t("unit.ms", { v: Number(v).toFixed(1) }); }
   function renderWatchLive(st) {
     if (!st || !$("watch-live")) return;
     const live = $("watch-live");
@@ -874,13 +1475,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     live.classList.toggle("is-paused", st.running && st.state === "paused");
     live.classList.toggle("is-ready", st.running && st.state === "ready");
     live.classList.toggle("is-off", !st.running);
-    let title = "Наблюдение выключено";
-    let detail = "Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.";
+    let title = t("watch.offTitle");
+    let detail = t("watch.offDetail");
     if (st.running) {
-      if (st.state === "paused") { title = "На паузе"; detail = "Наблюдение приостановлено в меню трея."; }
-      else if (st.state === "capturing") { title = "Записываю эпизод"; detail = "Осталось " + (st.capture_remaining_seconds || 0) + " с. Не закрывайте наблюдение до конца записи — отчёт откроется в браузере."; }
-      else if (st.state === "ready") { title = "Готово к записи"; detail = "При замедлении нажмите «Сейчас тормозит» — здесь или в трее. Отчёт покажет, что менялось за минуту до и после."; }
-      else { title = "Накапливаю данные"; detail = "Буфер: " + Math.round(st.span_seconds || 0) + " из " + (st.pre_seconds || 60) + " с. Ещё немного — и можно будет нажать «Сейчас тормозит»."; }
+      if (st.state === "paused") { title = t("watch.pausedTitle"); detail = t("watch.pausedDetail"); }
+      else if (st.state === "capturing") { title = t("watch.capturingTitle"); detail = t("watch.capturingDetail", { s: st.capture_remaining_seconds || 0 }); }
+      else if (st.state === "ready") { title = t("watch.readyTitle"); detail = t("watch.readyDetail"); }
+      else { title = t("watch.warmingTitle"); detail = t("watch.warmingDetail", { span: Math.round(st.span_seconds || 0), pre: st.pre_seconds || 60 }); }
       if (st.last_error) detail += " · " + st.last_error;
     }
     $("watch-state").textContent = title;
@@ -894,12 +1495,14 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     let top = "—";
     if (st.running && st.top_process) top = st.top_process + (st.top_process_cpu === null || st.top_process_cpu === undefined ? "" : " · " + Math.round(st.top_process_cpu) + "%");
     $("watch-top").textContent = top;
-    $("watch-episodes").textContent = st.episodes ? ("Эпизодов: " + st.episodes + (st.last_report_at ? " · последний " + st.last_report_at : "")) : "Эпизодов пока нет";
+    $("watch-episodes").textContent = st.episodes
+      ? (st.last_report_at ? t("watch.episodesLast", { n: st.episodes, at: st.last_report_at }) : t("watch.episodes", { n: st.episodes }))
+      : t("watch.noEpisodes");
     const start = $("watch-start-btn"), report = $("watch-report-btn");
     if (start) start.hidden = !!st.running;
     const mark = $("watch-mark-btn");
-    if (mark) { mark.hidden = !st.running || st.state === "paused"; mark.disabled = st.state !== "ready"; mark.textContent = st.state === "capturing" ? "Записываю…" : st.state === "warming" ? "Накапливаю…" : "Сейчас тормозит"; }
-    if (report) { report.hidden = !st.last_report; report.textContent = "Последний отчёт →"; report.onclick = async () => { try { if (st.last_report) await win.openReportInBrowser(st.last_report); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
+    if (mark) { mark.hidden = !st.running || st.state === "paused"; mark.disabled = st.state !== "ready"; mark.textContent = st.state === "capturing" ? t("watch.markCapturing") : st.state === "warming" ? t("watch.markWarming") : t("watch.mark"); }
+    if (report) { report.hidden = !st.last_report; report.textContent = t("watch.lastReport"); report.onclick = async () => { try { if (st.last_report) await win.openReportInBrowser(st.last_report); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
   }
   async function refreshWatchLive() {
     if (typeof win.watchStatus !== "function") return;
@@ -920,15 +1523,19 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }));
   // ---- network test screen (B60 + B68 connection chain) ----
   const NET_STAGES = ["ping", "dns", "tcp", "idle", "download", "upload"];
-  const NET_LABELS = { ping: "Задержка и потери", dns: "DNS", tcp: "Доступность серверов", idle: "Задержка без нагрузки", download: "Скорость соединения", upload: "Задержка под нагрузкой" };
+  const NET_LABELS = { connection: t("net.stage.connection") };
+  NET_STAGES.forEach((s) => { NET_LABELS[s] = t("net.stage." + s); });
   const NET_LINKS = ["computer", "router", "external", "dns"];
   const NET_LINK_PENDING = {
-    computer: "Сетевой адаптер и маршрут по умолчанию",
-    router: "Ответ шлюза: ICMP или TCP 53/80/443",
-    external: "Контрольные адреса: ICMP и TCP :443",
-    dns: "Разрешение контрольных имён"
+    computer: t("net.chain.computerSummary"),
+    router: t("net.chain.routerSummary"),
+    external: t("net.chain.externalSummary"),
+    dns: t("net.chain.dnsSummary")
   };
-  const NET_LINK_STATE = { ok: "Есть", partial: "Частично", fail: "Нет", unknown: "Нет данных", skipped: "Не проверялось", pending: "Ожидание" };
+  const NET_LINK_STATE = {
+    ok: t("net.state.ok"), partial: t("net.state.partial"), fail: t("net.state.fail"),
+    unknown: t("net.state.unknown"), skipped: t("net.state.notChecked"), pending: t("net.state.pending")
+  };
   let netSeenStages = {};
   function setNetLink(key, state, summary, detail) {
     const el = document.querySelector('.net-link[data-link="' + key + '"]'); if (!el) return;
@@ -946,7 +1553,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   function resetNetLive() {
     netSeenStages = {};
     $("net-live-download").textContent = "—"; $("net-live-upload").textContent = "—"; $("net-live-latency").textContent = "—";
-    NET_STAGES.forEach((s) => { const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (el) { el.classList.remove("is-done", "is-active", "is-skipped"); const sm = $("net-st-" + s); if (sm) sm.textContent = "Ожидание"; } });
+    NET_STAGES.forEach((s) => { const el = document.querySelector('.net-stage[data-stage="' + s + '"]'); if (el) { el.classList.remove("is-done", "is-active", "is-skipped"); const sm = $("net-st-" + s); if (sm) sm.textContent = t("net.state.pending"); } });
   }
   function setNetStageState(current, done) {
     NET_STAGES.forEach((s, i) => {
@@ -954,11 +1561,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       const isDone = done >= NET_STAGES.length || i < NET_STAGES.indexOf(current);
       const isActive = current === s && !isDone;
       el.classList.toggle("is-done", isDone); el.classList.toggle("is-active", isActive); el.classList.remove("is-skipped");
-      const sm = $("net-st-" + s); if (sm) sm.textContent = isDone ? "Готово" : isActive ? "Измеряем" : "Ожидание";
+      const sm = $("net-st-" + s); if (sm) sm.textContent = isDone ? t("net.state.done") : isActive ? t("net.state.measuring") : t("net.state.pending");
     });
   }
   function finishNetStages() {
-    $("netcheck-count").textContent = "Готово";
+    $("netcheck-count").textContent = t("net.state.done");
     $("netcheck-bar-fill").style.width = "100%";
     $("netcheck-bar").setAttribute("aria-valuemax", "6");
     $("netcheck-bar").setAttribute("aria-valuenow", "6");
@@ -968,17 +1575,17 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       el.classList.remove("is-active");
       el.classList.toggle("is-done", seen);
       el.classList.toggle("is-skipped", !seen);
-      const sm = $("net-st-" + s); if (sm) sm.textContent = seen ? "Готово" : "Пропущено";
+      const sm = $("net-st-" + s); if (sm) sm.textContent = seen ? t("net.state.done") : t("net.state.skipped");
     });
   }
   function setNetcheckProgress(done, total, stage, detail, stageKey, chain) {
-    const t = Number(total) || 6;
-    const d = Math.max(0, Math.min(Number(done) || 0, t));
-    $("netcheck-stage").textContent = stage || "Проверяем интернет";
-    $("netcheck-count").textContent = d + " из " + t;
-    $("netcheck-detail").textContent = detail || "Идёт измерение…";
-    $("netcheck-bar-fill").style.width = Math.round(d / t * 100) + "%";
-    $("netcheck-bar").setAttribute("aria-valuemax", String(t));
+    const tot = Number(total) || 6;
+    const d = Math.max(0, Math.min(Number(done) || 0, tot));
+    $("netcheck-stage").textContent = stage || t("net.checking");
+    $("netcheck-count").textContent = t("common.of", { done: d, total: tot });
+    $("netcheck-detail").textContent = detail || t("net.measuring");
+    $("netcheck-bar-fill").style.width = Math.round(d / tot * 100) + "%";
+    $("netcheck-bar").setAttribute("aria-valuemax", String(tot));
     $("netcheck-bar").setAttribute("aria-valuenow", String(d));
     if (stageKey && NET_STAGES.indexOf(stageKey) >= 0) {
       netSeenStages[stageKey] = true;
@@ -987,12 +1594,14 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (stageKey === "done") finishNetStages();
     renderNetChain(chain);
     if (detail) {
-      const dl = detail.match(/Скачивание:\s*([0-9.,]+\s*Мбит\/с)/i) || detail.match(/скачивание\s+([0-9.,]+\s*Мбит\/с)/i);
-      if (dl) $("net-live-download").textContent = dl[1];
-      const up = detail.match(/отдача\s+([0-9.,]+\s*Мбит\/с)/i);
-      if (up) $("net-live-upload").textContent = up[1];
-      const lat = detail.match(/([0-9]+[.,]?[0-9]*)\s*мс/i);
-      if (lat && stage !== "dns" && stage !== "tcp") $("net-live-latency").textContent = lat[1] + " мс";
+      // Go may report the detail in RU or EN; accept both and format the unit
+      // for the current interface language.
+      const dl = detail.match(/(?:Скачивание|Download)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*(?:Мбит\/с|Mbit\/s|Mbps)/i);
+      if (dl) $("net-live-download").textContent = t("unit.mbps", { v: dl[1] });
+      const up = detail.match(/(?:Отдача|Upload)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*(?:Мбит\/с|Mbit\/s|Mbps)/i);
+      if (up) $("net-live-upload").textContent = t("unit.mbps", { v: up[1] });
+      const lat = detail.match(/([0-9]+[.,]?[0-9]*)\s*(?:мс|ms)/i);
+      if (lat && stage !== "dns" && stage !== "tcp") $("net-live-latency").textContent = t("unit.ms", { v: lat[1] });
     }
   }
   function showNetcheckScreen() {
@@ -1015,33 +1624,36 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     showNetcheckScreen();
     resetNetLive();
     resetNetChain();
-    $("netcheck-result-title").textContent = "Проверка интернета завершена";
+    $("netcheck-result-title").textContent = t("net.doneTitle");
     $("netcheck-outcome").hidden = true;
     $("netcheck-todo").textContent = "";
     $("netcheck-facts").textContent = "";
     $("netcheck-cancel-btn").disabled = false;
     $("netcheck-cancel-btn").hidden = false;
-    setNetcheckProgress(0, 6, "Подготовка", "Запускаем проверку…");
+    setNetcheckProgress(0, 6, t("common.preparing"), t("net.starting"));
     try { await win.startNetcheck(); }
     catch (e) {
       $("netcheck-progress").hidden = true;
       $("netcheck-back").hidden = false;
-      showError($("netcheck-error"), String(e && e.message || e || "Не удалось запустить проверку интернета."));
+      showError($("netcheck-error"), String(e && e.message || e || t("net.startFailed")));
     }
   }
   window.__netProgress = (p) => {
     if (!p) return;
-    setNetcheckProgress(p.done, p.total, p.label || "Проверяем интернет", p.detail || "Идёт измерение…", p.stage, p.chain);
+    // Own stage names by stage key: EN does not depend on Go progress labels.
+    const stageKey = String(p.stage || "");
+    const label = stageKey === "done" ? t("net.state.done") : (NET_LABELS[stageKey] || p.label || t("net.checking"));
+    setNetcheckProgress(p.done, p.total, label, p.detail || t("net.measuring"), p.stage, p.chain);
   };
   function netHeadline(conn) {
     const st = {};
     ((conn && conn.links) || []).forEach((l) => { if (l && l.key) st[l.key] = l.state; });
-    if (st.computer === "fail" || st.external === "fail") return "Интернет не найден";
-    if (st.dns === "fail") return "Интернет есть, DNS не подтвердил работу";
-    if (st.dns === "partial" || st.external === "partial") return "Подключение работает частично";
-    if (st.router === "fail") return "Интернет работает, шлюз не ответил";
-    if (st.computer === "ok" && st.external === "ok" && st.dns === "ok") return "Интернет работает";
-    return "Проверка интернета завершена";
+    if (st.computer === "fail" || st.external === "fail") return t("net.headline.noInternet");
+    if (st.dns === "fail") return t("net.headline.dns");
+    if (st.dns === "partial" || st.external === "partial") return t("net.headline.partial");
+    if (st.router === "fail") return t("net.headline.gateway");
+    if (st.computer === "ok" && st.external === "ok" && st.dns === "ok") return t("net.headline.ok");
+    return t("net.headline.done");
   }
   window.__netDone = (r) => {
     r = r || {};
@@ -1050,7 +1662,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("netcheck-back").hidden = false;
     if (!r.ok) {
       $("netcheck-result").hidden = true;
-      showError($("netcheck-error"), r.error || "Не удалось выполнить проверку интернета.");
+      showError($("netcheck-error"), r.error || t("net.failed"));
       return;
     }
     $("netcheck-error").hidden = true;
@@ -1070,8 +1682,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     const factsEl = $("netcheck-facts"); factsEl.textContent = "";
     facts.forEach((item) => { const li = document.createElement("li"); li.textContent = String(item); factsEl.appendChild(li); });
     $("netcheck-open-note").textContent = r.openError
-      ? "Отчёт сохранён, но браузер не открылся: " + r.openError + ". Нажмите кнопку ниже."
-      : "Полный отчёт открыт в системном браузере. Если закрыли вкладку — откройте её снова кнопкой ниже.";
+      ? t("net.openErrorNote", { err: r.openError })
+      : t("net.openNote");
     $("netcheck-result").hidden = false;
     $("netcheck-open-btn").disabled = !r.path;
     window.scrollTo(0, 0);
@@ -1079,24 +1691,24 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", startNetcheck));
   $("netcheck-cancel-btn").addEventListener("click", async () => {
     $("netcheck-cancel-btn").disabled = true;
-    $("netcheck-stage").textContent = "Останавливаем проверку";
-    $("netcheck-detail").textContent = "Дождитесь остановки — отчёт покажет только выполненные этапы.";
+    $("netcheck-stage").textContent = t("common.stoppingTitle");
+    $("netcheck-detail").textContent = t("net.cancellingDetail");
     try { await win.cancelNetcheck(); } catch (e) { showError($("netcheck-error"), String(e && e.message || e)); }
   });
   $("netcheck-back").addEventListener("click", hideNetcheckScreen);
   $("netcheck-again-btn").addEventListener("click", startNetcheck);
   $("netcheck-open-btn").addEventListener("click", async () => {
     try { await win.openNetcheckReport(); }
-    catch (e) { showError($("netcheck-error"), String(e && e.message || e || "Не удалось открыть отчёт.")); }
+    catch (e) { showError($("netcheck-error"), String(e && e.message || e || t("errors.openReport"))); }
   });
 
   // ---- extended security scan ----
   function setSecProgress(done, total, status) {
-    const t = total || SEC_TOTAL;
-    const pct = Math.max(0, Math.min(100, Math.round(done / t * 100)));
+    const tot = total || SEC_TOTAL;
+    const pct = Math.max(0, Math.min(100, Math.round(done / tot * 100)));
     $("sec-bar-fill").style.width = pct + "%";
-    $("sec-progress-text").textContent = done + " из " + t;
-    $("sec-bar").setAttribute("aria-valuemax", String(t));
+    $("sec-progress-text").textContent = t("common.of", { done: done, total: tot });
+    $("sec-bar").setAttribute("aria-valuemax", String(tot));
     $("sec-bar").setAttribute("aria-valuenow", String(done));
     if (status) $("sec-status").textContent = status;
   }
@@ -1111,8 +1723,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       $("security-cancel-btn").disabled = false;
       showError($("sec-error"), "");
       showError($("sec-idle-error"), "");
-      setSecProgress(0, SEC_TOTAL, "Подготовка");
-      $("sec-title").textContent = "Проверяем службы, драйверы и подключения";
+      setSecProgress(0, SEC_TOTAL, t("common.preparing"));
+      $("sec-title").textContent = t("sec.scan.title");
     } else {
       $("security-progress").hidden = true;
     }
@@ -1129,21 +1741,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   window.__secProgress = (p) => {
     if (!secScanning) return;
     const done = Math.max(0, Math.min(Number(p && p.done) || 0, Number(p && p.total) || SEC_TOTAL));
-    setSecProgress(done, Number(p && p.total) || SEC_TOTAL, "Проверяем…");
+    setSecProgress(done, Number(p && p.total) || SEC_TOTAL, t("sec.scan.measuring"));
   };
   window.__secDone = (r) => {
     r = r || {};
     secScanning = false;
     setTabsBusy();
     $("security-progress").hidden = true;
-    if (r.cancelled) { secBackToIdle("Проверка отменена. Можно запустить её заново."); return; }
-    if (!r.ok) { secBackToIdle(r.error || "Не удалось выполнить проверку. Попробуйте ещё раз."); return; }
+    if (r.cancelled) { secBackToIdle(t("common.cancelled")); return; }
+    if (!r.ok) { secBackToIdle(r.error || t("errors.checkFailed")); return; }
     const ok = Number(r.okCount) || 0;
     const bad = Number(r.errorCount) || 0;
     const total = Number(r.total) || SEC_TOTAL;
     $("sec-summary").textContent = bad > 0
-      ? "Данные получены не по всем разделам: успешно " + ok + " из " + total + ", с ошибками " + bad + ". Отчёт сохранён на компьютере."
-      : "Данные получены по всем " + total + " разделам. Отчёт сохранён на компьютере.";
+      ? t("sec.result.partial", { ok: ok, total: total, bad: bad })
+      : t("sec.result.ok", { total: total });
     $("sec-path").textContent = r.path || "";
     $("sec-path").title = r.path || "";
     $("sec-result-error").hidden = true;
@@ -1154,21 +1766,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("sec-save-note").hidden = true;
     $("sec-save-note").textContent = "";
   };
-  window.__secFail = (msg) => secBackToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
+  window.__secFail = (msg) => secBackToIdle(String(msg || t("errors.startCheck")));
 
   async function startSecurity() {
     if (secScanning || scanning) return;
     setSecScanning(true);
     try { await win.startSecurityScan(); }
-    catch (e) { window.__secFail(String(e && e.message || e || "Не удалось запустить проверку.")); }
+    catch (e) { window.__secFail(String(e && e.message || e || t("errors.startCheck"))); }
   }
   $("security-scan-btn").addEventListener("click", startSecurity);
   $("sec-again-btn").addEventListener("click", startSecurity);
   $("security-cancel-btn").addEventListener("click", async () => {
     if (!secScanning) return;
     $("security-cancel-btn").disabled = true;
-    $("sec-title").textContent = "Останавливаем проверку";
-    $("sec-status").textContent = "Останавливаем…";
+    $("sec-title").textContent = t("common.stoppingTitle");
+    $("sec-status").textContent = t("common.stopping");
     try { await win.cancelSecurityScan(); } catch (e) { /* completion is reported by Go */ }
   });
   $("sec-open-browser-btn").addEventListener("click", async () => {
@@ -1183,7 +1795,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try {
       const saved = await win.saveSecurityReportAs();
       if (saved) {
-        $("sec-save-note").textContent = "Сохранено: " + baseName(saved);
+        $("sec-save-note").textContent = t("common.savedPrefix") + baseName(saved);
         $("sec-save-note").hidden = false;
         showError($("sec-result-error"), "");
       }
@@ -1202,6 +1814,16 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   if ($("home-quick")) $("home-quick").addEventListener("click", () => { dbg("home-quick clicked"); setTab("diagnostics"); const b = $("start-btn"); dbg("start-btn disabled=" + (b && b.disabled)); if (b && !b.disabled) b.click(); });
   if ($("home-extended")) $("home-extended").addEventListener("click", () => setTab("security"));
   if ($("home-about")) $("home-about").addEventListener("click", () => setTab("useful"));
+  if ($("home-language")) $("home-language").addEventListener("click", () => {
+    // The accessible "Language / Язык" link on the home screen goes to the
+    // language block in "About" and focuses the saved radio option.
+    setTab("useful");
+    const block = $("language");
+    if (!block) return;
+    if (block.scrollIntoView) block.scrollIntoView({ block: "start" });
+    const picked = block.querySelector('input[name="ui-language"]:checked') || block.querySelector('input[name="ui-language"]');
+    if (picked) { try { picked.focus({ preventScroll: true }); } catch (_) { picked.focus(); } }
+  });
   document.querySelectorAll("[data-home]").forEach((b) => b.addEventListener("click", () => setTab("home")));
   document.querySelectorAll("[data-winsec]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }

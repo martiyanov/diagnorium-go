@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 )
 
 type Verdict string
@@ -58,7 +60,9 @@ type Analysis struct {
 	Caveats          []string `json:"caveats"`
 }
 
-const caveat = "По одному тепловому профилю нельзя отличить термопасту от пыли, вентилятора или прижима — это не диагноз, а повод проверить охлаждение."
+func caveatText() string {
+	return tr("По одному тепловому профилю нельзя отличить термопасту от пыли, вентилятора или прижима — это не диагноз, а повод проверить охлаждение.", "A single thermal profile cannot distinguish thermal paste from dust, a fan or mounting pressure — this is not a diagnosis, but a reason to check cooling.")
+}
 
 // Median returns the median of a non-empty slice.
 func median(values []float64) float64 {
@@ -94,7 +98,7 @@ func round1(v float64) float64 { return math.Round(v*10) / 10 }
 // (single-sample spikes should not decide the verdict); steady is the median of
 // the last up to 60 load samples.
 func Analyze(p Profile) Analysis {
-	a := Analysis{Verdict: Insufficient, Headline: "Данных о температуре недостаточно", Caveats: []string{caveat}}
+	a := Analysis{Verdict: Insufficient, Headline: tr("Данных о температуре недостаточно", "Not enough temperature data"), Caveats: []string{caveatText()}}
 	var idle, load []float64
 	var loadSamples []Sample
 	var prevTemp float64
@@ -117,12 +121,12 @@ func Analyze(p Profile) Analysis {
 		}
 	}
 	if len(idle) < 5 || len(load) < 10 {
-		a.Reason = "Нужно не меньше 5 измерений в простое и 10 под нагрузкой."
+		a.Reason = tr("Нужно не меньше 5 измерений в простое и 10 под нагрузкой.", "At least 5 idle measurements and 10 under load are needed.")
 		return a
 	}
 
 	if a.SensorSuspect {
-		a.Reason = "Температура скачет больше чем на 25 °C за секунду — похоже на шум или сбой датчика; нужен другой источник."
+		a.Reason = tr("Температура скачет больше чем на 25 °C за секунду — похоже на шум или сбой датчика; нужен другой источник.", "The temperature jumps by more than 25 °C per second — this looks like sensor noise or a fault; another source is needed.")
 		return a
 	}
 
@@ -151,44 +155,44 @@ func Analyze(p Profile) Analysis {
 	limit := p.LimitC
 	var reasons []string
 	if a.ThrottleDetected {
-		reasons = append(reasons, "под нагрузкой зафиксировано снижение частоты или флаг троттлинга")
+		reasons = append(reasons, tr("под нагрузкой зафиксировано снижение частоты или флаг троттлинга", "a frequency drop or throttling flag was recorded under load"))
 	}
 	if a.DeltaC >= thresholdDelta {
-		reasons = append(reasons, "рост температуры от простоя больше "+formatNum(thresholdDelta)+" °C")
+		reasons = append(reasons, tr("рост температуры от простоя больше ", "temperature rise from idle is more than ")+formatNum(thresholdDelta)+" °C")
 	}
 	switch {
 	case limit > 0 && a.PeakC >= limit-2:
 		a.Verdict = Overheat
-		a.Headline = "Есть признаки перегрева"
-		reasons = append(reasons, "пик температуры близок к пределу "+formatNum(limit)+" °C")
+		a.Headline = tr("Есть признаки перегрева", "Signs of overheating")
+		reasons = append(reasons, tr("пик температуры близок к пределу ", "peak temperature is close to the limit ")+formatNum(limit)+" °C")
 	case limit > 0 && a.ThrottleDetected && a.SteadyC >= limit-10:
 		a.Verdict = Overheat
-		a.Headline = "Есть признаки перегрева и троттлинга"
+		a.Headline = tr("Есть признаки перегрева и троттлинга", "Signs of overheating and throttling")
 	case limit > 0 && (a.PeakC >= limit-10 || a.DeltaC >= thresholdDelta || a.ThrottleDetected):
 		a.Verdict = Watch
-		a.Headline = "Температура выше ожидаемой — стоит проверить охлаждение"
+		a.Headline = tr("Температура выше ожидаемой — стоит проверить охлаждение", "Temperature is higher than expected — check cooling")
 	case limit > 0:
 		a.Verdict = OK
-		a.Headline = "Признаков перегрева не видно"
+		a.Headline = tr("Признаков перегрева не видно", "No signs of overheating")
 	case a.ThrottleDetected && a.PeakC >= 90 || a.PeakC >= 105:
 		a.Verdict = Overheat
-		a.Headline = "Есть признаки перегрева"
-		reasons = append(reasons, "предел температуры неизвестен, но пик очень высокий")
+		a.Headline = tr("Есть признаки перегрева", "Signs of overheating")
+		reasons = append(reasons, tr("предел температуры неизвестен, но пик очень высокий", "the temperature limit is unknown, but the peak is very high"))
 	case a.PeakC >= 85 || a.DeltaC >= thresholdDelta || a.ThrottleDetected:
 		a.Verdict = Watch
-		a.Headline = "Температура под нагрузкой заметно выросла"
-		reasons = append(reasons, "предел температуры для этого процессора неизвестен")
+		a.Headline = tr("Температура под нагрузкой заметно выросла", "Temperature under load rose noticeably")
+		reasons = append(reasons, tr("предел температуры для этого процессора неизвестен", "the temperature limit for this processor is unknown"))
 	default:
 		a.Verdict = Insufficient
-		a.Headline = "Данных недостаточно для вывода"
-		a.Reason = "Неизвестен допустимый температурный предел; рост температуры выглядит умеренным, но это не подтверждено."
+		a.Headline = tr("Данных недостаточно для вывода", "Not enough data for a conclusion")
+		a.Reason = tr("Неизвестен допустимый температурный предел; рост температуры выглядит умеренным, но это не подтверждено.", "The allowed temperature limit is unknown; the temperature rise looks moderate, but this is not confirmed.")
 		return a
 	}
 	if len(reasons) > 0 {
 		a.Reason = strings.Join(reasons, "; ") + "."
 	}
 	if a.Verdict == Overheat || a.Verdict == Watch {
-		a.Caveats = append(a.Caveats, "Проверьте пыль, вентилятор и прижим радиатора; для оценки термопасты нужны одинаковые условия «до/после» и данные о мощности/частоте.")
+		a.Caveats = append(a.Caveats, tr("Проверьте пыль, вентилятор и прижим радиатора; для оценки термопасты нужны одинаковые условия «до/после» и данные о мощности/частоте.", "Check dust, the fan and heatsink mounting; assessing thermal paste needs identical before/after conditions and power/frequency data."))
 	}
 	return a
 }
@@ -219,5 +223,9 @@ func minInt(a, b int) int {
 }
 
 func formatNum(v float64) string {
-	return strings.ReplaceAll(strconv.FormatFloat(v, 'f', 1, 64), ".", ",")
+	s := strconv.FormatFloat(v, 'f', 1, 64)
+	if applang.IsEN() {
+		return s
+	}
+	return strings.ReplaceAll(s, ".", ",")
 }

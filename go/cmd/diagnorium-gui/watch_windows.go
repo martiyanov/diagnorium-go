@@ -19,6 +19,7 @@ import (
 
 	"github.com/lxn/walk"
 	"github.com/lxn/win"
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/watch"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -34,7 +35,7 @@ var (
 	watchMu         sync.Mutex
 )
 
-var errWatchAlreadyRunning = errors.New("Наблюдение уже запущено")
+var errWatchAlreadyRunning = errors.New(applang.T("Наблюдение уже запущено", "Watch is already running"))
 
 // watchController owns the hidden Walk window, the tray icon and the monitor.
 // It uses the same production handlers for menu actions and for the smoke test.
@@ -197,28 +198,29 @@ func newWatchController(smoke bool) (*watchController, error) {
 
 	mw, err := walk.NewMainWindow()
 	if err != nil {
-		return nil, fmt.Errorf("окно: %w", err)
+		return nil, fmt.Errorf("%s: %w", applang.T("окно", "window"), err)
 	}
 	c.mw = mw
 	// A NotifyIcon needs a Form for its hidden message window. mw is never shown.
 	ni, err := walk.NewNotifyIcon(mw)
 	if err != nil {
 		mw.Dispose()
-		return nil, fmt.Errorf("иконка трея: %w", err)
+		return nil, fmt.Errorf("%s: %w", applang.T("иконка трея", "tray icon"), err)
 	}
 	c.ni = ni
 	ic, err := newWatchIcon()
 	if err != nil {
 		_ = ni.Dispose()
 		mw.Dispose()
-		return nil, fmt.Errorf("иконка: %w", err)
+		return nil, fmt.Errorf("%s: %w", applang.T("иконка", "icon"), err)
 	}
 	c.icon = ic
 	if err := ni.SetIcon(ic); err != nil {
 		c.disposeWindow()
 		return nil, fmt.Errorf("SetIcon: %w", err)
 	}
-	_ = ni.SetToolTip("Diagnorium Наблюдение — наблюдение. Правый клик: меню")
+	_ = ni.SetToolTip(applang.T("Diagnorium Наблюдение — наблюдение. Правый клик: меню",
+		"Diagnorium Watch — monitoring. Right-click for the menu"))
 
 	cfg := watch.Config{Interval: 5 * time.Second, Pre: 60 * time.Second, Post: 60 * time.Second}
 	if smoke && os.Getenv("DIAGNORIUM_WATCH_FULL_SMOKE") != "1" {
@@ -229,19 +231,19 @@ func newWatchController(smoke bool) (*watchController, error) {
 	c.pre = cfg.Pre
 	c.post = cfg.Post
 
-	if c.statusAct, err = addWatchAction(ni, "Наблюдение: накапливаю данные…", nil, true); err != nil {
+	if c.statusAct, err = addWatchAction(ni, applang.T("Наблюдение: накапливаю данные…", "Watch: collecting data…"), nil, true); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.markAct, err = addWatchAction(ni, "Сейчас тормозит — записать эпизод", func() { c.mark() }, false); err != nil {
+	if c.markAct, err = addWatchAction(ni, applang.T("Сейчас тормозит — записать эпизод", "It’s slow now — record an episode"), func() { c.mark() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.openAct, err = addWatchAction(ni, "Открыть Diagnorium", func() { openMainWindow() }, false); err != nil {
+	if c.openAct, err = addWatchAction(ni, applang.T("Открыть Diagnorium", "Open Diagnorium"), func() { openMainWindow() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.pauseAct, err = addWatchAction(ni, "Приостановить наблюдение", func() { c.togglePause() }, false); err != nil {
+	if c.pauseAct, err = addWatchAction(ni, applang.T("Приостановить наблюдение", "Pause Watch"), func() { c.togglePause() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
@@ -250,29 +252,29 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.autostartAct, err = addWatchActionTo(settingsMenu, "Запускать с Windows", func() { c.toggleAutostart() }, false); err != nil {
+	if c.autostartAct, err = addWatchActionTo(settingsMenu, applang.T("Запускать с Windows", "Start with Windows"), func() { c.toggleAutostart() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
 	_ = c.autostartAct.SetCheckable(true)
 	_ = c.autostartAct.SetChecked(isWatchAutostartEnabled())
-	if _, err = addWatchActionTo(settingsMenu, "Удалить историю наблюдения…", func() { c.deleteHistory() }, false); err != nil {
+	if _, err = addWatchActionTo(settingsMenu, applang.T("Удалить историю наблюдения…", "Delete Watch history…"), func() { c.deleteHistory() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
 	settingsAct := walk.NewMenuAction(settingsMenu)
-	_ = settingsAct.SetText("Настройки")
+	_ = settingsAct.SetText(applang.T("Настройки", "Settings"))
 	if err := ni.ContextMenu().Actions().Add(settingsAct); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
-	if _, err = addWatchAction(ni, "Выход", func() { c.exit() }, false); err != nil {
+	if _, err = addWatchAction(ni, applang.T("Выход", "Exit"), func() { c.exit() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
 	if err := ni.SetVisible(true); err != nil {
 		c.disposeWindow()
-		return nil, fmt.Errorf("показать иконку: %w", err)
+		return nil, fmt.Errorf("%s: %w", applang.T("показать иконку", "show the icon"), err)
 	}
 	// Left click on the tray icon opens (or activates) the main window; the
 	// context menu stays available on right click. The main window shows the
@@ -324,7 +326,7 @@ func (c *watchController) setStatus(text string) {
 		_ = c.statusAct.SetText(text)
 	}
 	if c.ni != nil {
-		_ = c.ni.SetToolTip("Diagnorium Наблюдение — " + text)
+		_ = c.ni.SetToolTip(applang.T("Diagnorium Наблюдение — ", "Diagnorium Watch — ") + text)
 	}
 }
 
@@ -350,24 +352,24 @@ func (c *watchController) armReadiness() {
 			if c.m.Paused() || c.m.Capturing() {
 				return
 			}
-			c.setStatus("Наблюдение: готово к записи")
+			c.setStatus(applang.T("Наблюдение: готово к записи", "Watch: ready to record"))
 		})
 	}()
 }
 
 func (c *watchController) refreshStatus() {
 	if c.m.Paused() {
-		c.setStatus("Наблюдение: пауза")
+		c.setStatus(applang.T("Наблюдение: пауза", "Watch: paused"))
 		return
 	}
 	if c.m.Capturing() {
-		c.setStatus("Наблюдение: идёт запись эпизода…")
+		c.setStatus(applang.T("Наблюдение: идёт запись эпизода…", "Watch: recording an episode…"))
 		return
 	}
 	if c.m.Status().Ready {
-		c.setStatus("Наблюдение: готово к записи")
+		c.setStatus(applang.T("Наблюдение: готово к записи", "Watch: ready to record"))
 	} else {
-		c.setStatus("Наблюдение: накапливаю данные…")
+		c.setStatus(applang.T("Наблюдение: накапливаю данные…", "Watch: collecting data…"))
 	}
 }
 
@@ -380,7 +382,9 @@ func (c *watchController) mark() {
 	if c.m.Paused() {
 		c.mu.Unlock()
 		if !c.smoke {
-			c.info("Наблюдение на паузе", "Нажмите «Продолжить наблюдение», затем повторите отметку.")
+			c.info(applang.T("Наблюдение на паузе", "Watch is paused"),
+				applang.T("Нажмите «Продолжить наблюдение», затем повторите отметку.",
+					"Choose “Resume Watch”, then mark again."))
 		}
 		return
 	}
@@ -388,9 +392,11 @@ func (c *watchController) mark() {
 	c.markStart = time.Now()
 	c.mu.Unlock()
 	_ = c.markAct.SetEnabled(false)
-	c.setStatus("Наблюдение: идёт запись эпизода…")
+	c.setStatus(applang.T("Наблюдение: идёт запись эпизода…", "Watch: recording an episode…"))
 	if !c.smoke {
-		c.info("Diagnorium Наблюдение", "Записываю эпизод: ещё ~60 с. Дождитесь отчёта — он откроется в браузере.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Записываю эпизод: ещё ~60 с. Дождитесь отчёта — он откроется в браузере.",
+				"Recording an episode: about 60 s left. Wait for the report — it will open in your browser."))
 	}
 	c.markWG.Add(1)
 	c.logf("MARK_ACCEPTED")
@@ -430,7 +436,8 @@ func (c *watchController) finishMark(err error, jsonPath, htmlPath string, compl
 			c.mw.Synchronize(func() {
 				_ = c.markAct.SetEnabled(true)
 				c.refreshStatus()
-				_ = c.ni.ShowError("Diagnorium Наблюдение", "Не удалось сохранить эпизод: "+err.Error())
+				_ = c.ni.ShowError(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+					applang.T("Не удалось сохранить эпизод: ", "Could not save the episode: ")+err.Error())
 			})
 		}
 		return
@@ -443,11 +450,14 @@ func (c *watchController) finishMark(err error, jsonPath, htmlPath string, compl
 		_ = c.markAct.SetEnabled(true)
 		_ = c.openAct.SetEnabled(true)
 		if complete {
-			c.setStatus("Наблюдение: готово к записи")
+			c.setStatus(applang.T("Наблюдение: готово к записи", "Watch: ready to record"))
 		} else {
-			c.setStatus("Наблюдение: эпизод неполный — буфер не покрыл окно")
+			c.setStatus(applang.T("Наблюдение: эпизод неполный — буфер не покрыл окно",
+				"Watch: incomplete episode — the buffer did not cover the window"))
 		}
-		_ = c.ni.ShowInfo("Diagnorium Наблюдение", "Эпизод сохранён. Открываю отчёт в браузере.")
+		_ = c.ni.ShowInfo(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Эпизод сохранён. Открываю отчёт в браузере.",
+				"Episode saved. Opening the report in your browser."))
 	})
 }
 
@@ -462,33 +472,40 @@ func (c *watchController) info(title, text string) {
 func (c *watchController) openLast() {
 	p := watch.LatestReport(c.dir)
 	if p == "" {
-		c.info("Diagnorium Наблюдение", "Отчётов пока нет. Нажмите «Сейчас тормозит» во время замедления.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Отчётов пока нет. Нажмите «Сейчас тормозит» во время замедления.",
+				"No reports yet. Choose “It’s slow now” when the PC slows down."))
 		return
 	}
 	if err := openPath(p); err != nil {
-		c.info("Diagnorium Наблюдение", "Не удалось открыть отчёт: "+err.Error())
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Не удалось открыть отчёт: ", "Could not open the report: ")+err.Error())
 	}
 	c.logf("REPORT_OPENED %s", p)
 }
 
 func (c *watchController) togglePause() {
 	if c.m.Capturing() {
-		c.info("Diagnorium Наблюдение", "Идёт запись эпизода — дождитесь окончания.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Идёт запись эпизода — дождитесь окончания.",
+				"An episode is being recorded — wait until it finishes."))
 		return
 	}
 	p := !c.m.Paused()
 	if err := c.m.SetPaused(p); err != nil {
-		c.info("Diagnorium Наблюдение", err.Error())
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"), err.Error())
 		return
 	}
 	if p {
-		_ = c.pauseAct.SetText("Продолжить наблюдение")
-		c.setStatus("Наблюдение: пауза")
+		_ = c.pauseAct.SetText(applang.T("Продолжить наблюдение", "Resume Watch"))
+		c.setStatus(applang.T("Наблюдение: пауза", "Watch: paused"))
 		c.logf("PAUSED")
-		c.info("Diagnorium Наблюдение", "Наблюдение приостановлено. Нажмите «Продолжить наблюдение» в меню.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Наблюдение приостановлено. Нажмите «Продолжить наблюдение» в меню.",
+				"Watch is paused. Choose “Resume Watch” in the menu."))
 	} else {
-		_ = c.pauseAct.SetText("Приостановить наблюдение")
-		c.setStatus("Наблюдение: накапливаю данные…")
+		_ = c.pauseAct.SetText(applang.T("Приостановить наблюдение", "Pause Watch"))
+		c.setStatus(applang.T("Наблюдение: накапливаю данные…", "Watch: collecting data…"))
 		c.logf("RESUMED")
 		c.armReadiness()
 	}
@@ -499,15 +516,20 @@ func (c *watchController) toggleAutostart() {
 	if err := setWatchAutostart(want); err != nil {
 		c.logf("AUTOSTART_ERROR %v", err)
 		_ = c.autostartAct.SetChecked(!want)
-		c.info("Diagnorium Наблюдение", "Не удалось изменить автозапуск: "+err.Error())
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Не удалось изменить автозапуск: ", "Could not change startup settings: ")+err.Error())
 		return
 	}
 	_ = c.autostartAct.SetChecked(want)
 	c.logf("AUTOSTART enabled=%v", want)
 	if want {
-		c.info("Diagnorium Наблюдение", "Наблюдение будет запускаться при входе в Windows. Если перенесёте EXE, автозапуск сломается — включите его заново в меню.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Наблюдение будет запускаться при входе в Windows. Если перенесёте EXE, автозапуск сломается — включите его заново в меню.",
+				"Watch will start when you sign in to Windows. If you move the EXE, startup will break — enable it again in the menu."))
 	} else {
-		c.info("Diagnorium Наблюдение", "Автозапуск наблюдения выключен. Сейчас наблюдение не запустится само при следующем входе в Windows.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Автозапуск наблюдения выключен. Сейчас наблюдение не запустится само при следующем входе в Windows.",
+				"Watch startup is off. Watch won’t start by itself the next time you sign in to Windows."))
 	}
 }
 
@@ -516,12 +538,15 @@ func (c *watchController) deleteHistory() {
 	busy := c.marking || c.m.Capturing()
 	c.mu.Unlock()
 	if busy {
-		c.info("Diagnorium Наблюдение", "Идёт запись эпизода — дождитесь окончания.")
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Идёт запись эпизода — дождитесь окончания.",
+				"An episode is being recorded — wait until it finishes."))
 		return
 	}
 	if !c.smoke {
-		if walk.MsgBox(c.mw, "Diagnorium Наблюдение",
-			"Удалить все локальные эпизоды наблюдения? История и HTML-отчёты будут удалены с этого компьютера. Настройки и данные Diagnorium это не затронет.",
+		if walk.MsgBox(c.mw, applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Удалить все локальные эпизоды наблюдения? История и HTML-отчёты будут удалены с этого компьютера. Настройки и данные Diagnorium это не затронет.",
+				"Delete all local Watch episodes? The history and HTML reports will be removed from this computer. Diagnorium settings and data are not affected."),
 			walk.MsgBoxYesNo|walk.MsgBoxIconQuestion) != walk.DlgCmdYes {
 			return
 		}
@@ -529,13 +554,15 @@ func (c *watchController) deleteHistory() {
 	n, err := watch.DeleteEpisodes(c.dir)
 	if err != nil {
 		c.logf("DELETE_ERROR %v", err)
-		c.info("Diagnorium Наблюдение", "Не удалось удалить историю: "+err.Error())
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			applang.T("Не удалось удалить историю: ", "Could not delete the history: ")+err.Error())
 		return
 	}
 	_ = c.openAct.SetEnabled(false)
 	c.logf("HISTORY_DELETED files=%d", n)
 	if !c.smoke {
-		c.info("Diagnorium Наблюдение", fmt.Sprintf("Удалено файлов: %d.", n))
+		c.info(applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
+			fmt.Sprintf(applang.T("Удалено файлов: %d.", "Files deleted: %d."), n))
 	}
 }
 
@@ -588,7 +615,8 @@ func runWatchTray() int {
 		if errors.Is(err, errWatchAlreadyRunning) {
 			return 0
 		}
-		messageBox("Не удалось запустить Diagnorium Наблюдение: "+err.Error(), "Diagnorium Наблюдение")
+		messageBox(applang.T("Не удалось запустить Diagnorium Наблюдение: ", "Could not start Diagnorium Watch: ")+err.Error(),
+			applang.T("Diagnorium Наблюдение", "Diagnorium Watch"))
 		return 1
 	}
 	c.start()
@@ -707,7 +735,7 @@ var _ = errors.Is
 // running it starts a fresh GUI instance. This is intentionally the same
 // binary (without --watch), so the main window can show live Watch status.
 func openMainWindow() {
-	title, err := windows.UTF16PtrFromString("Diagnorium — проверка компьютера")
+	title, err := windows.UTF16PtrFromString(mainWindowTitle())
 	if err == nil {
 		if hwnd := win.FindWindow(nil, title); hwnd != 0 {
 			if win.IsIconic(hwnd) {

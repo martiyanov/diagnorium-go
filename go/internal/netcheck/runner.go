@@ -46,11 +46,11 @@ func Run(ctx context.Context, cfg Config) Result {
 		}
 	}
 	addCancelProblem := func() {
-		res.Problems = append(res.Problems, "Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.")
+		res.Problems = append(res.Problems, tr("Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.", "The check was interrupted or exceeded the overall timeout; some results are unavailable."))
 	}
 
 	// ---- connection chain: Компьютер → Роутер → Внешняя сеть → DNS ----
-	progressChain(0, "connection", "Проверяем сетевой адаптер и шлюз…", nil)
+	progressChain(0, "connection", tr("Проверяем сетевой адаптер и шлюз…", "Checking the network adapter and gateway…"), nil)
 
 	info, infoErr := cfg.NetworkInfo()
 	infoErrStr := ""
@@ -103,19 +103,20 @@ func Run(ctx context.Context, cfg Config) Result {
 		if ctx.Err() != nil {
 			reason = "проверка прервана"
 		}
+		reasonText := skipReasonText(reason)
 		res.Speed = SpeedResult{
-			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
-			Skipped: true, SkipReason: reason,
+			Server: speedServerLabel(), Endpoint: cfg.SpeedBaseURL,
+			Skipped: true, SkipReason: reasonText,
 		}
-		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Тест скорости и bufferbloat не запускались: " + reason + "."}
+		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: tr("Тест скорости и bufferbloat не запускались: ", "Speed and bufferbloat tests did not run: ") + reasonText + "."}
 		if ctx.Err() == nil {
 			res.Problems = append(res.Problems, skipProblem(skipReason))
 		}
 		res.Connection.SpeedSkipped = true
-		res.Connection.SkipReason = reason
+		res.Connection.SkipReason = reasonText
 		res.Connection.Facts = connectionFacts(info, infoErrStr, gateway, gatewayChecked, res, false)
 		res.DurationSeconds = time.Since(started).Seconds()
-		progressChain(0, "done", "Проверка завершена: тест скорости и bufferbloat не запускались ("+reason+")", res.Connection.Links)
+		progressChain(0, "done", tr("Проверка завершена: тест скорости и bufferbloat не запускались (", "Check finished: speed and bufferbloat tests did not run (")+reasonText+")", res.Connection.Links)
 		return res
 	}
 
@@ -153,31 +154,31 @@ func Run(ctx context.Context, cfg Config) Result {
 
 	if cfg.SkipSpeed {
 		res.Speed = SpeedResult{
-			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
-			Skipped: true, SkipReason: "измерение скорости отключено",
+			Server: speedServerLabel(), Endpoint: cfg.SpeedBaseURL,
+			Skipped: true, SkipReason: tr("измерение скорости отключено", "speed test disabled"),
 		}
-		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Измерение скорости пропущено — bufferbloat не измерялся."}
+		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: tr("Измерение скорости пропущено — bufferbloat не измерялся.", "Speed measurement skipped — bufferbloat was not measured.")}
 		res.Connection.SpeedSkipped = true
 		if res.Connection.SkipReason == "" {
-			res.Connection.SkipReason = "измерение скорости отключено"
+			res.Connection.SkipReason = tr("измерение скорости отключено", "speed test disabled")
 		}
 	} else if res.Connection.SpeedSkipped {
 		reason := res.Connection.SkipReason
 		if reason == "" {
-			reason = "внешняя сеть недоступна"
+			reason = tr("внешняя сеть недоступна", "external network is unreachable")
 		}
 		res.Speed = SpeedResult{
-			Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL,
+			Server: speedServerLabel(), Endpoint: cfg.SpeedBaseURL,
 			Skipped: true, SkipReason: reason,
 		}
-		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: "Тест скорости и bufferbloat не запускались: " + reason + "."}
+		res.Bufferbloat = Bufferbloat{ProbeTarget: cfg.ProbeTarget, Note: tr("Тест скорости и bufferbloat не запускались: ", "Speed and bufferbloat tests did not run: ") + skipReasonText(reason) + "."}
 	} else {
 		res.Speed, res.Bufferbloat = measureSpeed(ctx, cfg)
 	}
 
 	doneDetail := speedDetail(res.Speed)
 	if res.Speed.Skipped {
-		doneDetail = "Тест скорости не запускался: " + res.Speed.SkipReason
+		doneDetail = tr("Тест скорости не запускался: ", "Speed test did not run: ") + res.Speed.SkipReason
 	}
 	progressChain(6, "done", doneDetail, res.Connection.Links)
 
@@ -191,7 +192,7 @@ func Run(ctx context.Context, cfg Config) Result {
 		}
 	}
 	if allPingFailed {
-		res.Problems = append(res.Problems, "ICMP не получил ответа ни от одного узла. Провайдер или сеть может блокировать ICMP; смотрите DNS/TCP.")
+		res.Problems = append(res.Problems, tr("ICMP не получил ответа ни от одного узла. Провайдер или сеть может блокировать ICMP; смотрите DNS/TCP.", "ICMP got no response from any host. The provider or network may be blocking ICMP; see DNS/TCP."))
 	}
 	allTCPFailed := len(res.TCP) > 0
 	for _, t := range res.TCP {
@@ -200,7 +201,7 @@ func Run(ctx context.Context, cfg Config) Result {
 		}
 	}
 	if allTCPFailed {
-		res.Problems = append(res.Problems, "Ни одно TCP-подключение к порту 443 не удалось; проверьте соединение, DNS и VPN.")
+		res.Problems = append(res.Problems, tr("Ни одно TCP-подключение к порту 443 не удалось; проверьте соединение, DNS и VPN.", "No TCP connection to port 443 succeeded; check the connection, DNS and VPN."))
 	}
 	res.Connection.Facts = connectionFacts(info, infoErrStr, gateway, gatewayChecked, res, true)
 	res.DurationSeconds = time.Since(started).Seconds()
@@ -210,15 +211,15 @@ func Run(ctx context.Context, cfg Config) Result {
 func skipProblem(reason string) string {
 	switch reason {
 	case "сетевой адаптер не подключён":
-		return "Сетевой адаптер не подключён: проверка внешней сети, DNS и скорости не выполнялась."
+		return tr("Сетевой адаптер не подключён: проверка внешней сети, DNS и скорости не выполнялась.", "The network adapter is not connected: the external network, DNS and speed checks were not run.")
 	case "нет маршрута по умолчанию":
-		return "Маршрут по умолчанию не найден: проверка внешней сети, DNS и скорости не выполнялась."
+		return tr("Маршрут по умолчанию не найден: проверка внешней сети, DNS и скорости не выполнялась.", "No default route was found: the external network, DNS and speed checks were not run.")
 	case "внешняя сеть недоступна":
-		return "Внешняя сеть недоступна: контрольные адреса не ответили. DNS и скорость не проверялись."
+		return tr("Внешняя сеть недоступна: контрольные адреса не ответили. DNS и скорость не проверялись.", "The external network is unreachable: the control addresses did not respond. DNS and speed were not checked.")
 	case "проверка прервана":
-		return "Проверка прервана до начала измерений."
+		return tr("Проверка прервана до начала измерений.", "The check was interrupted before measurements started.")
 	default:
-		return "Проверка цепочки подключения не выполнена."
+		return tr("Проверка цепочки подключения не выполнена.", "The connection chain check was not run.")
 	}
 }
 
@@ -263,7 +264,7 @@ func measurePing(ctx context.Context, cfg Config, host string) PingTarget {
 		}
 	}
 	if t.Sent == 0 {
-		t.Error = "проверка не выполнена"
+		t.Error = tr("проверка не выполнена", "check not run")
 		return t
 	}
 	t.LossPercent = 100 * float64(t.Sent-t.Received) / float64(t.Sent)
@@ -421,7 +422,7 @@ func probeDuring(ctx context.Context, probe ProbeFunc, target string, interval, 
 }
 
 func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
-	sr := SpeedResult{Server: "diagnorium.ru (собственный endpoint)", Endpoint: cfg.SpeedBaseURL}
+	sr := SpeedResult{Server: speedServerLabel(), Endpoint: cfg.SpeedBaseURL}
 	bq := Bufferbloat{ProbeTarget: cfg.ProbeTarget}
 	probe := cfg.Probe
 	protocol := "ICMP"
@@ -432,19 +433,19 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 			probe = tcpProbeTarget
 			protocol = "TCP 443"
 		} else {
-			protocol = "ICMP (недоступен)"
+			protocol = tr("ICMP (недоступен)", "ICMP (unavailable)")
 		}
 	}
 	bq.ProbeProtocol = protocol
 	if cfg.OnProgress != nil {
-		cfg.OnProgress(Progress{Stage: "idle", Label: netStageLabel("idle"), Detail: "Задержка без нагрузки…", Done: 3, Total: 6})
+		cfg.OnProgress(Progress{Stage: "idle", Label: netStageLabel("idle"), Detail: tr("Задержка без нагрузки…", "Latency without load…"), Done: 3, Total: 6})
 	}
 
 	idleVals := probeSeries(ctx, probe, cfg.ProbeTarget, cfg.IdleCount, cfg.ProbeInterval, cfg.ProbeTimeout)
 	bq.Idle = snapshotProbes(idleVals)
 
 	if cfg.OnProgress != nil {
-		cfg.OnProgress(Progress{Stage: "download", Label: netStageLabel("download"), Detail: "Задержка без нагрузки: " + fmtN(bq.Idle.MedianMs, 1) + " мс", Done: 4, Total: 6})
+		cfg.OnProgress(Progress{Stage: "download", Label: netStageLabel("download"), Detail: tr("Задержка без нагрузки: ", "Latency without load: ") + fmtN(bq.Idle.MedianMs, 1) + tr(" мс", " ms"), Done: 4, Total: 6})
 	}
 	// ---- download phase ----
 	stopDown := probeDuring(ctx, probe, cfg.ProbeTarget, cfg.ProbeInterval, cfg.ProbeTimeout)
@@ -466,9 +467,9 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 	}
 
 	if cfg.OnProgress != nil {
-		dl := "Скачивание: " + fmtN(sr.DownloadMbps, 1) + " Мбит/с"
+		dl := tr("Скачивание: ", "Download: ") + fmtN(sr.DownloadMbps, 1) + tr(" Мбит/с", " Mbit/s")
 		if sr.DownloadError != "" {
-			dl = "Скачивание не измерилось: " + shortNetError(sr.DownloadError)
+			dl = tr("Скачивание не измерилось: ", "Download not measured: ") + shortNetError(sr.DownloadError)
 		}
 		cfg.OnProgress(Progress{Stage: "upload", Label: netStageLabel("upload"), Detail: dl, Done: 5, Total: 6})
 	}
@@ -496,7 +497,7 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 	}
 	bq.Sufficient = bq.Idle.Count >= 3 && bq.DuringDownload.Count >= 3 && bq.DuringUpload.Count >= 3
 	if !bq.Sufficient {
-		bq.Note = "Недостаточно данных для оценки bufferbloat: нужно не менее 3 валидных проб в каждой фазе."
+		bq.Note = tr("Недостаточно данных для оценки bufferbloat: нужно не менее 3 валидных проб в каждой фазе.", "Not enough data to assess bufferbloat: at least 3 valid probes are needed in each phase.")
 	}
 	return sr, bq
 }
@@ -576,7 +577,7 @@ func downloadPhase(ctx context.Context, cfg Config) (int64, float64, error) {
 			break
 		}
 		if b == 0 {
-			lastErr = fmt.Errorf("сервер не вернул данных")
+			lastErr = fmt.Errorf("%s", tr("сервер не вернул данных", "the server returned no data"))
 			break
 		}
 	}
@@ -621,7 +622,7 @@ func uploadPhase(ctx context.Context, cfg Config) (int64, float64, error) {
 			break
 		}
 		if b == 0 {
-			lastErr = fmt.Errorf("сервер не принял данные")
+			lastErr = fmt.Errorf("%s", tr("сервер не принял данные", "the server did not accept the data"))
 			break
 		}
 	}
@@ -632,14 +633,14 @@ func uploadPhase(ctx context.Context, cfg Config) (int64, float64, error) {
 func BufferbloatLabel(deltaMs float64) string {
 	switch {
 	case deltaMs <= 0:
-		return "роста нет"
+		return tr("роста нет", "no increase")
 	case deltaMs <= 15:
-		return "небольшой рост"
+		return tr("небольшой рост", "small increase")
 	case deltaMs <= 50:
-		return "заметный рост"
+		return tr("заметный рост", "noticeable increase")
 	case deltaMs <= 100:
-		return "значительный рост"
+		return tr("значительный рост", "significant increase")
 	default:
-		return "сильный рост"
+		return tr("сильный рост", "large increase")
 	}
 }

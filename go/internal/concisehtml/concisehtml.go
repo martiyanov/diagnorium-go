@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
@@ -26,7 +27,7 @@ import (
 // report uses. Progress events use it so the UI never invents its own labels.
 func ModuleName(id string) string {
 	if name, ok := moduleNames[id]; ok {
-		return name
+		return tr(name, enModuleNames[id])
 	}
 	return id
 }
@@ -122,17 +123,23 @@ type view struct {
 func labelFor(sev int) string {
 	switch sev {
 	case sevHigh:
-		return "Важно"
+		return tr("Важно", "Important")
 	case sevMed:
-		return "Стоит исправить"
+		return tr("Стоит исправить", "Worth fixing")
 	case sevInfo:
-		return "К сведению"
+		return tr("К сведению", "For information")
 	default:
-		return "Мелочь"
+		return tr("Мелочь", "Minor")
 	}
 }
 
-func fnum(v float64) string { return strings.ReplaceAll(strconv.FormatFloat(v, 'f', 1, 64), ".", ",") }
+func fnum(v float64) string {
+	s := strconv.FormatFloat(v, 'f', 1, 64)
+	if applang.IsEN() {
+		return s
+	}
+	return strings.ReplaceAll(s, ".", ",")
+}
 func inum(v float64) string { return strconv.FormatInt(int64(math.Round(v)), 10) }
 
 func plural(n int, one, few, many string) string {
@@ -175,17 +182,25 @@ var (
 func cleanCPU(s string) string {
 	s = strings.TrimSpace(s)
 	s = reGPUClock.ReplaceAllString(s, "")
-	s = reClock.ReplaceAllString(s, ", $1,$2 ГГц")
+	if applang.IsEN() {
+		s = reClock.ReplaceAllString(s, ", $1.$2 GHz")
+	} else {
+		s = reClock.ReplaceAllString(s, ", $1,$2 ГГц")
+	}
 	s = strings.Join(strings.Fields(s), " ")
 	return s
 }
 
 func cleanOS(s string, build string) string {
 	s = strings.TrimSpace(s)
-	s = strings.ReplaceAll(s, "Майкрософт ", "")
+	if applang.IsEN() {
+		s = strings.ReplaceAll(s, "Microsoft ", "")
+	} else {
+		s = strings.ReplaceAll(s, "Майкрософт ", "")
+	}
 	s = strings.Join(strings.Fields(s), " ")
 	if build != "" && !strings.Contains(s, build) {
-		s += " (сборка " + build + ")"
+		s += trf(" (сборка %s)", " (build %s)", build)
 	}
 	return s
 }
@@ -199,6 +214,9 @@ func driverDate(version string, date *string) string {
 
 func ruDate(s string) string {
 	if t, ok := parseDate(s); ok {
+		if applang.IsEN() {
+			return t.Format("2006-01-02")
+		}
 		return t.Format("02.01.2006")
 	}
 	return s
@@ -207,13 +225,13 @@ func ruDate(s string) string {
 func ruDiskStatus(s string) string {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "healthy":
-		return "исправен"
+		return tr("исправен", "healthy")
 	case "ok":
-		return "в порядке"
+		return tr("в порядке", "OK")
 	case "unknown":
-		return "неизвестно"
+		return tr("неизвестно", "unknown")
 	case "warning":
-		return "предупреждение"
+		return tr("предупреждение", "warning")
 	default:
 		return s
 	}
@@ -226,7 +244,11 @@ func Generate(r *reportmodel.Report) ([]byte, error) {
 	}
 	v := buildView(r)
 	var buf bytes.Buffer
-	if err := template.Must(template.New("concise").Parse(pageTemplate)).Execute(&buf, v); err != nil {
+	tpl := pageTemplate
+	if applang.IsEN() {
+		tpl = pageTemplateEN
+	}
+	if err := template.Must(template.New("concise").Parse(tpl)).Execute(&buf, v); err != nil {
 		return nil, err
 	}
 	// Keep the concise report human-readable, but make it self-describing for
@@ -278,7 +300,7 @@ func summarizeView(v view) []SummaryItem {
 		if len(items) >= 4 {
 			break
 		}
-		add(SummaryItem{Kind: "assumption", Label: "Предположение", Title: b.Title, Text: b.Evidence, Action: b.Action})
+		add(SummaryItem{Kind: "assumption", Label: tr("Предположение", "Assumption"), Title: b.Title, Text: b.Evidence, Action: b.Action})
 	}
 	for _, f := range v.Notes {
 		if len(items) >= 4 {
@@ -287,26 +309,27 @@ func summarizeView(v view) []SummaryItem {
 		add(SummaryItem{Kind: "check", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action})
 	}
 	if len(items) == 0 {
-		add(SummaryItem{Kind: "ok", Label: "Проблем не найдено", Title: v.Headline, Text: v.Lead})
+		add(SummaryItem{Kind: "ok", Label: tr("Проблем не найдено", "No problems found"), Title: v.Headline, Text: v.Lead})
 	}
 	if len(items) < 5 && v.OKLine != "" {
-		okTitle := "Других проблем не обнаружено"
+		okTitle := tr("Других проблем не обнаружено", "No other problems found")
 		if len(v.NotChecked) > 0 {
-			okTitle = "Других проблем не обнаружено по доступным данным"
+			okTitle = tr("Других проблем не обнаружено по доступным данным", "No other problems found in the available data")
 		}
 		add(SummaryItem{Kind: "ok", Label: okTitle, Title: okTitle, Text: v.OKLine})
 	}
 	if len(items) < 5 && len(v.NotChecked) > 0 {
-		text := "Не все проверки дали данные. Подробности — в разделе «Что не проверено» ниже."
+		text := tr("Не все проверки дали данные. Подробности — в разделе «Что не проверено» ниже.", "Not all checks produced data. Details are in “What was not checked” below.")
 		if len(v.NotChecked) == 1 {
 			text = v.NotChecked[0]
 		} else if len(v.NotChecked) > 1 {
 			text = v.NotChecked[0] + " " + v.NotChecked[1]
 			if len(v.NotChecked) > 2 {
-				text += " И ещё " + strconv.Itoa(len(v.NotChecked)-2) + " ограничения — ниже."
+				text += trf(" И ещё %d %s — ниже.", " %d more %s below.", len(v.NotChecked)-2,
+					countWord(len(v.NotChecked)-2, "ограничение", "ограничения", "ограничений", "limitation", "limitations"))
 			}
 		}
-		add(SummaryItem{Kind: "limit", Label: "Что не проверено", Title: "Часть данных недоступна", Text: text})
+		add(SummaryItem{Kind: "limit", Label: tr("Что не проверено", "What was not checked"), Title: tr("Часть данных недоступна", "Some data is unavailable"), Text: text})
 	}
 	if len(items) > 5 {
 		items = items[:5]
@@ -320,14 +343,19 @@ func buildView(r *reportmodel.Report) view {
 		ref = t
 	}
 	v := view{
-		Title:   "Отчёт о проверке — Diagnorium",
+		Title:   tr("Отчёт о проверке — Diagnorium", "Diagnorium — check report"),
 		Version: r.Agent.Version,
-		Date:    ref.Local().Format("02.01.2006, 15:04"),
+		Date: func() string {
+			if applang.IsEN() {
+				return ref.Local().Format("2006-01-02 15:04")
+			}
+			return ref.Local().Format("02.01.2006, 15:04")
+		}(),
 		Duration: func() string {
 			if r.DurationSec <= 0 {
 				return ""
 			}
-			return fnum(r.DurationSec) + " с"
+			return trf("%s с", "%s s", fnum(r.DurationSec))
 		}(),
 	}
 
@@ -345,21 +373,21 @@ func buildView(r *reportmodel.Report) view {
 		parts = append(parts, cpu)
 	}
 	if r.Memory.TotalMB != nil {
-		parts = append(parts, fnum(*r.Memory.TotalMB/1024)+" ГБ памяти")
+		parts = append(parts, trf("%s ГБ памяти", "%s GB RAM", fnum(*r.Memory.TotalMB/1024)))
 	}
 	sysVol := ""
 	for _, vol := range r.Volumes {
 		if strings.EqualFold(strings.TrimSpace(vol.DriveLetter), strings.TrimSpace(r.OS.SystemDrive)) && strings.TrimSpace(vol.DriveLetter) != "" {
 			sysVol = strings.TrimSpace(vol.DriveLetter)
 			if vol.FreeGB != nil {
-				parts = append(parts, sysVol+" — "+fnum(*vol.FreeGB)+" ГБ свободно")
+				parts = append(parts, trf("%s — %s ГБ свободно", "%s — %s GB free", sysVol, fnum(*vol.FreeGB)))
 			}
 			break
 		}
 	}
 	if sysVol == "" && len(r.Volumes) > 0 && r.Volumes[0].FreeGB != nil {
 		sysVol = strings.TrimSpace(r.Volumes[0].DriveLetter)
-		parts = append(parts, sysVol+" — "+fnum(*r.Volumes[0].FreeGB)+" ГБ свободно")
+		parts = append(parts, trf("%s — %s ГБ свободно", "%s — %s GB free", sysVol, fnum(*r.Volumes[0].FreeGB)))
 	}
 	v.Passport = strings.Join(parts, " · ")
 
@@ -370,16 +398,16 @@ func buildView(r *reportmodel.Report) view {
 		op := strings.ToLower(strings.TrimSpace(d.OperationalStatus))
 		reasons := []string{}
 		if health != "" && health != "healthy" && health != "ok" && health != "unknown" && health != "unknown failure" {
-			reasons = append(reasons, "Windows сообщает о состоянии «"+d.HealthStatus+"»")
+			reasons = append(reasons, trf("Windows сообщает о состоянии «%s»", "Windows reports state “%s”", d.HealthStatus))
 		}
 		if strings.Contains(op, "warning") || strings.Contains(op, "unhealthy") || strings.Contains(op, "degraded") || strings.Contains(op, "error") || strings.Contains(op, "fail") || strings.Contains(op, "stressed") {
-			reasons = append(reasons, "состояние работы «"+d.OperationalStatus+"»")
+			reasons = append(reasons, trf("состояние работы «%s»", "operational status “%s”", d.OperationalStatus))
 		}
 		if d.ReadErrorsUncorrected != nil && *d.ReadErrorsUncorrected > 0 {
-			reasons = append(reasons, "неисправленные ошибки чтения: "+inum(*d.ReadErrorsUncorrected))
+			reasons = append(reasons, trf("неисправленные ошибки чтения: %s", "uncorrected read errors: %s", inum(*d.ReadErrorsUncorrected)))
 		}
 		if d.WriteErrorsUncorrected != nil && *d.WriteErrorsUncorrected > 0 {
-			reasons = append(reasons, "неисправленные ошибки записи: "+inum(*d.WriteErrorsUncorrected))
+			reasons = append(reasons, trf("неисправленные ошибки записи: %s", "uncorrected write errors: %s", inum(*d.WriteErrorsUncorrected)))
 		}
 		if len(reasons) > 0 {
 			badDisk = append(badDisk, d.FriendlyName+": "+strings.Join(reasons, "; "))
@@ -388,10 +416,10 @@ func buildView(r *reportmodel.Report) view {
 	if len(badDisk) > 0 {
 		mark("disk")
 		add(finding{Severity: sevHigh, Category: "disk",
-			Title:  "Есть признаки проблемы с накопителем",
-			What:   "Windows сообщает о нештатном состоянии диска или об ошибках чтения/записи. Это повод сначала позаботиться о сохранности файлов.",
-			Detail: "Подробности: " + strings.Join(badDisk, " · "),
-			Action: "Сохраните важные файлы на отдельный носитель и проверьте накопитель. Пока риск потери данных не оценён, не запускайте тяжёлые операции вроде переноса системы или восстановления.",
+			Title:  tr("Есть признаки проблемы с накопителем", "Signs of a storage drive problem"),
+			What:   tr("Windows сообщает о нештатном состоянии диска или об ошибках чтения/записи. Это повод сначала позаботиться о сохранности файлов.", "Windows reports an abnormal disk state or read/write errors. That is a reason to take care of your files first."),
+			Detail: tr("Подробности: ", "Details: ") + strings.Join(badDisk, " · "),
+			Action: tr("Сохраните важные файлы на отдельный носитель и проверьте накопитель. Пока риск потери данных не оценён, не запускайте тяжёлые операции вроде переноса системы или восстановления.", "Back up important files to a separate drive and check the storage device. Until the risk of data loss is assessed, avoid heavy operations such as moving the system or recovering data."),
 		})
 	}
 
@@ -406,14 +434,14 @@ func buildView(r *reportmodel.Report) view {
 		}
 		if *vol.FreeGB < 12 || *vol.FreePercent < 10 {
 			mark("space")
-			action := "Освободите место штатными средствами Windows: удалите ненужные файлы и программы, очистите корзину. Не удаляйте вручную папки Windows и Program Files."
+			action := tr("Освободите место штатными средствами Windows: удалите ненужные файлы и программы, очистите корзину. Не удаляйте вручную папки Windows и Program Files.", "Free up space with the built-in Windows tools: remove unnecessary files and programs, empty the Recycle Bin. Do not delete the Windows and Program Files folders manually.")
 			if len(badDisk) > 0 {
-				action = "Сначала сохраните важные файлы и оцените состояние диска. Чистку отложите до этого."
+				action = tr("Сначала сохраните важные файлы и оцените состояние диска. Чистку отложите до этого.", "Back up important files and check the disk state first. Postpone cleanup until then.")
 			}
 			add(finding{Severity: sevHigh, Category: "space",
-				Title:  "На системном диске " + strings.TrimSpace(vol.DriveLetter) + " мало свободного места",
-				What:   "Когда на системном диске мало места, обновления Windows и программы могут работать нестабильно.",
-				Detail: "Свободно " + fnum(*vol.FreeGB) + " ГБ (" + fnum(*vol.FreePercent) + "%).",
+				Title:  trf("На системном диске %s мало свободного места", "Low free space on system drive %s", strings.TrimSpace(vol.DriveLetter)),
+				What:   tr("Когда на системном диске мало места, обновления Windows и программы могут работать нестабильно.", "When the system drive is low on space, Windows updates and programs may behave unreliably."),
+				Detail: trf("Свободно %s ГБ (%s%%).", "Free: %s GB (%s%%).", fnum(*vol.FreeGB), fnum(*vol.FreePercent)),
 				Action: action,
 			})
 		}
@@ -434,15 +462,15 @@ func buildView(r *reportmodel.Report) view {
 			if load >= 90 {
 				sev = sevHigh
 			}
-			detail := "Занято " + fnum(load) + "% оперативной памяти."
+			detail := trf("Занято %s%% оперативной памяти.", "%s%% of RAM in use.", fnum(load))
 			if r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil {
-				detail = "Занято " + fnum(load) + "%: свободно " + fnum(*r.Memory.AvailableMB) + " МБ из " + fnum(*r.Memory.TotalMB) + " МБ."
+				detail = trf("Занято %s%%: свободно %s МБ из %s МБ.", "%s%% in use: %s MB free of %s MB.", fnum(load), fnum(*r.Memory.AvailableMB), fnum(*r.Memory.TotalMB))
 			}
 			add(finding{Severity: sev, Category: "memory",
-				Title:  "На момент проверки память загружена почти полностью",
-				What:   "Свободной памяти мало, поэтому компьютер может подтормаживать. Один замер не доказывает, что причина именно в этом.",
+				Title:  tr("На момент проверки память загружена почти полностью", "Memory was almost full at the time of the check"),
+				What:   tr("Свободной памяти мало, поэтому компьютер может подтормаживать. Один замер не доказывает, что причина именно в этом.", "There is little free memory, so the computer may stutter. A single measurement does not prove that this is the cause."),
 				Detail: detail,
-				Action: "Закройте лишние вкладки и программы и повторите проверку. Если память снова занята почти полностью, сначала проверьте, какая программа её занимает; решение об увеличении памяти принимайте по точной модели компьютера.",
+				Action: tr("Закройте лишние вкладки и программы и повторите проверку. Если память снова занята почти полностью, сначала проверьте, какая программа её занимает; решение об увеличении памяти принимайте по точной модели компьютера.", "Close extra tabs and programs and repeat the check. If memory is almost full again, first find out which program is using it; decide on adding memory based on the exact computer model."),
 			})
 		}
 	}
@@ -461,10 +489,10 @@ func buildView(r *reportmodel.Report) view {
 			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
 				mark("pagefile")
 				add(finding{Severity: sevMed, Category: "pagefile",
-					Title:  "Файл подкачки находится на медленном диске",
-					What:   "Windows использует файл подкачки, когда не хватает памяти. Если он на жёстком диске, это может добавлять замедление.",
-					Detail: "Файл подкачки: " + pf.Name + "; диск " + drive + ": определён как жёсткий.",
-					Action: "Не меняйте настройки подкачки без резервной копии. Если в компьютере есть быстрый SSD и на нём достаточно места, специалист может рассмотреть перенос файла подкачки на него.",
+					Title:  tr("Файл подкачки находится на медленном диске", "The page file is on a slow drive"),
+					What:   tr("Windows использует файл подкачки, когда не хватает памяти. Если он на жёстком диске, это может добавлять замедление.", "Windows uses the page file when memory is short. If it is on a hard drive, that can add slowdown."),
+					Detail: trf("Файл подкачки: %s; диск %s: определён как жёсткий.", "Page file: %s; drive %s: detected as a hard drive.", pf.Name, drive),
+					Action: tr("Не меняйте настройки подкачки без резервной копии. Если в компьютере есть быстрый SSD и на нём достаточно места, специалист может рассмотреть перенос файла подкачки на него.", "Do not change page file settings without a backup. If the computer has a fast SSD with enough free space, a specialist may consider moving the page file there."),
 				})
 			}
 		}
@@ -478,55 +506,55 @@ func buildView(r *reportmodel.Report) view {
 	if len(r.Events.Bugchecks) > 0 {
 		mark("events")
 		add(finding{Severity: sevHigh, Category: "events",
-			Title:  "Windows аварийно завершалась",
-			What:   "В журнале есть запись о критической ошибке Windows. Код ошибки помогает сузить причину, но сам по себе её не называет.",
-			Detail: "Аварийных завершений: " + strconv.Itoa(len(r.Events.Bugchecks)) + ".",
-			Action: "Сохраните код и дату ошибки. Проверьте обновления Windows и драйверы на сайте производителя вашей модели. Если ошибка повторится, нужен разбор специалистом.",
+			Title:  tr("Windows аварийно завершалась", "Windows crashed"),
+			What:   tr("В журнале есть запись о критической ошибке Windows. Код ошибки помогает сузить причину, но сам по себе её не называет.", "The event log contains a critical Windows error. The error code helps narrow down the cause, but does not name it on its own."),
+			Detail: trf("Аварийных завершений: %d.", "Crashes: %d.", len(r.Events.Bugchecks)),
+			Action: tr("Сохраните код и дату ошибки. Проверьте обновления Windows и драйверы на сайте производителя вашей модели. Если ошибка повторится, нужен разбор специалистом.", "Save the error code and date. Check for Windows updates and drivers on your model's manufacturer website. If the error repeats, a specialist needs to review it."),
 		})
 	} else if len(r.Events.WHEA) > 0 {
 		mark("events")
 		add(finding{Severity: sevMed, Category: "events",
-			Title:  "В журнале есть сообщения об ошибках оборудования",
-			What:   "Windows зафиксировала аппаратные ошибки. Это признак, а не установленный диагноз.",
-			Detail: "Сообщений об ошибках оборудования: " + strconv.Itoa(len(r.Events.WHEA)) + ".",
-			Action: "Проверьте обновления и драйверы для точной модели компьютера. Если сообщения повторяются, покажите журнал специалисту.",
+			Title:  tr("В журнале есть сообщения об ошибках оборудования", "The event log contains hardware error reports"),
+			What:   tr("Windows зафиксировала аппаратные ошибки. Это признак, а не установленный диагноз.", "Windows recorded hardware errors. This is a sign, not an established diagnosis."),
+			Detail: trf("Сообщений об ошибках оборудования: %d.", "Hardware error reports: %d.", len(r.Events.WHEA)),
+			Action: tr("Проверьте обновления и драйверы для точной модели компьютера. Если сообщения повторяются, покажите журнал специалисту.", "Check updates and drivers for the exact computer model. If the messages repeat, show the event log to a specialist."),
 		})
 	}
 	if r.Events.UnexpectedShutdownCount > 0 && len(r.Events.Bugchecks) == 0 {
 		if r.Events.UnexpectedShutdownCount >= 2 {
 			mark("events")
 			add(finding{Severity: sevMed, Category: "events",
-				Title:  "Windows выключалась неожиданно",
-				What:   "В журнале есть несколько случаев, когда Windows не завершилась обычным способом. Причина не установлена.",
-				Detail: "Неожиданных выключений за " + strconv.Itoa(days) + " дн.: " + strconv.Itoa(r.Events.UnexpectedShutdownCount) + ".",
-				Action: "Проверьте питание и батарею, установите обновления Windows и драйверы. Если компьютер выключается снова, обратитесь к специалисту — нужно смотреть журнал и дампы.",
+				Title:  tr("Windows выключалась неожиданно", "Windows shut down unexpectedly"),
+				What:   tr("В журнале есть несколько случаев, когда Windows не завершилась обычным способом. Причина не установлена.", "The event log shows several cases where Windows did not shut down normally. The cause is not established."),
+				Detail: trf("Неожиданных выключений за %d дн.: %d.", "Unexpected shutdowns in %d days: %d.", days, r.Events.UnexpectedShutdownCount),
+				Action: tr("Проверьте питание и батарею, установите обновления Windows и драйверы. Если компьютер выключается снова, обратитесь к специалисту — нужно смотреть журнал и дампы.", "Check the power supply and battery, install Windows updates and drivers. If the computer shuts down again, contact a specialist: the event log and crash dumps need review."),
 			})
 		} else {
 			mark("events")
 			add(finding{Severity: sevInfo, Category: "events",
-				Title:  "Зафиксировано неожиданное выключение",
-				What:   "За " + strconv.Itoa(days) + " дней Windows один раз завершилась без обычного выключения. Это бывает при сбое питания, виртуальной машины или программы.",
-				Detail: "Неожиданных выключений: " + strconv.Itoa(r.Events.UnexpectedShutdownCount) + ".",
-				Action: "Если это было плановое выключение или сбой виртуальной машины, ничего делать не нужно. Если повторится — проверьте питание и обновления.",
+				Title:  tr("Зафиксировано неожиданное выключение", "An unexpected shutdown was recorded"),
+				What:   trf("За %d дней Windows один раз завершилась без обычного выключения. Это бывает при сбое питания, виртуальной машины или программы.", "In %d days Windows shut down once without a normal shutdown. This can happen after a power failure, a virtual machine issue, or a program failure.", days),
+				Detail: trf("Неожиданных выключений: %d.", "Unexpected shutdowns: %d.", r.Events.UnexpectedShutdownCount),
+				Action: tr("Если это было плановое выключение или сбой виртуальной машины, ничего делать не нужно. Если повторится — проверьте питание и обновления.", "If it was a planned shutdown or a virtual machine issue, nothing needs to be done. If it happens again, check the power supply and updates."),
 			})
 		}
 	}
 	if len(r.Events.AppHangs) >= 2 {
 		mark("events")
 		add(finding{Severity: sevMed, Category: "events",
-			Title:  "Программы периодически перестают отвечать",
-			What:   "Журнал Windows фиксирует зависания приложений. Он подтверждает симптом, но не называет его причину.",
-			Detail: "Случаев зависания: " + strconv.Itoa(len(r.Events.AppHangs)) + ".",
-			Action: "Установите обновления Windows и драйверы. Если зависает конкретная программа, переустановите её; если зависает вся система — проверьте память и накопитель.",
+			Title:  tr("Программы периодически перестают отвечать", "Programs stop responding from time to time"),
+			What:   tr("Журнал Windows фиксирует зависания приложений. Он подтверждает симптом, но не называет его причину.", "The Windows event log records application hangs. It confirms the symptom but does not name the cause."),
+			Detail: trf("Случаев зависания: %d.", "Hang events: %d.", len(r.Events.AppHangs)),
+			Action: tr("Установите обновления Windows и драйверы. Если зависает конкретная программа, переустановите её; если зависает вся система — проверьте память и накопитель.", "Install Windows updates and drivers. If one specific program hangs, reinstall it; if the whole system hangs, check memory and storage."),
 		})
 	}
 	if len(r.Events.UpdateFailures) > 0 {
 		mark("events")
 		add(finding{Severity: sevMed, Category: "events",
-			Title:  "В истории обновлений Windows были ошибки",
-			What:   "Некоторые попытки установить обновления раньше не удались. Это история за период; сейчас обновления могут работать нормально.",
-			Detail: "Неудачных попыток: " + strconv.Itoa(len(r.Events.UpdateFailures)) + ".",
-			Action: "Откройте «Центр обновления Windows» и проверьте, установлены ли последние обновления. Если ошибки повторяются, воспользуйтесь средствами восстановления Microsoft.",
+			Title:  tr("В истории обновлений Windows были ошибки", "Windows Update history contains errors"),
+			What:   tr("Некоторые попытки установить обновления раньше не удались. Это история за период; сейчас обновления могут работать нормально.", "Some earlier update attempts failed. This is the history for the period; updates may work fine now."),
+			Detail: trf("Неудачных попыток: %d.", "Failed attempts: %d.", len(r.Events.UpdateFailures)),
+			Action: tr("Откройте «Центр обновления Windows» и проверьте, установлены ли последние обновления. Если ошибки повторяются, воспользуйтесь средствами восстановления Microsoft.", "Open Windows Update and check whether the latest updates are installed. If errors repeat, use Microsoft's recovery tools."),
 		})
 	}
 
@@ -544,13 +572,13 @@ func buildView(r *reportmodel.Report) view {
 			}
 			name := g.Name
 			if name == "" {
-				name = "Видеокарта"
+				name = tr("Видеокарта", "Graphics card")
 			}
 			if strings.Contains(strings.ToLower(name), "базовый видеоадаптер") || strings.Contains(strings.ToLower(name), "basic display") {
 				basic = true
-				old = append(old, "базовый драйвер Windows, "+driverDate(g.DriverVersion, g.DriverDate))
+				old = append(old, tr("базовый драйвер Windows, ", "Windows basic driver, ")+driverDate(g.DriverVersion, g.DriverDate))
 			} else {
-				old = append(old, name+": драйвер от "+driverDate(g.DriverVersion, g.DriverDate))
+				old = append(old, trf("%s: драйвер от %s", "%s: driver from %s", name, driverDate(g.DriverVersion, g.DriverDate)))
 			}
 		}
 		if len(old) > 0 {
@@ -562,23 +590,23 @@ func buildView(r *reportmodel.Report) view {
 						nonBasic = append(nonBasic, g.Name)
 					}
 				}
-				title := "Установлен базовый драйвер видеокарты"
-				what := "Windows использует встроенный базовый драйвер. Для рабочего стола и офисных задач этого достаточно; для игр и графики нужен драйвер производителя видеокарты."
-				action := "Если изображение чёткое и игры не нужны, ничего делать не нужно. Если нужны игры, графика или вы видите мерцание — установите драйвер с сайта производителя видеокарты или компьютера."
+				title := tr("Установлен базовый драйвер видеокарты", "The basic graphics driver is installed")
+				what := tr("Windows использует встроенный базовый драйвер. Для рабочего стола и офисных задач этого достаточно; для игр и графики нужен драйвер производителя видеокарты.", "Windows is using its built-in basic driver. That is enough for the desktop and office tasks; games and graphics need a driver from the graphics card vendor.")
+				action := tr("Если изображение чёткое и игры не нужны, ничего делать не нужно. Если нужны игры, графика или вы видите мерцание — установите драйвер с сайта производителя видеокарты или компьютера.", "If the image is sharp and you do not need games, nothing needs to be done. If you need games or graphics, or see flicker, install the driver from the graphics card or computer manufacturer's website.")
 				if len(nonBasic) > 0 {
-					what = "Для части видеоадаптеров Windows использует базовый драйвер; для игр и графики нужен драйвер производителя."
+					what = tr("Для части видеоадаптеров Windows использует базовый драйвер; для игр и графики нужен драйвер производителя.", "For some display adapters Windows uses the basic driver; games and graphics need the vendor's driver.")
 				}
 				add(finding{Severity: sevInfo, Category: "gpu",
 					Title: title, What: what,
-					Detail: "Драйвер: " + strings.Join(old, "; ") + ".",
+					Detail: tr("Драйвер: ", "Driver: ") + strings.Join(old, "; ") + ".",
 					Action: action,
 				})
 			} else {
 				add(finding{Severity: sevInfo, Category: "gpu",
-					Title:  "Драйвер видеокарты давно не обновлялся",
-					What:   "Сам по себе возраст драйвера не означает ошибку или причину тормозов. Это наблюдение, а не диагноз.",
-					Detail: "Драйвер: " + strings.Join(old, "; ") + ".",
-					Action: "Если есть жалобы на изображение или игры, проверьте обновление на сайте производителя видеокарты или компьютера. Если жалоб нет, можно не трогать.",
+					Title:  tr("Драйвер видеокарты давно не обновлялся", "The graphics driver has not been updated for a long time"),
+					What:   tr("Сам по себе возраст драйвера не означает ошибку или причину тормозов. Это наблюдение, а не диагноз.", "The age of a driver alone does not mean an error or the cause of slowness. This is an observation, not a diagnosis."),
+					Detail: tr("Драйвер: ", "Driver: ") + strings.Join(old, "; ") + ".",
+					Action: tr("Если есть жалобы на изображение или игры, проверьте обновление на сайте производителя видеокарты или компьютера. Если жалоб нет, можно не трогать.", "If you have issues with the display or games, check for an update on the graphics card or computer manufacturer's website. If there are no issues, you can leave it as is."),
 				})
 			}
 		}
@@ -591,19 +619,19 @@ func buildView(r *reportmodel.Report) view {
 	}(), ref); ok && age >= 5 {
 		mark("bios")
 		add(finding{Severity: sevInfo, Category: "bios",
-			Title:  "BIOS давно не обновлялся",
-			What:   "Дата BIOS сама по себе не доказывает проблему. Обновление прошивки — отдельная операция с риском, а не автоматическая рекомендация.",
-			Detail: "BIOS " + r.BIOS.Version + " от " + ruDate(*r.BIOS.ReleaseDate) + ".",
-			Action: "Проверьте на сайте производителя, есть ли для вашей точной модели исправления. Без необходимости и без резервной копии прошивку не обновляйте.",
+			Title:  tr("BIOS давно не обновлялся", "BIOS has not been updated for a long time"),
+			What:   tr("Дата BIOS сама по себе не доказывает проблему. Обновление прошивки — отдельная операция с риском, а не автоматическая рекомендация.", "The BIOS date alone does not prove a problem. Firmware update is a separate risky operation, not an automatic recommendation."),
+			Detail: trf("BIOS %s от %s.", "BIOS %s from %s.", r.BIOS.Version, ruDate(*r.BIOS.ReleaseDate)),
+			Action: tr("Проверьте на сайте производителя, есть ли для вашей точной модели исправления. Без необходимости и без резервной копии прошивку не обновляйте.", "Check the manufacturer's website for fixes for your exact model. Do not update firmware without a reason and a backup."),
 		})
 	}
 	if r.Startup.Count >= 15 {
 		mark("startup")
 		add(finding{Severity: sevLow, Category: "startup",
-			Title:  "Много программ в автозагрузке",
-			What:   "Большое число записей может замедлять вход в Windows, но само число ещё не доказывает причину.",
-			Detail: "Видимых записей автозагрузки: " + strconv.Itoa(r.Startup.Count) + ".",
-			Action: "Отключайте только те программы, которыми не пользуетесь. Антивирус, драйверы и средства удалённого доступа оставляйте включёнными.",
+			Title:  tr("Много программ в автозагрузке", "Many startup programs"),
+			What:   tr("Большое число записей может замедлять вход в Windows, но само число ещё не доказывает причину.", "A large number of entries can slow sign-in to Windows, but the number alone does not prove the cause."),
+			Detail: trf("Видимых записей автозагрузки: %d.", "Visible startup entries: %d.", r.Startup.Count),
+			Action: tr("Отключайте только те программы, которыми не пользуетесь. Антивирус, драйверы и средства удалённого доступа оставляйте включёнными.", "Disable only programs you do not use. Leave antivirus, drivers and remote access tools enabled."),
 		})
 	}
 
@@ -619,14 +647,14 @@ func buildView(r *reportmodel.Report) view {
 	serious, notes := len(v.Serious), len(v.Notes)
 	switch {
 	case serious > 0:
-		v.Headline = "Найдено " + strconv.Itoa(serious) + " " + plural(serious, "замечание", "замечания", "замечаний")
-		v.Lead = "Ниже — что не так и что с этим сделать. Остальные выполненные проверки прошли без замечаний."
+		v.Headline = trf("Найдено %d %s", "Found %d %s", serious, countWord(serious, "замечание", "замечания", "замечаний", "issue", "issues"))
+		v.Lead = tr("Ниже — что не так и что с этим сделать. Остальные выполненные проверки прошли без замечаний.", "Below is what is wrong and what to do about it. The other completed checks found no issues.")
 	case notes > 0:
-		v.Headline = "Серьёзных проблем не найдено"
-		v.Lead = "Есть " + strconv.Itoa(notes) + " " + plural(notes, "наблюдение", "наблюдения", "наблюдений") + " — что стоит проверить. Остальные выполненные проверки прошли без замечаний."
+		v.Headline = tr("Серьёзных проблем не найдено", "No serious problems found")
+		v.Lead = trf("Есть %d %s — что стоит проверить. Остальные выполненные проверки прошли без замечаний.", "There are %d %s worth checking. The other completed checks found no issues.", notes, countWord(notes, "наблюдение", "наблюдения", "наблюдений", "observation", "observations"))
 	default:
-		v.Headline = "Проблем не найдено"
-		v.Lead = "Проверки, которые удалось выполнить, прошли без замечаний."
+		v.Headline = tr("Проблем не найдено", "No problems found")
+		v.Lead = tr("Проверки, которые удалось выполнить, прошли без замечаний.", "The checks that could be completed found no issues.")
 	}
 
 	// --- What was not checked ----------------------------------------------
@@ -644,35 +672,32 @@ func buildView(r *reportmodel.Report) view {
 	moduleOK := func(id string) bool { return noModuleInfo || moduleGood[id] }
 	seenMissing := map[string]bool{}
 	for _, m := range r.Diagnostics.ModuleResults {
-		name := moduleNames[m.ID]
-		if name == "" {
-			name = "Одна из проверок"
-		}
+		name := localModuleName(m.ID)
 		st := strings.ToLower(strings.TrimSpace(m.Status))
 		if st == "ok" || st == "partial" {
 			continue
 		}
 		if st == "skipped" {
 			if m.ID == "cleanup.sizes" {
-				v.NotChecked = append(v.NotChecked, "Размер временных файлов не проверялся: это необязательная проверка.")
+				v.NotChecked = append(v.NotChecked, tr("Размер временных файлов не проверялся: это необязательная проверка.", "Temporary file size was not checked: this is an optional check."))
 			} else {
-				v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не запускалась.")
+				v.NotChecked = append(v.NotChecked, trf("Проверка «%s» не запускалась.", "The “%s” check did not run.", name))
 			}
 			seenMissing[m.ID] = true
 			continue
 		}
 		if m.ID == "thermal.acpi" {
-			v.NotChecked = append(v.NotChecked, "Датчик температуры не ответил. Проверка не измеряет температуру ядра и под нагрузкой — для этого нужны отдельные утилиты (см. ниже).")
+			v.NotChecked = append(v.NotChecked, tr("Датчик температуры не ответил. Проверка не измеряет температуру ядра и под нагрузкой — для этого нужны отдельные утилиты (см. ниже).", "The temperature sensor did not respond. This check does not measure core temperature or temperature under load; separate utilities are needed for that (see below)."))
 		} else {
 			reason := ""
 			if m.Error != nil && strings.TrimSpace(*m.Error) != "" {
 				reason = " (" + plainError(*m.Error) + ")"
 			}
-			v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не выполнена"+reason+".")
+			v.NotChecked = append(v.NotChecked, trf("Проверка «%s» не выполнена%s.", "The “%s” check did not complete%s.", name, reason))
 		}
 		seenMissing[m.ID] = true
 	}
-	for id, name := range moduleNames {
+	for id := range moduleNames {
 		if seenMissing[id] {
 			continue
 		}
@@ -684,11 +709,11 @@ func buildView(r *reportmodel.Report) view {
 			}
 		}
 		if !present && len(r.Diagnostics.ModuleResults) > 0 {
-			v.NotChecked = append(v.NotChecked, "Проверка «"+name+"» не запускалась.")
+			v.NotChecked = append(v.NotChecked, trf("Проверка «%s» не запускалась.", "The “%s” check did not run.", localModuleName(id)))
 		}
 	}
 	if !r.Elevated {
-		v.NotChecked = append(v.NotChecked, "Проверка шла без прав администратора — часть данных могла быть недоступна.")
+		v.NotChecked = append(v.NotChecked, tr("Проверка шла без прав администратора — часть данных могла быть недоступна.", "The check ran without administrator rights, so some data may have been unavailable."))
 	}
 	smartMissing := 0
 	for _, d := range r.Disks {
@@ -697,14 +722,14 @@ func buildView(r *reportmodel.Report) view {
 		}
 	}
 	if smartMissing > 0 {
-		v.NotChecked = append(v.NotChecked, "Windows не сообщил счётчики самодиагностики накопителя: состояние диска оценено только по общему статусу.")
+		v.NotChecked = append(v.NotChecked, tr("Windows не сообщил счётчики самодиагностики накопителя: состояние диска оценено только по общему статусу.", "Windows did not report drive self-test counters: disk health was assessed from the overall status only."))
 	}
 	if seenMissing["thermal.acpi"] || smartMissing > 0 {
 		v.ShowTechLinks = true
 	}
-	v.NotChecked = append(v.NotChecked, "Список автозагрузки неполный: задачи и службы Windows в него не входят.")
+	v.NotChecked = append(v.NotChecked, tr("Список автозагрузки неполный: задачи и службы Windows в него не входят.", "The startup list is incomplete: Windows tasks and services are not included."))
 	if !seenMissing["thermal.acpi"] {
-		v.NotChecked = append(v.NotChecked, "Температура под нагрузкой не измерялась — проверка не создаёт нагрузку.")
+		v.NotChecked = append(v.NotChecked, tr("Температура под нагрузкой не измерялась — проверка не создаёт нагрузку.", "Temperature under load was not measured: the check does not create load."))
 	}
 
 	// --- Which programs were using the CPU? --------------------------------
@@ -732,14 +757,14 @@ func buildView(r *reportmodel.Report) view {
 			v.CPUProcs = append(v.CPUProcs, cpuProcRow{Name: p.Name, Percent: fnum(pct) + "%"})
 		}
 		if len(v.CPUProcs) == 0 {
-			v.CPUProcNote = "Список программ, нагружавших процессор, получить не удалось."
+			v.CPUProcNote = tr("Список программ, нагружавших процессор, получить не удалось.", "Could not get the list of programs that loaded the processor.")
 		}
 	}
 
 	// --- Startup: read-only help, never automatic changes -------------------
 	if moduleOK("startup.inventory") && r.Startup.Count >= 10 {
 		v.ShowStartupHelp = true
-		v.StartupCount = strconv.Itoa(r.Startup.Count) + " " + plural(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей")
+		v.StartupCount = strconv.Itoa(r.Startup.Count) + " " + countWord(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей", "entry", "entries")
 	}
 
 	// --- Bottleneck candidates from the current snapshot only ---------------
@@ -747,7 +772,7 @@ func buildView(r *reportmodel.Report) view {
 	// benchmark, RAM bandwidth or real disk speed exists in this scan.
 	var bns []bottleneck
 	if r.CPU.LoadPercent != nil && *r.CPU.LoadPercent >= 90 {
-		ev := "Загрузка в момент проверки: " + inum(*r.CPU.LoadPercent) + "%."
+		ev := trf("Загрузка в момент проверки: %s%%.", "Load at the time of the check: %s%%.", inum(*r.CPU.LoadPercent))
 		if len(r.Processes.TopCPU) > 0 {
 			parts := make([]string, 0, 3)
 			for i, p := range r.Processes.TopCPU {
@@ -759,13 +784,13 @@ func buildView(r *reportmodel.Report) view {
 				}
 			}
 			if len(parts) > 0 {
-				ev += " Среднее за 15 с: " + strings.Join(parts, ", ") + "."
+				ev += trf(" Среднее за 15 с: %s.", " 15 s average: %s.", strings.Join(parts, ", "))
 			}
 		}
 		bns = append(bns, bottleneck{
-			Title: "Процессор был загружен на " + inum(*r.CPU.LoadPercent) + "%", Confidence: "низкая — один снимок",
+			Title: trf("Процессор был загружен на %s%%", "The processor was loaded at %s%%", inum(*r.CPU.LoadPercent)), Confidence: tr("низкая — один снимок", "low — single snapshot"),
 			Evidence: ev,
-			Action:   "Посмотрите, какие программы нагружали процессор; если это не рабочая нагрузка, закройте лишнее и повторите проверку. Для игр и вычислений нужен отдельный замер, а не этот снимок.",
+			Action:   tr("Посмотрите, какие программы нагружали процессор; если это не рабочая нагрузка, закройте лишнее и повторите проверку. Для игр и вычислений нужен отдельный замер, а не этот снимок.", "Look at which programs loaded the processor; if this is not work-related load, close the extra ones and repeat the check. Games and computing need a separate measurement, not this snapshot."),
 		})
 	}
 	if moduleOK("memory.usage") {
@@ -778,15 +803,15 @@ func buildView(r *reportmodel.Report) view {
 			haveMem = true
 		}
 		if haveMem && (memLoad >= 80 || (r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil && *r.Memory.TotalMB > 0 && *r.Memory.AvailableMB / *r.Memory.TotalMB <= 0.1)) {
-			ev := "Занято " + fnum(memLoad) + "% оперативной памяти"
+			ev := trf("Занято %s%% оперативной памяти", "%s%% of RAM in use", fnum(memLoad))
 			if r.Memory.TotalMB != nil && r.Memory.AvailableMB != nil {
-				ev += ": свободно " + inum(*r.Memory.AvailableMB) + " МБ из " + inum(*r.Memory.TotalMB) + " МБ"
+				ev += trf(": свободно %s МБ из %s МБ", ": %s MB free of %s MB", inum(*r.Memory.AvailableMB), inum(*r.Memory.TotalMB))
 			}
 			ev += "."
 			bns = append(bns, bottleneck{
-				Title: "Возможный ограничитель — память", Confidence: "низкая — один снимок",
+				Title: tr("Возможный ограничитель — память", "Possible constraint: memory"), Confidence: tr("низкая — один снимок", "low — single snapshot"),
 				Evidence: ev,
-				Action:   "Закройте лишние программы и повторите проверку. Если память снова почти занята — проверьте, какая программа её ест; вопрос об увеличении решайте по точной модели и слотам.",
+				Action:   tr("Закройте лишние программы и повторите проверку. Если память снова почти занята — проверьте, какая программа её ест; вопрос об увеличении решайте по точной модели и слотам.", "Close extra programs and repeat the check. If memory is almost full again, find out which program is using it; decide on adding memory based on the exact model and slots."),
 			})
 		}
 	}
@@ -795,9 +820,9 @@ func buildView(r *reportmodel.Report) view {
 			mt := strings.ToLower(*vol.MediaType)
 			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
 				bns = append(bns, bottleneck{
-					Title: "Системный диск — HDD", Confidence: "низкая — тип носителя, скорость не замерялась",
-					Evidence: "Windows определяет системный диск " + sysVol + " как жёсткий (HDD). Скорость диска не измерялась.",
-					Action:   "Если игры, загрузка и программы часто ждут диск — это кандидат на проверку. Подбор SSD — только после подтверждения и проверки точной модели/интерфейса.",
+					Title: tr("Системный диск — HDD", "System drive is an HDD"), Confidence: tr("низкая — тип носителя, скорость не замерялась", "low — media type only, speed was not measured"),
+					Evidence: trf("Windows определяет системный диск %s как жёсткий (HDD). Скорость диска не измерялась.", "Windows identifies system drive %s as a hard drive (HDD). Drive speed was not measured.", sysVol),
+					Action:   tr("Если игры, загрузка и программы часто ждут диск — это кандидат на проверку. Подбор SSD — только после подтверждения и проверки точной модели/интерфейса.", "If games, loading and programs often wait for the disk, this is a candidate for review. Choose an SSD only after confirmation and checking the exact model/interface."),
 				})
 				break
 			}
@@ -816,9 +841,9 @@ func buildView(r *reportmodel.Report) view {
 			mt := strings.ToLower(*vol.MediaType)
 			if strings.Contains(mt, "hdd") || strings.Contains(mt, "hard") {
 				bns = append(bns, bottleneck{
-					Title: "Файл подкачки на HDD", Confidence: "низкая — конфигурация, не замер",
-					Evidence: "Файл подкачки " + pf.Name + " расположен на диске, который Windows определяет как HDD.",
-					Action:   "Не меняйте настройки подкачки без резервной копии. При достаточном месте на SSD специалист может рассмотреть перенос; это не автоматическая рекомендация.",
+					Title: tr("Файл подкачки на HDD", "Page file on an HDD"), Confidence: tr("низкая — конфигурация, не замер", "low — configuration, not a measurement"),
+					Evidence: trf("Файл подкачки %s расположен на диске, который Windows определяет как HDD.", "Page file %s is located on a drive that Windows identifies as an HDD.", pf.Name),
+					Action:   tr("Не меняйте настройки подкачки без резервной копии. При достаточном месте на SSD специалист может рассмотреть перенос; это не автоматическая рекомендация.", "Do not change page file settings without a backup. With enough free space on an SSD, a specialist may consider moving it; this is not an automatic recommendation."),
 				})
 				pagefileHDD = true
 				break
@@ -830,33 +855,33 @@ func buildView(r *reportmodel.Report) view {
 	}
 	if moduleOK("startup.inventory") && r.Startup.Count >= 10 {
 		bns = append(bns, bottleneck{
-			Title: "Автозагрузка: много видимых записей", Confidence: "низкая — не доказательство причины",
-			Evidence: "Видимых записей: " + strconv.Itoa(r.Startup.Count) + ". Список неполный: задачи и службы Windows в него не входят.",
-			Action:   "Отключайте по одной лишние программы (см. памятку ниже) и перезагружайтесь; не удаляйте их вслепую.",
+			Title: tr("Автозагрузка: много видимых записей", "Startup: many visible entries"), Confidence: tr("низкая — не доказательство причины", "low — not proof of the cause"),
+			Evidence: trf("Видимых записей: %d. Список неполный: задачи и службы Windows в него не входят.", "Visible entries: %d. The list is incomplete: Windows tasks and services are not included.", r.Startup.Count),
+			Action:   tr("Отключайте по одной лишние программы (см. памятку ниже) и перезагружайтесь; не удаляйте их вслепую.", "Disable extra programs one at a time (see the guide below) and reboot; do not delete them blindly."),
 		})
 	}
 	if len(bns) > 0 {
 		v.Bottlenecks = bns
-		v.BottleneckLead = "Это кандидаты по одному снимку, а не диагноз. Точное узкое место покажет замер под вашей обычной нагрузкой; путать высокую загрузку с «слабым» железом нельзя."
+		v.BottleneckLead = tr("Это кандидаты по одному снимку, а не диагноз. Точное узкое место покажет замер под вашей обычной нагрузкой; путать высокую загрузку с «слабым» железом нельзя.", "These are candidates from a single snapshot, not a diagnosis. A measurement under your normal load would show the actual bottleneck; high load must not be confused with “weak” hardware.")
 	} else {
-		v.BottleneckLead = "По текущим данным подтверждённого узкого места нет. Это не доказывает, что компьютер сбалансирован: скорость CPU, GPU, памяти и диска не измерялась."
+		v.BottleneckLead = tr("По текущим данным подтверждённого узкого места нет. Это не доказывает, что компьютер сбалансирован: скорость CPU, GPU, памяти и диска не измерялась.", "The current data show no confirmed bottleneck. This does not prove the computer is balanced: CPU, GPU, memory and disk speed were not measured.")
 	}
 	v.BottleneckLimits = []string{
-		"Нет FPS и загрузки GPU — для игр нельзя выбрать между процессором и видеокартой.",
-		"Нет бенчмарка CPU, скорости памяти/шины и реальной скорости диска — «мощный» или «медленный» по названию не оценивается.",
-		"Нет температуры под нагрузкой — троттлинг в этом отчёте не проверен.",
-		"Сценарий использования не выбран: советы «для игр / для вычислений» по одному снимку были бы гаданием.",
+		tr("Нет FPS и загрузки GPU — для игр нельзя выбрать между процессором и видеокартой.", "No FPS or GPU load: for games, one cannot choose between the processor and the graphics card."),
+		tr("Нет бенчмарка CPU, скорости памяти/шины и реальной скорости диска — «мощный» или «медленный» по названию не оценивается.", "No CPU benchmark, memory/bus speed or real disk speed: “fast” or “slow” is not judged by the name."),
+		tr("Нет температуры под нагрузкой — троттлинг в этом отчёте не проверен.", "No temperature under load: throttling was not checked in this report."),
+		tr("Сценарий использования не выбран: советы «для игр / для вычислений» по одному снимку были бы гаданием.", "No usage scenario selected: advice “for games / for computing” from a single snapshot would be guesswork."),
 	}
 
 	// --- Brief "everything else is OK" -------------------------------------
 	var ok []string
 	if moduleOK("memory.usage") && r.Memory.TotalMB != nil && r.Memory.LoadPercent != nil && !catHas["memory"] {
-		ok = append(ok, "память (занято "+fnum(*r.Memory.LoadPercent)+"%)")
+		ok = append(ok, trf("память (занято %s%%)", "memory (%s%% in use)", fnum(*r.Memory.LoadPercent)))
 	}
 	if moduleOK("volumes.summary") && r.Volumes != nil && !catHas["space"] && sysVol != "" {
 		for _, vol := range r.Volumes {
 			if strings.EqualFold(strings.TrimSpace(vol.DriveLetter), sysVol) && vol.FreeGB != nil {
-				ok = append(ok, "свободное место на "+sysVol+" ("+fnum(*vol.FreeGB)+" ГБ)")
+				ok = append(ok, trf("свободное место на %s (%s ГБ)", "free space on %s (%s GB)", sysVol, fnum(*vol.FreeGB)))
 				break
 			}
 		}
@@ -870,17 +895,17 @@ func buildView(r *reportmodel.Report) view {
 			}
 		}
 		if healthy {
-			ok = append(ok, "состояние диска (Windows сообщает, что исправен)")
+			ok = append(ok, tr("состояние диска (Windows сообщает, что исправен)", "disk health (Windows reports it as healthy)"))
 		}
 	}
 	if moduleOK("startup.inventory") && !catHas["startup"] && r.Startup.Count > 0 {
-		ok = append(ok, "видимые записи автозагрузки ("+strconv.Itoa(r.Startup.Count)+")")
+		ok = append(ok, trf("видимые записи автозагрузки (%d)", "visible startup entries (%d)", r.Startup.Count))
 	}
 	if moduleOK("events.summary") && !catHas["events"] {
-		ok = append(ok, "журнал без аварий, зависаний и ошибок обновлений")
+		ok = append(ok, tr("журнал без аварий, зависаний и ошибок обновлений", "event log with no crashes, hangs or update errors"))
 	}
 	if moduleOK("gpu.summary") && !catHas["gpu"] && len(r.GPUs) > 0 {
-		ok = append(ok, "драйвер видеокарты")
+		ok = append(ok, tr("драйвер видеокарты", "graphics driver"))
 	}
 	if moduleOK("bios.summary") && !catHas["bios"] && r.BIOS.ReleaseDate != nil && *r.BIOS.ReleaseDate != "" {
 		ok = append(ok, "BIOS")
@@ -893,22 +918,22 @@ func buildView(r *reportmodel.Report) view {
 	if r.CPU.Name != "" {
 		cpu := cleanCPU(r.CPU.Name)
 		if r.CPU.Cores > 0 {
-			cpu += "; ядер: " + strconv.Itoa(r.CPU.Cores) + ", потоков: " + strconv.Itoa(r.CPU.LogicalProcessors)
+			cpu += trf("; ядер: %d, потоков: %d", "; cores: %d, threads: %d", r.CPU.Cores, r.CPU.LogicalProcessors)
 		}
 		if r.CPU.LoadPercent != nil {
-			cpu += "; загрузка в момент проверки: " + inum(*r.CPU.LoadPercent) + "%"
+			cpu += trf("; загрузка в момент проверки: %s%%", "; load at the time of check: %s%%", inum(*r.CPU.LoadPercent))
 		}
-		v.Technical = append(v.Technical, kv{"Процессор", cpu})
+		v.Technical = append(v.Technical, kv{tr("Процессор", "Processor"), cpu})
 	}
 	if r.Memory.TotalMB != nil {
-		mem := fnum(*r.Memory.TotalMB/1024) + " ГБ"
+		mem := trf("%s ГБ", "%s GB", fnum(*r.Memory.TotalMB/1024))
 		if r.Memory.AvailableMB != nil {
-			mem += "; свободно " + inum(*r.Memory.AvailableMB) + " МБ"
+			mem += trf("; свободно %s МБ", "; free %s MB", inum(*r.Memory.AvailableMB))
 		}
 		if r.Memory.LoadPercent != nil {
-			mem += "; занято " + fnum(*r.Memory.LoadPercent) + "%"
+			mem += trf("; занято %s%%", "; in use %s%%", fnum(*r.Memory.LoadPercent))
 		}
-		v.Technical = append(v.Technical, kv{"Память", mem})
+		v.Technical = append(v.Technical, kv{tr("Память", "Memory"), mem})
 	}
 	for _, vol := range r.Volumes {
 		s := strings.TrimSpace(vol.DriveLetter)
@@ -916,33 +941,31 @@ func buildView(r *reportmodel.Report) view {
 			s += ":"
 		}
 		if vol.SizeGB != nil {
-			s += ": всего " + fnum(*vol.SizeGB) + " ГБ"
+			s += trf(": всего %s ГБ", ": total %s GB", fnum(*vol.SizeGB))
 		}
 		if vol.FreeGB != nil {
-			s += ", свободно " + fnum(*vol.FreeGB) + " ГБ"
+			s += trf(", свободно %s ГБ", ", free %s GB", fnum(*vol.FreeGB))
 		}
 		if vol.FreePercent != nil {
 			s += " (" + fnum(*vol.FreePercent) + "%)"
 		}
-		v.Technical = append(v.Technical, kv{"Диск", s})
+		v.Technical = append(v.Technical, kv{tr("Диск", "Disk"), s})
 	}
 	for _, d := range r.Disks {
-		s := d.FriendlyName + ": состояние — " + ruDiskStatus(d.HealthStatus) + "; работа — " + ruDiskStatus(d.OperationalStatus)
+		s := trf("%s: состояние — %s; работа — %s", "%s: health — %s; status — %s", d.FriendlyName, ruDiskStatus(d.HealthStatus), ruDiskStatus(d.OperationalStatus))
 		if d.SmartCountersAvailable {
-			s += "; счётчики самодиагностики доступны"
+			s += tr("; счётчики самодиагностики доступны", "; self-test counters available")
 		} else {
-			s += "; счётчики самодиагностики недоступны"
+			s += tr("; счётчики самодиагностики недоступны", "; self-test counters unavailable")
 		}
-		v.Technical = append(v.Technical, kv{"Накопитель", s})
+		v.Technical = append(v.Technical, kv{tr("Накопитель", "Storage"), s})
 	}
-	v.Technical = append(v.Technical, kv{"Автозагрузка", strconv.Itoa(r.Startup.Count) + " " + plural(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей")})
+	v.Technical = append(v.Technical, kv{tr("Автозагрузка", "Startup"), strconv.Itoa(r.Startup.Count) + " " + countWord(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей", "visible entry", "visible entries")})
 	if days > 0 {
-		ev := "за " + strconv.Itoa(days) + " дн.: аварийных завершений — " + strconv.Itoa(len(r.Events.Bugchecks)) +
-			", ошибок оборудования — " + strconv.Itoa(len(r.Events.WHEA)) +
-			", зависаний — " + strconv.Itoa(len(r.Events.AppHangs)) +
-			", ошибок обновлений — " + strconv.Itoa(len(r.Events.UpdateFailures)) +
-			", неожиданных выключений — " + strconv.Itoa(r.Events.UnexpectedShutdownCount)
-		v.Technical = append(v.Technical, kv{"Журнал сбоев", ev})
+		ev := trf("за %d дн.: аварийных завершений — %d, ошибок оборудования — %d, зависаний — %d, ошибок обновлений — %d, неожиданных выключений — %d",
+			"over %d days: crashes — %d, hardware errors — %d, hangs — %d, update errors — %d, unexpected shutdowns — %d",
+			days, len(r.Events.Bugchecks), len(r.Events.WHEA), len(r.Events.AppHangs), len(r.Events.UpdateFailures), r.Events.UnexpectedShutdownCount)
+		v.Technical = append(v.Technical, kv{tr("Журнал сбоев", "Event log"), ev})
 	}
 	okCount, skipCount, errCount := 0, 0, 0
 	for _, m := range r.Diagnostics.ModuleResults {
@@ -955,14 +978,14 @@ func buildView(r *reportmodel.Report) view {
 			errCount++
 		}
 	}
-	v.Technical = append(v.Technical, kv{"Проверки", "выполнено " + strconv.Itoa(okCount) + ", без данных " + strconv.Itoa(errCount) + ", пропущено " + strconv.Itoa(skipCount)})
+	v.Technical = append(v.Technical, kv{tr("Проверки", "Checks"), trf("выполнено %d, без данных %d, пропущено %d", "completed %d, no data %d, skipped %d", okCount, errCount, skipCount)})
 	if r.DurationSec > 0 {
-		v.Technical = append(v.Technical, kv{"Время проверки", fnum(r.DurationSec) + " с"})
+		v.Technical = append(v.Technical, kv{tr("Время проверки", "Check duration"), trf("%s с", "%s s", fnum(r.DurationSec))})
 	}
 	if r.Elevated {
-		v.Technical = append(v.Technical, kv{"Права", "с правами администратора"})
+		v.Technical = append(v.Technical, kv{tr("Права", "Rights"), tr("с правами администратора", "administrator")})
 	} else {
-		v.Technical = append(v.Technical, kv{"Права", "без прав администратора"})
+		v.Technical = append(v.Technical, kv{tr("Права", "Rights"), tr("без прав администратора", "standard user")})
 	}
 	v.Summary = summarizeView(v)
 	return v
@@ -971,15 +994,15 @@ func buildView(r *reportmodel.Report) view {
 func plainError(s string) string {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "go_collector_error", "collector_error", "error":
-		return "сборщик не смог получить данные"
+		return tr("сборщик не смог получить данные", "the collector could not get the data")
 	case "timeout":
-		return "истекло время ожидания"
+		return tr("истекло время ожидания", "timed out")
 	case "access_denied":
-		return "нет доступа"
+		return tr("нет доступа", "access denied")
 	case "not_requested":
-		return "не запрашивалась"
+		return tr("не запрашивалась", "not requested")
 	default:
-		return "данные получить не удалось"
+		return tr("данные получить не удалось", "could not get the data")
 	}
 }
 

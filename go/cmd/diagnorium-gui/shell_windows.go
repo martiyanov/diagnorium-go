@@ -12,6 +12,8 @@ import (
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
+
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 )
 
 var (
@@ -46,7 +48,7 @@ func logGUI(format string, args ...any) {
 func openPath(target string) error {
 	target = strings.TrimSpace(target)
 	if target == "" {
-		return fmt.Errorf("пустой путь")
+		return fmt.Errorf("%s", applang.T("пустой путь", "empty path"))
 	}
 	verb, err := windows.UTF16PtrFromString("open")
 	if err != nil {
@@ -66,7 +68,7 @@ func openPath(target string) error {
 		if callErr != nil {
 			return fmt.Errorf("ShellExecuteW: %w", callErr)
 		}
-		return fmt.Errorf("ShellExecuteW: код %d", r)
+		return fmt.Errorf("ShellExecuteW: %s %d", applang.T("код", "code"), r)
 	}
 	return nil
 }

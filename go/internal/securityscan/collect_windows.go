@@ -17,6 +17,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/yusufpapurcu/wmi"
 	"golang.org/x/sys/windows"
 )
@@ -30,7 +31,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	r := &Report{
 		SchemaVersion:    SchemaVersion,
 		GeneratedAtUTC:   time.Now().UTC().Format(time.RFC3339),
-		GeneratedAtLocal: time.Now().Format("02.01.2006 15:04"),
+		GeneratedAtLocal: time.Now().Format(generatedAtLayout()),
 		Elevated:         windows.GetCurrentProcessToken().IsElevated(),
 	}
 	const total = 4
@@ -51,7 +52,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, ctx.Err()
 	}
 	r.Services = services
-	r.Modules = append(r.Modules, moduleResult(moduleServices, "Службы Windows", start, len(services), err, nil))
+	r.Modules = append(r.Modules, moduleResult(moduleServices, tr("Службы Windows", "Windows services"), start, len(services), err, nil))
 	announce(moduleServices)
 
 	// 2. Kernel/system drivers.
@@ -63,7 +64,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, ctx.Err()
 	}
 	r.Drivers = drivers
-	r.Modules = append(r.Modules, moduleResult(moduleDrivers, "Системные драйверы", start, len(drivers), err, nil))
+	r.Modules = append(r.Modules, moduleResult(moduleDrivers, tr("Системные драйверы", "System drivers"), start, len(drivers), err, nil))
 	announce(moduleDrivers)
 
 	// 3. Trusted root certificates.
@@ -75,8 +76,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, ctx.Err()
 	}
 	r.Certificates = certs
-	certNotes = append(certNotes, "Читались только хранилища Root (CurrentUser и LocalMachine); закрытые ключи не читаются.")
-	r.Modules = append(r.Modules, moduleResult(moduleCertificates, "Корневые сертификаты", start, len(certs), err, certNotes))
+	certNotes = append(certNotes, tr("Читались только хранилища Root (CurrentUser и LocalMachine); закрытые ключи не читаются.", "Only the Root stores (CurrentUser and LocalMachine) were read; private keys are not read."))
+	r.Modules = append(r.Modules, moduleResult(moduleCertificates, tr("Корневые сертификаты", "Root certificates"), start, len(certs), err, certNotes))
 	announce(moduleCertificates)
 
 	// 4. TCP/UDP tables and process paths.
@@ -88,14 +89,14 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, ctx.Err()
 	}
 	r.Endpoints = endpoints
-	r.Modules = append(r.Modules, moduleResult(moduleEndpoints, "TCP/UDP-соединения и слушатели", start, len(endpoints), err, nil))
+	r.Modules = append(r.Modules, moduleResult(moduleEndpoints, tr("TCP/UDP-соединения и слушатели", "TCP/UDP connections and listeners"), start, len(endpoints), err, nil))
 	announce(moduleEndpoints)
 
 	r.DurationSec = float64(time.Since(started).Milliseconds()) / 1000
 	r.Notes = []string{
-		"Это снимок на момент проверки. Diagnorium не определяет вредоносность программ и не является антивирусом.",
-		"Reverse DNS не выполнялся, соединения не устанавливались. Путь процесса определяется по PID и может быть недоступен без прав администратора.",
-		"Проверялись только службы, системные драйверы, корневые сертификаты и TCP/UDP-таблицы. Подписи файлов, состояние защиты, прокси, задачи и WFP/NDIS в этот срез не входят.",
+		tr("Это снимок на момент проверки. Diagnorium не определяет вредоносность программ и не является антивирусом.", "This is a snapshot at the time of the check. Diagnorium does not determine whether programs are malicious and is not an antivirus."),
+		tr("Reverse DNS не выполнялся, соединения не устанавливались. Путь процесса определяется по PID и может быть недоступен без прав администратора.", "No reverse DNS was done and no connections were made. The process path is determined by PID and may be unavailable without administrator rights."),
+		tr("Проверялись только службы, системные драйверы, корневые сертификаты и TCP/UDP-таблицы. Подписи файлов, состояние защиты, прокси, задачи и WFP/NDIS в этот срез не входят.", "Only services, system drivers, root certificates and TCP/UDP tables were checked. File signatures, protection state, proxy, tasks and WFP/NDIS are not part of this slice."),
 	}
 	Summarize(r)
 	return r, nil
@@ -363,7 +364,7 @@ func collectCertificates(ctx context.Context) ([]Certificate, []string, error) {
 	failed := map[string]bool{}
 	for _, se := range storeErrors {
 		failed[se.Store] = true
-		notes = append(notes, fmt.Sprintf("%s: ошибка чтения: %s", se.Store, se.Message))
+		notes = append(notes, trf("%s: ошибка чтения: %s", "%s: read error: %s", se.Store, se.Message))
 	}
 	for _, store := range []string{"CurrentUser", "LocalMachine"} {
 		if !failed[store] {
@@ -373,7 +374,7 @@ func collectCertificates(ctx context.Context) ([]Certificate, []string, error) {
 			} else {
 				n = len(machineRows)
 			}
-			notes = append(notes, fmt.Sprintf("%s: записей %d", store, n))
+			notes = append(notes, trf("%s: записей %d", "%s: %d entries", store, n))
 		}
 	}
 	if len(storeErrors) > 0 {
@@ -561,3 +562,11 @@ func lookupProcess(pid uint32) processInfo {
 }
 
 // ---- summary ------------------------------------------------------------
+
+// generatedAtLayout is the local timestamp layout of the report header.
+func generatedAtLayout() string {
+	if applang.IsEN() {
+		return "2006-01-02 15:04"
+	}
+	return "02.01.2006 15:04"
+}

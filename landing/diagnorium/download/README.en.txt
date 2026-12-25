@@ -1,7 +1,10 @@
-Diagnorium 1.1.4 — Windows 10 / 11 x64
+Diagnorium 1.2.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.1.4
+What is new in 1.2.0
+--------------------
+• B45: full RU/EN localization — WebView2, native fallback, tray, notifications, dialogs and HTML reports.
+• Auto language from Windows or manual choice in About (after restart).
 --------------------
 • B35: plain-language glossary on the result and internet screens.
 --------------------
@@ -90,4 +93,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: eb29bf3267403bbdf9f451dd0ca921dd1461541af90e9d212e205c67f40a9403
+SHA-256 Diagnorium.exe: 6b07eee50283c23bfb311e904ce9fbf481f635a7ccce51708a9c7b6d4d3224cc

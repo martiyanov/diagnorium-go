@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
@@ -26,19 +27,23 @@ func RenderHTML(p Profile, a Analysis) []byte {
 	case Insufficient:
 		verdictClass = "unknown"
 	}
-	b.WriteString("<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Тепловой тест — Diagnorium</title><style>")
+	lang := "ru"
+	if applang.IsEN() {
+		lang = "en"
+	}
+	b.WriteString("<!doctype html><html lang=\"" + lang + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + tr("Тепловой тест — Diagnorium", "Thermal test — Diagnorium") + "</title><style>")
 	b.WriteString(reportstyle.Tokens)
 	b.WriteString(thermalCSS)
 	b.WriteString("</style></head><body><div class=\"page\">")
-	b.WriteString(`<div class="meta">Diagnorium · тепловой профиль</div><h1>` + html.EscapeString(p.Title) + `</h1><div class="meta">`)
+	b.WriteString(`<div class="meta">` + tr("Diagnorium · тепловой профиль", "Diagnorium · thermal profile") + `</div><h1>` + html.EscapeString(p.Title) + `</h1><div class="meta">`)
 	if p.Mock {
-		b.WriteString(`<span class="mock">MOCK-данные · это не измерение</span> `)
+		b.WriteString(`<span class="mock">` + tr("MOCK-данные · это не измерение", "MOCK data · not a measurement") + `</span> `)
 	}
 	b.WriteString(html.EscapeString(kindLabel))
 	if p.LimitC > 0 {
-		b.WriteString(fmt.Sprintf(" · предел %s °C", formatNum(p.LimitC)))
+		b.WriteString(tr(" · предел ", " · limit ") + formatNum(p.LimitC) + " °C")
 	} else {
-		b.WriteString(" · предел температуры неизвестен")
+		b.WriteString(tr(" · предел температуры неизвестен", " · temperature limit unknown"))
 	}
 	b.WriteString("</div>")
 	b.WriteString(`<div class="verdict ` + verdictClass + `"><h2>` + html.EscapeString(a.Headline) + `</h2>`)
@@ -50,24 +55,24 @@ func RenderHTML(p Profile, a Analysis) []byte {
 		b.WriteString(`<div class="metric"><b>` + html.EscapeString(value) + `</b><span>` + html.EscapeString(label) + `</span></div>`)
 	}
 	if a.IdleC > 0 {
-		metric("простой, °C", formatNum(a.IdleC))
+		metric(tr("простой, °C", "idle, °C"), formatNum(a.IdleC))
 	}
-	metric("пик под нагрузкой, °C", formatNum(a.PeakC))
-	metric("стабильно в конце нагрузки, °C", formatNum(a.SteadyC))
-	metric("рост от простоя, °C", formatNum(a.DeltaC))
-	metric("троттлинг", yesNo(a.ThrottleDetected))
-	metric("точек в профиле", fmt.Sprintf("%d", len(p.Samples)))
+	metric(tr("пик под нагрузкой, °C", "peak under load, °C"), formatNum(a.PeakC))
+	metric(tr("стабильно в конце нагрузки, °C", "steady at the end of load, °C"), formatNum(a.SteadyC))
+	metric(tr("рост от простоя, °C", "rise from idle, °C"), formatNum(a.DeltaC))
+	metric(tr("троттлинг", "throttling"), yesNo(a.ThrottleDetected))
+	metric(tr("точек в профиле", "profile points"), fmt.Sprintf("%d", len(p.Samples)))
 	b.WriteString("</div>")
 	b.WriteString(`<div class="chart">` + renderSVG(p, a) + `</div>`)
 	if len(a.Caveats) > 0 {
-		b.WriteString(`<h2>Что это значит</h2><ul>`)
+		b.WriteString(`<h2>` + tr("Что это значит", "What this means") + `</h2><ul>`)
 		for _, c := range a.Caveats {
 			b.WriteString(`<li>` + html.EscapeString(c) + `</li>`)
 		}
 		b.WriteString(`</ul>`)
 	}
-	b.WriteString(`<p class="small">График: температура (сверху) и загрузка (снизу) по точкам профиля. Для реального теста нужны одинаковые условия «до/после» и данные о мощности/частоте. Этот отчёт не является медицинским, юридическим или гарантийным заключением.</p>`)
-	b.WriteString(`<footer>Diagnorium · тепловой профиль · локальный отчёт, никуда не отправляется автоматически</footer></div></body></html>`)
+	b.WriteString(`<p class="small">` + tr("График: температура (сверху) и загрузка (снизу) по точкам профиля. Для реального теста нужны одинаковые условия «до/после» и данные о мощности/частоте. Этот отчёт не является медицинским, юридическим или гарантийным заключением.", "Chart: temperature (top) and load (bottom) over the profile points. A real test needs identical before/after conditions and power/frequency data. This report is not a medical, legal or warranty conclusion.") + `</p>`)
+	b.WriteString(`<footer>` + tr("Diagnorium · тепловой профиль · локальный отчёт, никуда не отправляется автоматически", "Diagnorium · thermal profile · local report, not sent anywhere automatically") + `</footer></div></body></html>`)
 	return []byte(b.String())
 }
 
@@ -101,9 +106,9 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;color:v
 
 func yesNo(v bool) string {
 	if v {
-		return "да"
+		return tr("да", "yes")
 	}
-	return "нет"
+	return tr("нет", "no")
 }
 
 func renderSVG(p Profile, a Analysis) string {
@@ -111,10 +116,10 @@ func renderSVG(p Profile, a Analysis) string {
 	const left, right, top, bottom = 56, 18, 24, 24
 	plotW := w - left - right
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="График температуры и загрузки">`, w, h, w, h)
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">`, w, h, w, h, tr("График температуры и загрузки", "Temperature and load chart"))
 	b.WriteString(`<rect x="0" y="0" width="920" height="420" fill="#ffffff"/>`)
 	if len(p.Samples) == 0 {
-		b.WriteString(`<text x="460" y="210" text-anchor="middle" fill="#52635a">Нет точек для графика</text></svg>`)
+		b.WriteString(`<text x="460" y="210" text-anchor="middle" fill="#52635a">` + tr("Нет точек для графика", "No points for the chart") + `</text></svg>`)
 		return b.String()
 	}
 	// top panel: temperature
@@ -146,10 +151,10 @@ func renderSVG(p Profile, a Analysis) string {
 		fmt.Fprintf(&b, `<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#cfd9d2"/><text x="%d" y="%.1f" font-size="11" fill="#52635a" text-anchor="end">%.0f</text>`, left, yLoad(t), w-right, yLoad(t), left-7, yLoad(t)+4, t)
 	}
 	if p.LimitC > 0 {
-		fmt.Fprintf(&b, `<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#be3e2b" stroke-dasharray="5 5"/><text x="%d" y="%.1f" font-size="11" fill="#be3e2b">предел %s °C</text>`, left, yTemp(p.LimitC), w-right, yTemp(p.LimitC), w-right-120, yTemp(p.LimitC)-6, formatNum(p.LimitC))
+		fmt.Fprintf(&b, `<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#be3e2b" stroke-dasharray="5 5"/><text x="%d" y="%.1f" font-size="11" fill="#be3e2b">%s %s °C</text>`, left, yTemp(p.LimitC), w-right, yTemp(p.LimitC), w-right-120, yTemp(p.LimitC)-6, tr("предел", "limit"), formatNum(p.LimitC))
 	}
-	b.WriteString(`<text x="` + fmt.Sprint(left) + `" y="24" font-size="12" fill="#13211c">Температура, °C</text>`)
-	b.WriteString(`<text x="` + fmt.Sprint(left) + `" y="` + fmt.Sprint(botY-10) + `" font-size="12" fill="#13211c">Загрузка, %</text>`)
+	b.WriteString(`<text x="` + fmt.Sprint(left) + `" y="24" font-size="12" fill="#13211c">` + tr("Температура, °C", "Temperature, °C") + `</text>`)
+	b.WriteString(`<text x="` + fmt.Sprint(left) + `" y="` + fmt.Sprint(botY-10) + `" font-size="12" fill="#13211c">` + tr("Загрузка, %", "Load, %") + `</text>`)
 	// temperature line
 	b.WriteString(`<polyline fill="none" stroke="#e26038" stroke-width="2" points="`)
 	for i, s := range p.Samples {
@@ -169,14 +174,14 @@ func renderSVG(p Profile, a Analysis) string {
 			if i > 0 {
 				fmt.Fprintf(&b, `<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#9fb0a6" stroke-dasharray="3 4"/>`, xOf(i), topY, xOf(i), botY+botH)
 			}
-			label := map[string]string{"idle": "простой", "load": "нагрузка", "cooldown": "остывание"}[s.Phase]
+			label := map[string]string{"idle": tr("простой", "idle"), "load": tr("нагрузка", "load"), "cooldown": tr("остывание", "cooldown")}[s.Phase]
 			if label != "" {
 				fmt.Fprintf(&b, `<text x="%.1f" y="%d" font-size="11" fill="#52635a">%s</text>`, xOf(i)+4, topY-4, label)
 			}
 			lastPhase = s.Phase
 		}
 	}
-	fmt.Fprintf(&b, `<text x="%d" y="%d" font-size="11" fill="#52635a" text-anchor="end">%d с</text></svg>`, w-right, h-6, maxInt(0, n-1))
+	fmt.Fprintf(&b, `<text x="%d" y="%d" font-size="11" fill="#52635a" text-anchor="end">%d%s</text></svg>`, w-right, h-6, maxInt(0, n-1), tr(" с", " s"))
 	_ = a
 	return b.String()
 }

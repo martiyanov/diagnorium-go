@@ -62,14 +62,14 @@ func icmpProbe(ctx context.Context, host string, timeout time.Duration) (time.Du
 		ips, err := net.DefaultResolver.LookupIP(ctx, "ip4", host)
 		if err != nil || len(ips) == 0 {
 			if err == nil {
-				err = fmt.Errorf("нет IPv4-адреса")
+				err = fmt.Errorf("%s", tr("нет IPv4-адреса", "no IPv4 address"))
 			}
 			return 0, err
 		}
 		ip = ips[0].To4()
 	}
 	if ip == nil {
-		return 0, fmt.Errorf("нужен IPv4-адрес")
+		return 0, fmt.Errorf("%s", tr("нужен IPv4-адрес", "an IPv4 address is required"))
 	}
 	// IN_ADDR is stored in network byte order; as a little-endian ULONG this
 	// is exactly what inet_addr() returns and what IcmpSendEcho expects.
@@ -102,7 +102,7 @@ func icmpProbe(ctx context.Context, host string, timeout time.Duration) (time.Du
 			return 0, err
 		}
 		_ = callErr
-		return 0, fmt.Errorf("ICMP: нет ответа (сеть или провайдер могут блокировать ICMP)")
+		return 0, fmt.Errorf("%s", tr("ICMP: нет ответа (сеть или провайдер могут блокировать ICMP)", "ICMP: no response (the network or provider may be blocking ICMP)"))
 	}
 	if ctx.Err() != nil {
 		return 0, ctx.Err()

@@ -2,7 +2,6 @@ package netcheck
 
 import (
 	"context"
-	"fmt"
 	"net"
 	"strings"
 	"sync"
@@ -36,11 +35,11 @@ type ChainInput struct {
 func linkTitle(key string) string {
 	switch key {
 	case LinkComputer:
-		return "Компьютер"
+		return tr("Компьютер", "Computer")
 	case LinkRouter:
-		return "Роутер"
+		return tr("Роутер", "Router")
 	case LinkExternal:
-		return "Внешняя сеть"
+		return tr("Внешняя сеть", "External network")
 	case LinkDNS:
 		return "DNS"
 	default:
@@ -71,13 +70,13 @@ func adapterLabel(info NetworkInfo) string {
 	typ := strings.TrimSpace(info.AdapterType)
 	switch {
 	case name != "" && typ != "" && !strings.EqualFold(name, typ):
-		return typ + " «" + name + "»"
+		return trf("%s «%s»", "%s “%s”", typ, name)
 	case name != "":
 		return name
 	case typ != "":
 		return typ
 	default:
-		return "сетевой адаптер"
+		return tr("сетевой адаптер", "network adapter")
 	}
 }
 
@@ -85,34 +84,34 @@ func computerLink(info NetworkInfo, infoErr string) ChainLink {
 	l := ChainLink{Key: LinkComputer, Title: linkTitle(LinkComputer)}
 	if infoErr != "" {
 		l.State = LinkUnknown
-		l.Summary = "Не удалось проверить сетевой адаптер"
+		l.Summary = tr("Не удалось проверить сетевой адаптер", "Could not check the network adapter")
 		l.Detail = infoErr
 		return l
 	}
 	if !info.AdapterUp {
 		l.State = LinkFail
-		l.Summary = "Сетевой адаптер не подключён"
-		l.Detail = "Нет активного интерфейса с адресом и маршрутом по умолчанию."
+		l.Summary = tr("Сетевой адаптер не подключён", "The network adapter is not connected")
+		l.Detail = tr("Нет активного интерфейса с адресом и маршрутом по умолчанию.", "No active interface with an address and a default route.")
 		return l
 	}
 	if info.RouteKnown && !info.HasGateway {
 		l.State = LinkFail
-		l.Summary = "Нет маршрута по умолчанию"
-		parts := []string{"Адаптер " + adapterLabel(info) + " подключён"}
+		l.Summary = tr("Нет маршрута по умолчанию", "No default route")
+		parts := []string{trf("Адаптер %s подключён", "Adapter %s is connected", adapterLabel(info))}
 		if info.IP != "" {
 			parts = append(parts, info.IP)
 		}
-		l.Detail = strings.Join(parts, " · ") + ", но шлюз по умолчанию не найден."
+		l.Detail = strings.Join(parts, " · ") + tr(", но шлюз по умолчанию не найден.", ", but no default gateway was found.")
 		return l
 	}
 	l.State = LinkOK
-	l.Summary = "Сетевой адаптер подключён"
+	l.Summary = tr("Сетевой адаптер подключён", "The network adapter is connected")
 	parts := []string{adapterLabel(info)}
 	if info.IP != "" {
 		parts = append(parts, info.IP)
 	}
 	if info.HasGateway {
-		parts = append(parts, "шлюз "+info.Gateway)
+		parts = append(parts, tr("шлюз ", "gateway ")+info.Gateway)
 	}
 	l.Detail = strings.Join(parts, " · ")
 	return l
@@ -122,37 +121,37 @@ func routerLink(info NetworkInfo, infoErr string, gw GatewayProbeResult, checked
 	l := ChainLink{Key: LinkRouter, Title: linkTitle(LinkRouter)}
 	if infoErr != "" {
 		l.State = LinkUnknown
-		l.Summary = "Шлюз не проверялся"
-		l.Detail = "Не удалось получить сведения о сетевом адаптере."
+		l.Summary = tr("Шлюз не проверялся", "The gateway was not checked")
+		l.Detail = tr("Не удалось получить сведения о сетевом адаптере.", "Could not get network adapter information.")
 		return l
 	}
 	if !info.AdapterUp {
 		l.State = LinkSkipped
-		l.Summary = "Не проверялось"
-		l.Detail = "Сетевой адаптер не подключён."
+		l.Summary = tr("Не проверялось", "Not checked")
+		l.Detail = tr("Сетевой адаптер не подключён.", "The network adapter is not connected.")
 		return l
 	}
 	if info.RouteKnown && !info.HasGateway {
 		l.State = LinkFail
-		l.Summary = "Шлюз не определён"
-		l.Detail = "В таблице маршрутов нет шлюза по умолчанию."
+		l.Summary = tr("Шлюз не определён", "The gateway was not determined")
+		l.Detail = tr("В таблице маршрутов нет шлюза по умолчанию.", "The routing table has no default gateway.")
 		return l
 	}
 	if !info.HasGateway {
 		l.State = LinkUnknown
-		l.Summary = "Шлюз не определён"
-		l.Detail = "Не удалось определить шлюз по умолчанию; проверка роутера недоступна."
+		l.Summary = tr("Шлюз не определён", "The gateway was not determined")
+		l.Detail = tr("Не удалось определить шлюз по умолчанию; проверка роутера недоступна.", "Could not determine the default gateway; the router check is unavailable.")
 		return l
 	}
 	if !checked {
 		l.State = LinkUnknown
-		l.Summary = "Шлюз не проверялся"
+		l.Summary = tr("Шлюз не проверялся", "The gateway was not checked")
 		l.Detail = info.Gateway
 		return l
 	}
 	if gw.OK {
 		l.State = LinkOK
-		l.Summary = "Шлюз отвечает"
+		l.Summary = tr("Шлюз отвечает", "The gateway responds")
 		l.Detail = info.Gateway
 		if gw.Method != "" {
 			l.Detail += " · " + gw.Method
@@ -160,8 +159,8 @@ func routerLink(info NetworkInfo, infoErr string, gw GatewayProbeResult, checked
 		return l
 	}
 	l.State = LinkFail
-	l.Summary = "Шлюз не отвечает"
-	l.Detail = info.Gateway + " не ответил на ICMP и TCP 53/80/443."
+	l.Summary = tr("Шлюз не отвечает", "The gateway does not respond")
+	l.Detail = trf("%s не ответил на ICMP и TCP 53/80/443.", "%s did not respond to ICMP or TCP 53/80/443.", info.Gateway)
 	return l
 }
 
@@ -187,37 +186,37 @@ func externalLink(ping []PingTarget, dns []DNSCheck, tcp []TCPCheck) ChainLink {
 
 	var parts []string
 	if pingTotal > 0 {
-		parts = append(parts, fmt.Sprintf("ICMP — %d из %d узлов", pingOK, pingTotal))
+		parts = append(parts, trf("ICMP — %d из %d узлов", "ICMP — %d of %d hosts", pingOK, pingTotal))
 	}
 	if tcpTotal > 0 {
-		parts = append(parts, fmt.Sprintf("TCP :443 — %d из %d", tcpOK, tcpTotal))
+		parts = append(parts, trf("TCP :443 — %d из %d", "TCP :443 — %d of %d", tcpOK, tcpTotal))
 	}
 	// DNS is its own link; show it here only when there are no ICMP/TCP
 	// controls, otherwise the row would look partial while DNS alone failed.
 	if dnsTotal > 0 && len(parts) == 0 {
-		parts = append(parts, fmt.Sprintf("DNS — %d из %d имён", dnsOK, dnsTotal))
+		parts = append(parts, trf("DNS — %d из %d имён", "DNS — %d of %d names", dnsOK, dnsTotal))
 	}
 	l.Detail = strings.Join(parts, " · ")
 
 	if !reachable {
 		l.State = LinkFail
-		l.Summary = "Контрольные адреса недоступны"
+		l.Summary = tr("Контрольные адреса недоступны", "The control addresses are unreachable")
 		if l.Detail == "" {
-			l.Detail = "ICMP, TCP :443 и DNS не ответили."
+			l.Detail = tr("ICMP, TCP :443 и DNS не ответили.", "ICMP, TCP :443 and DNS did not respond.")
 		}
 		return l
 	}
 	switch {
 	case tcpTotal == 0, tcpOK == tcpTotal:
 		l.State = LinkOK
-		l.Summary = "Контрольные адреса доступны"
+		l.Summary = tr("Контрольные адреса доступны", "The control addresses are reachable")
 	case tcpOK > 0:
 		l.State = LinkPartial
-		l.Summary = "Контрольные адреса доступны частично"
+		l.Summary = tr("Контрольные адреса доступны частично", "The control addresses are partially reachable")
 	default:
 		// ICMP or DNS answered while every TCP :443 check failed.
 		l.State = LinkPartial
-		l.Summary = "TCP :443 недоступен, но ICMP или DNS отвечают"
+		l.Summary = tr("TCP :443 недоступен, но ICMP или DNS отвечают", "TCP :443 is unreachable, but ICMP or DNS responds")
 	}
 	return l
 }
@@ -227,27 +226,27 @@ func dnsLink(rows []DNSCheck, preflightFailed bool) ChainLink {
 	ok, total := countDNS(rows)
 	if preflightFailed {
 		l.State = LinkFail
-		l.Summary = "DNS не подтвердил работу"
-		l.Detail = "Предварительная проверка: ни одно контрольное имя не разрешилось."
+		l.Summary = tr("DNS не подтвердил работу", "DNS did not confirm")
+		l.Detail = tr("Предварительная проверка: ни одно контрольное имя не разрешилось.", "Preflight: no control name resolved.")
 		return l
 	}
 	if total == 0 {
 		l.State = LinkUnknown
-		l.Summary = "DNS не проверялся"
-		l.Detail = "Нет результатов разрешения имён."
+		l.Summary = tr("DNS не проверялся", "DNS was not checked")
+		l.Detail = tr("Нет результатов разрешения имён.", "No name resolution results.")
 		return l
 	}
-	l.Detail = fmt.Sprintf("Разрешилось %d из %d контрольных имён.", ok, total)
+	l.Detail = trf("Разрешилось %d из %d контрольных имён.", "%d of %d control names resolved.", ok, total)
 	switch {
 	case ok == total:
 		l.State = LinkOK
-		l.Summary = "DNS подтвердил работу"
+		l.Summary = tr("DNS подтвердил работу", "DNS confirmed")
 	case ok == 0:
 		l.State = LinkFail
-		l.Summary = "DNS не подтвердил работу"
+		l.Summary = tr("DNS не подтвердил работу", "DNS did not confirm")
 	default:
 		l.State = LinkPartial
-		l.Summary = "DNS подтвердил работу частично"
+		l.Summary = tr("DNS подтвердил работу частично", "DNS partially confirmed")
 	}
 	return l
 }
@@ -312,23 +311,23 @@ func ClassifyChain(in ChainInput) Connection {
 		dns = dnsLink(in.DNS, false)
 		if in.Cancelled {
 			if ext.State != LinkOK && ext.State != LinkPartial {
-				ext = ChainLink{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkUnknown, Summary: "Не проверялось до конца", Detail: "Проверка прервана."}
+				ext = ChainLink{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkUnknown, Summary: tr("Не проверялось до конца", "Not checked to completion"), Detail: tr("Проверка прервана.", "The check was interrupted.")}
 			}
 			if dns.State != LinkOK && dns.State != LinkPartial {
-				dns = ChainLink{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkUnknown, Summary: "Не проверялось до конца", Detail: "Проверка прервана."}
+				dns = ChainLink{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkUnknown, Summary: tr("Не проверялось до конца", "Not checked to completion"), Detail: tr("Проверка прервана.", "The check was interrupted.")}
 			}
 		}
 	case in.PreflightFailed:
 		ext = ChainLink{
 			Key: LinkExternal, Title: linkTitle(LinkExternal),
-			State: LinkFail, Summary: "Контрольные адреса недоступны",
-			Detail: "Предварительная проверка: ICMP, TCP :443 и DNS не ответили.",
+			State: LinkFail, Summary: tr("Контрольные адреса недоступны", "The control addresses are unreachable"),
+			Detail: tr("Предварительная проверка: ICMP, TCP :443 и DNS не ответили.", "Preflight: ICMP, TCP :443 and DNS did not respond."),
 		}
 		dns = dnsLink(nil, true)
 	default:
 		detail := humanSkipReason(in.SkipReason)
-		ext = ChainLink{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkSkipped, Summary: "Не проверялось", Detail: detail}
-		dns = ChainLink{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkSkipped, Summary: "Не проверялось", Detail: detail}
+		ext = ChainLink{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkSkipped, Summary: tr("Не проверялось", "Not checked"), Detail: detail}
+		dns = ChainLink{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkSkipped, Summary: tr("Не проверялось", "Not checked"), Detail: detail}
 	}
 	links := []ChainLink{comp, router, ext, dns}
 	conn := Connection{Links: links}
@@ -341,20 +340,20 @@ func ClassifyChain(in ChainInput) Connection {
 		switch {
 		case ext.State == LinkFail:
 			conn.SpeedSkipped = true
-			conn.SkipReason = "внешняя сеть недоступна"
+			conn.SkipReason = skipReasonText("внешняя сеть недоступна")
 		case in.Cancelled:
 			conn.SpeedSkipped = true
-			conn.SkipReason = "проверка прервана"
+			conn.SkipReason = skipReasonText("проверка прервана")
 		}
 	} else {
 		conn.SpeedSkipped = true
 		switch {
 		case ext.State == LinkFail:
-			conn.SkipReason = "внешняя сеть недоступна"
+			conn.SkipReason = skipReasonText("внешняя сеть недоступна")
 		case in.SkipReason != "":
-			conn.SkipReason = in.SkipReason
+			conn.SkipReason = skipReasonText(in.SkipReason)
 		default:
-			conn.SkipReason = "проверка прервана"
+			conn.SkipReason = skipReasonText("проверка прервана")
 		}
 	}
 	return conn
@@ -363,15 +362,15 @@ func ClassifyChain(in ChainInput) Connection {
 func humanSkipReason(reason string) string {
 	switch reason {
 	case "сетевой адаптер не подключён":
-		return "Сетевой адаптер не подключён."
+		return tr("Сетевой адаптер не подключён.", "The network adapter is not connected.")
 	case "нет маршрута по умолчанию":
-		return "Нет маршрута по умолчанию."
+		return tr("Нет маршрута по умолчанию.", "No default route.")
 	case "внешняя сеть недоступна":
-		return "Внешняя сеть недоступна."
+		return tr("Внешняя сеть недоступна.", "The external network is unreachable.")
 	case "проверка прервана":
-		return "Проверка прервана."
+		return tr("Проверка прервана.", "The check was interrupted.")
 	default:
-		return "Проверка не выполнялась."
+		return tr("Проверка не выполнялась.", "The check was not run.")
 	}
 }
 
@@ -384,102 +383,111 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 
 	switch {
 	case comp == LinkFail:
-		if strings.Contains(compLink.Summary, "маршрута") {
-			return "Сетевой адаптер подключён, но маршрут по умолчанию не найден, поэтому проверка дальше не выполнялась. Это наблюдение локальной проверки, а не вывод о причине.",
+		if hasDefaultRouteText(compLink.Summary) {
+			return tr("Сетевой адаптер подключён, но маршрут по умолчанию не найден, поэтому проверка дальше не выполнялась. Это наблюдение локальной проверки, а не вывод о причине.",
+					"The network adapter is connected, but no default route was found, so the check did not continue. This is an observation from the local check, not a conclusion about the cause."),
 				[]string{
-					"Проверьте, что компьютер подключён к сети роутера, а не только к адаптеру.",
-					"Откройте «Параметры → Сеть и Интернет» и проверьте IP-адрес и шлюз.",
-					"Если используется VPN или PPPoE, подключите его и повторите проверку.",
+					tr("Проверьте, что компьютер подключён к сети роутера, а не только к адаптеру.", "Check that the computer is connected to the router's network, not just to the adapter."),
+					tr("Откройте «Параметры → Сеть и Интернет» и проверьте IP-адрес и шлюз.", "Open Settings → Network & Internet and check the IP address and gateway."),
+					tr("Если используется VPN или PPPoE, подключите его и повторите проверку.", "If you use a VPN or PPPoE, connect it and repeat the check."),
 				}
 		}
-		return "Сетевой адаптер не подключён, поэтому связь с роутером, внешней сетью и DNS не проверялась. Это наблюдение локальной проверки, а не вывод о причине.",
+		return tr("Сетевой адаптер не подключён, поэтому связь с роутером, внешней сетью и DNS не проверялась. Это наблюдение локальной проверки, а не вывод о причине.",
+				"The network adapter is not connected, so the connection to the router, external network and DNS was not checked. This is an observation from the local check, not a conclusion about the cause."),
 			[]string{
-				"Проверьте, включён ли Wi‑Fi или вставлен кабель сетевого адаптера.",
-				"Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.",
-				"После подключения к сети запустите проверку ещё раз.",
+				tr("Проверьте, включён ли Wi‑Fi или вставлен кабель сетевого адаптера.", "Check whether Wi‑Fi is on or the network cable is plugged in."),
+				tr("Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.", "Open Settings → Network & Internet and check the adapter state."),
+				tr("После подключения к сети запустите проверку ещё раз.", "After connecting to the network, run the check again."),
 			}
 
 	case ext == LinkFail:
 		if router == LinkFail {
-			return "Адаптер подключён, но шлюз не ответил, а контрольные внешние адреса и DNS недоступны. По локальным измерениям нельзя точно определить, где обрыв: у роутера, на линии провайдера или дальше.",
+			return tr("Адаптер подключён, но шлюз не ответил, а контрольные внешние адреса и DNS недоступны. По локальным измерениям нельзя точно определить, где обрыв: у роутера, на линии провайдера или дальше.",
+					"The adapter is connected, but the gateway did not respond and the external control addresses and DNS are unreachable. Local measurements cannot pinpoint where the break is: at the router, on the provider's line or beyond."),
 				[]string{
-					"Проверьте, включён ли роутер и подключён ли он к интернету: кабель провайдера и индикаторы.",
-					"Перезагрузите роутер и повторите проверку.",
-					"Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.",
+					tr("Проверьте, включён ли роутер и подключён ли он к интернету: кабель провайдера и индикаторы.", "Check that the router is on and connected to the internet: the provider's cable and the indicator lights."),
+					tr("Перезагрузите роутер и повторите проверку.", "Reboot the router and repeat the check."),
+					tr("Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.", "If the problem persists, contact your provider. But local measurements do not prove that the cause is on their side."),
 				}
 		}
-		return "Адаптер подключён и шлюз отвечает, но контрольные внешние адреса (ICMP и TCP :443) и DNS недоступны. По локальным измерениям нельзя точно определить, где обрыв: у роутера, на линии провайдера или дальше.",
+		return tr("Адаптер подключён и шлюз отвечает, но контрольные внешние адреса (ICMP и TCP :443) и DNS недоступны. По локальным измерениям нельзя точно определить, где обрыв: у роутера, на линии провайдера или дальше.",
+				"The adapter is connected and the gateway responds, but the external control addresses (ICMP and TCP :443) and DNS are unreachable. Local measurements cannot pinpoint where the break is: at the router, on the provider's line or beyond."),
 			[]string{
-				"Проверьте подключение роутера к интернету: кабель провайдера и индикаторы на роутере.",
-				"Перезагрузите роутер и повторите проверку.",
-				"Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.",
+				tr("Проверьте подключение роутера к интернету: кабель провайдера и индикаторы на роутере.", "Check the router's connection to the internet: the provider's cable and the lights on the router."),
+				tr("Перезагрузите роутер и повторите проверку.", "Reboot the router and repeat the check."),
+				tr("Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.", "If the problem persists, contact your provider. But local measurements do not prove that the cause is on their side."),
 			}
 
 	case dns == LinkFail:
-		extWord := "Внешние адреса доступны"
+		extWord := tr("Внешние адреса доступны", "External addresses are reachable")
 		if ext == LinkPartial {
-			extWord = "Внешние адреса доступны частично"
+			extWord = tr("Внешние адреса доступны частично", "External addresses are partially reachable")
 		}
-		return extWord + ", но DNS не подтвердил работу: контрольные имена не разрешились. Сайты по именам могут не открываться, хотя подключение по IP отвечает.",
+		return extWord + tr(", но DNS не подтвердил работу: контрольные имена не разрешились. Сайты по именам могут не открываться, хотя подключение по IP отвечает.", ", but DNS did not confirm: the control names did not resolve. Sites may fail to open by name even though connections by IP work."),
 			[]string{
-				"Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.",
-				"Если включены VPN или прокси, временно отключите их и повторите проверку.",
-				"Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.",
+				tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.", "Check the DNS settings in Settings → Network & Internet or on the router."),
+				tr("Если включены VPN или прокси, временно отключите их и повторите проверку.", "If VPN or a proxy is enabled, temporarily disable it and repeat the check."),
+				tr("Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.", "Try rebooting the router; if that does not help, specify a different DNS server."),
 			}
 
 	case dns == LinkPartial:
 		ok, total := countDNS(in.DNS)
-		return fmt.Sprintf("Внешние адреса доступны, но DNS подтвердил работу частично: разрешилось %d из %d контрольных имён. Часть сайтов может не открываться.", ok, total),
+		return trf("Внешние адреса доступны, но DNS подтвердил работу частично: разрешилось %d из %d контрольных имён. Часть сайтов может не открываться.", "External addresses are reachable, but DNS partially confirmed: %d of %d control names resolved. Some sites may fail to open.", ok, total),
 			[]string{
-				"Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.",
-				"Если включены VPN или прокси, временно отключите их и повторите проверку.",
-				"Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.",
+				tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.", "Check the DNS settings in Settings → Network & Internet or on the router."),
+				tr("Если включены VPN или прокси, временно отключите их и повторите проверку.", "If VPN or a proxy is enabled, temporarily disable it and repeat the check."),
+				tr("Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.", "Try rebooting the router; if that does not help, specify a different DNS server."),
 			}
 
 	case ext == LinkPartial:
-		return "Контрольные внешние адреса ответили частично: часть проверок недоступна, часть работает. Это может быть блокировка отдельных адресов или сервисов, а не полный обрыв.",
+		return tr("Контрольные внешние адреса ответили частично: часть проверок недоступна, часть работает. Это может быть блокировка отдельных адресов или сервисов, а не полный обрыв.",
+				"The external control addresses answered partially: some checks are unreachable, some work. This may be blocking of individual addresses or services, not a full outage."),
 			[]string{
-				"Если конкретные сайты или сервисы не открываются, проверьте VPN, прокси и фильтрацию.",
-				"Повторите проверку позже: результат зависит от того, какие контрольные адреса доступны.",
+				tr("Если конкретные сайты или сервисы не открываются, проверьте VPN, прокси и фильтрацию.", "If specific sites or services do not open, check VPN, proxy and filtering."),
+				tr("Повторите проверку позже: результат зависит от того, какие контрольные адреса доступны.", "Repeat the check later: the result depends on which control addresses are reachable."),
 			}
 
 	case router == LinkFail:
-		return "Шлюз не ответил на ICMP и TCP 53/80/443, но внешняя сеть и DNS доступны. Возможно, роутер просто не отвечает на такие проверки, а не обрыв.",
+		return tr("Шлюз не ответил на ICMP и TCP 53/80/443, но внешняя сеть и DNS доступны. Возможно, роутер просто не отвечает на такие проверки, а не обрыв.",
+				"The gateway did not respond to ICMP or TCP 53/80/443, but the external network and DNS are reachable. The router may simply not answer such checks rather than being disconnected."),
 			[]string{
-				"Если интернет работает, это может быть особенность роутера или блокировка ICMP и портов.",
-				"Если сайты не открываются, проверьте VPN и прокси и повторите проверку.",
+				tr("Если интернет работает, это может быть особенность роутера или блокировка ICMP и портов.", "If the internet works, this may be a router quirk or blocking of ICMP and ports."),
+				tr("Если сайты не открываются, проверьте VPN и прокси и повторите проверку.", "If sites do not open, check VPN and proxy and repeat the check."),
 			}
 
 	case comp == LinkUnknown:
-		return "Не удалось проверить сетевой адаптер, поэтому цепочка определена не полностью. Если интернет при этом работает, проблема может быть в опросе адаптера; повторите проверку.",
+		return tr("Не удалось проверить сетевой адаптер, поэтому цепочка определена не полностью. Если интернет при этом работает, проблема может быть в опросе адаптера; повторите проверку.",
+				"Could not check the network adapter, so the chain is not fully determined. If the internet works, the problem may be in querying the adapter; repeat the check."),
 			[]string{
-				"Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.",
-				"Повторите проверку подключения целиком.",
+				tr("Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.", "Open Settings → Network & Internet and check the adapter state."),
+				tr("Повторите проверку подключения целиком.", "Repeat the whole connection check."),
 			}
 
 	case ext == LinkSkipped || ext == LinkUnknown || dns == LinkSkipped || dns == LinkUnknown:
 		if ext == LinkOK {
-			return "Внешние адреса доступны, но DNS проверить не удалось: часть звеньев осталась без данных. Повторите проверку.",
+			return tr("Внешние адреса доступны, но DNS проверить не удалось: часть звеньев осталась без данных. Повторите проверку.",
+					"External addresses are reachable, but DNS could not be checked: some links have no data. Repeat the check."),
 				[]string{
-					"Повторите проверку подключения целиком.",
-					"Проверьте настройки DNS в «Параметрах → Сеть и Интернет».",
+					tr("Повторите проверку подключения целиком.", "Repeat the whole connection check."),
+					tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет».", "Check the DNS settings in Settings → Network & Internet."),
 				}
 		}
-		return "Проверка цепочки не завершена: внешняя сеть или DNS не проверялись до конца. Запустите проверку ещё раз и дождитесь её окончания.",
+		return tr("Проверка цепочки не завершена: внешняя сеть или DNS не проверялись до конца. Запустите проверку ещё раз и дождитесь её окончания.",
+				"The chain check did not complete: the external network or DNS was not checked to the end. Run the check again and wait for it to finish."),
 			[]string{
-				"Запустите проверку интернета ещё раз и дождитесь её окончания.",
-				"Если проверка прерывается, проверьте подключение к сети и повторите её.",
+				tr("Запустите проверку интернета ещё раз и дождитесь её окончания.", "Run the internet check again and wait for it to finish."),
+				tr("Если проверка прерывается, проверьте подключение к сети и повторите её.", "If the check is interrupted, check your network connection and repeat it."),
 			}
 	}
 
 	// All measured links answered.
-	obs := "Все звенья цепи ответили: адаптер подключён, шлюз отвечает, внешние адреса доступны, DNS работает."
+	obs := tr("Все звенья цепи ответили: адаптер подключён, шлюз отвечает, внешние адреса доступны, DNS работает.", "All links answered: the adapter is connected, the gateway responds, external addresses are reachable and DNS works.")
 	if router == LinkUnknown {
-		obs = "Адаптер подключён, внешние адреса и DNS отвечают. Шлюз по умолчанию определить не удалось, поэтому проверка роутера не выполнялась."
+		obs = tr("Адаптер подключён, внешние адреса и DNS отвечают. Шлюз по умолчанию определить не удалось, поэтому проверка роутера не выполнялась.", "The adapter is connected, external addresses and DNS respond. The default gateway could not be determined, so the router was not checked.")
 	}
 	return obs, []string{
-		"Соединение работает — дополнительных действий не требуется.",
-		"Если сайты всё равно не открываются, проверьте VPN, прокси и настройки даты и времени.",
+		tr("Соединение работает — дополнительных действий не требуется.", "The connection works — no additional action is needed."),
+		tr("Если сайты всё равно не открываются, проверьте VPN, прокси и настройки даты и времени.", "If sites still do not open, check VPN, proxy and the date and time settings."),
 	}
 }
 
@@ -487,8 +495,8 @@ func interimChain(info NetworkInfo, infoErr string, gw GatewayProbeResult, check
 	return []ChainLink{
 		computerLink(info, infoErr),
 		routerLink(info, infoErr, gw, checked),
-		{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkUnknown, Summary: "Проверяется", Detail: "Контрольные адреса: ICMP и TCP :443"},
-		{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkUnknown, Summary: "Проверяется", Detail: "Разрешение контрольных имён"},
+		{Key: LinkExternal, Title: linkTitle(LinkExternal), State: LinkUnknown, Summary: tr("Проверяется", "Checking"), Detail: tr("Контрольные адреса: ICMP и TCP :443", "Control addresses: ICMP and TCP :443")},
+		{Key: LinkDNS, Title: linkTitle(LinkDNS), State: LinkUnknown, Summary: tr("Проверяется", "Checking"), Detail: tr("Разрешение контрольных имён", "Resolving control names")},
 	}
 }
 
@@ -502,7 +510,7 @@ func interimDetail(info NetworkInfo, infoErr string, gw GatewayProbeResult, chec
 	if r.State != LinkSkipped {
 		parts = append(parts, r.Summary)
 	}
-	return strings.Join(parts, " · ") + ". Проверяем внешнюю сеть и DNS…"
+	return strings.Join(parts, " · ") + tr(". Проверяем внешнюю сеть и DNS…", ". Checking the external network and DNS…")
 }
 
 // defaultGatewayProbe checks the gateway with ICMP first and falls back to
@@ -549,7 +557,7 @@ func defaultGatewayProbe(cfg Config) GatewayProbeFunc {
 				}
 			}
 		}
-		return GatewayProbeResult{Error: "ICMP и TCP 53/80/443 не ответили"}
+		return GatewayProbeResult{Error: tr("ICMP и TCP 53/80/443 не ответили", "ICMP and TCP 53/80/443 did not respond")}
 	}
 }
 
@@ -637,16 +645,16 @@ func connectionFacts(info NetworkInfo, infoErr string, gw GatewayProbeResult, ch
 	var facts []string
 	switch {
 	case infoErr != "":
-		facts = append(facts, "Сетевой адаптер: не удалось получить сведения ("+infoErr+").")
+		facts = append(facts, trf("Сетевой адаптер: не удалось получить сведения (%s).", "Network adapter: could not get information (%s).", infoErr))
 	case !info.AdapterUp:
-		facts = append(facts, "Сетевой адаптер: активный интерфейс и маршрут по умолчанию не найдены.")
+		facts = append(facts, tr("Сетевой адаптер: активный интерфейс и маршрут по умолчанию не найдены.", "Network adapter: no active interface or default route found."))
 	default:
-		f := "Сетевой адаптер: " + adapterLabel(info)
+		f := tr("Сетевой адаптер: ", "Network adapter: ") + adapterLabel(info)
 		if info.IP != "" {
 			f += " · IP " + info.IP
 		}
 		if info.HasGateway {
-			f += " · шлюз " + info.Gateway
+			f += tr(" · шлюз ", " · gateway ") + info.Gateway
 		}
 		facts = append(facts, f+".")
 	}
@@ -654,29 +662,29 @@ func connectionFacts(info NetworkInfo, infoErr string, gw GatewayProbeResult, ch
 	case checked && gw.OK:
 		method := gw.Method
 		if method == "" {
-			method = "ответ"
+			method = tr("ответ", "response")
 		}
-		facts = append(facts, "Шлюз "+info.Gateway+": ответил ("+method+").")
+		facts = append(facts, trf("Шлюз %s: ответил (%s).", "Gateway %s: responded (%s).", info.Gateway, method))
 	case checked:
-		facts = append(facts, "Шлюз "+info.Gateway+": не ответил на ICMP и TCP 53/80/443.")
+		facts = append(facts, trf("Шлюз %s: не ответил на ICMP и TCP 53/80/443.", "Gateway %s: did not respond to ICMP or TCP 53/80/443.", info.Gateway))
 	case info.HasGateway:
-		facts = append(facts, "Шлюз "+info.Gateway+": не проверялся.")
+		facts = append(facts, trf("Шлюз %s: не проверялся.", "Gateway %s: not checked.", info.Gateway))
 	default:
-		facts = append(facts, "Шлюз: не определён.")
+		facts = append(facts, tr("Шлюз: не определён.", "Gateway: not determined."))
 	}
 	if checksRan {
 		var parts []string
 		if ok, total := countPing(res.Ping); total > 0 {
-			parts = append(parts, fmt.Sprintf("ICMP — %d из %d узлов", ok, total))
+			parts = append(parts, trf("ICMP — %d из %d узлов", "ICMP — %d of %d hosts", ok, total))
 		}
 		if ok, total := countTCP(res.TCP); total > 0 {
-			parts = append(parts, fmt.Sprintf("TCP :443 — %d из %d", ok, total))
+			parts = append(parts, trf("TCP :443 — %d из %d", "TCP :443 — %d of %d", ok, total))
 		}
 		if ok, total := countDNS(res.DNS); total > 0 {
-			parts = append(parts, fmt.Sprintf("DNS — %d из %d имён", ok, total))
+			parts = append(parts, trf("DNS — %d из %d имён", "DNS — %d of %d names", ok, total))
 		}
 		if len(parts) > 0 {
-			facts = append(facts, "Проверки: "+strings.Join(parts, " · ")+".")
+			facts = append(facts, tr("Проверки: ", "Checks: ")+strings.Join(parts, " · ")+".")
 		}
 	}
 	if res.Speed.Skipped {
@@ -685,9 +693,9 @@ func connectionFacts(info NetworkInfo, infoErr string, gw GatewayProbeResult, ch
 			reason = res.Connection.SkipReason
 		}
 		if reason == "" {
-			reason = "измерение скорости пропущено"
+			reason = skipReasonText("")
 		}
-		facts = append(facts, "Скорость и bufferbloat не измерялись: "+reason+".")
+		facts = append(facts, tr("Скорость и bufferbloat не измерялись: ", "Speed and bufferbloat were not measured: ")+reason+".")
 	}
 	return facts
 }

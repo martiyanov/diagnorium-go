@@ -306,13 +306,13 @@ func (m *Monitor) Capture(ctx context.Context) (Episode, error) {
 	}
 	switch {
 	case canceled:
-		ep.Note = "Запись прервана до конца окна после отметки."
+		ep.Note = tr("Запись прервана до конца окна после отметки.", "The recording was interrupted before the end of the window after the mark.")
 	case !preOK && !postOK:
-		ep.Note = "Недостаточно измерений до и после отметки: буфер ещё не успел наполниться или сбор прервался."
+		ep.Note = tr("Недостаточно измерений до и после отметки: буфер ещё не успел наполниться или сбор прервался.", "Not enough measurements before and after the mark: the buffer was not filled yet or collection was interrupted.")
 	case !preOK:
-		ep.Note = "Недостаточно измерений до отметки: буфер ещё не покрыл окно 60 с (или сбор начался слишком поздно)."
+		ep.Note = tr("Недостаточно измерений до отметки: буфер ещё не покрыл окно 60 с (или сбор начался слишком поздно).", "Not enough measurements before the mark: the buffer has not covered the 60 s window yet (or collection started too late).")
 	case !postOK:
-		ep.Note = "Недостаточно измерений после отметки: сбор прервался до конца окна."
+		ep.Note = tr("Недостаточно измерений после отметки: сбор прервался до конца окна.", "Not enough measurements after the mark: collection was interrupted before the end of the window.")
 	}
 	return ep, nil
 }

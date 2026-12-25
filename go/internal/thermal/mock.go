@@ -53,40 +53,40 @@ func mockProfile(id, title, kind string, limit, idle, plateau float64, throttle 
 }
 
 func goodCPUProfile() Profile {
-	return mockProfile("cpu-good-paste", "CPU: хорошая паста / нормальное охлаждение", "cpu", 100, 39, 69, false, 0)
+	return mockProfile("cpu-good-paste", tr("CPU: хорошая паста / нормальное охлаждение", "CPU: good paste / normal cooling"), "cpu", 100, 39, 69, false, 0)
 }
 
 func driedPasteCPUProfile() Profile {
-	return mockProfile("cpu-dried-paste", "CPU: сухая паста или плохой прижим", "cpu", 100, 46, 97, true, 0)
+	return mockProfile("cpu-dried-paste", tr("CPU: сухая паста или плохой прижим", "CPU: dried paste or poor mounting"), "cpu", 100, 46, 97, true, 0)
 }
 
 func looseMountCPUProfile() Profile {
-	return mockProfile("cpu-loose-mount", "CPU: радиатор плохо прилегает", "cpu", 100, 44, 99, true, 0)
+	return mockProfile("cpu-loose-mount", tr("CPU: радиатор плохо прилегает", "CPU: heatsink is poorly seated"), "cpu", 100, 44, 99, true, 0)
 }
 
 func dustyCoolerCPUProfile() Profile {
-	return mockProfile("cpu-dust-fan", "CPU: пыль или слабый вентилятор", "cpu", 100, 45, 86, false, 0)
+	return mockProfile("cpu-dust-fan", tr("CPU: пыль или слабый вентилятор", "CPU: dust or a weak fan"), "cpu", 100, 45, 86, false, 0)
 }
 
 func fanFailureCPUProfile() Profile {
-	return mockProfile("cpu-fan-failure", "CPU: вентилятор не справляется", "cpu", 100, 51, 96, true, 0)
+	return mockProfile("cpu-fan-failure", tr("CPU: вентилятор не справляется", "CPU: the fan cannot keep up"), "cpu", 100, 51, 96, true, 0)
 }
 
 func goodGPUProfile() Profile {
-	return mockProfile("gpu-good-paste", "GPU: хорошая паста / нормальное охлаждение", "gpu", 95, 38, 71, false, 12)
+	return mockProfile("gpu-good-paste", tr("GPU: хорошая паста / нормальное охлаждение", "GPU: good paste / normal cooling"), "gpu", 95, 38, 71, false, 12)
 }
 
 func dustyCoolerGPUProfile() Profile {
-	return mockProfile("gpu-dust-fan", "GPU: пыль или слабый вентилятор", "gpu", 95, 42, 86, false, 14)
+	return mockProfile("gpu-dust-fan", tr("GPU: пыль или слабый вентилятор", "GPU: dust or a weak fan"), "gpu", 95, 42, 86, false, 14)
 }
 
 func driedPasteGPUProfile() Profile {
-	return mockProfile("gpu-dried-paste", "GPU: сухая паста или плохой прижим", "gpu", 95, 48, 99, true, 16)
+	return mockProfile("gpu-dried-paste", tr("GPU: сухая паста или плохой прижим", "GPU: dried paste or poor mounting"), "gpu", 95, 48, 99, true, 16)
 }
 
 func noisySensorProfile() Profile {
 	p := goodCPUProfile()
-	p.ID, p.Title = "cpu-noisy-sensor", "CPU: шумный датчик температуры"
+	p.ID, p.Title = "cpu-noisy-sensor", tr("CPU: шумный датчик температуры", "CPU: noisy temperature sensor")
 	for i := range p.Samples {
 		if p.Samples[i].Phase == "load" && i%2 == 0 {
 			p.Samples[i].TempC = 125
@@ -98,7 +98,7 @@ func noisySensorProfile() Profile {
 
 func missingSensorProfile() Profile {
 	p := goodCPUProfile()
-	p.ID, p.Title = "cpu-no-sensor", "CPU: датчик температуры не отвечает"
+	p.ID, p.Title = "cpu-no-sensor", tr("CPU: датчик температуры не отвечает", "CPU: temperature sensor is not responding")
 	for i := range p.Samples {
 		p.Samples[i].TempC = 0
 	}

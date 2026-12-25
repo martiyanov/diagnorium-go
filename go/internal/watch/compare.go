@@ -67,11 +67,11 @@ type comparisonMetric struct {
 func comparisonMetrics() []comparisonMetric {
 	return []comparisonMetric{
 		{"cpu", "CPU", "%", 1, func(s Sample) *float64 { return s.CPUPercent }},
-		{"memory_load", "Занято RAM", "%", 1, func(s Sample) *float64 { return s.MemoryLoadPercent }},
+		{"memory_load", tr("Занято RAM", "RAM in use"), "%", 1, func(s Sample) *float64 { return s.MemoryLoadPercent }},
 		{"commit", "Commit", "%", 1, func(s Sample) *float64 { return s.CommitPercent }},
-		{"disk_latency", "Диск: задержка", "мс", 1, func(s Sample) *float64 { return s.DiskLatencyMs }},
-		{"disk_queue", "Диск: очередь", "", 2, func(s Sample) *float64 { return s.DiskQueue }},
-		{"pages", "Обмен страниц", "стр/с", 0, func(s Sample) *float64 { return s.PagesInputPerSec }},
+		{"disk_latency", tr("Диск: задержка", "Disk: latency"), tr("мс", "ms"), 1, func(s Sample) *float64 { return s.DiskLatencyMs }},
+		{"disk_queue", tr("Диск: очередь", "Disk: queue"), "", 2, func(s Sample) *float64 { return s.DiskQueue }},
+		{"pages", tr("Обмен страниц", "Page swapping"), tr("стр/с", "pages/s"), 0, func(s Sample) *float64 { return s.PagesInputPerSec }},
 	}
 }
 
@@ -82,9 +82,9 @@ type comparisonWindow struct {
 }
 
 var comparisonWindows = []comparisonWindow{
-	{"Ранее", -60 * time.Second, -15 * time.Second},
-	{"Около отметки", -15 * time.Second, 15 * time.Second},
-	{"Позже", 15 * time.Second, 60 * time.Second},
+	{tr("Ранее", "Earlier"), -60 * time.Second, -15 * time.Second},
+	{tr("Около отметки", "Around the mark"), -15 * time.Second, 15 * time.Second},
+	{tr("Позже", "Later"), 15 * time.Second, 60 * time.Second},
 }
 
 // SummarizeEpisode is a pure function over the saved Episode: it does not
@@ -112,13 +112,13 @@ func SummarizeEpisode(ep Episode) EpisodeComparison {
 	out.EarlierCoverage, out.AroundCoverage, out.LaterCoverage = covers[0], covers[1], covers[2]
 
 	if len(ep.Samples) == 0 {
-		out.Reason = "В эпизоде нет измерений — сравнивать нечего."
+		out.Reason = tr("В эпизоде нет измерений — сравнивать нечего.", "The episode has no measurements — nothing to compare.")
 		return out
 	}
 	if covers[0] < 0.8 || covers[1] < 0.8 || covers[2] < 0.8 {
-		out.Reason = "Недостаточное покрытие окон для сравнения (нужно ≥80% в каждом): " +
-			"ранее " + fmtPercent(covers[0]) + ", около отметки " + fmtPercent(covers[1]) +
-			", позже " + fmtPercent(covers[2]) + ". Сравнительный вывод не строится."
+		out.Reason = tr("Недостаточное покрытие окон для сравнения (нужно ≥80% в каждом): ", "Insufficient window coverage for comparison (≥80% needed in each): ") +
+			tr("ранее ", "earlier ") + fmtPercent(covers[0]) + tr(", около отметки ", ", around the mark ") + fmtPercent(covers[1]) +
+			tr(", позже ", ", later ") + fmtPercent(covers[2]) + tr(". Сравнительный вывод не строится.", ". No comparison conclusion is drawn.")
 		return out
 	}
 

@@ -21,6 +21,7 @@ import (
 	"unsafe"
 
 	webview2 "github.com/jchv/go-webview2"
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/concisehtml"
 	"github.com/martiyanov/diagnorium-go/internal/netcheck"
 	"github.com/martiyanov/diagnorium-go/internal/quickrun"
@@ -157,7 +158,7 @@ func runWebViewUI() int {
 	}
 	html, err := renderUIHTML()
 	if err != nil {
-		messageBox("Не удалось загрузить интерфейс Diagnorium: "+err.Error(), "Diagnorium")
+		messageBox(applang.T("Не удалось загрузить интерфейс Diagnorium: ", "Could not load the Diagnorium interface: ")+err.Error(), "Diagnorium")
 		return 1
 	}
 
@@ -166,7 +167,7 @@ func runWebViewUI() int {
 		BlockNavigation: true,
 		DataPath:        webviewDataPath(),
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Diagnorium — проверка компьютера",
+			Title:  mainWindowTitle(),
 			Width:  1100,
 			Height: 700,
 			Center: true,
@@ -195,6 +196,8 @@ func runWebViewUI() int {
 		"startNetcheck":       g.startNetcheck,
 		"cancelNetcheck":      g.cancelNetcheck,
 		"openNetcheckReport":  g.openNetcheckReport,
+		"getLanguageSetting":  g.getLanguageSetting,
+		"setLanguageSetting":  g.setLanguageSetting,
 
 		"startSecurityScan":           g.startSecurityScan,
 		"cancelSecurityScan":          g.cancelSecurityScan,
@@ -204,7 +207,7 @@ func runWebViewUI() int {
 	} {
 		if err := w.Bind(name, fn); err != nil {
 			logGUI("webview-ui: bind %s failed: %v", name, err)
-			messageBox("Не удалось подключить интерфейс: "+err.Error(), "Diagnorium")
+			messageBox(applang.T("Не удалось подключить интерфейс: ", "Could not connect the interface: ")+err.Error(), "Diagnorium")
 			return 1
 		}
 	}
@@ -243,7 +246,7 @@ func (g *gui) startNetcheck() error {
 	g.mu.Lock()
 	if g.scanning || g.securityScanning || g.netcheckRunning {
 		g.mu.Unlock()
-		return errors.New("Проверка уже идёт. Дождитесь её окончания.")
+		return errors.New(applang.T("Проверка уже идёт. Дождитесь её окончания.", "A check is already running. Wait for it to finish."))
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	g.netcheckRunning = true
@@ -295,7 +298,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 	}
 	g.mu.Unlock()
 	if saveErr != nil {
-		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: "Не удалось сохранить отчёт о сети: " + saveErr.Error()})
+		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт о сети: ", "Could not save the network report: ") + saveErr.Error()})
 		return
 	}
 	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res), Connection: res.Connection}
@@ -309,7 +312,7 @@ func (g *gui) startQuickScan() error {
 	g.mu.Lock()
 	if g.scanning || g.securityScanning {
 		g.mu.Unlock()
-		return errors.New("Проверка уже идёт.")
+		return errors.New(applang.T("Проверка уже идёт.", "A check is already running."))
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	g.scanning = true
@@ -357,11 +360,11 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 			g.emitFor(gen, "window.__diagDone", doneEvent{Cancelled: true})
 			return
 		}
-		msg := "Не удалось выполнить проверку. Попробуйте ещё раз."
+		msg := applang.T("Не удалось выполнить проверку. Попробуйте ещё раз.", "The check failed. Try again.")
 		if errors.Is(err, context.DeadlineExceeded) {
-			msg = "Проверка не уложилась в отведённое время. Попробуйте ещё раз."
+			msg = applang.T("Проверка не уложилась в отведённое время. Попробуйте ещё раз.", "The check did not finish in time. Try again.")
 		} else if err.Error() != "" {
-			msg += " Подробности: " + err.Error()
+			msg += applang.T(" Подробности: ", " Details: ") + err.Error()
 		}
 		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: msg})
 		return
@@ -370,7 +373,7 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 	_, path, err := writeReport(report)
 	if err != nil {
 		g.finishScan(gen, "")
-		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: "Не удалось сохранить отчёт: " + err.Error()})
+		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + err.Error()})
 		return
 	}
 	okCount, errorCount, total := summarize(report)
@@ -418,7 +421,7 @@ func (g *gui) startSecurityScan() error {
 	g.mu.Lock()
 	if g.scanning || g.securityScanning {
 		g.mu.Unlock()
-		return errors.New("Проверка уже идёт.")
+		return errors.New(applang.T("Проверка уже идёт.", "A check is already running."))
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	g.securityScanning = true
@@ -457,9 +460,9 @@ func (g *gui) runSecurityScan(ctx context.Context, gen uint64) {
 			g.emitSecurityFor(gen, "window.__secDone", doneEvent{Cancelled: true})
 			return
 		}
-		msg := "Не удалось выполнить расширенную проверку. Попробуйте ещё раз."
+		msg := applang.T("Не удалось выполнить расширенную проверку. Попробуйте ещё раз.", "The extended check failed. Try again.")
 		if errors.Is(err, context.DeadlineExceeded) {
-			msg = "Расширенная проверка не уложилась в отведённое время. Попробуйте ещё раз."
+			msg = applang.T("Расширенная проверка не уложилась в отведённое время. Попробуйте ещё раз.", "The extended check did not finish in time. Try again.")
 		}
 		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: msg})
 		return
@@ -467,13 +470,13 @@ func (g *gui) runSecurityScan(ctx context.Context, gen uint64) {
 	html, err := securityscan.RenderHTML(report)
 	if err != nil {
 		g.finishSecurityScan(gen, "")
-		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: "Не удалось собрать отчёт: " + err.Error()})
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось собрать отчёт: ", "Could not build the report: ") + err.Error()})
 		return
 	}
 	path, err := saveReportHTMLPrefix(html, "diagnorium-security-report-")
 	if err != nil {
 		g.finishSecurityScan(gen, "")
-		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: "Не удалось сохранить отчёт: " + err.Error()})
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + err.Error()})
 		return
 	}
 	completed, problems := 0, 0
@@ -562,14 +565,14 @@ func (g *gui) saveReportAs() (string, error) {
 
 func openReportFileFor(path string) error {
 	if path == "" {
-		return errors.New("Отчёт ещё не готов.")
+		return errors.New(applang.T("Отчёт ещё не готов.", "The report is not ready yet."))
 	}
 	return openPath(path)
 }
 
 func openReportFolderFor(path string) error {
 	if path == "" {
-		return errors.New("Отчёт ещё не готов.")
+		return errors.New(applang.T("Отчёт ещё не готов.", "The report is not ready yet."))
 	}
 	return openPath(filepath.Dir(path))
 }
@@ -583,9 +586,38 @@ func (g *gui) openWindowsSecurity() error {
 func (g *gui) openExternal(id string) error {
 	target, ok := externalURL(id)
 	if !ok {
-		return errors.New("неизвестный инструмент")
+		return errors.New(applang.T("неизвестный инструмент", "unknown tool"))
 	}
 	return openPath(target)
+}
+
+// languageInfo is returned to the WebView2 language block. Setting is the
+// saved choice ("auto", "ru" or "en"); Language is the language this window is
+// currently rendered in. The GUI and Watch share applang's setting file.
+type languageInfo struct {
+	Setting  string `json:"setting"`
+	Language string `json:"language"`
+}
+
+// getLanguageSetting tells the language block which radio option is saved and
+// which language is active right now. applang.ReadSetting never fails: an
+// unknown or missing file means "auto".
+func (g *gui) getLanguageSetting() languageInfo {
+	return languageInfo{Setting: applang.ReadSetting(), Language: string(applang.Current())}
+}
+
+// setLanguageSetting saves the user's choice through applang.SetSetting. The
+// new language takes effect after the app restarts. Watch is a separate
+// process and keeps running; this method never touches it.
+func (g *gui) setLanguageSetting(setting string) error {
+	s := strings.ToLower(strings.TrimSpace(setting))
+	if s != "auto" && s != "ru" && s != "en" {
+		return errors.New(applang.T("Неизвестный язык интерфейса.", "Unknown interface language."))
+	}
+	if err := applang.SetSetting(s); err != nil {
+		return errors.New(applang.T("Не удалось сохранить настройку языка: ", "Could not save the language setting: ") + err.Error())
+	}
+	return nil
 }
 
 // writeReport builds the standalone HTML and saves it under the user's
@@ -649,7 +681,7 @@ func saveReportHTMLPrefix(html []byte, prefix string) (string, error) {
 		return name, nil
 	}
 	if lastErr == nil {
-		lastErr = errors.New("не найдено доступное место для отчёта")
+		lastErr = errors.New(applang.T("не найдено доступное место для отчёта", "no writable location for the report"))
 	}
 	return "", lastErr
 }
@@ -680,6 +712,13 @@ func renderUIHTML() (string, error) {
 		return "", err
 	}
 	html := string(ui)
+	// B45: the interface language is resolved once per window from the shared
+	// setting (or DIAGNORIUM_LANG). The JS dictionary uses the same strings;
+	// data-lang-setting lets the language block mark the saved radio option
+	// even before the bridge answers (and when the page is opened without it).
+	html = strings.ReplaceAll(html, "{{LANG}}", string(applang.Current()))
+	html = strings.ReplaceAll(html, "{{LANG_SETTING}}", applang.ReadSetting())
+	html = strings.ReplaceAll(html, "{{TITLE}}", mainWindowTitle())
 	fonts := map[string]string{
 		"{{FONT_SANS_CYR}}":  "fonts/golos-text-cyrillic.woff2",
 		"{{FONT_SANS_LAT}}":  "fonts/golos-text-latin.woff2",

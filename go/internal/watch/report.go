@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
@@ -72,8 +73,12 @@ func (r reportData) hasData() bool { return len(r.Episode.Samples) > 0 }
 // are referenced, so the file can be opened offline.
 func RenderHTML(ep Episode) ([]byte, error) {
 	d := buildReportData(ep)
+	tpl := reportTemplate
+	if applang.IsEN() {
+		tpl = reportTemplateEN
+	}
 	var b strings.Builder
-	if err := reportTemplate.Execute(&b, d); err != nil {
+	if err := tpl.Execute(&b, d); err != nil {
 		return nil, err
 	}
 	return []byte(b.String()), nil
@@ -87,6 +92,9 @@ func fmtNum(v float64, digits int) string {
 	if digits > 0 {
 		s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
 	}
+	if applang.IsEN() {
+		return s
+	}
 	return strings.ReplaceAll(s, ".", ",")
 }
 
@@ -99,10 +107,14 @@ func ptrVal(p *float64) (float64, bool) {
 
 func buildReportData(ep Episode) reportData {
 	d := reportData{Episode: ep}
-	d.When = ep.TriggeredAt.Local().Format("02.01.2006 15:04:05")
-	d.Status = "Запись полная"
+	if applang.IsEN() {
+		d.When = ep.TriggeredAt.Local().Format("2006-01-02 15:04:05")
+	} else {
+		d.When = ep.TriggeredAt.Local().Format("02.01.2006 15:04:05")
+	}
+	d.Status = tr("Запись полная", "Recording complete")
 	if !ep.Complete {
-		d.Status = "Запись неполная"
+		d.Status = tr("Запись неполная", "Recording incomplete")
 	}
 	if ep.Note != "" {
 		d.Status += " · " + ep.Note
@@ -110,7 +122,7 @@ func buildReportData(ep Episode) reportData {
 	if len(ep.Samples) > 0 {
 		first, last := ep.Samples[0].Time, ep.Samples[len(ep.Samples)-1].Time
 		span := last.Sub(first).Seconds()
-		d.Coverage = fmt.Sprintf("измерений: %d · покрытие ≈ %s с · интервал %s с",
+		d.Coverage = trf("измерений: %d · покрытие ≈ %s с · интервал %s с", "samples: %d · coverage ≈ %s s · interval %s s",
 			len(ep.Samples), fmtNum(span, 0), fmtNum(ep.IntervalSeconds, 1))
 	}
 
@@ -158,42 +170,42 @@ func buildReportData(ep Episode) reportData {
 				highCount++
 			}
 		}
-		d.Summary.CPU = fmt.Sprintf("средняя %s %% · максимум %s %%", fmtNum(avg, 1), fmtNum(max, 1))
+		d.Summary.CPU = trf("средняя %s %% · максимум %s %%", "average %s%% · maximum %s%%", fmtNum(avg, 1), fmtNum(max, 1))
 		if highCount > 0 {
-			d.Summary.CPU += fmt.Sprintf(" · ≥90 %% в %d из %d замеров", highCount, len(cpuVals))
+			d.Summary.CPU += trf(" · ≥90 %% в %d из %d замеров", " · ≥90%% in %d of %d samples", highCount, len(cpuVals))
 		}
 	}
 	if len(availVals) > 0 || len(loadVals) > 0 {
 		parts := []string{}
 		if len(availVals) > 0 {
-			parts = append(parts, "минимум свободно "+fmtNum(minVal(availVals), 0)+" МБ")
+			parts = append(parts, trf("минимум свободно %s МБ", "minimum free %s MB", fmtNum(minVal(availVals), 0)))
 		}
 		if len(loadVals) > 0 {
-			parts = append(parts, "максимум занято "+fmtNum(maxVal(loadVals), 1)+" %")
+			parts = append(parts, trf("максимум занято %s %%", "maximum in use %s%%", fmtNum(maxVal(loadVals), 1)))
 		}
 		d.Summary.Memory = strings.Join(parts, " · ")
 	}
 	if len(commitVals) > 0 {
-		d.Summary.Commit = "максимум " + fmtNum(maxVal(commitVals), 1) + " % от лимита"
+		d.Summary.Commit = trf("максимум %s %% от лимита", "maximum %s%% of the limit", fmtNum(maxVal(commitVals), 1))
 	}
 	if len(diskVals) > 0 || len(queueVals) > 0 {
 		parts := []string{}
 		if len(diskVals) > 0 {
-			parts = append(parts, "задержка до "+fmtNum(maxVal(diskVals), 1)+" мс")
+			parts = append(parts, trf("задержка до %s мс", "latency up to %s ms", fmtNum(maxVal(diskVals), 1)))
 		}
 		if len(queueVals) > 0 {
-			parts = append(parts, "очередь до "+fmtNum(maxVal(queueVals), 2))
+			parts = append(parts, trf("очередь до %s", "queue up to %s", fmtNum(maxVal(queueVals), 2)))
 		}
 		d.Summary.Disk = strings.Join(parts, " · ")
 	}
 	if len(pagesVals) > 0 {
-		d.Summary.Pages = "до " + fmtNum(maxVal(pagesVals), 0) + " страниц/с"
+		d.Summary.Pages = trf("до %s страниц/с", "up to %s pages/s", fmtNum(maxVal(pagesVals), 0))
 	}
 	if len(freeVals) > 0 {
-		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
+		d.Summary.DiskFree = trf("минимум %s %% на системном диске", "minimum %s%% on the system drive", fmtNum(minVal(freeVals), 1))
 	}
 
-	// Descriptive three-window comparison (added in 1.1.4). This is a pure
+	// Descriptive three-window comparison (added in 1.2.0). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -251,7 +263,7 @@ func buildReportData(ep Episode) reportData {
 		avg := a.sum / float64(len(ep.Samples))
 		d.Top = append(d.Top, reportProcess{
 			Name: a.name, Avg: fmtNum(avg, 1), Max: fmtNum(a.max, 1),
-			Picked: fmt.Sprintf("%.1f %% в среднем по эпизоду", avg),
+			Picked: trf("%.1f %% в среднем по эпизоду", "%.1f%% average over the episode", avg),
 		})
 	}
 
@@ -259,9 +271,9 @@ func buildReportData(ep Episode) reportData {
 	for _, s := range ep.Samples {
 		row := reportRow{Time: s.Time.Local().Format("15:04:05")}
 		if s.Time.After(ep.TriggeredAt) {
-			row.Phase = "после"
+			row.Phase = tr("после", "after")
 		} else {
-			row.Phase = "до"
+			row.Phase = tr("до", "before")
 		}
 		row.CPU = optPercent(s.CPUPercent, 1)
 		row.Available = optMB(s.MemoryAvailableMB)
@@ -279,10 +291,10 @@ func buildReportData(ep Episode) reportData {
 	d.CPUPoints = chartPoints(ep.Samples, func(s Sample) *float64 { return s.CPUPercent }, 100)
 	d.MemPoints = chartPoints(ep.Samples, func(s Sample) *float64 { return s.MemoryLoadPercent }, 100)
 	d.Limitations = []string{
-		"Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.",
-		"Нет GPU/FPS, температур и бенчмарков. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…+15 / +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.",
-		"CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат _Total, а не отдельный системный накопитель.",
-		"Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: наблюдение не отправляет их в сеть.",
+		tr("Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.", "This is a record of measurements, not a diagnosis: no bottleneck is determined automatically and there are no upgrade recommendations."),
+		tr("Нет GPU/FPS, температур и бенчмарков. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…+15 / +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.", "No GPU/FPS, temperatures or benchmarks. The comparison around the mark is averages and maxima in the windows −60…−15 / −15…+15 / +15…+60 s; this is not proof of a cause. When a window's coverage is below 80%, the comparison is not built."),
+		tr("CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат _Total, а не отдельный системный накопитель.", "CPU is the average load of all logical processors (except systems with more than 64 logical CPUs); disk counters are the _Total aggregate, not an individual system drive."),
+		tr("Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: наблюдение не отправляет их в сеть.", "Unavailable values are shown as “—” and are not zero; some processes are unavailable without administrator rights. Data stays local: Watch does not send it to the network."),
 	}
 	return d
 }
@@ -302,8 +314,8 @@ func fmtWindowStats(w WindowStats, unit string, digits int) string {
 	if unit != "" {
 		suffix = " " + unit
 	}
-	return "ср. " + fmtNum(w.Mean, digits) + suffix +
-		" · макс. " + fmtNum(w.Max, digits) + suffix +
+	return tr("ср. ", "avg. ") + fmtNum(w.Mean, digits) + suffix +
+		tr(" · макс. ", " · max. ") + fmtNum(w.Max, digits) + suffix +
 		" · n=" + fmt.Sprintf("%d", w.Count)
 }
 
@@ -314,21 +326,21 @@ func fmtAroundChange(m MetricComparison) string {
 	v := *m.AroundChange
 	unit := m.Unit
 	if unit == "%" {
-		unit = "п.п."
+		unit = tr("п.п.", "p.p.")
 	} else if unit == "" {
-		unit = "ед."
+		unit = tr("ед.", "units")
 	}
 	// Treat differences below half of the displayed precision as "no change".
 	threshold := 0.5 * math.Pow10(-m.Digits)
 	if math.Abs(v) < threshold {
-		return "без изменений"
+		return tr("без изменений", "no change")
 	}
-	dir := "выше"
+	dir := tr("выше", "higher")
 	if v < 0 {
-		dir = "ниже"
+		dir = tr("ниже", "lower")
 		v = -v
 	}
-	return dir + " на " + fmtNum(v, m.Digits) + " " + unit
+	return dir + tr(" на ", " by ") + fmtNum(v, m.Digits) + " " + unit
 }
 
 func avgMax(v []float64) (avg, max float64, ok bool) {
@@ -381,7 +393,7 @@ func optPercent(p *float64, digits int) string {
 
 func optMB(p *float64) string {
 	if v, ok := ptrVal(p); ok {
-		return fmtNum(v, 0) + " МБ"
+		return fmtNum(v, 0) + tr(" МБ", " MB")
 	}
 	return "—"
 }
@@ -440,7 +452,7 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.1.4 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.2.0 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>

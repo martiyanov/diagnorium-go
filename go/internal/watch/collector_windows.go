@@ -78,7 +78,7 @@ func readSystemTimes() (systemTimes, error) {
 		if e != nil && e != windows.Errno(0) {
 			return systemTimes{}, e
 		}
-		return systemTimes{}, fmt.Errorf("GetSystemTimes вернул 0")
+		return systemTimes{}, fmt.Errorf("%s", tr("GetSystemTimes вернул 0", "GetSystemTimes returned 0"))
 	}
 	return systemTimes{idle: rawFT(idle), kernel: rawFT(kernel), user: rawFT(user)}, nil
 }
@@ -103,7 +103,7 @@ func readMemory() (memoryStatusEx, error) {
 		if e != nil && e != windows.Errno(0) {
 			return m, e
 		}
-		return m, fmt.Errorf("GlobalMemoryStatusEx вернул 0")
+		return m, fmt.Errorf("%s", tr("GlobalMemoryStatusEx вернул 0", "GlobalMemoryStatusEx returned 0"))
 	}
 	return m, nil
 }
@@ -140,7 +140,7 @@ func (c *winCollector) Collect() (Sample, error) {
 	}
 
 	if m, err := readMemory(); err != nil {
-		problems = append(problems, "Память: "+err.Error())
+		problems = append(problems, tr("Память: ", "Memory: ")+err.Error())
 	} else {
 		s.MemoryTotalMB = valuePtr(math.Round(float64(m.TotalPhys)/(1<<20)*10) / 10)
 		s.MemoryAvailableMB = valuePtr(math.Round(float64(m.AvailPhys)/(1<<20)*10) / 10)
@@ -158,7 +158,7 @@ func (c *winCollector) Collect() (Sample, error) {
 	var freeAvail, totalBytes, totalFree uint64
 	if root != nil {
 		if err := windows.GetDiskFreeSpaceEx(root, &freeAvail, &totalBytes, &totalFree); err != nil {
-			problems = append(problems, "Свободное место: "+err.Error())
+			problems = append(problems, tr("Свободное место: ", "Free space: ")+err.Error())
 		} else if totalBytes > 0 {
 			s.SystemDriveFreePct = valuePtr(math.Round(float64(totalFree)/float64(totalBytes)*1000) / 10)
 		}
@@ -181,7 +181,7 @@ func (c *winCollector) Collect() (Sample, error) {
 	// Top processes need a previous CPU snapshot; the first sample stores only
 	// baselines, so no fake 0% rows are emitted.
 	if top, err := c.collectTopCPU(); err != nil {
-		problems = append(problems, "Процессы: "+err.Error())
+		problems = append(problems, tr("Процессы: ", "Processes: ")+err.Error())
 	} else {
 		s.TopCPU = top
 	}

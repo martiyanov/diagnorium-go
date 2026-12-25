@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
@@ -23,6 +24,10 @@ func RenderHTML(r *Report) ([]byte, error) {
 // renderLegacyHTML is kept for the site's extended web report. The GUI now
 // uses the concise problem-first renderer above.
 func renderLegacyHTML(r *Report) ([]byte, error) {
+	tpl := securityTemplate
+	if applang.IsEN() {
+		tpl = securityTemplateEN
+	}
 	t, err := template.New("security").Funcs(template.FuncMap{
 		"status":     moduleStatus,
 		"state":      stateText,
@@ -32,7 +37,7 @@ func renderLegacyHTML(r *Report) ([]byte, error) {
 		"orDash":     orDash,
 		"pathStatus": pathStatusText,
 		"addr":       endpointAddr,
-	}).Parse(strings.Replace(securityTemplate, "/*{{REPORT_TOKENS}}*/", reportstyle.Tokens, 1))
+	}).Parse(strings.Replace(tpl, "/*{{REPORT_TOKENS}}*/", reportstyle.Tokens, 1))
 	if err != nil {
 		return nil, err
 	}
@@ -69,25 +74,25 @@ func orDash(s string) string {
 
 func yesNo(v bool) string {
 	if v {
-		return "да"
+		return tr("да", "yes")
 	}
-	return "нет"
+	return tr("нет", "no")
 }
 
 func moduleStatus(s string) string {
 	switch s {
 	case "ok":
-		return "выполнено"
+		return tr("выполнено", "completed")
 	case "partial":
-		return "частично"
+		return tr("частично", "partial")
 	case "access_denied":
-		return "нет доступа"
+		return tr("нет доступа", "access denied")
 	case "timeout":
-		return "таймаут"
+		return tr("таймаут", "timeout")
 	case "unavailable":
-		return "недоступно"
+		return tr("недоступно", "unavailable")
 	case "not_run":
-		return "не запускалось"
+		return tr("не запускалось", "not run")
 	default:
 		return s
 	}
@@ -96,15 +101,15 @@ func moduleStatus(s string) string {
 func serviceState(s string) string {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "running":
-		return "работает"
+		return tr("работает", "running")
 	case "stopped":
-		return "остановлена"
+		return tr("остановлена", "stopped")
 	case "start pending":
-		return "запускается"
+		return tr("запускается", "starting")
 	case "stop pending":
-		return "останавливается"
+		return tr("останавливается", "stopping")
 	case "paused":
-		return "приостановлена"
+		return tr("приостановлена", "paused")
 	default:
 		return s
 	}
@@ -113,9 +118,9 @@ func serviceState(s string) string {
 func stateText(s string) string {
 	switch s {
 	case "LISTENING":
-		return "слушает"
+		return tr("слушает", "listening")
 	case "ESTABLISHED":
-		return "установлено"
+		return tr("установлено", "established")
 	case "UDP":
 		return "UDP"
 	case "TIME_WAIT":
@@ -132,9 +137,9 @@ func stateText(s string) string {
 func storeText(s string) string {
 	switch s {
 	case "CurrentUser":
-		return "текущий пользователь"
+		return tr("текущий пользователь", "current user")
 	case "LocalMachine":
-		return "компьютер"
+		return tr("компьютер", "computer")
 	default:
 		return s
 	}
@@ -155,11 +160,11 @@ func pathStatusText(s string) string {
 	case "ok", "":
 		return ""
 	case "access_denied":
-		return "нет доступа к пути"
+		return tr("нет доступа к пути", "path access denied")
 	case "not_found":
-		return "процесс не найден"
+		return tr("процесс не найден", "process not found")
 	case "unavailable":
-		return "путь недоступен"
+		return tr("путь недоступен", "path unavailable")
 	default:
 		return s
 	}

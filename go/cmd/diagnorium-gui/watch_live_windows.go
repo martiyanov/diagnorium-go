@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/watch"
 )
 
@@ -77,7 +78,7 @@ func latestEpisodeInfo() (int, string, string) {
 // file means Watch is not running; the last report remains available.
 func readWatchStatus() watchLiveStatus {
 	out := watchLiveStatus{
-		State: "off", StatusText: "Наблюдение не запущено",
+		State: "off", StatusText: applang.T("Наблюдение не запущено", "Watch is not running"),
 		PreSeconds: 60, Running: false,
 	}
 	out.Episodes, out.LastReport, out.LastReportAt = latestEpisodeInfo()
@@ -122,14 +123,14 @@ func (c *watchController) writeLiveStatus() {
 	}
 	switch {
 	case st.Paused:
-		out.State, out.StatusText = "paused", "На паузе"
+		out.State, out.StatusText = "paused", applang.T("На паузе", "Paused")
 	case st.Capturing:
 		out.State = "capturing"
 	default:
 		if st.Ready {
-			out.State, out.StatusText = "ready", "Готов к записи"
+			out.State, out.StatusText = "ready", applang.T("Готов к записи", "Ready to record")
 		} else {
-			out.State, out.StatusText = "warming", "Накапливаю данные"
+			out.State, out.StatusText = "warming", applang.T("Накапливаю данные", "Collecting data")
 		}
 	}
 	if st.Capturing {
@@ -154,7 +155,7 @@ func (c *watchController) writeLiveStatus() {
 			rem = 0
 		}
 		out.CaptureRemainingSecs = rem
-		out.StatusText = "Записываю эпизод"
+		out.StatusText = applang.T("Записываю эпизод", "Recording an episode")
 	} else {
 		p := 0
 		if out.PreSeconds > 0 {

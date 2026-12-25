@@ -11,10 +11,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/netcheck"
 )
 
-const netcheckVersion = "1.1.4"
+const netcheckVersion = "1.2.0"
 
 // launchNetcheckProcess starts a separate --netcheck process: the GUI button
 // returns immediately, and the report opens in the default browser when ready.
@@ -54,11 +55,14 @@ func runNetcheckGUI() int {
 	res := netcheck.Run(ctx, netcheck.Config{Version: netcheckVersion})
 	path, err := writeNetcheckReport(res)
 	if err != nil {
-		messageBox("Не удалось сохранить отчёт о сети: "+err.Error(), "Diagnorium — проверка сети")
+		messageBox(applang.T("Не удалось сохранить отчёт о сети: ", "Could not save the network report: ")+err.Error(),
+			applang.T("Diagnorium — проверка сети", "Diagnorium — internet check"))
 		return 1
 	}
 	if err := openPath(path); err != nil {
-		messageBox("Отчёт о сети сохранён: "+path+". Но браузер не открылся: "+err.Error(), "Diagnorium — проверка сети")
+		messageBox(applang.T("Отчёт о сети сохранён: ", "The network report is saved: ")+path+
+			applang.T(". Но браузер не открылся: ", ". But the browser did not open: ")+err.Error(),
+			applang.T("Diagnorium — проверка сети", "Diagnorium — internet check"))
 		return 1
 	}
 	return 0

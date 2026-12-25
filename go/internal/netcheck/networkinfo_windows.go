@@ -29,7 +29,7 @@ func platformNetworkInfo() (NetworkInfo, error) {
 		}
 		return NetworkInfo{}, err
 	}
-	return NetworkInfo{}, fmt.Errorf("GetAdaptersAddresses: не удалось выделить буфер")
+	return NetworkInfo{}, fmt.Errorf("%s", tr("GetAdaptersAddresses: не удалось выделить буфер", "GetAdaptersAddresses: could not allocate the buffer"))
 }
 
 func adapterTypeName(t uint32) string {
@@ -41,11 +41,11 @@ func adapterTypeName(t uint32) string {
 	case windows.IF_TYPE_PPP:
 		return "PPP"
 	case windows.IF_TYPE_TUNNEL:
-		return "VPN / туннель"
+		return tr("VPN / туннель", "VPN / tunnel")
 	case windows.IF_TYPE_IEEE1394:
 		return "FireWire"
 	default:
-		return "Сетевой адаптер"
+		return tr("Сетевой адаптер", "Network adapter")
 	}
 }
 

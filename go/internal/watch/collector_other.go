@@ -7,7 +7,7 @@ import "errors"
 type unsupportedCollector struct{}
 
 func (unsupportedCollector) Collect() (Sample, error) {
-	return Sample{}, errors.New("watch: сбор метрик доступен только в Windows")
+	return Sample{}, errors.New(tr("watch: сбор метрик доступен только в Windows", "watch: metrics collection is available on Windows only"))
 }
 func (unsupportedCollector) Reset()       {}
 func (unsupportedCollector) Close() error { return nil }

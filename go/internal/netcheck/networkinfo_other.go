@@ -56,10 +56,10 @@ func fallbackAdapterType(name string) string {
 	n := strings.ToLower(name)
 	switch {
 	case strings.HasPrefix(n, "utun"), strings.HasPrefix(n, "tun"), strings.HasPrefix(n, "tap"), strings.HasPrefix(n, "wg"), strings.HasPrefix(n, "ipsec"):
-		return "VPN / туннель"
+		return tr("VPN / туннель", "VPN / tunnel")
 	case strings.HasPrefix(n, "en"), strings.HasPrefix(n, "eth"), strings.HasPrefix(n, "wl"), strings.HasPrefix(n, "wlan"):
 		return "Ethernet / Wi‑Fi"
 	default:
-		return "Сеть"
+		return tr("Сеть", "Network")
 	}
 }

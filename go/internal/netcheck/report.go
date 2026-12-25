@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
@@ -52,15 +53,15 @@ type reportView struct {
 func chainStateLabel(s LinkState) string {
 	switch s {
 	case LinkOK:
-		return "есть"
+		return tr("есть", "OK")
 	case LinkPartial:
-		return "частично"
+		return tr("частично", "partial")
 	case LinkFail:
-		return "нет"
+		return tr("нет", "failed")
 	case LinkSkipped:
-		return "не проверялось"
+		return tr("не проверялось", "not checked")
 	default:
-		return "нет данных"
+		return tr("нет данных", "no data")
 	}
 }
 
@@ -72,6 +73,9 @@ func fmtN(v float64, digits int) string {
 	if digits > 0 {
 		s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
 	}
+	if applang.IsEN() {
+		return s
+	}
 	return strings.ReplaceAll(s, ".", ",")
 }
 
@@ -79,7 +83,7 @@ func bqStat(s LatencyStats) string {
 	if s.Count == 0 {
 		return "—"
 	}
-	return fmtN(s.MedianMs, 1) + " мс (медиана) · p95 " + fmtN(s.P95Ms, 1) + " мс · n=" + fmt.Sprintf("%d", s.Count)
+	return fmtN(s.MedianMs, 1) + tr(" мс (медиана) · p95 ", " ms (median) · p95 ") + fmtN(s.P95Ms, 1) + tr(" мс · n=", " ms · n=") + fmt.Sprintf("%d", s.Count)
 }
 
 func deltaString(delta *float64) string {
@@ -88,12 +92,12 @@ func deltaString(delta *float64) string {
 	}
 	v := *delta
 	if v > 0 {
-		return "+" + fmtN(v, 1) + " мс"
+		return "+" + fmtN(v, 1) + tr(" мс", " ms")
 	}
 	if v < 0 {
-		return "−" + fmtN(math.Abs(v), 1) + " мс"
+		return "−" + fmtN(math.Abs(v), 1) + tr(" мс", " ms")
 	}
-	return "0 мс"
+	return tr("0 мс", "0 ms")
 }
 
 // RenderHTML produces a standalone, script-free network-test report. No
@@ -102,7 +106,11 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 	if version == "" {
 		version = res.Version
 	}
-	v := reportView{Version: version, When: res.StartedAt.Local().Format("02.01.2006 15:04:05"), Duration: fmtN(res.DurationSeconds, 1), Summary: Summary(res)}
+	when := res.StartedAt.Local().Format("02.01.2006 15:04:05")
+	if applang.IsEN() {
+		when = res.StartedAt.Local().Format("2006-01-02 15:04:05")
+	}
+	v := reportView{Version: version, When: when, Duration: fmtN(res.DurationSeconds, 1), Summary: Summary(res)}
 	v.SpeedName = res.Speed.Server
 	v.SpeedEndpoint = res.Speed.Endpoint
 	v.SpeedSkipped = res.Speed.Skipped
@@ -143,21 +151,21 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		row := pingRow{Host: p.Host, Sent: fmt.Sprintf("%d", p.Sent), Recv: fmt.Sprintf("%d", p.Received), Loss: fmtN(p.LossPercent, 0) + "%", Avg: "—", MinMax: "—", Jitter: "—", Error: p.Error}
 		if p.Received > 0 {
 			pingOK++
-			row.Avg = fmtN(p.AvgMs, 1) + " мс"
-			row.MinMax = fmtN(p.MinMs, 1) + "…" + fmtN(p.MaxMs, 1) + " мс"
-			row.Jitter = fmtN(p.JitterMs, 1) + " мс"
+			row.Avg = fmtN(p.AvgMs, 1) + tr(" мс", " ms")
+			row.MinMax = fmtN(p.MinMs, 1) + "…" + fmtN(p.MaxMs, 1) + tr(" мс", " ms")
+			row.Jitter = fmtN(p.JitterMs, 1) + tr(" мс", " ms")
 		}
 		v.PingRows = append(v.PingRows, row)
 	}
 	if pingTotal == 0 {
-		v.PingCard = "не проверялось"
+		v.PingCard = tr("не проверялось", "not checked")
 	} else {
-		v.PingCard = fmt.Sprintf("%d из %d узлов ответили", pingOK, pingTotal)
+		v.PingCard = trf("%d из %d узлов ответили", "%d of %d hosts responded", pingOK, pingTotal)
 		if pingOK == 0 {
-			v.PingNote = "ICMP не получил ответов. Провайдер или сеть может блокировать ICMP; это не обязательно потеря интернета — смотрите DNS и TCP."
+			v.PingNote = tr("ICMP не получил ответов. Провайдер или сеть может блокировать ICMP; это не обязательно потеря интернета — смотрите DNS и TCP.", "ICMP got no responses. The provider or network may be blocking ICMP; this is not necessarily a loss of internet — see DNS and TCP.")
 		}
 		if res.Ping[0].Received > 0 {
-			v.PingCard = res.Ping[0].Host + ": " + fmtN(res.Ping[0].AvgMs, 1) + " мс, потери " + fmtN(res.Ping[0].LossPercent, 0) + "%"
+			v.PingCard = res.Ping[0].Host + ": " + fmtN(res.Ping[0].AvgMs, 1) + tr(" мс, потери ", " ms, loss ") + fmtN(res.Ping[0].LossPercent, 0) + "%"
 		}
 	}
 
@@ -166,12 +174,12 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		if d.Error == "" {
 			dnsOK++
 		}
-		v.DNSRows = append(v.DNSRows, dnsRow{Host: d.Host, Time: fmtN(d.DurationMs, 0) + " мс", Addresses: strings.Join(d.Addresses, ", "), Error: d.Error})
+		v.DNSRows = append(v.DNSRows, dnsRow{Host: d.Host, Time: fmtN(d.DurationMs, 0) + tr(" мс", " ms"), Addresses: strings.Join(d.Addresses, ", "), Error: d.Error})
 	}
 	if len(res.DNS) == 0 {
-		v.DNSCard = "не проверялось"
+		v.DNSCard = tr("не проверялось", "not checked")
 	} else {
-		v.DNSCard = fmt.Sprintf("%d из %d имён разрешились", dnsOK, len(res.DNS))
+		v.DNSCard = trf("%d из %d имён разрешились", "%d of %d names resolved", dnsOK, len(res.DNS))
 	}
 
 	tcpOK := 0
@@ -179,52 +187,56 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		if t.OK {
 			tcpOK++
 		}
-		v.TCPRows = append(v.TCPRows, tcpRow{Target: t.Target, Time: fmtN(t.DurationMs, 0) + " мс", Result: map[bool]string{true: "подключение OK", false: "ошибка: " + t.Error}[t.OK]})
+		v.TCPRows = append(v.TCPRows, tcpRow{Target: t.Target, Time: fmtN(t.DurationMs, 0) + tr(" мс", " ms"), Result: map[bool]string{true: tr("подключение OK", "connection OK"), false: tr("ошибка: ", "error: ") + t.Error}[t.OK]})
 	}
 	if len(res.TCP) == 0 {
-		v.TCPCard = "не проверялось"
+		v.TCPCard = tr("не проверялось", "not checked")
 	} else {
-		v.TCPCard = fmt.Sprintf("%d из %d TCP:443 доступны", tcpOK, len(res.TCP))
+		v.TCPCard = trf("%d из %d TCP:443 доступны", "%d of %d TCP:443 available", tcpOK, len(res.TCP))
 	}
 
 	if res.Speed.Skipped {
 		v.SpeedDown, v.SpeedUp = "—", "—"
 	} else {
 		if res.Speed.DownloadBytes > 0 {
-			v.SpeedDown = fmtN(res.Speed.DownloadMbps, 1) + " Мбит/с"
-			v.SpeedDownMeta = fmt.Sprintf("скачано %.1f МБ за %.1f с", float64(res.Speed.DownloadBytes)/(1<<20), res.Speed.DownloadSeconds)
+			v.SpeedDown = fmtN(res.Speed.DownloadMbps, 1) + tr(" Мбит/с", " Mbit/s")
+			v.SpeedDownMeta = trf("скачано %.1f МБ за %.1f с", "downloaded %.1f MB in %.1f s", float64(res.Speed.DownloadBytes)/(1<<20), res.Speed.DownloadSeconds)
 		} else {
 			v.SpeedDown = "—"
 		}
 		if res.Speed.UploadBytes > 0 {
-			v.SpeedUp = fmtN(res.Speed.UploadMbps, 1) + " Мбит/с"
-			v.SpeedUpMeta = fmt.Sprintf("отправлено %.1f МБ за %.1f с", float64(res.Speed.UploadBytes)/(1<<20), res.Speed.UploadSeconds)
+			v.SpeedUp = fmtN(res.Speed.UploadMbps, 1) + tr(" Мбит/с", " Mbit/s")
+			v.SpeedUpMeta = trf("отправлено %.1f МБ за %.1f с", "uploaded %.1f MB in %.1f s", float64(res.Speed.UploadBytes)/(1<<20), res.Speed.UploadSeconds)
 		} else {
 			v.SpeedUp = "—"
 		}
 		var errs []string
 		if res.Speed.DownloadError != "" {
-			errs = append(errs, "скачивание: "+res.Speed.DownloadError)
+			errs = append(errs, tr("скачивание: ", "download: ")+res.Speed.DownloadError)
 		}
 		if res.Speed.UploadError != "" {
-			errs = append(errs, "отправка: "+res.Speed.UploadError)
+			errs = append(errs, tr("отправка: ", "upload: ")+res.Speed.UploadError)
 		}
 		v.SpeedError = strings.Join(errs, "; ")
 	}
 	if res.Speed.Skipped && v.SpeedSkipNote == "" {
-		v.SpeedSkipNote = "измерение скорости отключено"
+		v.SpeedSkipNote = tr("измерение скорости отключено", "speed test disabled")
 	}
 
 	v.Problems = res.Problems
 	v.Notes = []string{
-		"Цепочка «Компьютер → Роутер → Внешняя сеть → DNS» проверяется локально: она показывает, какие звенья ответили, но не определяет однозначно, где обрыв. Шлюз может не отвечать на ICMP и порты при работающем интернете.",
-		"Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.1.4.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.",
-		"До ~40 МБ трафика; endpoint не сохраняет тела запросов. Скорость измеряется в пределах лимита и времени, а не как гарантированный максимум тарифа.",
-		"ICMP-потери могут быть блокировкой ICMP, а не потерей интернета. Скорость и задержка зависят от Wi-Fi, VPN, фоновых загрузок и тарифа — это ориентир, а не вывод «виноват провайдер». Bufferbloat — рост задержки под нагрузкой на одинаковом probe; оценка A–F не используется, источник ограничения не устанавливается.",
+		tr("Цепочка «Компьютер → Роутер → Внешняя сеть → DNS» проверяется локально: она показывает, какие звенья ответили, но не определяет однозначно, где обрыв. Шлюз может не отвечать на ICMP и порты при работающем интернете.", "The chain “Computer → Router → External network → DNS” is checked locally: it shows which links answered, but does not determine exactly where the break is. The gateway may not answer ICMP and ports while the internet works."),
+		tr("Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.2.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.", "The test runs only when started manually. Packets go to Diagnorium's own endpoint (diagnorium.ru/netcheck) and the public addresses 1.2.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; those destinations see your external IP. The report stays local."),
+		tr("До ~40 МБ трафика; endpoint не сохраняет тела запросов. Скорость измеряется в пределах лимита и времени, а не как гарантированный максимум тарифа.", "Up to ~40 MB of traffic; the endpoint does not store request bodies. Speed is measured within the limit and time, not as a guaranteed maximum of your plan."),
+		tr("ICMP-потери могут быть блокировкой ICMP, а не потерей интернета. Скорость и задержка зависят от Wi-Fi, VPN, фоновых загрузок и тарифа — это ориентир, а не вывод «виноват провайдер». Bufferbloat — рост задержки под нагрузкой на одинаковом probe; оценка A–F не используется, источник ограничения не устанавливается.", "ICMP loss may be ICMP filtering rather than a loss of internet. Speed and latency depend on Wi-Fi, VPN, background downloads and your plan — this is a guide, not a conclusion that “the provider is at fault”. Bufferbloat is the increase in latency under load on the same probe; no A–F grade is used and the source of the limitation is not established."),
 	}
 
 	var b strings.Builder
-	if err := netReportTemplate.Execute(&b, v); err != nil {
+	tpl := netReportTemplate
+	if applang.IsEN() {
+		tpl = netReportTemplateEN
+	}
+	if err := tpl.Execute(&b, v); err != nil {
 		return nil, err
 	}
 	return []byte(b.String()), nil

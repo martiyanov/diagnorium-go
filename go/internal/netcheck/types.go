@@ -230,7 +230,7 @@ func (c Config) withDefaults() Config {
 		c.Version = "dev"
 	}
 	if len(c.PingTargets) == 0 {
-		c.PingTargets = []string{"1.1.4.1", "8.8.8.8", "9.9.9.9"}
+		c.PingTargets = []string{"1.2.0.1", "8.8.8.8", "9.9.9.9"}
 	}
 	if c.PingCount <= 0 {
 		c.PingCount = 8
@@ -245,7 +245,7 @@ func (c Config) withDefaults() Config {
 		c.DNSTargets = []string{"ya.ru", "diagnorium.ru", "google.com"}
 	}
 	if len(c.TCPTargets) == 0 {
-		c.TCPTargets = []string{"1.1.4.1:443", "ya.ru:443", "8.8.8.8:443"}
+		c.TCPTargets = []string{"1.2.0.1:443", "ya.ru:443", "8.8.8.8:443"}
 	}
 	if c.TCPTimeout <= 0 {
 		c.TCPTimeout = 4 * time.Second
@@ -287,7 +287,7 @@ func (c Config) withDefaults() Config {
 		c.ProbeInterval = 250 * time.Millisecond
 	}
 	if c.ProbeTarget == "" {
-		c.ProbeTarget = "1.1.4.1"
+		c.ProbeTarget = "1.2.0.1"
 	}
 	if c.HTTPClient == nil {
 		c.HTTPClient = &http.Client{}
