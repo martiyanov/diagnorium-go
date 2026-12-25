@@ -242,13 +242,24 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.autostartAct, err = addWatchAction(ni, "Запускать с Windows", func() { c.toggleAutostart() }, false); err != nil {
+	settingsMenu, err := walk.NewMenu()
+	if err != nil {
+		c.disposeWindow()
+		return nil, err
+	}
+	if c.autostartAct, err = addWatchActionTo(settingsMenu, "Запускать с Windows", func() { c.toggleAutostart() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
 	_ = c.autostartAct.SetCheckable(true)
 	_ = c.autostartAct.SetChecked(isWatchAutostartEnabled())
-	if _, err = addWatchAction(ni, "Удалить историю Watch…", func() { c.deleteHistory() }, false); err != nil {
+	if _, err = addWatchActionTo(settingsMenu, "Удалить историю Watch…", func() { c.deleteHistory() }, false); err != nil {
+		c.disposeWindow()
+		return nil, err
+	}
+	settingsAct := walk.NewMenuAction(settingsMenu)
+	_ = settingsAct.SetText("Настройки")
+	if err := ni.ContextMenu().Actions().Add(settingsAct); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
@@ -266,6 +277,10 @@ func newWatchController(smoke bool) (*watchController, error) {
 }
 
 func addWatchAction(ni *walk.NotifyIcon, text string, fn func(), disabled bool) (*walk.Action, error) {
+	return addWatchActionTo(ni.ContextMenu(), text, fn, disabled)
+}
+
+func addWatchActionTo(menu *walk.Menu, text string, fn func(), disabled bool) (*walk.Action, error) {
 	a := walk.NewAction()
 	if err := a.SetText(text); err != nil {
 		return nil, err
@@ -276,7 +291,7 @@ func addWatchAction(ni *walk.NotifyIcon, text string, fn func(), disabled bool) 
 	if fn != nil {
 		a.Triggered().Attach(fn)
 	}
-	if err := ni.ContextMenu().Actions().Add(a); err != nil {
+	if err := menu.Actions().Add(a); err != nil {
 		return nil, err
 	}
 	return a, nil

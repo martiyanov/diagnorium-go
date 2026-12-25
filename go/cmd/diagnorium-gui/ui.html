@@ -146,7 +146,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .foot .wrap{display:flex;justify-content:space-between;gap:20px;align-items:center;width:100%;padding-top:9px;padding-bottom:9px}
 .foot span{font-family:var(--mono);font-size:9px;letter-spacing:.075em;text-transform:uppercase;color:var(--dim)}
 .foot .sep{color:var(--line);margin:0 6px}
-@media(max-width:880px){:root{--pad:28px}.hero,.result-grid{grid-template-columns:1fr;row-gap:30px}.context{border-top:1px solid var(--ink)}.scope{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scope li:first-child{border-top:1px solid var(--line)}.cards{grid-template-columns:1fr}.tab-note{display:none}main{padding-top:28px}.hero h1{max-width:680px}}
+.home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.home-card{display:flex;flex-direction:column;gap:8px}.home-card h3{font-size:18px;margin:0}.home-card p{flex:1;margin:0}.home-card .btn{align-self:flex-start}.home-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.back-row{margin:0 0 14px}.home-note{margin:14px 0 0}@media(max-width:880px){:root{--pad:28px}.hero,.result-grid{grid-template-columns:1fr;row-gap:30px}.context{border-top:1px solid var(--ink)}.scope{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scope li:first-child{border-top:1px solid var(--line)}.cards{grid-template-columns:1fr}.tab-note{display:none}main{padding-top:28px}.hero h1{max-width:680px}}
 @media(max-width:600px){:root{--pad:20px}.top-inner{min-height:60px}.meta{display:none}.scope{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.scan-head{display:block}.scan-count{text-align:left;margin-top:14px}.foot .wrap{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -156,20 +156,45 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.1</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.2</div>
   </div>
 </header>
-<nav class="tabs" aria-label="Режимы проверки">
-  <div class="wrap tabs-inner" role="tablist">
-    <button class="tab" id="tab-diagnostics" type="button" role="tab" aria-selected="true" aria-controls="panel-diagnostics" tabindex="0"><span class="tab-num">01</span> Диагностика</button>
-    <button class="tab" id="tab-security" type="button" role="tab" aria-selected="false" aria-controls="panel-security" tabindex="-1"><span class="tab-num">02</span> Расширенная диагностика</button>
-    <button class="tab" id="tab-useful" type="button" role="tab" aria-selected="false" aria-controls="panel-useful" tabindex="-1"><span class="tab-num">03</span> Полезное</button>
-    <span class="tab-note">Только чтение · без отправки данных</span>
-  </div>
-</nav>
 
 <main id="main" class="wrap">
-  <section id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics">
+  <section id="panel-home" class="hero" aria-label="Главное">
+    <div>
+      <p class="kicker"><span class="dot"></span> Diagnorium · Windows 10 / 11 x64</p>
+      <h1>Что нужно проверить?</h1>
+      <p class="lead">Три коротких действия. Всё локально: без установки, без отправки отчёта.</p>
+      <div class="home-actions">
+        <article class="card home-card">
+          <div class="label">01 · Компьютер</div>
+          <h3>Проверить компьютер</h3>
+          <p class="small">Память, диски, автозагрузка и ошибки. Обычно меньше минуты.</p>
+          <button class="btn primary" id="home-quick" type="button">Проверить компьютер →</button>
+        </article>
+        <article class="card home-card">
+          <div class="label">02 · Замедление</div>
+          <h3>Поймать замедление</h3>
+          <p class="small">Watch запишет ±60 секунд вокруг момента, когда стало тормозить.</p>
+          <button class="btn secondary" type="button" data-watch="1">Запустить Watch →</button>
+        </article>
+        <article class="card home-card">
+          <div class="label">03 · Интернет</div>
+          <h3>Проверить сеть</h3>
+          <p class="small">Пинг, DNS, TCP, скорость и задержка под нагрузкой. По кнопке.</p>
+          <button class="btn secondary" type="button" data-netcheck="1">Проверить интернет →</button>
+        </article>
+      </div>
+      <p class="note home-note" id="home-note" hidden></p>
+      <div class="home-links">
+        <button class="inline-link" id="home-extended" type="button">Расширенная диагностика: службы, драйверы, сертификаты</button>
+        <button class="inline-link" id="home-about" type="button">О программе</button>
+      </div>
+    </div>
+  </section>
+  <section id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
     <div id="diag-idle" class="hero">
       <div>
         <p class="kicker"><span class="dot"></span> Протокол исследования · Windows</p>
@@ -244,6 +269,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   </section>
 
   <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
+    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
     <div id="sec-idle" class="hero">
       <div class="sec-intro">
         <p class="kicker"><span class="dot"></span> Отдельная проверка · 4 модуля</p>
@@ -299,6 +325,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   </section>
 
   <section id="panel-useful" role="tabpanel" aria-labelledby="tab-useful" hidden>
+    <button class="btn ghost back-row" type="button" data-home="1">← На главную</button>
     <div class="useful">
       <p class="kicker"><span class="dot"></span> Дополнительно</p>
       <h1>Ещё</h1>
@@ -363,7 +390,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   const SEC_TOTAL = 4;
   let scanning = false;
   let secScanning = false;
-  let activeTab = "diagnostics";
+  let activeTab = "home";
 
   function setProgress(done, total, status) {
     const t = total || TOTAL;
@@ -380,11 +407,9 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     el.hidden = !msg;
   }
   function setTabsBusy() {
-    $("tab-diagnostics").disabled = secScanning;
-    $("tab-security").disabled = scanning;
-    $("tab-useful").disabled = scanning || secScanning;
-    $("security-scan-btn").disabled = scanning;
-    $("start-btn").disabled = secScanning;
+    if ($("home-quick")) $("home-quick").disabled = scanning || secScanning;
+    if ($("security-scan-btn")) $("security-scan-btn").disabled = scanning;
+    if ($("start-btn")) $("start-btn").disabled = secScanning;
   }
   function setScanning(on) {
     scanning = on;
@@ -392,7 +417,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (on) {
       $("diag-idle").hidden = true;
       $("result").hidden = true;
-      $("next").hidden = true;
       $("scan-panel").hidden = false;
       $("cancel-btn").hidden = false;
       $("cancel-btn").disabled = false;
@@ -409,7 +433,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     setTabsBusy();
     $("scan-panel").hidden = true;
     $("result").hidden = true;
-    $("next").hidden = true;
     $("diag-idle").hidden = false;
     showError($("idle-error"), message || "");
     $("start-btn").focus({ preventScroll: true });
@@ -451,7 +474,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("report-path").title = r.path || "";
     $("diag-idle").hidden = true;
     $("result").hidden = false;
-    $("next").hidden = false;
     $("result-error").hidden = true;
     $("open-report-btn").disabled = !r.path;
     $("browser-report-btn").disabled = !r.path;
@@ -504,14 +526,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   document.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openExternal(b.getAttribute("data-tool")); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
+  function showHomeNote(text) {
+    const note = $("home-note");
+    if (note) { note.hidden = !text; note.textContent = text || ""; }
+  }
   document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", async () => {
-    try { await win.startWatch(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+    try { await win.startWatch(); showHomeNote("Watch запущен в трее. Нажмите на его иконку → «Сейчас тормозит» в момент замедления."); }
+    catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
   document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", async () => {
     try {
       await win.startNetcheck();
+      const text = "Проверка сети запущена. Отчёт откроется в браузере через 10–40 секунд; тест использует до ~40 МБ трафика.";
       const note = $("netcheck-note");
-      if (note) { note.hidden = false; note.textContent = "Проверка сети запущена. Отчёт откроется в браузере через 10–40 секунд; тест использует до ~40 МБ трафика."; }
+      if (note) { note.hidden = false; note.textContent = text; }
+      showHomeNote(text);
     } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
 
@@ -621,36 +650,21 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     } catch (e) { showError($("sec-result-error"), String(e && e.message || e)); }
   });
 
-  // ---- tabs ----
+  // ---- main actions ----
   function setTab(name) {
-    activeTab = (name === "security" || name === "useful") ? name : "diagnostics";
-    const tabNames = ["diagnostics", "security", "useful"];
-    tabNames.forEach((n) => {
-      const selected = n === activeTab;
-      $("tab-" + n).setAttribute("aria-selected", String(selected));
-      $("tab-" + n).tabIndex = selected ? 0 : -1;
-      $("panel-" + n).hidden = !selected;
-    });
+    const names = ["home", "diagnostics", "security", "useful"];
+    activeTab = names.includes(name) ? name : "home";
+    names.forEach((n) => { const el = $("panel-" + n); if (el) el.hidden = n !== activeTab; });
     $("main").scrollTop = 0;
     window.scrollTo(0, 0);
   }
-  $("tab-diagnostics").addEventListener("click", () => setTab("diagnostics"));
-  $("tab-security").addEventListener("click", () => setTab("security"));
-  $("tab-useful").addEventListener("click", () => setTab("useful"));
+  if ($("home-quick")) $("home-quick").addEventListener("click", () => { setTab("diagnostics"); const b = $("start-btn"); if (b && !b.disabled) b.click(); });
+  if ($("home-extended")) $("home-extended").addEventListener("click", () => setTab("security"));
+  if ($("home-about")) $("home-about").addEventListener("click", () => setTab("useful"));
+  document.querySelectorAll("[data-home]").forEach((b) => b.addEventListener("click", () => setTab("home")));
   document.querySelectorAll("[data-winsec]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openWindowsSecurity(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
-  document.querySelector('.tabs-inner').addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    const order = ["diagnostics", "security", "useful"];
-    let i = order.indexOf(activeTab);
-    for (let step = 0; step < order.length; step++) {
-      i = (i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length;
-      const next = order[i];
-      if (!$("tab-" + next).disabled) { setTab(next); $("tab-" + next).focus(); break; }
-    }
-  });
 
   // ---- render-ready handshake ----
   // The supervisor only accepts WebView2 startup after this signal. Wait for

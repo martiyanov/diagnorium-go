@@ -87,7 +87,7 @@ func fbNewFont(family string, size int, style walk.FontStyle) *walk.Font {
 }
 
 func newFBView(mw *walk.MainWindow) (*fbView, error) {
-	v := &fbView{mw: mw, tab: 0, quickTotal: 15, secTotal: 4, quickStatus: "", secStatus: ""}
+	v := &fbView{mw: mw, tab: -1, quickTotal: 15, secTotal: 4, quickStatus: "", secStatus: ""}
 	v.fonts = map[string]*walk.Font{
 		"brand":  fbNewFont("Georgia", 19, walk.FontBold),
 		"title":  fbNewFont("Georgia", 25, 0),
@@ -420,7 +420,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.1", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.2", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -433,6 +433,8 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.text(c, "mono", "dim", "DIAGNORIUM / WINDOWS 10 · 11 · X64", walk.Rectangle{X: x0 + contentW/2, Y: footerY + 11, Width: contentW - contentW/2, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 
 	switch v.tab {
+	case -1:
+		v.drawHome(c, x0, x1, top, footerY)
 	case 1:
 		v.drawSecurity(c, x0, x1, top, footerY)
 	case 2:
@@ -462,28 +464,51 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 }
 
 func (v *fbView) tabBar(c *walk.Canvas, x0, x1, y int) {
-	busy := v.quickState == 1 || v.secState == 1
-	tabY := y + 12
-	v.text(c, "monoB", "ink", "01", walk.Rectangle{X: x0, Y: tabY + 2, Width: 22, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "bold", "ink", "Диагностика", walk.Rectangle{X: x0 + 26, Y: tabY, Width: 120, Height: 22}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "monoB", "dim", "02", walk.Rectangle{X: x0 + 166, Y: tabY + 2, Width: 22, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "bold", "muted", "Службы и сеть", walk.Rectangle{X: x0 + 192, Y: tabY, Width: 130, Height: 22}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "monoB", "dim", "03", walk.Rectangle{X: x0 + 346, Y: tabY + 2, Width: 22, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "bold", "muted", "Полезное", walk.Rectangle{X: x0 + 372, Y: tabY, Width: 104, Height: 22}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "ТОЛЬКО ЧТЕНИЕ · БЕЗ ОТПРАВКИ ДАННЫХ", walk.Rectangle{X: x0, Y: tabY, Width: x1 - x0, Height: 22}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
-	if !busy {
-		v.hit("tab.diag", walk.Rectangle{X: x0 - 4, Y: y + 6, Width: 150, Height: 36})
-		v.hit("tab.sec", walk.Rectangle{X: x0 + 156, Y: y + 6, Width: 170, Height: 36})
-		v.hit("tab.useful", walk.Rectangle{X: x0 + 336, Y: y + 6, Width: 120, Height: 36})
+	if v.tab == -1 {
+		v.text(c, "mono", "dim", "ТРИ ДЕЙСТВИЯ · ЛОКАЛЬНО · БЕЗ ОТПРАВКИ ДАННЫХ", walk.Rectangle{X: x0, Y: y + 16, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.fill(c, "line", walk.Rectangle{X: x0, Y: y + 49, Width: x1 - x0, Height: 1})
+		return
 	}
-	activeX, activeW := x0, 118
+	name := "Проверить компьютер"
 	if v.tab == 1 {
-		activeX = x0 + 166
+		name = "Расширенная диагностика"
 	} else if v.tab == 2 {
-		activeX, activeW = x0+346, 100
+		name = "О программе"
 	}
-	v.fill(c, "lime", walk.Rectangle{X: activeX, Y: y + 46, Width: activeW, Height: 3})
+	if v.quickState != 1 && v.secState != 1 {
+		v.hit("home", walk.Rectangle{X: x0 - 4, Y: y + 6, Width: 210, Height: 36})
+	}
+	v.text(c, "bold", "ink", "← На главную", walk.Rectangle{X: x0, Y: y + 10, Width: 190, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", " / ", walk.Rectangle{X: x0 + 188, Y: y + 12, Width: 24, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "bold", "muted", name, walk.Rectangle{X: x0 + 210, Y: y + 10, Width: 360, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.fill(c, "lime", walk.Rectangle{X: x0, Y: y + 46, Width: 140, Height: 3})
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: y + 49, Width: x1 - x0, Height: 1})
+}
+
+func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
+	v.kicker(c, "DIAGNORIUM · WINDOWS 10 / 11 X64", x0, top)
+	v.text(c, "title", "ink", "Что нужно проверить?", walk.Rectangle{X: x0, Y: top + 24, Width: x1 - x0, Height: 60}, walk.TextLeft|walk.TextTop|walk.TextSingleLine)
+	v.text(c, "lead", "text", "Три коротких действия. Всё локально: без установки, без отправки отчёта.", walk.Rectangle{X: x0, Y: top + 92, Width: x1 - x0, Height: 30}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	y := top + 142
+	gap := 12
+	cardW := (x1 - x0 - 2*gap) / 3
+	cards := []struct{ num, title, desc, btn, id, kind string }{
+		{"01 · КОМПЬЮТЕР", "Проверить компьютер", "Память, диски, автозагрузка и ошибки. Обычно меньше минуты.", "Проверить компьютер  →", "home.quick", "primary"},
+		{"02 · ЗАМЕДЛЕНИЕ", "Поймать замедление", "Watch запишет ±60 секунд вокруг момента, когда стало тормозить.", "Запустить Watch  →", "home.watch", "secondary"},
+		{"03 · ИНТЕРНЕТ", "Проверить сеть", "Пинг, DNS, TCP, скорость и задержка под нагрузкой. По кнопке.", "Проверить интернет  →", "home.netcheck", "secondary"},
+	}
+	for i, card := range cards {
+		cx := x0 + i*(cardW+gap)
+		v.border(c, "line", walk.Rectangle{X: cx, Y: y, Width: cardW, Height: 190})
+		v.text(c, "mono", "dim", card.num, walk.Rectangle{X: cx + 14, Y: y + 12, Width: cardW - 28, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "bold", "ink", card.title, walk.Rectangle{X: cx + 14, Y: y + 36, Width: cardW - 28, Height: 28}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "small", "muted", card.desc, walk.Rectangle{X: cx + 14, Y: y + 68, Width: cardW - 28, Height: 50}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.button(c, card.id, card.btn, card.kind, cx+14, y+136, cardW-28, 40, true)
+	}
+	ly := y + 210
+	v.button(c, "home.extended", "Расширенная диагностика: службы, драйверы, сертификаты", "ghost", x0-10, ly, 560, 34, true)
+	v.button(c, "home.about", "О программе", "ghost", x1-200, ly, 200, 34, true)
+	v.text(c, "small", "dim", "Watch запускается в трее: нажмите его иконку → «Сейчас тормозит» в момент замедления.", walk.Rectangle{X: x0, Y: ly + 44, Width: x1 - x0, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 }
 
 func (v *fbView) kicker(c *walk.Canvas, s string, x, y int) {
@@ -716,6 +741,27 @@ func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 
 func (v *fbView) dispatch(id string) {
 	switch id {
+	case "home":
+		v.tab = -1
+	case "home.quick":
+		v.tab = 0
+		v.startQuick()
+	case "home.extended":
+		if v.quickState != 1 && v.secState != 1 {
+			v.tab = 1
+		}
+	case "home.about":
+		if v.quickState != 1 && v.secState != 1 {
+			v.tab = 2
+		}
+	case "home.watch":
+		if err := startWatchFromGUI(); err != nil {
+			walk.MsgBox(v.mw, "Diagnorium Watch", "Не удалось запустить Watch: "+err.Error(), walk.MsgBoxIconWarning)
+		}
+	case "home.netcheck":
+		if err := startNetcheckFromGUI(); err != nil {
+			walk.MsgBox(v.mw, "Diagnorium — проверка сети", "Не удалось запустить проверку сети: "+err.Error(), walk.MsgBoxIconWarning)
+		}
 	case "tab.diag":
 		if v.quickState != 1 && v.secState != 1 {
 			v.tab = 0

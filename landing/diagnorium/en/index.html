@@ -83,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.5.1",
+      "softwareVersion": "0.5.2",
       "inLanguage": "en-US",
       "isAccessibleForFree": true,
       "offers": {
@@ -281,7 +281,6 @@
         <p class="hr-note">Demo data · not your computer</p>
       </aside>
     </section>
-
     <section class="scope" aria-labelledby="scope-title">
       <div class="scope-head"><h2 class="scope-title" id="scope-title">What is checked</h2></div>
       <ol class="scope-list" data-scope-list>
@@ -297,6 +296,7 @@
     </section>
 
 
+
 <section id="how" class="section quick-install" aria-labelledby="how-title">
       <div class="eyebrow">No installation</div>
       <h2 id="how-title">Download and run the EXE</h2>
@@ -306,38 +306,11 @@
       <p class="quick-install-meta">If WebView2 is absent, the built-in interface opens immediately: scans, reports and Useful links work there. Installing WebView2 is an optional button that opens the official Microsoft page; Diagnorium does not download or execute installers itself. The built-in interface does not expose screen-reader names — use the WebView2 UI with a screen reader. The app interface and local report are currently in Russian.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Download the Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="report/">Open the report page</a></p>
       <p class="quick-install-meta">The file is not digitally signed yet. Windows may warn about an unknown publisher or block the launch. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a> · <a href="report/?demo=1">View an example report</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · no installation · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.1-win-x64.zip" download>ZIP with README</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · no installation · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-0.5.2-win-x64.zip" download>ZIP with README</a></p>
       <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download the EXE</h3><p>One file: <code>Diagnorium.exe</code>. Nothing to unpack; the ZIP with README is a fallback.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>On the first tab (Diagnostics), click the main button. It usually takes under a minute. The app interface and local report are currently in Russian.</p></article>
         <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>The short report is saved locally and opens from the app. It lists only problems and what to do, then what else is OK and what was not checked.</p></article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="eyebrow">What you will see</div>
-      <h2>A clear report: facts, hypotheses and limits</h2>
-      <div class="cards">
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">◎</div>
-          <h3>What it looks like</h3>
-          <p>For example: memory nearly full, pagefile writes going to an HDD, crash or hang events in the log, or a graphics driver that has not been updated in a long time.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">§</div>
-          <h3>Why we think so</h3>
-          <p>Every point includes numbers, events or Windows Storage statuses. Next to it is confidence: somewhere it is a fact, somewhere only a reason to check.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">↗</div>
-          <h3>What to do next</h3>
-          <p>What to check, what data is missing, and why Diagnorium doesn’t pick a specific RAM kit or SSD without knowing your model, slots and compatibility.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">◌</div>
-          <h3>Where the data is missing</h3>
-          <p>A separate section shows which checks completed, which are partial and where data is missing. If the snapshot is empty or incomplete, the report will not say “everything is fine”.</p>
-        </article>
       </div>
     </section>
 <section class="faq">
@@ -366,7 +339,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Stepan Martyanov · 0.5.1</span>
+      <span>© 2026 · Stepan Martyanov · 0.5.2</span>
       <nav class="footer-links" aria-label="Footer links">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
         <a href="news/">News</a>

@@ -191,7 +191,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
 	}
 
-	// Descriptive three-window comparison (added in 0.5.1). This is a pure
+	// Descriptive three-window comparison (added in 0.5.2). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -277,12 +277,10 @@ func buildReportData(ep Episode) reportData {
 	d.CPUPoints = chartPoints(ep.Samples, func(s Sample) *float64 { return s.CPUPercent }, 100)
 	d.MemPoints = chartPoints(ep.Samples, func(s Sample) *float64 { return s.MemoryLoadPercent }, 100)
 	d.Limitations = []string{
-		"Это запись измерений, а не диагноз. Watch MVP 0.1 не определяет узкое место автоматически и не даёт рекомендаций по апгрейду — это следующий этап.",
-		"Нет GPU/FPS, температур и бенчмарков; «узкое место» по одному эпизоду не назначается.",
-		"Сравнение «около отметки» — средние и максимумы в окнах −60…−15 с, −15…+15 с и +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.",
-		"CPU — средняя загрузка всех логических процессоров, кроме систем с более чем 64 логическими CPU (GetSystemTimes ограничен группой процессоров). Дисковые счётчики — агрегат _Total по всем физическим дискам, а не отдельно системный накопитель.",
-		"Недоступные значения обозначены «—» и не равны нулю. Часть системных процессов может быть недоступна без прав администратора; Watch не запрашивает повышение прав.",
-		"Данные сохранены только на этом компьютере. Watch не отправляет ничего в сеть; отчёт можно передать вручную.",
+		"Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.",
+		"Нет GPU/FPS, температур и бенчмарков. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…+15 / +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.",
+		"CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат _Total, а не отдельный системный накопитель.",
+		"Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: Watch не отправляет их в сеть.",
 	}
 	return d
 }
@@ -461,7 +459,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Это локальная запись измерений: она показывает, что происходило в системе до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.5.1 сохраняет факты и показывает, что изменилось около отметки; выводы о причине и рекомендации — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.5.2 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
@@ -484,6 +482,6 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 {{if .Rows}}<table><thead><tr><th>Время</th><th>Фаза</th><th>CPU</th><th>Свободно RAM</th><th>Занято RAM</th><th>Commit</th><th>Диск, мс</th><th>Очередь</th><th>Топ-процесс</th></tr></thead><tbody>{{range .Rows}}<tr class="{{if eq .Phase "после"}}after{{end}}"><td class="mono">{{.Time}}</td><td>{{.Phase}}</td><td class="num">{{.CPU}}</td><td class="num">{{.Available}}</td><td class="num">{{.Load}}</td><td class="num">{{.Commit}}</td><td class="num">{{.DiskMs}}</td><td class="num">{{.DiskQueue}}</td><td>{{.Top}}</td></tr>{{end}}</tbody></table>{{else}}<p>Нет измерений.</p>{{end}}
 <h2>Ограничения</h2>
 <ul>{{range .Limitations}}<li>{{.}}</li>{{end}}</ul>
-<footer>Diagnorium Watch MVP 0.1 · локальный файл, без сетевых запросов · не является медицинским, юридическим или сервисным заключением. Проверьте данные перед решениями об апгрейде или ремонте.</footer>
+<footer>Diagnorium Watch · локальный файл, без сети · не заключение; проверьте данные перед решениями.</footer>
 </main></body></html>
 `))
