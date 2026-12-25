@@ -73,6 +73,17 @@ type bottleneck struct {
 	Action     string
 }
 
+// SummaryItem is a short, user-facing conclusion shared by the in-app result
+// screen and the top of the HTML report. It is derived from the same view as
+// the full report, so GUI and HTML cannot drift apart.
+type SummaryItem struct {
+	Kind   string `json:"kind"`
+	Label  string `json:"label,omitempty"`
+	Title  string `json:"title"`
+	Text   string `json:"text,omitempty"`
+	Action string `json:"action,omitempty"`
+}
+
 type view struct {
 	Title            string
 	Headline         string
@@ -95,6 +106,7 @@ type view struct {
 	BottleneckLead   string
 	Bottlenecks      []bottleneck
 	BottleneckLimits []string
+	Summary          []SummaryItem
 }
 
 func labelFor(sev int) string {
@@ -225,6 +237,67 @@ func Generate(r *reportmodel.Report) ([]byte, error) {
 		out = append(out, block...)
 	}
 	return out, nil
+}
+
+// SummaryFor returns the same short conclusions embedded at the top of the
+// generated HTML report. The GUI displays these items after a quick scan.
+func SummaryFor(r *reportmodel.Report) []SummaryItem {
+	if r == nil {
+		return nil
+	}
+	return buildView(r).Summary
+}
+
+func summarizeView(v view) []SummaryItem {
+	items := make([]SummaryItem, 0, 5)
+	add := func(it SummaryItem) {
+		if len(items) >= 5 {
+			return
+		}
+		items = append(items, it)
+	}
+	// Most important findings first, then assumptions about bottlenecks, then
+	// observations. Keep the list short: the full report has all details.
+	for _, f := range v.Serious {
+		if len(items) >= 2 {
+			break
+		}
+		add(SummaryItem{Kind: "important", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action})
+	}
+	for _, b := range v.Bottlenecks {
+		if len(items) >= 4 {
+			break
+		}
+		add(SummaryItem{Kind: "assumption", Label: "Предположение", Title: b.Title, Text: b.Evidence, Action: b.Action})
+	}
+	for _, f := range v.Notes {
+		if len(items) >= 4 {
+			break
+		}
+		add(SummaryItem{Kind: "check", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action})
+	}
+	if len(items) == 0 {
+		add(SummaryItem{Kind: "ok", Label: "Проблем не найдено", Title: v.Headline, Text: v.Lead})
+	}
+	if len(items) < 5 && v.OKLine != "" {
+		add(SummaryItem{Kind: "ok", Label: "Остальное в порядке", Title: "Остальное в порядке", Text: v.OKLine})
+	}
+	if len(items) < 5 && len(v.NotChecked) > 0 {
+		text := "Не все проверки дали данные. Подробности — в разделе «Что не проверено» ниже."
+		if len(v.NotChecked) == 1 {
+			text = v.NotChecked[0]
+		} else if len(v.NotChecked) > 1 {
+			text = v.NotChecked[0] + " " + v.NotChecked[1]
+			if len(v.NotChecked) > 2 {
+				text += " И ещё " + strconv.Itoa(len(v.NotChecked)-2) + " ограничения — ниже."
+			}
+		}
+		add(SummaryItem{Kind: "limit", Label: "Что не проверено", Title: "Часть данных недоступна", Text: text})
+	}
+	if len(items) > 5 {
+		items = items[:5]
+	}
+	return items
 }
 
 func buildView(r *reportmodel.Report) view {
@@ -877,6 +950,7 @@ func buildView(r *reportmodel.Report) view {
 	} else {
 		v.Technical = append(v.Technical, kv{"Права", "без прав администратора"})
 	}
+	v.Summary = summarizeView(v)
 	return v
 }
 
@@ -917,6 +991,19 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:38px;li
 .lead{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:680px}
 .passport{font-size:13px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin:0 0 30px}
 h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:34px 0 14px;color:var(--ink)}
+.summary-box{border:1px solid var(--ink);background:var(--card);padding:16px 20px 6px;margin:0 0 28px}
+.summary-box h2{font-size:21px;margin:0 0 8px}
+.summary-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 22px}
+.summary-item{padding:11px 0 12px;border-top:1px solid var(--line)}
+.summary-item h3{font-size:16px;line-height:1.35;margin:0 0 4px;font-weight:650}
+.summary-item p{margin:0 0 4px;font-size:14px}
+.summary-item .tag{display:block;margin-bottom:4px}
+.summary-item.important .tag{color:var(--red)}
+.summary-item.assumption .tag{color:#7a5b00}
+.summary-item.ok .tag{color:#52651a}
+.summary-item.limit .tag{color:var(--muted)}
+.summary-action{font-size:13px;color:var(--muted)}
+.summary-action b{text-transform:uppercase;font-size:10px;letter-spacing:.05em;color:var(--ink)}
 .issue{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);padding:18px 20px;margin:0 0 14px}
 .issue.medium{border-left-color:#b7791f}
 .issue.high{border-left-color:var(--red)}
@@ -942,7 +1029,7 @@ table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
 td{border-top:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
 td:first-child{width:170px;color:var(--muted)}
 footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
-@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}}
+@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}.summary-list{grid-template-columns:1fr}}
 @media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok{break-inside:avoid}details{display:none}}
 </style>
 </head>
@@ -956,6 +1043,20 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 <h1>{{.Headline}}</h1>
 <p class="lead">{{.Lead}}</p>
 <p class="passport">{{.Passport}}</p>
+
+{{if .Summary}}
+<section class="summary-box" aria-label="Коротко">
+<h2>Коротко</h2>
+<ol class="summary-list">
+{{range .Summary}}<li class="summary-item {{.Kind}}">
+  <span class="tag">{{.Label}}</span>
+  <h3>{{.Title}}</h3>
+  {{if .Text}}<p>{{.Text}}</p>{{end}}
+  {{if .Action}}<p class="summary-action"><b>Что сделать:</b> {{.Action}}</p>{{end}}
+</li>{{end}}
+</ol>
+</section>
+{{end}}
 
 {{if .Serious}}
 <section>
@@ -998,8 +1099,9 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 <h2>Узкие места: что можно сказать по текущим данным</h2>
 <p>{{.BottleneckLead}}</p>
 {{if .Bottlenecks}}
+<p class="small"><b>Это предположения, а не диагноз.</b></p>
 <ul>
-{{range .Bottlenecks}}<li><b>{{.Title}}</b> <span class="small">— уверенность: {{.Confidence}}</span><br>{{.Evidence}}<br><span class="small"><b>Что проверить:</b> {{.Action}}</span></li>{{end}}
+{{range .Bottlenecks}}<li><b>{{.Title}}</b><br>{{.Evidence}}<br><span class="small"><b>Что проверить:</b> {{.Action}}</span></li>{{end}}
 </ul>
 {{end}}
 {{if .BottleneckLimits}}

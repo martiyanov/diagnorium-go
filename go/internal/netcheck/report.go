@@ -36,6 +36,7 @@ type reportView struct {
 	BQDownLabel, BQUploadLabel             string
 	BQNote, BQProtocol                     string
 	Problems, Notes                        []string
+	Summary                                string
 }
 
 func fmtN(v float64, digits int) string {
@@ -76,7 +77,7 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 	if version == "" {
 		version = res.Version
 	}
-	v := reportView{Version: version, When: res.StartedAt.Local().Format("02.01.2006 15:04:05"), Duration: fmtN(res.DurationSeconds, 1)}
+	v := reportView{Version: version, When: res.StartedAt.Local().Format("02.01.2006 15:04:05"), Duration: fmtN(res.DurationSeconds, 1), Summary: Summary(res)}
 	v.SpeedName = res.Speed.Server
 	v.SpeedEndpoint = res.Speed.Endpoint
 	v.SpeedSkipped = res.Speed.Skipped
@@ -193,6 +194,9 @@ h1{font-size:32px;line-height:1.15;margin:8px 0}h2{font-size:18px;margin:26px 0 
 table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);margin-top:8px}th,td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
 .note{border-left:4px solid var(--lime);background:#fffbe7;padding:12px 14px;margin:16px 0;font-size:14px}
+.summary{border:1px solid var(--ink);background:#fffbe7;padding:14px 18px 15px;margin:0 0 18px}
+.summary .label{font:700 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.summary p{margin:0;font-size:16px;line-height:1.5}
 .warn{border-left:4px solid var(--red);background:#fff4f0;padding:12px 14px;margin:16px 0;font-size:14px}
 ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:var(--muted)}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
@@ -206,6 +210,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div><span class="badge">NETCHECK</span><span class="small" style="margin-left:8px">только по кнопке · отчёт локальный</span></div>
 <div class="meta"><span>Время: {{.When}}</span><span>Длительность: {{.Duration}} с</span><span>Версия: {{.Version}}</span>{{if .BQProtocol}}<span>Probe: {{.BQProtocol}}</span>{{end}}</div>
 </header>
+{{if .Summary}}<div class="summary"><div class="label">Коротко</div><p>{{.Summary}}</p></div>{{end}}
 {{if .Problems}}<div class="warn"><b>Замечания:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
 <p>Это разовая проверка соединения по вашему запросу. Она не запускается фоном и не входит в другие проверки Diagnorium. Ниже — измеренные факты; причина проблем не назначается.</p>
 <h2>Коротко</h2>

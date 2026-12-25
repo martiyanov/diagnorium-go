@@ -17,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "0.5.7"},
+		Agent:          reportmodel.Agent{Version: "0.5.8"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -215,5 +215,44 @@ func TestConciseReportNoBottleneckClaimWithoutData(t *testing.T) {
 	}
 	if strings.Contains(h, "Процессор был загружен на 100%") {
 		t.Error("CPU candidate must not appear without CPU load")
+	}
+}
+
+func TestSummarySharedAndNoConfidence(t *testing.T) {
+	r := baseReport()
+	little := 7.0
+	pct := 5.0
+	r.Volumes[0].FreeGB, r.Volumes[0].FreePercent = &little, &pct
+	items := SummaryFor(r)
+	if len(items) < 3 || len(items) > 5 {
+		t.Fatalf("want 3–5 summary items, got %d: %+v", len(items), items)
+	}
+	foundSpace := false
+	for _, it := range items {
+		if strings.Contains(strings.ToLower(it.Label+it.Title+it.Text+it.Action), "уверен") {
+			t.Errorf("summary exposes confidence wording: %+v", it)
+		}
+		if strings.Contains(it.Title, "мало свободного места") {
+			foundSpace = true
+		}
+	}
+	if !foundSpace {
+		t.Errorf("summary should lead with the serious disk-space finding: %+v", items)
+	}
+	out, err := Generate(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	if strings.Contains(strings.ToLower(h), "уверенность") {
+		t.Fatal("concise report still mentions confidence")
+	}
+	for _, it := range items {
+		if !strings.Contains(h, it.Title) {
+			t.Errorf("HTML missing shared summary title %q", it.Title)
+		}
+	}
+	if !strings.Contains(h, "Коротко") {
+		t.Fatal("HTML missing summary block")
 	}
 }

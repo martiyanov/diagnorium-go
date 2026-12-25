@@ -94,7 +94,7 @@ const HYPOTHESIS_FINDING_IDS = new Set(["memory_pressure", "pagefile_on_hdd", "m
 const OBSERVATION_FINDING_IDS = new Set(["old_gpu_drivers", "old_bios"]);
 
 function claimLabel(f) {
-  if (HYPOTHESIS_FINDING_IDS.has(f.id)) return "Вероятная причина";
+  if (HYPOTHESIS_FINDING_IDS.has(f.id)) return "Предположение";
   if (OBSERVATION_FINDING_IDS.has(f.id)) return "Наблюдение";
   return "Подтверждённый факт";
 }
@@ -103,14 +103,12 @@ function findingHtml(f, i) {
   const sev = esc(f.severity || "info");
   const evidence = list(f.evidence).length ? list(f.evidence).map((e) => `<li>${esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("") : "<li>—</li>";
   const priority = esc(String(f.severity_label || "").replace(/\s+(?:приоритет|priority)$/i, ""));
-  const confidence = esc(f.confidence || "—");
   return `<article class="finding ${sev}" id="finding-${esc(f.id)}">
     <div class="f-head"><span class="f-num">Находка ${String(i + 1).padStart(2, "0")}</span></div>
     <h3>${esc(f.title)}</h3>
     <dl class="f-meta">
       <div class="f-priority"><dt>Приоритет:</dt><dd>${priority}</dd></div>
       <div><dt>Вид вывода:</dt><dd>${esc(claimLabel(f))}</dd></div>
-      <div class="f-confidence"><dt>Уверенность:</dt><dd>${confidence}</dd></div>
     </dl>
     <p>${esc(f.summary)}</p>
     <div class="evidence-box"><b>Что это подтверждает</b><ul>${evidence}</ul></div>

@@ -149,7 +149,9 @@ function makeReport() {
   assert.equal((html.match(/<dl class="f-meta">/g) || []).length, 8, "every finding must have a metadata row");
   assert.equal((html.match(/<dt>Приоритет:<\/dt>/g) || []).length, 8);
   assert.equal((html.match(/<dt>Вид вывода:<\/dt>/g) || []).length, 8);
-  assert.equal((html.match(/<dt>Уверенность:<\/dt>/g) || []).length, 8);
+  assert.equal((html.match(/<dt>Уверенность:<\/dt>/g) || []).length, 0);
+  assert.doesNotMatch(html, /уверенност/i, "confidence wording must be gone");
+  assert.match(html, /<dt>Вид вывода:<\/dt><dd>Предположение<\/dd>/);
   assert.match(html, /<dt>Приоритет:<\/dt><dd>Высокий<\/dd>/);
   assert.match(html, /class="balance" id="report-balance" aria-labelledby="report-balance-title"/);
   assert.match(html, /id="report-balance-title">Колесо баланса/);

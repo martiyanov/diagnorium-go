@@ -9,8 +9,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"time"
-
-	webview2 "github.com/jchv/go-webview2"
 )
 
 // runSupervisor launches the WebView2 UI in a child process. go-webview2 has
@@ -101,57 +99,6 @@ func runSupervisor() int {
 func isExitZero(err error) bool {
 	var exitErr *exec.ExitError
 	return errors.As(err, &exitErr) && exitErr.ExitCode() == 0
-}
-
-// runReportWindow is a separate WebView2 process for the detailed report. It
-// has NO JavaScript-to-Go bindings: report data, whatever it contains, cannot
-// call scan controls or the shell bridge. Without WebView2 the report opens in
-// the default browser instead.
-func runReportWindow(path string) int {
-	prepareWebView2Runtime()
-	html, err := os.ReadFile(path)
-	if err != nil {
-		messageBox("Не удалось открыть отчёт: "+err.Error(), "Diagnorium")
-		return 1
-	}
-	// WebView2's SetHtml/NavigateToString path is documented with a 2 MB
-	// limit. Large reports open in the default browser instead of a blank
-	// window; ordinary quick/security reports remain well below this limit.
-	if len(html) > 1800*1024 {
-		if err := openPath(path); err != nil {
-			messageBox("Отчёт слишком большой для окна, а браузер не открылся: "+err.Error(), "Diagnorium")
-			return 1
-		}
-		return 0
-	}
-	if !webview2RuntimeAvailable() {
-		if err := openPath(path); err != nil {
-			messageBox("Не удалось открыть отчёт: "+err.Error(), "Diagnorium")
-			return 1
-		}
-		return 0
-	}
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
-		AutoFocus: true,
-		DataPath:  webviewDataPath(),
-		WindowOptions: webview2.WindowOptions{
-			Title:  "Diagnorium — отчёт",
-			Width:  1180,
-			Height: 900,
-			Center: true,
-		},
-	})
-	if w == nil {
-		if err := openPath(path); err != nil {
-			messageBox("Не удалось открыть отчёт: "+err.Error(), "Diagnorium")
-			return 1
-		}
-		return 0
-	}
-	defer w.Destroy()
-	w.SetHtml(string(html))
-	w.Run()
-	return 0
 }
 
 func webviewDataPath() string {

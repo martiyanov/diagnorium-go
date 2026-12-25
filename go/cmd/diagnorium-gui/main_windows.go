@@ -12,9 +12,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -39,13 +37,14 @@ type progressEvent struct {
 }
 
 type doneEvent struct {
-	OK         bool   `json:"ok"`
-	Cancelled  bool   `json:"cancelled,omitempty"`
-	Error      string `json:"error,omitempty"`
-	Path       string `json:"path,omitempty"`
-	OKCount    int    `json:"okCount"`
-	ErrorCount int    `json:"errorCount"`
-	Total      int    `json:"total"`
+	OK         bool                      `json:"ok"`
+	Cancelled  bool                      `json:"cancelled,omitempty"`
+	Error      string                    `json:"error,omitempty"`
+	Path       string                    `json:"path,omitempty"`
+	OKCount    int                       `json:"okCount"`
+	ErrorCount int                       `json:"errorCount"`
+	Total      int                       `json:"total"`
+	Summary    []concisehtml.SummaryItem `json:"summary,omitempty"`
 }
 
 type gui struct {
@@ -71,11 +70,6 @@ func main() {
 			os.Exit(quickrun.RunWorker(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
 		case "--webview-ui":
 			os.Exit(runWebViewUI())
-		case "--report-window":
-			if len(os.Args) > 2 {
-				os.Exit(runReportWindow(os.Args[2]))
-			}
-			os.Exit(2)
 		case "--security-run":
 			os.Exit(runSecurityChild(os.Args[2:]))
 		case "--netcheck":
@@ -163,7 +157,6 @@ func runWebViewUI() int {
 		"uiReady":               g.uiReady,
 		"startQuickScan":        g.startQuickScan,
 		"cancelScan":            g.cancelScan,
-		"openReportWindow":      g.openReportWindow,
 		"openReportInBrowser":   g.openReportInBrowser,
 		"openReportFolder":      g.openReportFolder,
 		"saveReportAs":          g.saveReportAs,
@@ -176,7 +169,6 @@ func runWebViewUI() int {
 
 		"startSecurityScan":             g.startSecurityScan,
 		"cancelSecurityScan":            g.cancelSecurityScan,
-		"openSecurityReportWindow":      g.openSecurityReportWindow,
 		"openSecurityReportInBrowser":   g.openSecurityReportInBrowser,
 		"openSecurityReportFolder":      g.openSecurityReportFolder,
 		"saveSecurityReportAs":          g.saveSecurityReportAs,
@@ -245,6 +237,7 @@ func (g *gui) cancelScan() error {
 }
 
 func (g *gui) runScan(ctx context.Context, gen uint64) {
+	logGUI("runScan: start gen=%d", gen)
 	timeout := 90 * time.Second
 	if v := os.Getenv("DIAGNORIUM_QUICK_TIMEOUT_MS"); v != "" {
 		if ms, e := strconv.Atoi(v); e == nil && ms > 0 {
@@ -273,6 +266,7 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: msg})
 		return
 	}
+	logGUI("runScan: quickrun returned, err=%v", err)
 	_, path, err := writeReport(report)
 	if err != nil {
 		g.finishScan(gen, "")
@@ -280,8 +274,10 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 		return
 	}
 	okCount, errorCount, total := summarize(report)
+	summary := concisehtml.SummaryFor(report)
 	g.finishScan(gen, path)
-	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total})
+	logGUI("runScan: emitting done path=%q summary=%d", path, len(summary))
+	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary})
 }
 
 // finishScan stores the ready report path (or clears it on failure) and
@@ -403,9 +399,6 @@ func (g *gui) emitSecurityFor(gen uint64, fn string, v any) {
 	g.emit(fn, v)
 }
 
-func (g *gui) openSecurityReportWindow() error {
-	return openReportWindowFor(g.securityReportPath())
-}
 func (g *gui) openSecurityReportInBrowser() error {
 	return openReportFileFor(g.securityReportPath())
 }
@@ -447,15 +440,12 @@ func (g *gui) emit(fn string, v any) {
 	g.w.Dispatch(func() { g.w.Eval(code) })
 }
 
-// openReportWindow starts a separate WebView2 process without any Bind
-// functions. Report content is therefore isolated from the JS–Go bridge.
 func (g *gui) reportPath() string {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.path
 }
 
-func (g *gui) openReportWindow() error    { return openReportWindowFor(g.reportPath()) }
 func (g *gui) openReportInBrowser() error { return openReportFileFor(g.reportPath()) }
 func (g *gui) openReportFolder() error    { return openReportFolderFor(g.reportPath()) }
 func (g *gui) saveReportAs() (string, error) {
@@ -463,23 +453,6 @@ func (g *gui) saveReportAs() (string, error) {
 }
 func (g *gui) saveReportToDownloads() (string, error) {
 	return saveReportToDownloadsFor(g.reportPath(), false)
-}
-
-func openReportWindowFor(path string) error {
-	if path == "" {
-		return errors.New("Отчёт ещё не готов.")
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		return fmt.Errorf("не удалось найти исполняемый файл: %w", err)
-	}
-	cmd := exec.Command(exe, "--report-window", path)
-	// No HideWindow: see supervisor_windows.go; it suppresses the first
-	// ShowWindow and hides the report window.
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("не удалось открыть окно отчёта: %w", err)
-	}
-	return nil
 }
 
 func openReportFileFor(path string) error {
@@ -631,6 +604,7 @@ func renderUIHTML() (string, error) {
 func (g *gui) uiReady() bool {
 	logGUI("uiReady: called by page")
 	if mode := os.Getenv("DIAGNORIUM_SMOKE"); mode == "quick" || mode == "security" || mode == "cancel" || mode == "close" || mode == "close-security" || mode == "useful" || mode == "repeat" {
+		logGUI("uiReady: smoke mode=%q", mode)
 		if mode == "security" || mode == "close-security" {
 			g.w.Eval(`document.getElementById("tab-security").click()`)
 		}

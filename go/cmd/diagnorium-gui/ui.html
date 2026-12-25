@@ -96,6 +96,21 @@ h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.
 .path-label{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
 .path{font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin:0 0 14px;max-width:600px}
 .result .actions{margin-bottom:2px}.result .btn{min-height:42px}
+.result-summary{margin:0 0 22px;border:1px solid var(--line-ink);background:var(--card);padding:15px 18px 4px}
+.result-summary .kicker{margin-bottom:4px}
+.result-summary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.summary-item{padding:11px 0 12px;border-top:1px solid var(--line)}
+.summary-item:nth-child(1),.summary-item:nth-child(2){border-top:0}
+.summary-item .s-label{display:block;font:500 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.summary-item.important .s-label{color:var(--red)}
+.summary-item.assumption .s-label{color:#7a5b00}
+.summary-item.ok .s-label{color:#52651a}
+.summary-item h3{font-size:16px;line-height:1.35;margin:0 0 4px;font-weight:650}
+.summary-item p{margin:0 0 4px;font-size:14px;line-height:1.45}
+.summary-item .s-action{font-size:13px;color:var(--muted)}
+.summary-item .s-action b{font:500 10px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+#report-open-note,#sec-open-note{margin:8px 0 0;color:var(--muted)}
+@media(max-width:880px){.result-summary-list{grid-template-columns:1fr}.summary-item:nth-child(2){border-top:1px solid var(--line)}}
 .error{border:1px solid #c98a7d;background:#f5e1db;color:#6d2118;padding:10px 13px;font-size:12.5px;line-height:1.5;margin:16px 0 0;max-width:620px}
 .after{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;max-width:760px}
 .after summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:9px}
@@ -183,7 +198,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.7</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.8</div>
   </div>
 </header>
 
@@ -288,6 +303,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <h2 id="result-title">Отчёт готов</h2>
         <p class="result-lead" id="result-lead">Отчёт готов. В нём — находки, ограничения проверки и рекомендации.</p>
       </div>
+      <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате">
+        <p class="kicker"><span class="dot"></span> Коротко</p>
+        <div class="result-summary-list" id="result-summary-list"></div>
+      </article>
       <div class="result-grid">
         <div>
           <div class="stats">
@@ -298,12 +317,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           <p class="path-label">Отчёт сохранён на этом компьютере</p>
           <p class="path" id="report-path"></p>
           <div class="actions">
-            <button class="btn primary" id="open-report-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
-            <button class="btn" id="browser-report-btn" type="button">В браузере</button>
+            <button class="btn primary" id="open-report-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
             <button class="btn" id="save-report-btn" type="button">Сохранить в…</button>
             <button class="btn" id="save-downloads-btn" type="button">В Загрузки</button>
             <button class="btn ghost" id="again-btn" type="button">Повторить</button>
           </div>
+          <p class="small" id="report-open-note">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
           <p class="small" id="save-note" hidden></p>
           <p class="error" id="result-error" hidden></p>
         </div>
@@ -365,12 +384,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <p class="path" id="sec-path"></p>
       <p class="error" id="sec-result-error" hidden></p>
       <div class="sec-actions">
-        <button class="btn primary" id="sec-open-window-btn" type="button">Открыть отчёт <span class="arrow" aria-hidden="true">→</span></button>
-        <button class="btn" id="sec-open-browser-btn" type="button">В браузере</button>
+        <button class="btn primary" id="sec-open-browser-btn" type="button">Открыть полный отчёт в браузере <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="sec-save-btn" type="button">Сохранить в…</button>
         <button class="btn" id="sec-downloads-btn" type="button">В Загрузки</button>
         <button class="btn ghost" id="sec-again-btn" type="button">Повторить</button>
       </div>
+      <p class="small" id="sec-open-note">Полный отчёт откроется в системном браузере — закроете как обычную вкладку.</p>
       <p class="small" id="sec-save-note" hidden></p>
       <p class="sec-quiet"><b>Что дальше.</b> Отчёт показывает службы, драйверы, сертификаты и сетевые соединения — это факты для проверки, а не диагноз. Если что-то выглядит подозрительно, не удаляйте и не отключайте это вслепую: сначала проверьте объект и его подпись. Антивирусная проверка в Diagnorium не входит.</p>
     </div>
@@ -497,6 +516,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     setProgress(done, Number(p && p.total) || TOTAL, "Проверяем показатели…");
   };
   window.__diagDone = (r) => {
+    dbg("diagDone enter ok=" + (r && r.ok) + " summary=" + ((r && r.summary) || []).length);
     r = r || {};
     scanning = false;
     setTabsBusy();
@@ -528,13 +548,14 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("result").hidden = false;
     $("result-error").hidden = true;
     $("open-report-btn").disabled = !r.path;
-    $("browser-report-btn").disabled = !r.path;
     $("save-report-btn").disabled = !r.path;
     $("save-downloads-btn").disabled = !r.path;
     $("save-note").hidden = true;
     $("save-note").textContent = "";
     $("diag-idle").hidden = true;
+    renderResultSummary(r.summary);
     window.scrollTo(0, 0);
+    dbg("diagDone shown resultHidden=" + $("result").hidden + " idleHidden=" + $("diag-idle").hidden);
   };
   window.__diagFail = (msg) => backToIdle(String(msg || "Не удалось запустить проверку. Попробуйте ещё раз."));
 
@@ -555,13 +576,40 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   });
 
   function baseName(p) { return String(p || "").split(/[\\/]/).pop(); }
-  async function openReportWindow() {
-    try { await win.openReportWindow(); }
-    catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт.")); }
+  function renderResultSummary(items) {
+    const box = $("result-summary");
+    const list = $("result-summary-list");
+    if (!box || !list) return;
+    list.textContent = "";
+    if (!Array.isArray(items) || !items.length) { box.hidden = true; return; }
+    const allowed = { important: 1, assumption: 1, check: 1, ok: 1, limit: 1 };
+    items.slice(0, 5).forEach((it) => {
+      if (!it || !it.title) return;
+      const art = document.createElement("article");
+      art.className = "summary-item " + (allowed[it.kind] ? it.kind : "check");
+      const label = document.createElement("span");
+      label.className = "s-label";
+      label.textContent = it.label || "Коротко";
+      const h = document.createElement("h3");
+      h.textContent = it.title;
+      const p = document.createElement("p");
+      p.textContent = it.text || "";
+      art.appendChild(label); art.appendChild(h);
+      if (it.text) art.appendChild(p);
+      if (it.action) {
+        const a = document.createElement("p");
+        a.className = "s-action";
+        const b = document.createElement("b");
+        b.textContent = "Что сделать: ";
+        a.appendChild(b); a.appendChild(document.createTextNode(it.action));
+        art.appendChild(a);
+      }
+      list.appendChild(art);
+    });
+    box.hidden = !list.children.length;
   }
-  $("open-report-btn").addEventListener("click", openReportWindow);
-  $("browser-report-btn").addEventListener("click", async () => {
-    try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  $("open-report-btn").addEventListener("click", async () => {
+    try { await win.openReportInBrowser(); } catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось открыть отчёт в браузере.")); }
   });
   $("save-downloads-btn").addEventListener("click", async () => {
     try {
@@ -704,7 +752,6 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("sec-result-error").hidden = true;
     $("sec-idle").hidden = true;
     $("security-result").hidden = false;
-    $("sec-open-window-btn").disabled = !r.path;
     $("sec-open-browser-btn").disabled = !r.path;
     $("sec-save-btn").disabled = !r.path;
     $("sec-downloads-btn").disabled = !r.path;
@@ -728,17 +775,14 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("sec-status").textContent = "Останавливаем…";
     try { await win.cancelSecurityScan(); } catch (e) { /* completion is reported by Go */ }
   });
-  async function secOpen(kind) {
-    const fn = kind === "window" ? "openSecurityReportWindow" : kind === "browser" ? "openSecurityReportInBrowser" : "openSecurityReportFolder";
-    try { await win[fn](); }
+  $("sec-open-browser-btn").addEventListener("click", async () => {
+    try { await win.openSecurityReportInBrowser(); }
     catch (e) {
       const msg = String(e && e.message || e);
       if ($("security-result").hidden === false) showError($("sec-result-error"), msg);
       else showError($("sec-idle-error"), msg);
     }
-  }
-  $("sec-open-window-btn").addEventListener("click", () => secOpen("window"));
-  $("sec-open-browser-btn").addEventListener("click", () => secOpen("browser"));
+  });
   $("sec-downloads-btn").addEventListener("click", async () => {
     try {
       const saved = await win.saveSecurityReportToDownloads();
