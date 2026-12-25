@@ -351,7 +351,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.5.1</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.5.2</div>
   </div>
 </header>
 
@@ -387,7 +387,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
           </div>
         </div>
         <p class="small watch-detail" id="watch-detail" data-i18n="watch.offDetail">Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.</p>
-        <p class="small watch-result" id="watch-result" data-i18n="watch.resultInfo">Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.</p>
+        <p class="small watch-result" id="watch-result" data-i18n="watch.resultInfo">Что вы получите: локальный HTML-отчёт с окном −60…+60 с вокруг отметки — графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно открыть, сохранить и показать специалисту. Наблюдение не ускоряет компьютер и не ставит диагноз.</p>
         <p class="small watch-local" data-i18n="watch.local">Работает в фоне. Данные хранятся локально.</p>
         <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" data-i18n-aria-label="a11y.watchProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
@@ -682,7 +682,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </article>
       <article class="card" id="watch">
         <h3 data-i18n="useful.watch.title">Режим наблюдения — запись эпизода</h3>
-        <p data-i18n="useful.watch.text">Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.</p>
+        <p data-i18n="useful.watch.text">Если компьютер периодически тормозит: включите «Наблюдение», а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный HTML-отчёт: графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.</p>
         <div class="links">
           <button type="button" data-watch="1" data-i18n="useful.watch.link">Начать наблюдение</button>
         </div>
@@ -761,7 +761,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "watch.mark": "Сейчас тормозит",
       "watch.lastReport": "Последний отчёт →",
       "watch.offDetail": "Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.",
-      "watch.resultInfo": "Что вы получите: отчёт о том, что происходило за минуту до и после нажатия — какие программы работали и как менялись процессор, память и диск. Это не ускоряет компьютер и не называет причину автоматически: отчёт показывает факты и что проверить.",
+      "watch.resultInfo": "Что вы получите: локальный HTML-отчёт с окном −60…+60 с вокруг отметки — графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно открыть, сохранить и показать специалисту. Наблюдение не ускоряет компьютер и не ставит диагноз.",
       "watch.local": "Работает в фоне. Данные хранятся локально.",
       "watch.cpu": "Процессор",
       "watch.memory": "Память",
@@ -948,7 +948,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.feedback.text": "Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.",
       "useful.feedback.link": "Оставить отзыв или предложение",
       "useful.watch.title": "Режим наблюдения — запись эпизода",
-      "useful.watch.text": "Если компьютер периодически тормозит, запустите наблюдение: он тихо работает в трее и по кнопке «Сейчас тормозит» сохраняет измерения до и после отметки в локальный HTML-отчёт. Автоматического определения узкого места и апгрейд-советов в этой версии нет.",
+      "useful.watch.text": "Если компьютер периодически тормозит: включите «Наблюдение», а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный HTML-отчёт: графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.",
       "useful.watch.link": "Начать наблюдение",
       "useful.net.title": "Проверить интернет",
       "useful.net.text": "Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.",
@@ -1013,7 +1013,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "watch.mark": "It’s slow now",
       "watch.lastReport": "Latest report →",
       "watch.offDetail": "If your computer slows down only sometimes: start Watch, and when it slows down press “It’s slow now” in the tray.",
-      "watch.resultInfo": "What you get: a report on what happened in the minute before and after you pressed the button — which programs were running and how the processor, memory and disk changed. It does not speed the computer up or name the cause automatically: the report shows facts and what to check.",
+      "watch.resultInfo": "What you get: a local HTML report around the mark (−60…+60 s) — CPU and memory charts, a before / around / after comparison, top processes, and “what is visible → what it may mean → what to do → how to check”. You can open, save and show the report to a technician. Watch does not speed the PC up or diagnose the cause.",
       "watch.local": "Runs in the background. Data is stored locally.",
       "watch.cpu": "CPU",
       "watch.memory": "Memory",
@@ -1200,7 +1200,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.feedback.text": "Found a bug, an unclear result or have an idea? Write to us — it helps make Diagnorium more accurate. We are especially interested in what repair technicians and IT specialists think.",
       "useful.feedback.link": "Send feedback or an idea",
       "useful.watch.title": "Watch mode — episode recording",
-      "useful.watch.text": "If your computer slows down now and then, start Watch: it runs quietly in the tray and, when you press “It’s slow now”, saves measurements from before and after the mark to a local HTML report. This version does not detect the bottleneck or suggest upgrades automatically.",
+      "useful.watch.text": "If your computer slows down now and then: start Watch and press “It’s slow now” (in the app or tray) when it happens. You get a local HTML report: CPU and memory charts, a before / around / after comparison, top processes, and “what is visible → what it may mean → what to do → how to check”. You can save it and show it to a technician; it does not speed the PC up or diagnose the cause.",
       "useful.watch.link": "Start Watch",
       "useful.net.title": "Test internet",
       "useful.net.text": "A separate connection check you start with a button: the chain “computer → router → external network → DNS”, then ICMP ping and loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat). If the connection is not confirmed, the speed test does not run. This is the only Diagnorium action that uses the network; the normal check, the extended check and Watch make no network requests. The report is local; the test uses up to ~40 MB of traffic and can take 10–40 seconds.",

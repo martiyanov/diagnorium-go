@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наблюдение за торможениями: что вы получите — Diagnorium</title>
+<meta name="description" content="Как работает «Наблюдение» в Diagnorium: фоновый режим, кнопка «Сейчас тормозит» и локальный отчёт о том, что менялось за минуту до и после. Пример, пороги и ограничения.">
+<meta property="og:title" content="Наблюдение за торможениями: что вы получите — Diagnorium">
+<meta property="og:description" content="Как работает «Наблюдение» в Diagnorium: фоновый режим, кнопка «Сейчас тормозит» и локальный отчёт о том, что менялось за минуту до и после. Пример, пороги и ограничения.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.ru/watch/">
+<link rel="canonical" href="https://diagnorium.ru/watch/">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=83b0465ba5a0">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Наблюдение за торможениями: что вы получите — Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Наблюдение за торможениями: что вы получите — Diagnorium">
+<meta name="twitter:description" content="Как работает «Наблюдение» в Diagnorium: фоновый режим, кнопка «Сейчас тормозит» и локальный отчёт о том, что менялось за минуту до и после. Пример, пороги и ограничения.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:image:alt" content="Наблюдение за торможениями: что вы получите — Diagnorium">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.ru/watch/#webpage",
+      "url": "https://diagnorium.ru/watch/",
+      "name": "Наблюдение за торможениями: что вы получите — Diagnorium",
+      "description": "Как работает «Наблюдение» в Diagnorium: фоновый режим, кнопка «Сейчас тормозит» и локальный отчёт о том, что менялось за минуту до и после. Пример, пороги и ограничения.",
+      "inLanguage": "ru-RU",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.ru/#website",
+        "url": "https://diagnorium.ru/",
+        "name": "Diagnorium",
+        "inLanguage": "ru-RU",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "about": {
+        "@id": "https://diagnorium.ru/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.ru/og-image-ru.png",
+        "width": 1200,
+        "height": 630
+      },
+      "dateModified": "2026-12-25",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://diagnorium.ru/#software",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "description": "Наблюдение за торможениями в Diagnorium: фоновый режим, кнопка «Сейчас тормозит» и локальный отчёт за минуту до и после отметки.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "System diagnostics",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "1.5.2",
+      "inLanguage": "ru-RU",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "RUB"
+      },
+      "downloadUrl": "https://diagnorium.ru/download/Diagnorium.exe",
+      "image": "https://diagnorium.ru/og-image-ru.png",
+      "featureList": [
+        "Фоновое «Наблюдение»: окно −60…+60 с вокруг отметки «Сейчас тормозит»",
+        "Три окна «ранее / около отметки / позже», графики CPU и памяти, топ процессов",
+        "Блок «что видно → что может означать → что сделать → как проверить результат»",
+        "Локальный HTML-отчёт; данные не отправляются в сеть"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://diagnorium.ru/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://diagnorium.ru/watch/#howto",
+      "name": "Как записать эпизод торможения в Diagnorium",
+      "description": "Включите «Начать наблюдение», в момент реального торможения нажмите «Сейчас тормозит», дождитесь локального отчёта.",
+      "inLanguage": "ru-RU",
+      "totalTime": "PT3M",
+      "tool": {
+        "@type": "SoftwareApplication",
+        "@id": "https://diagnorium.ru/#software"
+      },
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Включите «Начать наблюдение»",
+          "text": "На главном экране Diagnorium нажмите «Начать наблюдение» и дождитесь статуса «Готово к записи» — буфер наполняется примерно минуту.",
+          "url": "https://diagnorium.ru/watch/#how"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Нажмите «Сейчас тормозит»",
+          "text": "В момент реального торможения нажмите «Сейчас тормозит» в приложении или выберите этот пункт в меню трея.",
+          "url": "https://diagnorium.ru/watch/#how"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Дождитесь локального отчёта",
+          "text": "Watch дописывает около минуты после отметки, сохраняет HTML-отчёт и открывает его в браузере. Отчёт остаётся на компьютере.",
+          "url": "https://diagnorium.ru/watch/#how"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.ru/watch/#faq",
+      "isPartOf": {
+        "@id": "https://diagnorium.ru/watch/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Это меня ускорит?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Наблюдение только записывает измерения и сравнивает окна вокруг отметки. Оно не меняет параметры Windows, не отключает программы и не ускоряет компьютер."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Почему не видно причину?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Отчёт описывает измерения, а не устанавливает причину. Отметка может не совпасть с началом замедления, шаг измерений — 5 секунд, а GPU, сеть, температура и бенчмарки не измеряются. При покрытии окна меньше 80% сравнение не строится."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Сколько хранятся данные?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "В памяти — около 5 минут измерений. На диск они попадают только после нажатия «Сейчас тормозит»: хранятся последние 20 эпизодов и не больше 50 МБ, старые удаляются автоматически. Всё можно удалить в меню трея."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Нужны ли права администратора?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Наблюдение запускается с обычными правами. Без прав администратора часть процессов и счётчиков может быть недоступна — в отчёте вместо значения будет «—»."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Что если отчёт не показывает изменений?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Отчёт напишет «Ничего менять не нужно…», если ни один порог не пройден. Это наблюдение по измерениям эпизода, а не доказательство отсутствия проблемы: запишите эпизод ещё раз или запустите разовую проверку."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/watch/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/watch/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/watch/">
+<meta property="og:locale:alternate" content="en_US">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt="">
+      <span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/">Главная</a>
+      <a href="/#how">Как это работает</a>
+      <a href="/watch/" aria-current="page">Наблюдение</a>
+      <a href="/news/">Новости</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/watch/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/watch/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main class="watch-page">
+    <nav class="watch-crumbs" aria-label="Навигация по разделу">
+      <a href="/">← На главную</a>
+      <span aria-hidden="true">/</span>
+      <span>Наблюдение</span>
+    </nav>
+
+    <section class="watch-hero" aria-labelledby="watch-title">
+      <div class="watch-hero-copy">
+        <div class="pill"><span class="dot"></span> Наблюдение · Diagnorium Watch</div>
+        <h1 id="watch-title">Тормозит не постоянно?<br><em class="hero-question">Включите «Наблюдение» и отметьте момент.</em></h1>
+        <p class="lead">«Наблюдение» — фоновый режим Diagnorium. Программа раз в 5 секунд записывает несколько измерений, а когда компьютер тормозит, вы нажимаете «Сейчас тормозит» — и получаете локальный отчёт о том, что менялось за минуту до и после отметки.</p>
+        <div class="cta">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Скачать Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="#how">Как это работает <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="tiny">Windows 10/11 x64 · бесплатно · без установки · версия 1.5.2</p>
+        <p class="watch-boundary"><b>Сразу о главном:</b> отчёт не ускоряет компьютер, не ставит диагноз и не заменяет разовую проверку. Он показывает измерения и что с ними можно сделать.</p>
+      </div>
+
+      <aside class="watch-sample" aria-labelledby="sample-title">
+        <div class="ws-top"><span class="ws-kicker">Пример отчёта</span><span class="ws-tag">демо-данные</span></div>
+        <p class="ws-id">watch-20261225-201430</p>
+        <h2 class="ws-title" id="sample-title">Когда стало тормозить</h2>
+        <p class="ws-meta">Отметка: 25.12.2026, 20:14:30 · до 60 с · после 60 с</p>
+        <svg class="ws-chart" viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="Пример графика загрузки CPU: рост с 18 до 92 процентов около отметки">
+          <line class="ws-chart-base" x1="0" y1="36" x2="320" y2="36"/>
+          <line class="ws-chart-mark" x1="160" y1="0" x2="160" y2="72"/>
+          <polyline points="0,61.1 13.3,60.5 26.7,59.8 40,60.5 53.3,61.1 66.7,59.2 80,60.5 93.3,59.8 106.7,60.5 120,57.9 133.3,56.0 146.7,52.8 160,36.8 173.3,22.1 186.7,13.8 200,12.5 213.3,10.6 226.7,13.1 240,15.7 253.3,20.8 266.7,24.6 280,27.2 293.3,29.8 306.7,31.0 320,32.3"/>
+        </svg>
+        <div class="ws-rows">
+          <div class="ws-row"><span>Ранее <small>−60…−15 с</small></span><b>18,4 %</b></div>
+          <div class="ws-row ws-row-mark"><span>Около отметки <small>−15…+15 с</small></span><b>91,8 %</b></div>
+          <div class="ws-row"><span>Позже <small>+15…+60 с</small></span><b>63,0 %</b></div>
+        </div>
+        <p class="ws-caption"><b>CPU, среднее.</b> В топе — example-app.exe: 42,4 % всех CPU в среднем за эпизод.</p>
+        <p class="ws-note">Вымышленный пример, не данные с вашего компьютера. Полный разбор — <a href="#example">ниже</a>.</p>
+      </aside>
+    </section>
+
+    <nav class="watch-toc" aria-label="Содержание страницы">
+      <span class="watch-toc-label">На странице</span>
+      <a href="#what">Что это такое</a>
+      <a href="#how">Как записать эпизод</a>
+      <a href="#report">Что внутри отчёта</a>
+      <a href="#example">Пример результата</a>
+      <a href="#limits">Пороги и ограничения</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+
+    <section class="watch-section" id="what" aria-labelledby="what-title">
+      <div class="eyebrow">Коротко</div>
+      <h2 id="what-title">Что такое «Наблюдение»</h2>
+      <p class="watch-intro">Это запись измерений вокруг момента, когда компьютер реально тормозит. «Наблюдение» не оптимизирует Windows и не следит за содержимым экрана: оно раз в 5 секунд снимает несколько системных показателей, держит последние минуты в памяти и по вашей команде сохраняет эпизод в локальный отчёт.</p>
+      <div class="watch-facts">
+        <article class="watch-fact">
+          <span class="watch-fact-n">01</span>
+          <h3>Включается вручную</h3>
+          <p>На главном экране Diagnorium есть кнопка «Начать наблюдение». Само по себе наблюдение не запускается. Пункт «Запускать с Windows» в настройках трея выключен по умолчанию — его можно включить только сознательно.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">02</span>
+          <h3>Работает в фоне и в трее</h3>
+          <p>Пока наблюдение включено, в системном трее виден значок Diagnorium. Через его меню можно отметить «Сейчас тормозит», поставить наблюдение на паузу, открыть приложение, удалить историю или выйти.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">03</span>
+          <h3>Собирает немного</h3>
+          <p>Загрузка процессора, занятая память, commit (выделенная программам память, включая файл подкачки), задержка и очередь диска, обмен страниц и топ-5 процессов. Всё — раз в 5 секунд; буфер в памяти — около 5 минут.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">04</span>
+          <h3>Данные остаются у вас</h3>
+          <p>Измерения в памяти не записываются на диск. Файл отчёта появляется только после нажатия «Сейчас тормозит» и лежит локально; наблюдение не отправляет его в сеть. Права администратора ему не нужны.</p>
+        </article>
+      </div>
+      <div class="watch-vs">
+        <p><b>Это не замена разовой проверке.</b> «Компьютер» — снимок состояния в момент запуска: диски, автозагрузка, журналы сбоев, драйверы и процессы. «Наблюдение» — контекст вокруг конкретного замедления: что менялось за минуту до и после отметки. Разовая проверка смотрит шире, наблюдение ловит то, что не видно в один момент.</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="how" aria-labelledby="how-title">
+      <div class="eyebrow">Инструкция</div>
+      <h2 id="how-title">Как записать эпизод</h2>
+      <p class="watch-intro">Три действия и около двух минут ожидания. Всё происходит в Diagnorium; заранее настраивать ничего не нужно.</p>
+      <ol class="watch-steps">
+        <li class="watch-step">
+          <span class="watch-step-n">01</span>
+          <div>
+            <h3>Включите «Начать наблюдение»</h3>
+            <p>На главном экране Diagnorium нажмите «Начать наблюдение». Программа начнёт снимать показатели раз в 5 секунд. Первые ~60 секунд наполняется буфер: в окне и трее видно «Накапливаю данные», а кнопка «Сейчас тормозит» ждёт. Когда появится «Готово к записи», можно ловить момент.</p>
+          </div>
+        </li>
+        <li class="watch-step">
+          <span class="watch-step-n">02</span>
+          <div>
+            <h3>В момент торможения нажмите «Сейчас тормозит»</h3>
+            <p>Нажмите кнопку «Сейчас тормозит» в окне приложения или выберите «Сейчас тормозит — записать эпизод» в меню трея. Отметка ставится в момент нажатия. Она не обязана совпасть с началом замедления: отчёт сравнивает окна до и после неё.</p>
+          </div>
+        </li>
+        <li class="watch-step">
+          <span class="watch-step-n">03</span>
+          <div>
+            <h3>Дождитесь отчёта</h3>
+            <p>Watch дописывает ещё ~60 секунд после отметки, сохраняет HTML-отчёт и сам открывает его в браузере. Не ставьте паузу и не выключайте наблюдение до конца записи: иначе отчёт будет неполным. После записи наблюдение продолжает работать — можно поймать ещё один эпизод.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="watch-after">
+        <h3>Что делать с отчётом</h3>
+        <p>Отчёт уже открыт в браузере. Открыть его снова можно кнопкой «Последний отчёт →» в приложении. Это обычный локальный файл: его можно сохранить в другую папку, приложить к письму или показать специалисту — но только если вы сами решите его кому-то передать. Если отчёт больше не нужен, удалите историю: меню трея → «Настройки» → «Удалить историю наблюдения…».</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="report" aria-labelledby="report-title">
+      <div class="eyebrow">Результат</div>
+      <h2 id="report-title">Что вы получите в итоге</h2>
+      <p class="watch-intro">Отчёт — один локальный HTML-файл, который открывается в браузере без интернета. Весь эпизод — окно <b>−60…+60 с</b> вокруг вашей отметки: минута до и минута после. Вот что внутри.</p>
+      <div class="watch-blocks">
+        <article class="watch-block">
+          <span class="watch-block-n">01</span>
+          <h3>Шапка и «Главное»</h3>
+          <p>Вверху — отметка времени, номер эпизода, статус «Запись полная» или «Запись неполная», окно «до 60 с · после 60 с» и покрытие: сколько измерений, шаг 5 с. Ниже — блок «Главное»: одно предложение о том, что нашлось или что изменений нет.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">02</span>
+          <h3>«Коротко»</h3>
+          <p>Пять карточек: процессор, память, диск (задержка и очередь), commit / файл подкачки и обмен страниц, свободное место на системном диске. Для CPU и памяти — среднее и максимум за эпизод.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">03</span>
+          <h3>Графики CPU и памяти</h3>
+          <p>Два графика по всему окну: загрузка процессора, % и занятая физическая память, %. По ним видно, когда нагрузка начала расти — до отметки, в момент неё или после.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">04</span>
+          <h3>Три окна вокруг отметки</h3>
+          <p>Таблица «Что изменилось около отметки»: «ранее» −60…−15 с, «около отметки» −15…+15 с, «позже» +15…+60 с. Для каждого показателя — среднее, максимум, число измерений (n) и изменение среднего.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">05</span>
+          <h3>Топ процессов по средней загрузке CPU</h3>
+          <p>До пяти процессов, которые в среднем занимали больше всего процессорного времени за эпизод, и их максимум. Доля — от всех логических CPU, как в Диспетчере задач.</p>
+        </article>
+        <article class="watch-block is-wide">
+          <span class="watch-block-n">06</span>
+          <h3>«Что делать»: что видно → что может означать → что сделать → как проверить результат</h3>
+          <p>Для каждого изменения, перешагнувшего порог, — карточка из четырёх пунктов. В ней есть измеренное основание, возможное значение, действие и способ проверки на новом эпизоде. Если ни один порог не пройден, отчёт пишет «Ничего менять не нужно…»; если данных мало — «Недостаточно данных для вывода».</p>
+        </article>
+        <article class="watch-block is-wide">
+          <span class="watch-block-n">07</span>
+          <h3>«Измерения» и «Ограничения»</h3>
+          <p>Внизу — таблица всех снимков (время, фаза, CPU, свободно и занято RAM, commit, задержка и очередь диска, топ-процесс) и список того, что Watch не измеряет и не доказывает. Ограничения — часть отчёта, а не мелкий шрифт.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="watch-section" id="example" aria-labelledby="example-title">
+      <div class="eyebrow">Пример · вымышленные данные</div>
+      <h2 id="example-title">Пример результата: что вы увидите</h2>
+      <p class="watch-intro">Ниже — вымышленный эпизод, собранный под формат отчёта. Он показывает, как выглядят выводы; это не данные с вашего компьютера и не обещание, что у вас будет так же.</p>
+
+      <div class="watch-example">
+        <div class="watch-example-head">
+          <div>
+            <p class="watch-example-kicker">Пример A · CPU вырос около отметки</p>
+            <h3>Отметка: 25.12.2026, 20:14:30 · запись полная · шаг 5 с</h3>
+          </div>
+          <span class="watch-demo-badge">Пример</span>
+        </div>
+        <p>В этом примере средняя загрузка CPU в окне «ранее» — 18,4 %, около отметки — 91,8 %, то есть выше на 73,4 п.п. Порог для CPU (15 п.п.) превышен. В топе — <code>example-app.exe</code>: 42,4 % всех CPU в среднем за эпизод. Отчёт предложит проверить этот процесс и записать эпизод ещё раз в похожий момент.</p>
+        <p class="watch-window-mark" aria-hidden="true">Отметка</p>
+        <div class="watch-window" role="img" aria-label="Три окна эпизода: ранее −60…−15 секунд, около отметки −15…+15 секунд, позже +15…+60 секунд">
+          <div class="ww-seg"><small>−60…−15 с</small>Ранее</div>
+          <div class="ww-seg ww-around"><small>−15…+15 с</small>Около отметки</div>
+          <div class="ww-seg"><small>+15…+60 с</small>Позже</div>
+        </div>
+        <div class="watch-table-wrap">
+          <table class="watch-table">
+            <caption>Пример таблицы «Что изменилось около отметки»</caption>
+            <thead>
+              <tr><th scope="col">Показатель</th><th scope="col">Ранее<br>−60…−15 с</th><th scope="col">Около отметки<br>−15…+15 с</th><th scope="col">Позже<br>+15…+60 с</th><th scope="col">Изменение среднего</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-cue"><th scope="row">CPU</th><td>ср. 18,4 % · макс. 21,2 % · n=8</td><td>ср. 91,8 % · макс. 96,1 % · n=6</td><td>ср. 63,0 % · макс. 74,5 % · n=8</td><td>выше на 73,4 п.п.</td></tr>
+              <tr><th scope="row">Занято RAM</th><td>ср. 61,2 % · макс. 62,0 % · n=8</td><td>ср. 64,0 % · макс. 65,1 % · n=6</td><td>ср. 63,1 % · макс. 64,4 % · n=8</td><td>выше на 2,8 п.п.</td></tr>
+              <tr><th scope="row">Commit</th><td>ср. 58,0 % · макс. 58,5 % · n=8</td><td>ср. 60,1 % · макс. 60,7 % · n=6</td><td>ср. 59,4 % · макс. 60,0 % · n=8</td><td>выше на 2,1 п.п.</td></tr>
+              <tr><th scope="row">Диск: задержка</th><td>ср. 2,8 мс · макс. 3,6 мс · n=8</td><td>ср. 5,4 мс · макс. 17,9 мс · n=6</td><td>ср. 3,0 мс · макс. 3,9 мс · n=8</td><td>выше на 2,6 мс</td></tr>
+              <tr><th scope="row">Диск: очередь</th><td>ср. 0,18 · макс. 0,24 · n=8</td><td>ср. 0,52 · макс. 1,10 · n=6</td><td>ср. 0,22 · макс. 0,30 · n=8</td><td>выше на 0,34 ед.</td></tr>
+              <tr><th scope="row">Обмен страниц</th><td>ср. 12 · макс. 18 · n=8</td><td>ср. 80 · макс. 140 · n=6</td><td>ср. 18 · макс. 26 · n=8</td><td>выше на 68 стр/с</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="watch-window-note">«ср.» — среднее по окну, «макс.» — максимум, n — число измерений. Изменение — разница средних; знак показывает только направление показателя. Порог пройден только у CPU; остальные строки — без рекомендаций.</p>
+        <div class="watch-table-wrap">
+          <table class="watch-table">
+            <caption>Пример: процессы с наибольшей средней загрузкой CPU</caption>
+            <thead><tr><th scope="col">Процесс</th><th scope="col">Средняя доля всех CPU</th><th scope="col">Максимум</th></tr></thead>
+            <tbody>
+              <tr><td><code>example-app.exe</code></td><td class="num">42,4 %</td><td class="num">78,0 %</td></tr>
+              <tr><td><code>work-app.exe</code></td><td class="num">9,8 %</td><td class="num">22,1 %</td></tr>
+              <tr><td><code>browser.exe</code></td><td class="num">6,1 %</td><td class="num">14,3 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="watch-window-note">Имена процессов вымышленные. Доля процесса — от всех логических CPU, как в Диспетчере задач.</p>
+        <article class="watch-advice">
+          <h4>Процессор: нагрузка около отметки выросла</h4>
+          <p><b>Что видно</b> CPU около отметки: в среднем 91,8 % (ранее 18,4 %; выше на 73,4 п.п.), максимум 96,1 %.</p>
+          <p><b>Что это может означать</b> Нагрузка на процессор около отметки была выше, чем ранее. Это может быть рабочая задача, фоновая программа или обновление; запись не определяет причину.</p>
+          <p><b>Что сделать</b> Посмотрите таблицу процессов ниже. Если среди них есть лишние программы, закройте их; не завершайте системные процессы вслепую. Если нагрузка повторяется, запишите, что вы делали в этот момент.</p>
+          <p class="check"><b>Как проверить результат</b> Запишите эпизод ещё раз в похожий момент: средняя загрузка CPU около отметки должна снизиться — или станет видно, что её даёт рабочая задача.</p>
+        </article>
+        <article class="watch-advice">
+          <h4>Процесс example-app.exe занимал заметную долю CPU</h4>
+          <p><b>Что видно</b> example-app.exe: в среднем 42,4 % всех CPU за эпизод, максимум 78,0 %.</p>
+          <p><b>Что это может означать</b> Это наблюдение о процессе, а не диагноз: так может вести себя рабочая программа, браузер или фоновая задача.</p>
+          <p><b>Что сделать</b> Проверьте, что это за программа и нужна ли она вам сейчас. Если нет — закройте её обычным способом; не отключайте службы и системные процессы вслепую.</p>
+          <p class="check"><b>Как проверить результат</b> Запишите новый эпизод в похожий момент: средняя доля этого процесса должна снизиться.</p>
+        </article>
+      </div>
+
+      <div class="watch-example watch-example-calm">
+        <p class="watch-example-kicker">Пример B · изменений нет</p>
+        <h3>«Ничего менять не нужно»</h3>
+        <p>В этом примере ни один порог не пройден: CPU 31 → 33 %, занято RAM 67 → 68 %, commit 55 → 56 %, задержка диска 2,1 → 2,4 мс, очередь 0,2 → 0,3, обмен страниц 40 → 55 стр/с; топ-процессы не выделялись. Отчёт напишет:</p>
+        <blockquote><p>«Ничего менять не нужно: заметного роста CPU, памяти, диска и обмена страниц около отметки не найдено, топ-процессы не выделялись. Это наблюдение по измерениям эпизода, а не доказательство отсутствия проблемы: если замедление повторится, запишите новый эпизод.»</p></blockquote>
+        <p>Пустой отчёт — тоже результат. Он не доказывает, что проблемы нет: замедление могло не попасть в окно или быть связано с тем, что «Наблюдение» не измеряет.</p>
+      </div>
+
+      <div class="watch-example watch-example-empty">
+        <p class="watch-example-kicker">Пример C · данных мало</p>
+        <h3>«Недостаточно данных для вывода»</h3>
+        <p>Если запись прервали или окно покрыто меньше чем на 80 %, сравнение не строится. Отчёт покажет заголовок «Недостаточно данных для вывода» и причину — например, «Недостаточное покрытие окон для сравнения (нужно ≥80% в каждом)…» — и предложит записать эпизод ещё раз, дождавшись полного окна после отметки.</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="limits" aria-labelledby="limits-title">
+      <div class="eyebrow">Пороги и границы</div>
+      <h2 id="limits-title">Когда появляется рекомендация</h2>
+      <p class="watch-intro">Отчёт не «ищет виноватого»: карточка «Что делать» появляется только тогда, когда измеренное изменение или уровень перешагивают порог. Вот эти пороги — они одинаковы для всех эпизодов.</p>
+      <div class="watch-table-wrap">
+        <table class="watch-table">
+          <caption>Пороги из отчёта «Наблюдение»</caption>
+          <thead><tr><th scope="col">Показатель</th><th scope="col">Когда появляется карточка</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CPU</th><td>среднее около отметки выше, чем «ранее», на 15 п.п. и больше — или среднее около отметки ≥80 %</td></tr>
+            <tr><th scope="row">Занято RAM</th><td>выше на 10 п.п. и больше — или среднее около отметки ≥90 %</td></tr>
+            <tr><th scope="row">Commit</th><td>выше на 15 п.п. и больше — или среднее около отметки ≥90 % лимита</td></tr>
+            <tr><th scope="row">Задержка диска</th><td>выше на 10 мс и больше, среднее около отметки ≥20 мс или максимум ≥100 мс</td></tr>
+            <tr><th scope="row">Очередь диска</th><td>выше на 1 и больше — или среднее около отметки ≥2</td></tr>
+            <tr><th scope="row">Обмен страниц</th><td>выше на 500 стр/с и больше — или среднее около отметки ≥1000 стр/с</td></tr>
+            <tr><th scope="row">Процесс</th><td>средняя доля процесса за эпизод ≥25 % всех CPU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="watch-window-note">п.п. — процентные пункты: разница между двумя процентами, а не «рост на 15 %». Сравнение строится, только если в каждом из трёх окон есть измерения и покрытие не меньше 80 %.</p>
+      <div class="watch-limits">
+        <div>
+          <h3>Ограничения отчёта</h3>
+          <ul class="watch-limit-list">
+            <li>Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.</li>
+            <li>Нет GPU/FPS, температур и бенчмарков. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…+15 / +15…+60 с; это не доказательство причины. При покрытии окна менее 80 % сравнение не строится.</li>
+            <li>CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат по всем дискам, а не отдельный системный накопитель.</li>
+            <li>Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: наблюдение не отправляет их в сеть.</li>
+          </ul>
+        </div>
+        <div class="watch-not">
+          <h3>Чего отчёт не делает</h3>
+          <ul>
+            <li><b>Не ускоряет компьютер</b> и не меняет параметры Windows, не отключает программы и не чистит диск.</li>
+            <li><b>Не ставит диагноз</b> и не называет причину автоматически: он показывает, что изменилось около вашей отметки.</li>
+            <li><b>Не советует, что покупать</b> или менять: для этого нужны измерения, которых у Watch нет.</li>
+            <li><b>Не заменяет разовую проверку</b> «Компьютер» и не ловит то, что не измеряет: GPU, сеть, охлаждение.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Частые вопросы</h2>
+      <details>
+        <summary>Это меня ускорит?</summary>
+        <p>Нет. «Наблюдение» только записывает измерения и сравнивает окна вокруг отметки. Оно не меняет параметры Windows, не отключает программы и не чистит диск. Отчёт может подсказать, что проверить и что попробовать закрыть, но ускорение не гарантируется: это не оптимизатор и не «ускоритель».</p>
+      </details>
+      <details>
+        <summary>Почему не видно причину?</summary>
+        <p>Потому что отчёт описывает измерения, а не устанавливает причину. Отметка ставится в момент нажатия и может не совпасть с началом замедления; шаг измерений — 5 секунд; нагрузку могут давать GPU, сеть, нагрев или драйвер, которых «Наблюдение» не измеряет; сравнение не строится при покрытии окна меньше 80 %. Если карточки нет, это не значит, что причина найдена или её нет — это значит, что измеренные показатели не перешагнули порог.</p>
+      </details>
+      <details>
+        <summary>Сколько хранятся данные?</summary>
+        <p>В памяти держится около 5 минут измерений; на диск они попадают только после нажатия «Сейчас тормозит». Сохранённые эпизоды хранятся локально: последние 20 эпизодов и не больше 50 МБ, более старые удаляются автоматически. Удалить всё сразу можно в меню трея: «Настройки» → «Удалить историю наблюдения…». В сеть ничего не отправляется.</p>
+      </details>
+      <details>
+        <summary>Нужны ли права администратора?</summary>
+        <p>Нет. «Наблюдение» запускается с обычными правами и не просит повышения. Без прав администратора часть процессов и счётчиков может быть недоступна: тогда в отчёте будет «—», а не ноль. Для запуска нужна Windows 10/11 x64.</p>
+      </details>
+      <details>
+        <summary>Что если отчёт не показывает изменений?</summary>
+        <p>Это честный результат: отчёт напишет «Ничего менять не нужно…», если ни один порог не пройден. Это наблюдение по измерениям эпизода, а не доказательство отсутствия проблемы. Запишите эпизод ещё раз в похожий момент, когда торможение повторится; если оно повторяется, а отчёт снова пустой, запустите разовую проверку «Компьютер» или покажите отчёт специалисту. Возможно, дело в том, что «Наблюдение» не измеряет: GPU, сеть, температура.</p>
+      </details>
+    </section>
+
+    <section class="watch-cta" aria-labelledby="watch-cta-title">
+      <div>
+        <div class="eyebrow">Попробовать</div>
+        <h2 id="watch-cta-title">Поймайте момент, когда действительно тормозит</h2>
+        <p>Скачайте Diagnorium, включите «Наблюдение» и нажмите «Сейчас тормозит», когда заметите подвисание. Отчёт останется у вас.</p>
+      </div>
+      <div class="watch-cta-actions">
+        <a class="btn primary" href="/download/Diagnorium.exe" download>Скачать Diagnorium <span aria-hidden="true">↓</span></a>
+        <a class="btn ghost" href="/#how">Как скачать и запустить</a>
+        <a class="btn ghost" href="/report/?demo=1">Пример обычного отчёта</a>
+      </div>
+      <p class="tiny">Файл пока не подписан: Windows может предупредить или заблокировать запуск. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · 1.5.2</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="/watch/" aria-current="page">Наблюдение</a>
+        <a href="/#how">Как это работает</a>
+        <a href="/news/">Новости</a>
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="/privacy/">Политика</a>
+        <a href="https://links.martiyanov.com/">Все проекты</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Сатира</span> · Windows must die? Сначала выясним, что с ним не так. Потом решим — чинить или менять.</p>
+    <p class="footer-note">Diagnorium — независимый проект. Не связан с Microsoft или Omarchy.</p>
+  </footer>
+
+</div>
+<script src="/assets/easter.js" defer></script>
+</body>
+</html>

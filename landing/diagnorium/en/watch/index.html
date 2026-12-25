@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Watch gives you: a slowdown report — Diagnorium</title>
+<meta name="description" content="How Watch works in Diagnorium: turn on background recording, press “It’s slow now”, and get a local report on what changed around the mark. Example and limits.">
+<meta property="og:title" content="What Watch gives you: a slowdown report — Diagnorium">
+<meta property="og:description" content="How Watch works in Diagnorium: turn on background recording, press “It’s slow now”, and get a local report on what changed around the mark. Example and limits.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/en/watch/">
+<link rel="canonical" href="https://diagnorium.com/en/watch/">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=83b0465ba5a0">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What Watch gives you: a slowdown report — Diagnorium">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What Watch gives you: a slowdown report — Diagnorium">
+<meta name="twitter:description" content="How Watch works in Diagnorium: turn on background recording, press “It’s slow now”, and get a local report on what changed around the mark. Example and limits.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="What Watch gives you: a slowdown report — Diagnorium">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/en/watch/#webpage",
+      "url": "https://diagnorium.com/en/watch/",
+      "name": "What Watch gives you: a slowdown report — Diagnorium",
+      "description": "How Watch works in Diagnorium: turn on background recording, press “It’s slow now”, and get a local report on what changed around the mark. Example and limits.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://diagnorium.com/en/#website",
+        "url": "https://diagnorium.com/en/",
+        "name": "Diagnorium",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://diagnorium.ru/#organization"
+        }
+      },
+      "about": {
+        "@id": "https://diagnorium.com/en/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "dateModified": "2026-12-25",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://diagnorium.com/en/#software",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.com/en/",
+      "description": "Watch in Diagnorium: a background slowdown recorder, “It’s slow now”, and a local report around the mark.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "System diagnostics",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "1.5.2",
+      "inLanguage": "en-US",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://diagnorium.com/download/Diagnorium.exe",
+      "image": "https://diagnorium.com/og-image-en.png",
+      "featureList": [
+        "Background Watch: a −60…+60 s window around the “It’s slow now” mark",
+        "Three windows — earlier / around the mark / later — CPU and memory charts and top processes",
+        "“What is visible → what it may mean → what to do → how to check the result”",
+        "A local HTML report; data is not sent to the network"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://diagnorium.ru/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://diagnorium.com/en/watch/#howto",
+      "name": "How to record a slowdown episode in Diagnorium",
+      "description": "Start Watch, press “It’s slow now” when the PC really slows down, and wait for the local report.",
+      "inLanguage": "en-US",
+      "totalTime": "PT3M",
+      "tool": {
+        "@type": "SoftwareApplication",
+        "@id": "https://diagnorium.com/en/#software"
+      },
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Press “Start Watch”",
+          "text": "On the Diagnorium home screen press “Start Watch” and wait for “Ready to record” — the buffer fills in about a minute.",
+          "url": "https://diagnorium.com/en/watch/#how"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Press “It’s slow now”",
+          "text": "When the PC really slows down, press “It’s slow now” in the app or choose it in the tray menu.",
+          "url": "https://diagnorium.com/en/watch/#how"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Wait for the local report",
+          "text": "Watch records about a minute after the mark, saves the HTML report and opens it in your browser. The report stays on your computer.",
+          "url": "https://diagnorium.com/en/watch/#how"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/en/watch/#faq",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/watch/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will this speed up my PC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Watch only records measurements and compares windows around the mark. It does not change Windows settings, close programs or speed the computer up."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the cause not shown?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The report describes measurements; it does not establish the cause. The mark may not coincide with the start of the slowdown, samples are 5 seconds apart, and GPU, network, temperature and benchmarks are not measured. With under 80% window coverage the comparison is not built."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long is the data kept?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About 5 minutes of measurements stay in memory. They are written to disk only after you press “It’s slow now”: the last 20 episodes and at most 50 MB are kept, older ones are removed automatically. You can delete everything from the tray menu."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need administrator rights?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Watch runs with ordinary rights. Without administrator rights some processes and counters may be unavailable — the report shows “—” instead of a value."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the report shows no changes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The report says “No changes needed…” when no threshold was crossed. That is an observation from the episode's measurements, not proof that nothing is wrong: record another episode or run a one-off check."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/watch/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/watch/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/watch/">
+<meta property="og:locale:alternate" content="ru_RU">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt="">
+      <span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/">Home</a>
+      <a href="/en/#how">How it works</a>
+      <a href="/en/watch/" aria-current="page">Watch</a>
+      <a href="/en/news/">News</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/watch/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/watch/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main class="watch-page">
+    <nav class="watch-crumbs" aria-label="Section navigation">
+      <a href="/en/">← Back to home</a>
+      <span aria-hidden="true">/</span>
+      <span>Watch</span>
+    </nav>
+
+    <section class="watch-hero" aria-labelledby="watch-title">
+      <div class="watch-hero-copy">
+        <div class="pill"><span class="dot"></span> Watch · Diagnorium</div>
+        <h1 id="watch-title">It only lags sometimes?<br><em class="hero-question">Turn on Watch and mark the moment.</em></h1>
+        <p class="lead">Watch is a background mode in Diagnorium. Every 5 seconds it records a few measurements, and when your PC slows down you press “It’s slow now” — and get a local report on what changed in the minute before and after the mark.</p>
+        <div class="cta">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="#how">How it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="tiny">Windows 10/11 x64 · free · no installation · version 1.5.2</p>
+        <p class="watch-boundary"><b>Straight to the point:</b> the report does not speed up your PC, diagnose the cause or replace a one-off check. It shows measurements and what you can do with them.</p>
+      </div>
+
+      <aside class="watch-sample" aria-labelledby="sample-title">
+        <div class="ws-top"><span class="ws-kicker">Example report</span><span class="ws-tag">demo data</span></div>
+        <p class="ws-id">watch-20261225-201430</p>
+        <h2 class="ws-title" id="sample-title">When it started to stutter</h2>
+        <p class="ws-meta">Mark: 25.12.2026, 20:14:30 · before 60 s · after 60 s</p>
+        <svg class="ws-chart" viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="Example CPU load chart: rising from 18 to 92 percent around the mark">
+          <line class="ws-chart-base" x1="0" y1="36" x2="320" y2="36"/>
+          <line class="ws-chart-mark" x1="160" y1="0" x2="160" y2="72"/>
+          <polyline points="0,61.1 13.3,60.5 26.7,59.8 40,60.5 53.3,61.1 66.7,59.2 80,60.5 93.3,59.8 106.7,60.5 120,57.9 133.3,56.0 146.7,52.8 160,36.8 173.3,22.1 186.7,13.8 200,12.5 213.3,10.6 226.7,13.1 240,15.7 253.3,20.8 266.7,24.6 280,27.2 293.3,29.8 306.7,31.0 320,32.3"/>
+        </svg>
+        <div class="ws-rows">
+          <div class="ws-row"><span>Earlier <small>−60…−15 s</small></span><b>18.4 %</b></div>
+          <div class="ws-row ws-row-mark"><span>Around the mark <small>−15…+15 s</small></span><b>91.8 %</b></div>
+          <div class="ws-row"><span>Later <small>+15…+60 s</small></span><b>63.0 %</b></div>
+        </div>
+        <p class="ws-caption"><b>CPU, average.</b> Top process — example-app.exe: 42.4% of all CPUs on average over the episode.</p>
+        <p class="ws-note">A fictional example, not data from your PC. Full breakdown — <a href="#example">below</a>.</p>
+      </aside>
+    </section>
+
+    <nav class="watch-toc" aria-label="On this page">
+      <span class="watch-toc-label">On this page</span>
+      <a href="#what">What Watch is</a>
+      <a href="#how">Record an episode</a>
+      <a href="#report">Inside the report</a>
+      <a href="#example">Example result</a>
+      <a href="#limits">Thresholds and limits</a>
+      <a href="#faq">Questions</a>
+    </nav>
+
+    <section class="watch-section" id="what" aria-labelledby="what-title">
+      <div class="eyebrow">In short</div>
+      <h2 id="what-title">What Watch is</h2>
+      <p class="watch-intro">It is a record of measurements around the moment your PC really slows down. Watch does not optimise Windows or look at your screen: every 5 seconds it takes a few system readings, keeps the last few minutes in memory and, on your command, saves the episode as a local report.</p>
+      <div class="watch-facts">
+        <article class="watch-fact">
+          <span class="watch-fact-n">01</span>
+          <h3>You start it yourself</h3>
+          <p>There is a “Start Watch” button on the Diagnorium home screen. Watch never starts on its own. “Start with Windows” in the tray settings is off by default — you can only turn it on deliberately.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">02</span>
+          <h3>Runs in the background and the tray</h3>
+          <p>While Watch is on, its icon sits in the system tray. From the tray menu you can press “It’s slow now”, pause Watch, open the app, delete the history or exit.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">03</span>
+          <h3>Records a small set</h3>
+          <p>CPU load, RAM in use, commit (memory reserved for programs, including the page file), disk latency and queue, page swapping and the top 5 processes. Once every 5 seconds; the in-memory buffer covers about 5 minutes.</p>
+        </article>
+        <article class="watch-fact">
+          <span class="watch-fact-n">04</span>
+          <h3>Data stays with you</h3>
+          <p>Measurements in memory are not written to disk. The report file appears only after you press “It’s slow now” and is stored locally; Watch does not send it to the network. It needs no administrator rights.</p>
+        </article>
+      </div>
+      <div class="watch-vs">
+        <p><b>This is not a replacement for the one-off check.</b> “Computer” is a snapshot at the moment you start it: disks, startup, crash logs, drivers and processes. Watch is the context around one slowdown: what changed in the minute before and after the mark. The one-off check looks wider; Watch catches what a single moment does not show.</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="how" aria-labelledby="how-title">
+      <div class="eyebrow">Instructions</div>
+      <h2 id="how-title">How to record an episode</h2>
+      <p class="watch-intro">Three actions and about two minutes of waiting. Everything happens in Diagnorium; there is nothing to set up in advance.</p>
+      <ol class="watch-steps">
+        <li class="watch-step">
+          <span class="watch-step-n">01</span>
+          <div>
+            <h3>Press “Start Watch”</h3>
+            <p>On the Diagnorium home screen, press “Start Watch”. The app starts sampling every 5 seconds. The first ~60 seconds fill the buffer: the app and the tray show “Collecting data”, and the “It’s slow now” button waits. Once you see “Ready to record”, you can catch the moment.</p>
+          </div>
+        </li>
+        <li class="watch-step">
+          <span class="watch-step-n">02</span>
+          <div>
+            <h3>When it slows down, press “It’s slow now”</h3>
+            <p>Press “It’s slow now” in the app window or choose “It’s slow now — record an episode” in the tray menu. The mark is set at the moment you press. It does not have to coincide with the start of the slowdown: the report compares windows before and after it.</p>
+          </div>
+        </li>
+        <li class="watch-step">
+          <span class="watch-step-n">03</span>
+          <div>
+            <h3>Wait for the report</h3>
+            <p>Watch records about 60 more seconds after the mark, saves the HTML report and opens it in your browser. Do not pause or stop Watch until the recording ends, or the report will be incomplete. After recording, Watch keeps running — you can catch another episode.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="watch-after">
+        <h3>What to do with the report</h3>
+        <p>The report is already open in your browser. To open it again, press “Latest report →” in the app. It is an ordinary local file: you can save a copy to another folder, attach it to an email or show it to a technician — but only if you decide to share it. If you no longer need it, delete the history: tray menu → “Settings” → “Delete Watch history…”.</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="report" aria-labelledby="report-title">
+      <div class="eyebrow">The result</div>
+      <h2 id="report-title">What you get in the end</h2>
+      <p class="watch-intro">The report is one local HTML file that opens in your browser without the internet. The whole episode is a window of <b>−60…+60 s</b> around your mark: one minute before and one minute after. Here is what is inside.</p>
+      <div class="watch-blocks">
+        <article class="watch-block">
+          <span class="watch-block-n">01</span>
+          <h3>Header and “Key point”</h3>
+          <p>At the top: the mark's time, the episode ID, the status “Recording complete” or “Recording incomplete”, the window “before 60 s · after 60 s” and coverage: how many samples, a 5 s interval. Below is “Key point”: one sentence about what was found, or that nothing changed.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">02</span>
+          <h3>“Summary”</h3>
+          <p>Five cards: processor, memory, disk (latency and queue), commit / page file and page swapping, free space on the system drive. For CPU and memory — the average and maximum over the episode.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">03</span>
+          <h3>CPU and memory charts</h3>
+          <p>Two charts across the whole window: CPU load, % and physical memory in use, %. They show when the load started to rise — before the mark, around it or after.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">04</span>
+          <h3>Three windows around the mark</h3>
+          <p>The “What changed around the mark” table: “earlier” −60…−15 s, “around the mark” −15…+15 s, “later” +15…+60 s. For each metric — average, maximum, sample count (n) and the change of the average.</p>
+        </article>
+        <article class="watch-block">
+          <span class="watch-block-n">05</span>
+          <h3>Top processes by average CPU load</h3>
+          <p>Up to five processes that used the most processor time on average over the episode, plus their maximum. The share is of all logical CPUs, as in Task Manager.</p>
+        </article>
+        <article class="watch-block is-wide">
+          <span class="watch-block-n">06</span>
+          <h3>“What to do”: what is visible → what it may mean → what to do → how to check the result</h3>
+          <p>For every change that crossed a threshold there is a card with four points: the measured basis, a possible meaning, an action and a way to check it on a new episode. If no threshold was crossed, the report says “No changes needed…”; if there is too little data, “Not enough data for a conclusion”.</p>
+        </article>
+        <article class="watch-block is-wide">
+          <span class="watch-block-n">07</span>
+          <h3>“Measurements” and “Limitations”</h3>
+          <p>At the bottom: a table of every sample (time, phase, CPU, free and used RAM, commit, disk latency and queue, top process) and a list of what Watch does not measure or prove. The limitations are part of the report, not fine print.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="watch-section" id="example" aria-labelledby="example-title">
+      <div class="eyebrow">Example · fictional data</div>
+      <h2 id="example-title">Example result: what it looks like</h2>
+      <p class="watch-intro">Below is a fictional episode built to match the report format. It shows what the conclusions look like; it is not data from your computer and not a promise that yours will look the same.</p>
+
+      <div class="watch-example">
+        <div class="watch-example-head">
+          <div>
+            <p class="watch-example-kicker">Example A · CPU rose around the mark</p>
+            <h3>Mark: 25.12.2026, 20:14:30 · recording complete · 5 s interval</h3>
+          </div>
+          <span class="watch-demo-badge">Example</span>
+        </div>
+        <p>In this example the average CPU load in the “earlier” window is 18.4%, around the mark 91.8% — 73.4 p.p. higher. The CPU threshold (15 p.p.) is crossed. The top process is <code>example-app.exe</code>: 42.4% of all CPUs on average over the episode. The report will suggest checking that process and recording the episode again at a similar moment.</p>
+        <p class="watch-window-mark" aria-hidden="true">Mark</p>
+        <div class="watch-window" role="img" aria-label="Three episode windows: earlier −60…−15 seconds, around the mark −15…+15 seconds, later +15…+60 seconds">
+          <div class="ww-seg"><small>−60…−15 s</small>Earlier</div>
+          <div class="ww-seg ww-around"><small>−15…+15 s</small>Around the mark</div>
+          <div class="ww-seg"><small>+15…+60 s</small>Later</div>
+        </div>
+        <div class="watch-table-wrap">
+          <table class="watch-table">
+            <caption>Example “What changed around the mark” table</caption>
+            <thead>
+              <tr><th scope="col">Metric</th><th scope="col">Earlier<br>−60…−15 s</th><th scope="col">Around the mark<br>−15…+15 s</th><th scope="col">Later<br>+15…+60 s</th><th scope="col">Change of the average</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-cue"><th scope="row">CPU</th><td>avg. 18.4 % · max. 21.2 % · n=8</td><td>avg. 91.8 % · max. 96.1 % · n=6</td><td>avg. 63.0 % · max. 74.5 % · n=8</td><td>higher by 73.4 p.p.</td></tr>
+              <tr><th scope="row">RAM in use</th><td>avg. 61.2 % · max. 62.0 % · n=8</td><td>avg. 64.0 % · max. 65.1 % · n=6</td><td>avg. 63.1 % · max. 64.4 % · n=8</td><td>higher by 2.8 p.p.</td></tr>
+              <tr><th scope="row">Commit</th><td>avg. 58.0 % · max. 58.5 % · n=8</td><td>avg. 60.1 % · max. 60.7 % · n=6</td><td>avg. 59.4 % · max. 60.0 % · n=8</td><td>higher by 2.1 p.p.</td></tr>
+              <tr><th scope="row">Disk: latency</th><td>avg. 2.8 ms · max. 3.6 ms · n=8</td><td>avg. 5.4 ms · max. 17.9 ms · n=6</td><td>avg. 3.0 ms · max. 3.9 ms · n=8</td><td>higher by 2.6 ms</td></tr>
+              <tr><th scope="row">Disk: queue</th><td>avg. 0.18 · max. 0.24 · n=8</td><td>avg. 0.52 · max. 1.10 · n=6</td><td>avg. 0.22 · max. 0.30 · n=8</td><td>higher by 0.34 units</td></tr>
+              <tr><th scope="row">Page swapping</th><td>avg. 12 · max. 18 · n=8</td><td>avg. 80 · max. 140 · n=6</td><td>avg. 18 · max. 26 · n=8</td><td>higher by 68 pages/s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="watch-window-note">“avg.” is the average over the window, “max.” the maximum, n the sample count. The change is the difference of averages; the sign only shows the direction of the metric. Only CPU crossed a threshold; the other rows have no recommendations.</p>
+        <div class="watch-table-wrap">
+          <table class="watch-table">
+            <caption>Example: processes with the highest average CPU load</caption>
+            <thead><tr><th scope="col">Process</th><th scope="col">Average share of all CPUs</th><th scope="col">Maximum</th></tr></thead>
+            <tbody>
+              <tr><td><code>example-app.exe</code></td><td class="num">42.4 %</td><td class="num">78.0 %</td></tr>
+              <tr><td><code>work-app.exe</code></td><td class="num">9.8 %</td><td class="num">22.1 %</td></tr>
+              <tr><td><code>browser.exe</code></td><td class="num">6.1 %</td><td class="num">14.3 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="watch-window-note">Process names are fictional. A process share is of all logical CPUs, as in Task Manager.</p>
+        <article class="watch-advice">
+          <h4>Processor: load around the mark increased</h4>
+          <p><b>What is visible</b> CPU around the mark: average 91.8% (earlier 18.4%; higher by 73.4 p.p.), maximum 96.1%.</p>
+          <p><b>What it may mean</b> Processor load around the mark was higher than earlier. This may be a work task, a background program or an update; the recording does not determine the cause.</p>
+          <p><b>What to do</b> Look at the process table below. If there are unnecessary programs, close them; do not kill system processes blindly. If the load recurs, note what you were doing at that moment.</p>
+          <p class="check"><b>How to check the result</b> Record another episode at a similar moment: the average CPU load around the mark should drop — or it will become clear that a work task is causing it.</p>
+        </article>
+        <article class="watch-advice">
+          <h4>Process example-app.exe used a noticeable share of CPU</h4>
+          <p><b>What is visible</b> example-app.exe: average 42.4% of all CPUs over the episode, maximum 78.0%.</p>
+          <p><b>What it may mean</b> This is an observation about a process, not a diagnosis: a work application, a browser or a background task can behave like this.</p>
+          <p><b>What to do</b> Check what this program is and whether you need it now. If not, close it normally; do not disable services or system processes blindly.</p>
+          <p class="check"><b>How to check the result</b> Record a new episode at a similar moment: the average share of this process should drop.</p>
+        </article>
+      </div>
+
+      <div class="watch-example watch-example-calm">
+        <p class="watch-example-kicker">Example B · no changes</p>
+        <h3>“No changes needed”</h3>
+        <p>In this example no threshold is crossed: CPU 31 → 33%, RAM in use 67 → 68%, commit 55 → 56%, disk latency 2.1 → 2.4 ms, queue 0.2 → 0.3, page swapping 40 → 55 pages/s; no top process stood out. The report will say:</p>
+        <blockquote><p>“No changes needed: no notable rise in CPU, memory, disk or page swapping was found around the mark, and no top process stood out. This is an observation from the episode's measurements, not proof that there is no problem: if the slowdown recurs, record a new episode.”</p></blockquote>
+        <p>An empty report is a result too. It does not prove there is no problem: the slowdown may have fallen outside the window or come from something Watch does not measure.</p>
+      </div>
+
+      <div class="watch-example watch-example-empty">
+        <p class="watch-example-kicker">Example C · not enough data</p>
+        <h3>“Not enough data for a conclusion”</h3>
+        <p>If the recording was interrupted or a window has under 80% coverage, the comparison is not built. The report shows the heading “Not enough data for a conclusion” and the reason — for example, “Insufficient window coverage for comparison (≥80% needed in each): earlier 100%, around the mark 100%, later 40%. No comparison conclusion is drawn.” — and suggests recording the episode again, waiting for the full window after the mark.</p>
+      </div>
+    </section>
+
+    <section class="watch-section" id="limits" aria-labelledby="limits-title">
+      <div class="eyebrow">Thresholds and limits</div>
+      <h2 id="limits-title">When a recommendation appears</h2>
+      <p class="watch-intro">The report does not “find the culprit”: a “What to do” card appears only when the measured change or level crosses a threshold. These are the thresholds — the same for every episode.</p>
+      <div class="watch-table-wrap">
+        <table class="watch-table">
+          <caption>Thresholds used by the Watch report</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">When a card appears</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CPU</th><td>the average around the mark is 15 p.p. or more above “earlier” — or the average around the mark is ≥80%</td></tr>
+            <tr><th scope="row">RAM in use</th><td>higher by 10 p.p. or more — or the average around the mark is ≥90%</td></tr>
+            <tr><th scope="row">Commit</th><td>higher by 15 p.p. or more — or the average around the mark is ≥90% of the limit</td></tr>
+            <tr><th scope="row">Disk latency</th><td>higher by 10 ms or more, average around the mark ≥20 ms, or maximum ≥100 ms</td></tr>
+            <tr><th scope="row">Disk queue</th><td>higher by 1 or more — or the average around the mark is ≥2</td></tr>
+            <tr><th scope="row">Page swapping</th><td>higher by 500 pages/s or more — or the average around the mark is ≥1000 pages/s</td></tr>
+            <tr><th scope="row">Process</th><td>the process's average share over the episode is ≥25% of all CPUs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="watch-window-note">p.p. means percentage points: the difference between two percentages, not “15% faster”. The comparison is built only when all three windows have measurements and at least 80% coverage.</p>
+      <div class="watch-limits">
+        <div>
+          <h3>Report limitations</h3>
+          <ul class="watch-limit-list">
+            <li>This is a record of measurements, not a diagnosis: no bottleneck is determined automatically and there are no upgrade recommendations.</li>
+            <li>No GPU/FPS, temperatures or benchmarks. The comparison around the mark is averages and maxima in the windows −60…−15 / −15…+15 / +15…+60 s; this is not proof of a cause. When a window's coverage is below 80%, the comparison is not built.</li>
+            <li>CPU is the average load of all logical processors (except systems with more than 64 logical CPUs); disk counters are the aggregate across all disks, not an individual system drive.</li>
+            <li>Unavailable values are shown as “—” and are not zero; some processes are unavailable without administrator rights. Data stays local: Watch does not send it to the network.</li>
+          </ul>
+        </div>
+        <div class="watch-not">
+          <h3>What the report does not do</h3>
+          <ul>
+            <li><b>It does not speed up your PC</b> or change Windows settings, close programs or clean the disk.</li>
+            <li><b>It does not diagnose the cause</b> or name it automatically: it shows what changed around your mark.</li>
+            <li><b>It does not tell you what to buy</b> or upgrade: that needs measurements Watch does not have.</li>
+            <li><b>It does not replace the “Computer” one-off check</b> and does not catch what it does not measure: GPU, network, cooling.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details>
+        <summary>Will this speed up my PC?</summary>
+        <p>No. Watch only records measurements and compares windows around the mark. It does not change Windows settings, close programs or clean the disk. The report may suggest what to check and what to try closing, but it does not guarantee any speed-up: this is not an optimiser.</p>
+      </details>
+      <details>
+        <summary>Why is the cause not shown?</summary>
+        <p>Because the report describes measurements; it does not establish a cause. The mark is set when you press the button and may not coincide with the start of the slowdown; samples are 5 seconds apart; GPU, network, heat or a driver may be the load and Watch does not measure them; the comparison is not built with under 80% window coverage. If there is no card, it does not mean the cause was found or that there is none — it means the measured metrics did not cross a threshold.</p>
+      </details>
+      <details>
+        <summary>How long is the data kept?</summary>
+        <p>About 5 minutes of measurements stay in memory; they are written to disk only after you press “It’s slow now”. Saved episodes are stored locally: the last 20 episodes and at most 50 MB, older ones are removed automatically. You can delete everything at once from the tray menu: “Settings” → “Delete Watch history…”. Nothing is sent to the network.</p>
+      </details>
+      <details>
+        <summary>Do I need administrator rights?</summary>
+        <p>No. Watch runs with ordinary rights and does not ask for elevation. Without administrator rights some processes and counters may be unavailable: the report will show “—” instead of zero. It requires Windows 10/11 x64.</p>
+      </details>
+      <details>
+        <summary>What if the report shows no changes?</summary>
+        <p>That is an honest result: the report says “No changes needed…” when no threshold is crossed. This is an observation from the episode's measurements, not proof that there is no problem. Record the episode again at a similar moment when the slowdown recurs; if it recurs and the report is empty again, run the “Computer” one-off check or show the report to a specialist. The cause may be something Watch does not measure: GPU, network, temperature.</p>
+      </details>
+    </section>
+
+    <section class="watch-cta" aria-labelledby="watch-cta-title">
+      <div>
+        <div class="eyebrow">Try it</div>
+        <h2 id="watch-cta-title">Catch the moment when it really slows down</h2>
+        <p>Download Diagnorium, turn on Watch and press “It’s slow now” when you notice a stutter. The report stays with you.</p>
+      </div>
+      <div class="watch-cta-actions">
+        <a class="btn primary" href="/download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
+        <a class="btn ghost" href="/en/#how">How to download and run</a>
+        <a class="btn ghost" href="/en/report/?demo=1">Example one-off report</a>
+      </div>
+      <p class="tiny">The file is not signed yet: Windows may warn or block the launch. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · 1.5.2</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/en/watch/" aria-current="page">Watch</a>
+        <a href="/en/#how">How it works</a>
+        <a href="/en/news/">News</a>
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="/en/privacy/">Privacy</a>
+        <a href="https://links.martiyanov.com/">All projects</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+
+</div>
+<script src="/assets/easter.js" defer></script>
+</body>
+</html>

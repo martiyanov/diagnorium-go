@@ -263,6 +263,15 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/beyond-windows/"/>
   </url>
   <url>
+    <loc>https://diagnorium.com/en/watch/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/watch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/watch/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/watch/"/>
+  </url>
+  <url>
     <loc>https://diagnorium.com/en/news/</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>daily</changefreq>

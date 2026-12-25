@@ -9,8 +9,8 @@ const site = path.resolve(here, "..", "..", "landing", "diagnorium");
 
 const hash = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.join(site, rel))).digest("hex").slice(0, 12);
 const posts = JSON.parse(fs.readFileSync(path.join(site, "news", "posts.json"), "utf8")).posts;
-// 23 base pages + two permanent news pages per issue (RU/EN).
-const stylePages = 23 + posts.length * 2;
+// 25 base pages (incl. the RU/EN Watch guides) + two permanent news pages per issue.
+const stylePages = 25 + posts.length * 2;
 const assets = [
   ["style.css", hash("style.css"), stylePages],
   ["report.css", hash("report/report.css"), 2],

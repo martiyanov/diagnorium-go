@@ -30,23 +30,25 @@ type reportRow struct {
 }
 
 type reportData struct {
-	Episode     Episode
-	When        string
-	Status      string
-	Coverage    string
-	Summary     reportSummary
-	Comparison  comparisonView
-	Advice      []reportAdvice
-	AdviceNote  string
-	NoChanges   string
-	Top         []reportProcess
-	Rows        []reportRow
-	CPUPoints   string
-	MemPoints   string
-	HasCPU      bool
-	HasMem      bool
-	Limitations []string
-	Problems    []string
+	Episode      Episode
+	When         string
+	Status       string
+	Coverage     string
+	Summary      reportSummary
+	Comparison   comparisonView
+	Advice       []reportAdvice
+	AdviceNote   string
+	NoChanges    string
+	Takeaway     string
+	TakeawayKind string
+	Top          []reportProcess
+	Rows         []reportRow
+	CPUPoints    string
+	MemPoints    string
+	HasCPU       bool
+	HasMem       bool
+	Limitations  []string
+	Problems     []string
 }
 
 type comparisonRow struct {
@@ -207,7 +209,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = trf("минимум %s %% на системном диске", "minimum %s%% on the system drive", fmtNum(minVal(freeVals), 1))
 	}
 
-	// Descriptive three-window comparison (added in 1.5.1). This is a pure
+	// Descriptive three-window comparison (added in 1.5.2). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -224,6 +226,22 @@ func buildReportData(ep Episode) reportData {
 		}
 	}
 	d.Advice, d.NoChanges = episodeAdvice(ep, cmp)
+	switch {
+	case len(d.Advice) == 1:
+		d.Takeaway = trf("В отчёте одно наблюдение. Начните с «%s»: ниже — что видно, что это может означать, что сделать и как проверить результат.", "The report has one observation. Start with “%s”: below are what is visible, what it may mean, what to do and how to check the result.", d.Advice[0].Title)
+		d.TakeawayKind = "warn"
+	case len(d.Advice) > 1:
+		d.Takeaway = trf("В отчёте %d наблюдения. Начните с «%s»; остальные — ниже. Для каждого пункта есть основание, возможное значение, действие и способ проверки.", "The report has %d observations. Start with “%s”; the rest are below. Each item has a measured basis, possible meaning, action and verification.", len(d.Advice), d.Advice[0].Title)
+		d.TakeawayKind = "warn"
+	case d.NoChanges != "":
+		d.Takeaway = d.NoChanges
+		d.TakeawayKind = ""
+	case !cmp.Comparable:
+		d.Takeaway = tr("Сравнение около отметки не построено. Проверьте ограничения и замечания сбора; при необходимости запишите эпизод ещё раз.", "The comparison around the mark was not built. Check the limitations and collection issues; record the episode again if needed.")
+		d.TakeawayKind = ""
+	default:
+		d.Takeaway = tr("Существенных изменений около отметки не найдено. Это не доказывает отсутствие проблемы: отметьте эпизод ещё раз в момент торможения.", "No notable changes around the mark were found. This does not prove there is no problem: mark the episode again when it slows down.")
+	}
 	if cmp.Comparable {
 		d.AdviceNote = tr("Рекомендация появляется, только если изменение среднего около отметки к «ранее» достигает порога: CPU — 15 п.п., занятая RAM — 10 п.п., commit — 15 п.п., задержка диска — 10 мс, очередь диска — 1, обмен страниц — 500 стр/с; также учитывается высокая загрузка около отметки. Это наблюдения, а не диагноз.",
 			"A recommendation appears only when the change in the average around the mark vs “earlier” reaches a threshold: CPU — 15 p.p., RAM in use — 10 p.p., commit — 15 p.p., disk latency — 10 ms, disk queue — 1, page swapping — 500 pages/s; a high level around the mark is also taken into account. These are observations, not a diagnosis.")
@@ -436,7 +454,8 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.5.1 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.5.2 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+{{if .Takeaway}}<div class="note{{if eq .TakeawayKind "warn"}} warn{{end}}"><b>Главное:</b> {{.Takeaway}}{{if .Advice}} <span class="small">Отчёт — описание измерений, а не диагноз; проверьте результат после действия.</span>{{end}}</div>{{end}}
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
