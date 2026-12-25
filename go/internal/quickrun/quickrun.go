@@ -20,7 +20,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const Version = "0.4.2"
+const Version = "0.5.0"
 
 // Options controls a Quick Scan.
 type Options struct {

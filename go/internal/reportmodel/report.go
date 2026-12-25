@@ -247,7 +247,7 @@ func New(now time.Time) *Report {
 		SchemaVersion: "0.2",
 		Agent: Agent{
 			Name:         "diagnorium-proto",
-			Version:      "0.4.2",
+			Version:      "0.5.0",
 			RulesVersion: "0.2.1",
 		},
 		RunID:          fmt.Sprintf("go-%d", now.UnixNano()),

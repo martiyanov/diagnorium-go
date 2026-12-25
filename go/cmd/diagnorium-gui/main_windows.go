@@ -78,6 +78,8 @@ func main() {
 			os.Exit(2)
 		case "--security-run":
 			os.Exit(runSecurityChild(os.Args[2:]))
+		case "--netcheck":
+			os.Exit(runNetcheckGUI())
 		case "--watch":
 			os.Exit(runWatchTray())
 		case "--watch-smoke":
@@ -168,6 +170,7 @@ func runWebViewUI() int {
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
 		"startWatch":          startWatchFromGUI,
+		"startNetcheck":       startNetcheckFromGUI,
 
 		"startSecurityScan":           g.startSecurityScan,
 		"cancelSecurityScan":          g.cancelSecurityScan,

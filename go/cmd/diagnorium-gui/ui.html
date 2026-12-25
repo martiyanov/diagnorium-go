@@ -156,7 +156,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.4.2</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 0.5.0</div>
   </div>
 </header>
 <nav class="tabs" aria-label="Режимы проверки">
@@ -354,6 +354,14 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <div class="links">
           <button type="button" data-watch="1">Запустить Diagnorium Watch</button>
         </div>
+      </article>
+      <article class="card" id="netcheck">
+        <h3>Проверить интернет</h3>
+        <p>Отдельная проверка соединения по кнопке: ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Это единственное действие Diagnorium, которое обращается к сети; в Quick Scan, Security Scan и Watch сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
+        <div class="links">
+          <button type="button" data-netcheck="1">Проверить сеть</button>
+        </div>
+        <p id="netcheck-note" class="small" hidden></p>
       </article>
       <div class="cards">
         <article class="card">
@@ -566,6 +574,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }));
   document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.startWatch(); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  }));
+  document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      await win.startNetcheck();
+      const note = $("netcheck-note");
+      if (note) { note.hidden = false; note.textContent = "Проверка сети запущена. Отчёт откроется в браузере через 10–40 секунд; тест использует до ~40 МБ трафика."; }
+    } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
 
   // ---- extended security scan ----
