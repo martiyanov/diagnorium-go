@@ -522,7 +522,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 		v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
 	}
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 42, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.5.2", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.5.3", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.

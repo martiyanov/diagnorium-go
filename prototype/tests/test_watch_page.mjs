@@ -82,7 +82,7 @@ for (const p of pages) {
   assert.equal(faq.mainEntity.length, 5, `${p.rel}: FAQ JSON-LD has five questions`);
   for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text.length > 20, `${p.rel}: FAQ answer is too short`);
   const app = graph.find((x) => x["@type"] === "SoftwareApplication");
-  assert.equal(app.softwareVersion, "1.5.2", `${p.rel}: app version`);
+  assert.equal(app.softwareVersion, "1.5.3", `${p.rel}: app version`);
   assert.equal(app.isAccessibleForFree, true, `${p.rel}: app is free`);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11", `${p.rel}: app OS`);
   const org = graph.find((x) => x["@type"] === "Organization");

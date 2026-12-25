@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 // Build the Diagnorium news section from landing/diagnorium/news/posts.json.
-// Every issue gets a permanent page: /news/<slug>/ (RU) and /en/news/<slug>/ (EN).
+//
+// posts.json has two lists:
+//   posts  — separate news stories, each with its own permanent page
+//            (/news/<slug>/ RU, /en/news/<slug>/ EN);
+//   issues — archived daily digests from before the split. Their old URLs
+//            (/news/<old-digest-slug>/) stay alive as archive pages that list
+//            the separate stories the digest was split into.
 // The pages are plain static HTML; no client-side data loading, no external JS.
 import fs from "node:fs";
 import path from "node:path";
@@ -60,24 +66,77 @@ function validatePost(post, seen = new Set()) {
   }
   if (seen.has(post.slug)) throw new Error(`${post.date}: duplicate slug ${post.slug}`);
   seen.add(post.slug);
+  if (post.issue !== undefined && (typeof post.issue !== "string" || !SLUG_RE.test(post.issue) || post.issue.length > 80)) {
+    throw new Error(`${post.date}/${post.slug}: issue is not a valid archive slug`);
+  }
   for (const lang of ["ru", "en"]) {
     const v = post[lang];
-    if (!v || typeof v.title !== "string" || !v.title.trim()) throw new Error(`${post.date}/${lang}: title missing`);
-    if (!Array.isArray(v.items) || v.items.length < 1 || v.items.length > 3) throw new Error(`${post.date}/${lang}: expected 1–3 items`);
+    if (!v || typeof v !== "object") throw new Error(`${post.date}/${lang}: object missing`);
+    if (typeof v.title !== "string" || !v.title.trim()) throw new Error(`${post.date}/${lang}: title missing`);
+    if (typeof v.lead !== "string" || !v.lead.trim()) throw new Error(`${post.date}/${lang}: lead missing`);
+    if (typeof v.text !== "string" || !v.text.trim()) throw new Error(`${post.date}/${lang}: text missing`);
+    if (v.title.length > 160) throw new Error(`${post.date}/${lang}: title is longer than 160 chars`);
+    if (v.lead.length > 600) throw new Error(`${post.date}/${lang}: lead is longer than 600 chars`);
+    if (v.text.length > 3000) throw new Error(`${post.date}/${lang}: text is longer than 3000 chars`);
+    if (v.tag !== undefined && (typeof v.tag !== "string" || !v.tag.trim() || v.tag.length > 60)) {
+      throw new Error(`${post.date}/${lang}: tag must be plain text, 1–60 chars`);
+    }
     if (v.description !== undefined) {
       if (typeof v.description !== "string" || /[<>]/.test(v.description) || v.description.trim().length < 80 || v.description.trim().length > 170) {
         throw new Error(`${post.date}/${lang}: description must be plain text, 80–170 chars`);
       }
     }
-    for (const [i, item] of v.items.entries()) {
-      if (!item.title || !item.text) throw new Error(`${post.date}/${lang}/item ${i + 1}: title/text missing`);
-      if (!Array.isArray(item.sources) || item.sources.length < 1) throw new Error(`${post.date}/${lang}/item ${i + 1}: sources missing`);
-      for (const s of item.sources) {
-        if (!s.label || !/^https:\/\//.test(s.url || "")) throw new Error(`${post.date}/${lang}/item ${i + 1}: source must be https with label`);
-      }
+    if (!Array.isArray(v.sources) || v.sources.length < 1 || v.sources.length > 4) {
+      throw new Error(`${post.date}/${lang}: expected 1–4 sources`);
+    }
+    for (const s of v.sources) {
+      if (!s.label || !/^https:\/\//.test(s.url || "")) throw new Error(`${post.date}/${lang}: source must be https with label`);
     }
   }
   return post;
+}
+
+function validateIssue(issue, postBySlug, seen = new Set()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(issue?.date || "")) throw new Error("issue: invalid date");
+  if (typeof issue.slug !== "string" || !SLUG_RE.test(issue.slug) || issue.slug.length > 80) {
+    throw new Error(`${issue.date}: issue slug is missing or invalid`);
+  }
+  if (seen.has(issue.slug)) throw new Error(`${issue.date}: duplicate slug ${issue.slug}`);
+  seen.add(issue.slug);
+  for (const lang of ["ru", "en"]) {
+    const v = issue[lang];
+    if (!v || typeof v !== "object") throw new Error(`${issue.date}/${lang}: issue object missing`);
+    if (typeof v.title !== "string" || !v.title.trim()) throw new Error(`${issue.date}/${lang}: issue title missing`);
+    if (typeof v.lead !== "string" || !v.lead.trim()) throw new Error(`${issue.date}/${lang}: issue lead missing`);
+  }
+  if (!Array.isArray(issue.articles) || issue.articles.length < 1) {
+    throw new Error(`${issue.date}: archive issue must list at least one article`);
+  }
+  for (const slug of issue.articles) {
+    const post = postBySlug.get(slug);
+    if (!post) throw new Error(`${issue.date}: archive issue references unknown article ${slug}`);
+    if (post.date !== issue.date) throw new Error(`${issue.date}: archive issue article ${slug} has another date`);
+    if (post.issue !== issue.slug) throw new Error(`${issue.date}: archive issue article ${slug} does not point back to ${issue.slug}`);
+  }
+  for (const post of postBySlug.values()) {
+    if (post.issue === issue.slug && !issue.articles.includes(post.slug)) {
+      throw new Error(`${issue.date}: article ${post.slug} points to the issue but is not listed in issue.articles`);
+    }
+  }
+  return issue;
+}
+
+export function loadNews() {
+  const raw = loadPosts();
+  const posts = Array.isArray(raw.posts) ? raw.posts : [];
+  const issues = Array.isArray(raw.issues) ? raw.issues : [];
+  const seen = new Set();
+  for (const post of posts) validatePost(post, seen);
+  const postBySlug = new Map(posts.map((p) => [p.slug, p]));
+  for (const issue of issues) validateIssue(issue, postBySlug, seen);
+  posts.sort((a, b) => b.date.localeCompare(a.date));
+  issues.sort((a, b) => b.date.localeCompare(a.date));
+  return { raw, posts, issues };
 }
 
 export function newsPath(lang) {
@@ -91,6 +150,12 @@ export function postPath(lang, post) {
 }
 export function postUrl(lang, post) {
   return `${lang === "en" ? "https://diagnorium.com" : "https://diagnorium.ru"}${postPath(lang, post)}`;
+}
+export function issuePath(lang, issue) {
+  return `${newsPath(lang)}${issue.slug}/`;
+}
+export function issueUrl(lang, issue) {
+  return `${lang === "en" ? "https://diagnorium.com" : "https://diagnorium.ru"}${issuePath(lang, issue)}`;
 }
 
 function ogImage(lang) {
@@ -109,45 +174,57 @@ function clipText(value, max) {
 export function metaDescription(post, lang) {
   const v = post[lang];
   if (typeof v.description === "string" && v.description.trim()) return v.description.trim();
-  return clipText(v.lead || v.title, 158);
+  return clipText(v.lead || v.text || v.title, 158);
+}
+
+function indexTitle(lang) {
+  return lang === "en" ? "News — Diagnorium" : "Новости — Diagnorium";
+}
+function indexDescription(lang) {
+  return lang === "en"
+    ? "Separate Diagnorium news stories about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources."
+    : "Отдельные новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.";
 }
 
 function editorialNote(lang) {
   return lang === "en"
-    ? "Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything. An unsigned EXE that changes the Windows shell deserves a virtual machine first."
-    : "Выбор тем и формулировки — редакционное мнение Diagnorium. Бенчмарки и заявления о скорости принадлежат названным проектам; перед установкой проверьте связанные источники. Неподписанный EXE, который меняет оболочку Windows, стоит сначала проверить в виртуальной машине.";
+    ? "Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything."
+    : "Выбор тем и формулировки — редакционное мнение Diagnorium. Бенчмарки и заявления о скорости принадлежат названным проектам; перед установкой проверьте связанные источники.";
 }
 
 const newsStyles = `  .news-hero{padding:44px 0 24px;max-width:840px}
   .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
   .news-hero .lead{font-size:18px;max-width:720px}
   .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
-  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
-  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px}
-  .news-post-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+  .news-feed{display:flex;flex-direction:column;gap:38px;margin-top:22px}
+  .news-day{display:flex;flex-direction:column;gap:26px;scroll-margin-top:24px}
+  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px;scroll-margin-top:24px}
+  .news-post-head{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:baseline}
   .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
   .news-post h2 a{color:inherit;text-decoration:none}
   .news-post h2 a:hover,.news-post h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
   .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
   .news-card-foot{margin:14px 0 0}
-  .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;white-space:nowrap}
   .news-read:hover,.news-read:focus-visible{border-bottom-width:2px}
-  .news-item{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
   .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
-  .news-item h2,.news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
-  .news-item p{font-size:15.5px;line-height:1.62;max-width:800px;margin:0 0 10px}
+  .news-card-tag,.news-article-tag{margin:0}
   .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
   .news-sources a{overflow-wrap:anywhere}
   .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
   .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
   .news-back{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;margin:0 0 18px}
-  .news-article{max-width:880px;padding:34px 0 8px}
+  .news-article{max-width:880px;padding:34px 0 8px;scroll-margin-top:24px}
   .news-article h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
   .news-article .lead{font-size:19px;max-width:760px}
-  .news-article-meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
+  .news-article-meta{display:flex;gap:10px 14px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
   .news-article-meta .news-meta{margin:0}
-  .news-article .news-item h2{font-size:clamp(24px,2.5vw,30px);line-height:1.18;letter-spacing:-.015em;margin:0 0 10px}
+  .news-story{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);max-width:820px}
+  .news-story p{font-size:17px;line-height:1.65;margin:0 0 12px}
+  .news-story .news-sources{font-size:11.5px;line-height:1.7;margin:15px 0 0}
+  .news-archive-note{border-left:3px solid var(--accent);padding:8px 0 8px 14px;margin:20px 0 0;max-width:760px;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
+  .news-archive .news-feed{margin-top:26px}
   .news-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
   .news-share-label{text-transform:uppercase;letter-spacing:.06em}
   .news-share a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
@@ -163,14 +240,12 @@ const newsStyles = `  .news-hero{padding:44px 0 24px;max-width:840px}
   .news-materials li{border-top:1px solid var(--line);padding-top:10px}
   .news-materials a{font-weight:650}
   .news-materials p{font-size:13.5px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
-  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h2,.news-item h3{font-size:20px}.news-materials ul{grid-template-columns:1fr}}`;
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-post h2{font-size:26px}.news-story p{font-size:16px}.news-materials ul{grid-template-columns:1fr}}`;
 
 function indexLd(lang, posts) {
   const en = lang === "en";
-  const title = en ? "News — Diagnorium" : "Новости — Diagnorium";
-  const description = en
-    ? "Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources."
-    : "Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.";
+  const title = indexTitle(lang);
+  const description = indexDescription(lang);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -206,6 +281,7 @@ function articleLd(lang, post) {
         datePublished: `${post.date}T10:00:00+03:00`,
         dateModified: `${post.date}T10:00:00+03:00`,
         image: [ogImage(lang)],
+        articleSection: post[lang].tag || (en ? "News" : "Новости"),
         author: { "@type": "Organization", name: "Diagnorium", url: home },
         publisher: {
           "@type": "Organization",
@@ -213,7 +289,7 @@ function articleLd(lang, post) {
           name: "Diagnorium",
           logo: { "@type": "ImageObject", url: "https://diagnorium.ru/assets/logo-512.png", width: 512, height: 512 },
         },
-        isPartOf: { "@type": "CollectionPage", "@id": newsUrl(lang), name: en ? "News — Diagnorium" : "Новости — Diagnorium" },
+        isPartOf: { "@type": "CollectionPage", "@id": newsUrl(lang), name: indexTitle(lang) },
       },
       {
         "@type": "BreadcrumbList",
@@ -228,13 +304,46 @@ function articleLd(lang, post) {
   };
 }
 
+function archiveLd(lang, issue, articles) {
+  const en = lang === "en";
+  const url = issueUrl(lang, issue);
+  const home = en ? "https://diagnorium.com/en/" : "https://diagnorium.ru/";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#archive`,
+        name: issue[lang].title,
+        description: issue[lang].lead,
+        url,
+        inLanguage: en ? "en-US" : "ru-RU",
+        isPartOf: { "@type": "CollectionPage", "@id": newsUrl(lang), name: indexTitle(lang) },
+        hasPart: articles.map((post) => ({
+          "@type": "NewsArticle",
+          headline: post[lang].title,
+          url: postUrl(lang, post),
+          datePublished: `${post.date}T10:00:00+03:00`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumbs`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: en ? "Home" : "Главная", item: home },
+          { "@type": "ListItem", position: 2, name: en ? "News" : "Новости", item: newsUrl(lang) },
+          { "@type": "ListItem", position: 3, name: issue[lang].title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 function pageHead(lang, posts) {
   const en = lang === "en";
   const url = newsUrl(lang);
-  const title = en ? "News — Diagnorium" : "Новости — Diagnorium";
-  const description = en
-    ? "Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources."
-    : "Короткие новости Diagnorium: ускорение Windows, переезд на Linux и открытые переписывания платных программ на Rust — со ссылками на первоисточники.";
+  const title = indexTitle(lang);
+  const description = indexDescription(lang);
   const image = ogImage(lang);
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -283,6 +392,7 @@ function articleHead(lang, post) {
   const title = `${post[lang].title} — Diagnorium`;
   const description = metaDescription(post, lang);
   const image = ogImage(lang);
+  const tagMeta = post[lang].tag ? `\n<meta property="article:tag" content="${escapeHtml(post[lang].tag)}">` : "";
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
@@ -302,7 +412,7 @@ function articleHead(lang, post) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="${post.date}T10:00:00+03:00">
-<meta property="article:section" content="${en ? "News" : "Новости"}">
+<meta property="article:section" content="${en ? "News" : "Новости"}">${tagMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
@@ -317,6 +427,53 @@ function articleHead(lang, post) {
 ${newsStyles}
 </style>
 <script type="application/ld+json">${JSON.stringify(articleLd(lang, post))}</script>
+<link rel="alternate" hreflang="ru" href="${ruUrl}">
+<link rel="alternate" hreflang="en" href="${enUrl}">
+<link rel="alternate" hreflang="x-default" href="${enUrl}">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "News" : "Новости"}" href="${newsPath(lang)}rss.xml">
+<script src="/assets/metrica.js" defer></script>`;
+}
+
+function archiveHead(lang, issue, articles) {
+  const en = lang === "en";
+  const url = issueUrl(lang, issue);
+  const ruUrl = issueUrl("ru", issue);
+  const enUrl = issueUrl("en", issue);
+  const title = `${issue[lang].title} — ${en ? "archive" : "архив"} — Diagnorium`;
+  const description = clipText(issue[lang].lead, 158);
+  const image = ogImage(lang);
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="${en ? "en_US" : "ru_RU"}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${image}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=${styleVersion}">
+<style>
+${newsStyles}
+</style>
+<script type="application/ld+json">${JSON.stringify(archiveLd(lang, issue, articles))}</script>
 <link rel="alternate" hreflang="ru" href="${ruUrl}">
 <link rel="alternate" hreflang="en" href="${enUrl}">
 <link rel="alternate" hreflang="x-default" href="${enUrl}">
@@ -358,8 +515,8 @@ function footer(lang) {
       </nav>
     </div>
     <p class="footer-note">${en
-      ? "News is an editorial digest. Each item links to its sources; project benchmarks are labelled as the authors’ claims."
-      : "Новости — редакционный обзор. У каждого пункта есть ссылки на источники; бенчмарки проектов помечены как заявления авторов."}</p>
+      ? "News is an editorial digest. Each story links to its sources; project benchmarks are labelled as the authors’ claims."
+      : "Новости — редакционный обзор. У каждой новости есть ссылки на источники; бенчмарки проектов помечены как заявления авторов."}</p>
   </footer>`;
 }
 
@@ -368,38 +525,35 @@ function metrikaPixel(lang) {
   return `<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/${id}" alt="" width="1" height="1"></div></noscript>`;
 }
 
-function renderItem(item, lang, level = 3) {
-  const en = lang === "en";
-  const heading = `h${level}`;
-  const sources = item.sources
+function sourceLinks(item, lang) {
+  return item.sources
     .map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`)
     .join(" · ");
-  return `<div class="news-item">
-        ${item.tag ? `<p class="news-tag">${escapeHtml(item.tag)}</p>` : ""}
-        <${heading}>${escapeHtml(item.title)}</${heading}>
-        <p>${escapeHtml(item.text)}</p>
-        <p class="news-sources">${en ? "Sources" : "Источники"}: ${sources}</p>
-      </div>`;
 }
 
-function countLabel(count, lang) {
-  if (lang === "en") return `${count} ${count === 1 ? "item" : "items"}`;
-  return `${count} ${count === 1 ? "новость" : "новости"}`;
+function renderStory(post, lang) {
+  const en = lang === "en";
+  const v = post[lang];
+  return `<div class="news-story">
+        <p>${escapeHtml(v.text)}</p>
+        <p class="news-sources">${en ? "Sources" : "Источники"}: ${sourceLinks(v, lang)}</p>
+      </div>`;
 }
 
 function renderCard(post, lang) {
   const en = lang === "en";
   const v = post[lang];
   const href = postPath(lang, post);
-  return `<article class="news-post news-post-card" id="post-${post.date}" aria-labelledby="post-${post.date}-title">
-      <div class="news-post-head">
-        <time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>
-        <span class="news-meta">${countLabel(v.items.length, lang)}</span>
-      </div>
-      <h2 id="post-${post.date}-title"><a href="${href}">${escapeHtml(v.title)}</a></h2>
-      <p class="news-post-lead">${escapeHtml(v.lead || "")}</p>
-      <p class="news-card-foot"><a class="news-read" href="${href}">${en ? "Read the issue" : "Читать выпуск"} <span aria-hidden="true">→</span></a></p>
-    </article>`;
+  const tag = v.tag ? `<span class="news-tag news-card-tag">${escapeHtml(v.tag)}</span>` : "";
+  return `<article class="news-post news-post-card" id="post-${post.slug}" aria-labelledby="post-${post.slug}-title">
+        <div class="news-post-head">
+          <time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>
+          ${tag}
+        </div>
+        <h2 id="post-${post.slug}-title"><a href="${href}">${escapeHtml(v.title)}</a></h2>
+        <p class="news-post-lead">${escapeHtml(v.lead || "")}</p>
+        <p class="news-card-foot"><a class="news-read" href="${href}">${en ? "Read" : "Читать"} <span aria-hidden="true">→</span></a></p>
+      </article>`;
 }
 
 function shareLinks(lang, post) {
@@ -412,9 +566,21 @@ function shareLinks(lang, post) {
   return { tg, social };
 }
 
-function materials(lang, posts) {
+function dateGroups(posts) {
+  const groups = [];
+  for (const post of posts) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === post.date) last.posts.push(post);
+    else groups.push({ date: post.date, posts: [post] });
+  }
+  return groups;
+}
+
+function materials(lang, posts, issues) {
   const en = lang === "en";
-  const compare = posts.find((p) => /aida64/i.test(`${p.ru.title} ${p.en.title}`));
+  const compare = posts.find((p) => p.slug === "2026-12-25-aida64-vs-diagnorium")
+    || posts.find((p) => /aida64/i.test(`${p.ru.title} ${p.en.title}`) && /(vs|или|or)/i.test(`${p.ru.title} ${p.en.title}`))
+    || posts.find((p) => /aida64/i.test(`${p.ru.title} ${p.en.title}`));
   const items = [
     {
       href: en ? "/en/#scope-title" : "/#scope-title",
@@ -453,15 +619,17 @@ function materials(lang, posts) {
     </section>`;
 }
 
-export function renderPage(lang, posts) {
+export function renderPage(lang, posts, issues = []) {
   const en = lang === "en";
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
   const feed = sorted.length
-    ? sorted.map((p) => renderCard(p, lang)).join("\n    ")
-    : `<p class="news-empty">${en ? "The first issue is coming soon." : "Первый выпуск скоро появится."}</p>`;
+    ? dateGroups(sorted).map((group) => `<section class="news-day" id="post-${group.date}" aria-label="${en ? "News for" : "Новости за"} ${formatDate(group.date, lang)}">
+    ${group.posts.map((p) => renderCard(p, lang)).join("\n    ")}
+    </section>`).join("\n    ")
+    : `<p class="news-empty">${en ? "The first news story is coming soon." : "Первая новость скоро появится."}</p>`;
   const hero = en
-    ? { kicker: "News · Diagnorium", title: 'What’s happening <em>around Windows</em>', lead: "Once a day — one or two fresh stories: how people speed up Windows, who moves to Linux, and which paid Windows programs are being rewritten in Rust. With primary sources and no press releases taken at face value.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
-    : { kicker: "Новости · Diagnorium", title: 'Что происходит <em>вокруг Windows</em>', lead: "Раз в день — одна-две свежие истории: как ускоряют Windows, кто переезжает на Linux и какие платные программы переписывают на Rust. Со ссылками на первоисточники и без пересказа пресс-релизов за истину.", meta: `Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>` };
+    ? { kicker: "News · Diagnorium", title: "News", lead: "Separate news stories about what is happening around Windows: how people speed it up, who moves to Linux and which paid programs are being rewritten in Rust. Every story has its own URL, date and primary sources.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
+    : { kicker: "Новости · Diagnorium", title: "Новости", lead: "Отдельные новости о том, что происходит вокруг Windows: как её ускоряют, кто переезжает на Linux и какие платные программы переписывают на Rust. У каждой новости — свой адрес, дата и ссылки на первоисточники.", meta: `Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>` };
   return `<!doctype html>
 <html lang="${en ? "en" : "ru"}">
 <head>
@@ -477,10 +645,10 @@ ${pageHead(lang, sorted)}
       <p class="lead">${escapeHtml(hero.lead)}</p>
       <p class="news-meta">${hero.meta}</p>
     </section>
-    <section class="news-feed" aria-label="${en ? "News issues" : "Выпуски новостей"}">
+    <section class="news-feed" aria-label="${en ? "News" : "Новости"}">
     ${feed}
     </section>
-    ${materials(lang, sorted)}
+    ${materials(lang, sorted, issues)}
     <p class="news-note">${editorialNote(lang)}</p>
   </main>
   ${footer(lang)}
@@ -491,22 +659,24 @@ ${metrikaPixel(lang)}
 `;
 }
 
-export function renderPostPage(lang, post, posts) {
+export function renderPostPage(lang, post, posts, issues = []) {
   const en = lang === "en";
   const v = post[lang];
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
   const at = sorted.findIndex((p) => p.slug === post.slug);
   const newer = at > 0 ? sorted[at - 1] : null;
   const older = at >= 0 && at < sorted.length - 1 ? sorted[at + 1] : null;
+  const issue = post.issue ? issues.find((i) => i.slug === post.issue) : null;
   const ruUrl = postUrl("ru", post);
   const enUrl = postUrl("en", post);
   const share = shareLinks(lang, post);
-  const items = v.items.map((i) => renderItem(i, lang, 2)).join("\n      ");
   const related = [
     newer ? `<a href="${postPath(lang, newer)}">← ${en ? "Newer" : "Новее"}: ${escapeHtml(newer[lang].title)}</a>` : "",
     older ? `<a href="${postPath(lang, older)}">${en ? "Older" : "Раньше"}: ${escapeHtml(older[lang].title)} →</a>` : "",
+    issue ? `<a href="${issuePath(lang, issue)}">${en ? "Archive" : "Архив"} · ${formatDate(issue.date, lang)}</a>` : "",
     `<a href="${newsPath(lang)}">${en ? "All news" : "Все новости"}</a>`,
   ].filter(Boolean).join("\n        ");
+  const tag = v.tag ? ` <span class="news-tag news-article-tag">${escapeHtml(v.tag)}</span>` : "";
   return `<!doctype html>
 <html lang="${en ? "en" : "ru"}">
 <head>
@@ -516,14 +686,14 @@ ${articleHead(lang, post)}
 <div class="wrap">
   ${nav(lang, { ru: ruUrl, en: enUrl })}
   <main>
-    <article class="news-article" id="post-${post.date}" aria-labelledby="article-title">
+    <article class="news-article" id="post-${post.slug}" aria-labelledby="article-title">
       <p class="news-back"><a href="${newsPath(lang)}">← ${en ? "All news" : "Все новости"}</a></p>
       <header>
         <div class="pill"><span class="dot"></span> ${en ? "News · Diagnorium" : "Новости · Diagnorium"}</div>
-        <p class="news-article-meta"><time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time> <span class="news-meta">· ${countLabel(v.items.length, lang)}</span></p>
+        <p class="news-article-meta"><time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>${tag}</p>
         <h1 id="article-title">${escapeHtml(v.title)}</h1>
         <p class="lead">${escapeHtml(v.lead || "")}</p>
-        <div class="news-share" aria-label="${en ? "Share this issue" : "Поделиться выпуском"}">
+        <div class="news-share" aria-label="${en ? "Share this story" : "Поделиться новостью"}">
           <span class="news-share-label">${en ? "Share" : "Поделиться"}:</span>
           <a href="${escapeHtml(share.tg)}" target="_blank" rel="noopener">Telegram</a>
           <a href="${escapeHtml(share.social.href)}" target="_blank" rel="noopener">${escapeHtml(share.social.label)}</a>
@@ -531,10 +701,10 @@ ${articleHead(lang, post)}
           <span class="news-share-status" role="status" aria-live="polite"></span>
         </div>
       </header>
-      ${items}
+      ${renderStory(post, lang)}
       <footer class="news-article-foot">
         <p class="news-note">${editorialNote(lang)}</p>
-        <nav class="news-related" aria-label="${en ? "Other issues" : "Другие выпуски"}">
+        <nav class="news-related" aria-label="${en ? "Other news" : "Другие новости"}">
         ${related}
         </nav>
       </footer>
@@ -549,20 +719,72 @@ ${metrikaPixel(lang)}
 `;
 }
 
+export function renderIssuePage(lang, issue, posts, issues = []) {
+  const en = lang === "en";
+  const bySlug = new Map(posts.map((p) => [p.slug, p]));
+  const articles = issue.articles.map((slug) => bySlug.get(slug)).filter(Boolean);
+  const others = issues.filter((i) => i.slug !== issue.slug);
+  const ruUrl = issueUrl("ru", issue);
+  const enUrl = issueUrl("en", issue);
+  const cards = articles.map((p) => renderCard(p, lang)).join("\n      ");
+  const related = [
+    ...others.map((i) => `<a href="${issuePath(lang, i)}">${en ? "Issue" : "Выпуск"} · ${formatDate(i.date, lang)}: ${escapeHtml(i[lang].title)}</a>`),
+    `<a href="${newsPath(lang)}">${en ? "All news" : "Все новости"}</a>`,
+  ].join("\n        ");
+  return `<!doctype html>
+<html lang="${en ? "en" : "ru"}">
+<head>
+${archiveHead(lang, issue, articles)}
+</head>
+<body>
+<div class="wrap">
+  ${nav(lang, { ru: ruUrl, en: enUrl })}
+  <main>
+    <div class="news-article news-archive" id="post-${issue.date}">
+      <p class="news-back"><a href="${newsPath(lang)}">← ${en ? "All news" : "Все новости"}</a></p>
+      <header>
+        <div class="pill"><span class="dot"></span> ${en ? "Issue archive · Diagnorium" : "Архив выпуска · Diagnorium"}</div>
+        <p class="news-article-meta"><time class="news-date" datetime="${issue.date}">${formatDate(issue.date, lang)}</time></p>
+        <h1 id="archive-title">${escapeHtml(issue[lang].title)}</h1>
+        <p class="lead">${escapeHtml(issue[lang].lead || "")}</p>
+        <p class="news-archive-note">${en
+          ? "This issue has been split into separate news stories. Open the one you need — each has its own URL, sources and share buttons."
+          : "Этот выпуск разделён на отдельные новости. Откройте нужную — у неё свой адрес, источники и кнопки «Поделиться»."}</p>
+      </header>
+      <section class="news-feed" aria-label="${en ? "Stories from this issue" : "Новости этого выпуска"}">
+      ${cards}
+      </section>
+      <footer class="news-article-foot">
+        <p class="news-note">${editorialNote(lang)}</p>
+        <nav class="news-related" aria-label="${en ? "Other issues" : "Другие выпуски"}">
+        ${related}
+        </nav>
+      </footer>
+    </div>
+  </main>
+  ${footer(lang)}
+</div>
+${metrikaPixel(lang)}
+</body>
+</html>
+`;
+}
+
 export function renderRss(lang, posts) {
   const en = lang === "en";
   const url = newsUrl(lang);
-  const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
   const items = sorted.map((p) => {
     const v = p[lang];
     const link = postUrl(lang, p);
-    const desc = [v.lead, ...v.items.map((i) => i.title)].filter(Boolean).join(" ");
+    const desc = v.description || v.lead;
     const pub = new Date(`${p.date}T10:00:00+03:00`).toUTCString();
     return `    <item>
-      <title>${escapeXml(`${p.date}: ${v.title}`)}</title>
+      <title>${escapeXml(v.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${escapeXml(pub)}</pubDate>
+      <category>${escapeXml(v.tag || (en ? "News" : "Новости"))}</category>
       <description>${escapeXml(desc)}</description>
     </item>`;
   }).join("\n");
@@ -573,8 +795,8 @@ export function renderRss(lang, posts) {
     <link>${url}</link>
     <atom:link href="${url}rss.xml" rel="self" type="application/rss+xml"/>
     <description>${escapeXml(en
-      ? "Short news about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software."
-      : "Короткие новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.")}</description>
+      ? "Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software."
+      : "Отдельные новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.")}</description>
     <language>${en ? "en-US" : "ru-RU"}</language>
     <lastBuildDate>${new Date(`${sorted[0]?.date || "2026-12-24"}T10:00:00+03:00`).toUTCString()}</lastBuildDate>
 ${items}
@@ -583,23 +805,29 @@ ${items}
 `;
 }
 
-function sitemapArticleEntries(lang, posts) {
-  return posts.map((p) => {
-    const ru = postUrl("ru", p);
-    const en = postUrl("en", p);
-    return `  <url>
-    <loc>${escapeXml(postUrl(lang, p))}</loc>
-    <lastmod>${p.date}</lastmod>
+function sitemapEntry(lang, ownUrl, otherLangUrl, lastmod, priority) {
+  const ru = lang === "en" ? otherLangUrl : ownUrl;
+  const en = lang === "en" ? ownUrl : otherLangUrl;
+  return `  <url>
+    <loc>${escapeXml(ownUrl)}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>${priority}</priority>
     <xhtml:link rel="alternate" hreflang="ru" href="${escapeXml(ru)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(en)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(en)}"/>
   </url>`;
-  }).join("\n");
 }
 
-export function updateSitemap(file, lang, posts, updated) {
+function sitemapArticleEntries(lang, posts) {
+  return posts.map((p) => sitemapEntry(lang, postUrl(lang, p), postUrl(lang === "en" ? "ru" : "en", p), p.date, "0.6")).join("\n");
+}
+
+function sitemapIssueEntries(lang, issues) {
+  return issues.map((i) => sitemapEntry(lang, issueUrl(lang, i), issueUrl(lang === "en" ? "ru" : "en", i), i.date, "0.4")).join("\n");
+}
+
+export function updateSitemap(file, lang, posts, updated, issues = []) {
   const filePath = path.join(site, file);
   if (!fs.existsSync(filePath)) return;
   let s = fs.readFileSync(filePath, "utf8");
@@ -612,41 +840,65 @@ export function updateSitemap(file, lang, posts, updated) {
       s = before + after;
     }
   }
-  const block = `  <!-- news:articles:start -->\n${sitemapArticleEntries(lang, posts)}\n  <!-- news:articles:end -->`;
+  const entries = [sitemapArticleEntries(lang, posts), sitemapIssueEntries(lang, issues)].filter(Boolean).join("\n");
+  const block = `  <!-- news:articles:start -->\n${entries}\n  <!-- news:articles:end -->`;
   const re = /  <!-- news:articles:start -->[\s\S]*?  <!-- news:articles:end -->/;
   if (re.test(s)) s = s.replace(re, block);
   else s = s.replace(/<\/urlset>\s*$/, `${block}\n</urlset>\n`);
   fs.writeFileSync(filePath, s);
 }
 
+// Only generated slug directories live beside index.html, rss.xml and posts.json.
+// Remove the ones that no longer have an article or an archive page.
+function pruneStaleDirs(rootDir, keep) {
+  if (!fs.existsSync(rootDir)) return [];
+  const removed = [];
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !SLUG_RE.test(entry.name) || keep.has(entry.name)) continue;
+    const full = path.join(rootDir, entry.name);
+    if (!fs.existsSync(path.join(full, "index.html"))) continue;
+    fs.rmSync(full, { recursive: true, force: true });
+    removed.push(entry.name);
+  }
+  return removed;
+}
+
 export function buildNews() {
-  const raw = loadPosts();
-  const seen = new Set();
-  const posts = raw.posts.map((p) => validatePost(p, seen)).sort((a, b) => b.date.localeCompare(a.date));
-  const updated = posts[0]?.date || raw.updated || "";
+  const { raw, posts, issues } = loadNews();
+  const updated = posts[0]?.date || issues[0]?.date || raw.updated || "";
   fs.mkdirSync(path.join(site, "news"), { recursive: true });
   fs.mkdirSync(path.join(site, "en", "news"), { recursive: true });
   for (const post of posts) {
     for (const lang of ["ru", "en"]) {
       const dir = path.join(site, lang === "en" ? "en/news" : "news", post.slug);
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, "index.html"), renderPostPage(lang, post, posts));
+      fs.writeFileSync(path.join(dir, "index.html"), renderPostPage(lang, post, posts, issues));
     }
   }
-  fs.writeFileSync(path.join(site, "news", "index.html"), renderPage("ru", posts));
-  fs.writeFileSync(path.join(site, "en", "news", "index.html"), renderPage("en", posts));
+  for (const issue of issues) {
+    for (const lang of ["ru", "en"]) {
+      const dir = path.join(site, lang === "en" ? "en/news" : "news", issue.slug);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "index.html"), renderIssuePage(lang, issue, posts, issues));
+    }
+  }
+  fs.writeFileSync(path.join(site, "news", "index.html"), renderPage("ru", posts, issues));
+  fs.writeFileSync(path.join(site, "en", "news", "index.html"), renderPage("en", posts, issues));
   fs.writeFileSync(path.join(site, "news", "rss.xml"), renderRss("ru", posts));
   fs.writeFileSync(path.join(site, "en", "news", "rss.xml"), renderRss("en", posts));
-  // Keep a machine-readable copy beside the pages for debugging and reuse.
-  const publicPosts = { updated, posts };
-  fs.writeFileSync(path.join(site, "news", "posts.json"), JSON.stringify(publicPosts, null, 2) + "\n");
+  const publicPosts = { updated, posts, issues };
   fs.writeFileSync(postsPath, JSON.stringify(publicPosts, null, 2) + "\n");
-  updateSitemap("sitemap.xml", "ru", posts, updated);
-  updateSitemap("sitemap-en.xml", "en", posts, updated);
-  return { posts: posts.length, updated };
+  const keep = new Set([...posts.map((p) => p.slug), ...issues.map((i) => i.slug)]);
+  const pruned = [
+    ...pruneStaleDirs(path.join(site, "news"), keep),
+    ...pruneStaleDirs(path.join(site, "en", "news"), keep),
+  ];
+  updateSitemap("sitemap.xml", "ru", posts, updated, issues);
+  updateSitemap("sitemap-en.xml", "en", posts, updated, issues);
+  return { posts: posts.length, issues: issues.length, updated, pruned };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = buildNews();
-  console.log(`News built: ${out.posts} post(s), updated ${out.updated}`);
+  console.log(`News built: ${out.posts} article(s), ${out.issues} archive issue(s), updated ${out.updated}${out.pruned.length ? `, pruned ${out.pruned.join(", ")}` : ""}`);
 }

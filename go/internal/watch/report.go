@@ -209,7 +209,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = trf("минимум %s %% на системном диске", "minimum %s%% on the system drive", fmtNum(minVal(freeVals), 1))
 	}
 
-	// Descriptive three-window comparison (added in 1.5.2). This is a pure
+	// Descriptive three-window comparison (added in 1.5.3). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -454,7 +454,7 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.5.2 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.5.3 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 {{if .Takeaway}}<div class="note{{if eq .TakeawayKind "warn"}} warn{{end}}"><b>Главное:</b> {{.Takeaway}}{{if .Advice}} <span class="small">Отчёт — описание измерений, а не диагноз; проверьте результат после действия.</span>{{end}}</div>{{end}}
 <h2>Коротко</h2>
 <div class="grid">

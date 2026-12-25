@@ -58,10 +58,55 @@
   </url>
   <!-- news:articles:start -->
   <url>
-    <loc>https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/</loc>
+    <loc>https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-25-diagnorium-free-report/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-25-diagnorium-free-report/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-25-aida64-vs-diagnorium/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-25-aida64-vs-diagnorium/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-25-aida64-vs-diagnorium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-25-aida64-vs-diagnorium/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-24-wordcraft-rust/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-wordcraft-rust/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/"/>
@@ -70,7 +115,7 @@
     <loc>https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/"/>

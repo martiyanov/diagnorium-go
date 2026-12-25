@@ -50,7 +50,7 @@ func localSpeedServer(t *testing.T, fail bool) (*httptest.Server, *int64, *int64
 func localConfig(base string) Config {
 	return Config{
 		Version:                "test",
-		PingTargets:            []string{"1.5.2.1"},
+		PingTargets:            []string{"1.5.3.1"},
 		PingCount:              3,
 		PingInterval:           1 * time.Millisecond,
 		ProbeTimeout:           500 * time.Millisecond,
@@ -69,7 +69,7 @@ func localConfig(base string) Config {
 		RecoveryTime:           5 * time.Millisecond,
 		IdleCount:              4,
 		ProbeInterval:          5 * time.Millisecond,
-		ProbeTarget:            "1.5.2.1",
+		ProbeTarget:            "1.5.3.1",
 		Probe: func(ctx context.Context, host string, timeout time.Duration) (time.Duration, error) {
 			return 20 * time.Millisecond, nil
 		},
@@ -124,7 +124,7 @@ func TestRunLocal(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(html)
-	for _, want := range []string{"Что происходит с интернетом", "Bufferbloat", "Оценка A–F не используется", "не является заключением", "own", "1.5.2.1"} {
+	for _, want := range []string{"Что происходит с интернетом", "Bufferbloat", "Оценка A–F не используется", "не является заключением", "own", "1.5.3.1"} {
 		if want == "own" {
 			continue // no server-name assertion for httptest
 		}

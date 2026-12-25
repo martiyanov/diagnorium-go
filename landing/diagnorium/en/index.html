@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="../style.css?v=83b0465ba5a0">
+<link rel="stylesheet" href="../style.css?v=b4907e6887bb">
 <!-- seo:start -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Stepan Martyanov">
@@ -83,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.5.2",
+      "softwareVersion": "1.5.3",
       "inLanguage": "en-US",
       "isAccessibleForFree": true,
       "offers": {
@@ -218,46 +218,46 @@
               <span class="hs-frag" aria-hidden="true">01 / 05</span>
               <div class="hs-bluescreen" aria-hidden="true">
                 <span class="hs-bs-face" dir="ltr">:(</span>
-                <span class="hs-bs-line">Windows stopped</span>
-                <span class="hs-bs-code">bugcheck 0x9F</span>
+                <span class="hs-bs-line">Your PC ran into a problem and needs to restart.</span>
+                <span class="hs-bs-line hs-bs-line-sub">We’re just collecting some error info, and then we’ll restart for you.</span>
+                <div class="hs-bs-foot"><span class="hs-bs-qr"></span><span class="hs-bs-code">0% complete<br>Stop code: DRIVER_POWER_STATE_FAILURE</span></div>
               </div>
               <h2 class="hs-title">Blue screen</h2>
-              <p class="hs-body"><b>2 crash shutdowns</b> in 14 days, <b>6 unexpected restarts</b> and a WHEA event. The report records a finding with code <code>0x9F</code>.</p>
+              <p class="hs-body"><b>2 crash shutdowns</b> and <b>6 unexpected restarts</b> in 14 days. The report records the error code, event log entries and what to check first.</p>
             </article>
-            <article class="hs-slide" data-hs-slide aria-label="2 / 5 — Memory" aria-hidden="true" inert>
+            <article class="hs-slide" data-hs-slide aria-label="2 / 5 — Watch" aria-hidden="true" inert>
               <span class="hs-frag" aria-hidden="true">02 / 05</span>
-              <h2 class="hs-title">Memory is almost full</h2>
+              <h2 class="hs-title">What happened in the minute before the slowdown</h2>
               <div class="hr-measures hs-measure">
                 <div class="hr-measure">
-                  <div class="hr-measure-head"><span>Memory <small>used</small></span><b>88.4%</b></div>
-                  <progress class="hr-bar" max="100" value="88.4" aria-hidden="true">88.4%</progress>
+                  <div class="hr-measure-head"><span>CPU <small>around the mark</small></span><b>92%</b></div>
+                  <progress class="hr-bar" max="100" value="92" aria-hidden="true">92%</progress>
                 </div>
               </div>
-              <p class="hs-body"><b>0.7 GB free</b> of 5.9 GB. Check what is using memory — don’t buy RAM right away.</p>
-              <p class="hs-caption">A snapshot, not a diagnosis.</p>
+              <div class="hs-diskline"><span>Earlier</span><strong>18%</strong></div>
+              <div class="hs-diskline"><span>Top process</span><strong>chrome.exe · 41%</strong></div>
+              <p class="hs-body">Press “It’s slow now” — the report shows how CPU, memory and disk changed and which programs were on top.</p>
+              <p class="hs-caption">Watch records facts, not a diagnosis.</p>
             </article>
-            <article class="hs-slide" data-hs-slide aria-label="3 / 5 — Disk" aria-hidden="true" inert>
+            <article class="hs-slide" data-hs-slide aria-label="3 / 5 — Internet" aria-hidden="true" inert>
               <span class="hs-frag" aria-hidden="true">03 / 05</span>
-              <h2 class="hs-title">System on SSD, pagefile on HDD</h2>
-              <div class="hs-diskline"><span><b>C:</b> system</span><strong>SSD</strong></div>
-              <div class="hs-diskline"><span><b>Pagefile</b> D:\pagefile.sys</span><strong>HDD</strong></div>
+              <h2 class="hs-title">Internet down: see where to look</h2>
+              <div class="hs-diskline"><span>Computer</span><strong>adapter connected</strong></div>
+              <div class="hs-diskline"><span>Router</span><strong>responds</strong></div>
+              <div class="hs-diskline"><span>External network</span><strong>not responding</strong></div>
+              <p class="hs-body">The chain “Computer → Router → External network → DNS” shows which part to check first — and does not blame the provider without evidence.</p>
+            </article>
+            <article class="hs-slide" data-hs-slide aria-label="4 / 5 — Storage" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">04 / 05</span>
+              <h2 class="hs-title">Drive wear: check, don’t panic</h2>
               <div class="hr-measures hs-measure">
                 <div class="hr-measure">
-                  <div class="hr-measure-head"><span>Drive C: <small>free</small></span><b>17.9%</b></div>
-                  <progress class="hr-bar hr-bar-free" max="100" value="17.9" aria-hidden="true">17.9%</progress>
+                  <div class="hr-measure-head"><span>Wear reported by Windows <small>life left</small></span><b>86%</b></div>
+                  <progress class="hr-bar" max="100" value="86" aria-hidden="true">86%</progress>
                 </div>
               </div>
-              <p class="hs-body">The fix may be a setting, not a drive.</p>
-            </article>
-            <article class="hs-slide" data-hs-slide aria-label="4 / 5 — First steps" aria-hidden="true" inert>
-              <span class="hs-frag" aria-hidden="true">04 / 05</span>
-              <h2 class="hs-title">First steps</h2>
-              <ol class="hs-steps">
-                <li><span class="hs-step-n">01</span><span>Keep the error code and check updates and drivers.</span></li>
-                <li><span class="hs-step-n">02</span><span>Close unused apps and repeat the memory check.</span></li>
-                <li><span class="hs-step-n">03</span><span>Free up space and check the pagefile.</span></li>
-              </ol>
-              <p class="hs-caption">8 findings, 1 high priority. Not a final diagnosis.</p>
+              <p class="hs-body">High wear is a reason to back up important files and check the drive with the maker’s tool. Do not buy a new drive based on one number.</p>
+              <p class="hs-caption">Experimental: not every drive reports these counters.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="5 / 5 — Result" aria-hidden="true" inert>
               <span class="hs-frag" aria-hidden="true">05 / 05</span>
@@ -267,7 +267,7 @@
                 <div class="hs-stat"><b>8</b><span>findings</span></div>
                 <div class="hs-stat"><b>1</b><span>high priority</span></div>
               </div>
-              <p class="hs-body">Free, no installation. The file stays with you.</p>
+              <p class="hs-body">Free, no installation. The report stays with you.</p>
               <a class="hs-cta" href="#how">How to download and run <span aria-hidden="true">↓</span></a>
             </article>
         </div>
@@ -275,9 +275,9 @@
           <button type="button" class="hs-arrow" data-hs-prev aria-label="Previous slide" disabled><span class="hs-arrow-icon" aria-hidden="true">←</span></button>
           <div class="hs-pages" role="group" aria-label="Slides">
             <button type="button" class="hs-page" data-hs-page aria-current="true" aria-label="01 — Blue screen">01</button>
-            <button type="button" class="hs-page" data-hs-page aria-label="02 — Memory">02</button>
-            <button type="button" class="hs-page" data-hs-page aria-label="03 — Disk">03</button>
-            <button type="button" class="hs-page" data-hs-page aria-label="04 — First steps">04</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="02 — Watch">02</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="03 — Internet">03</button>
+            <button type="button" class="hs-page" data-hs-page aria-label="04 — Storage">04</button>
             <button type="button" class="hs-page" data-hs-page aria-label="05 — Result">05</button>
           </div>
           <button type="button" class="hs-arrow" data-hs-next aria-label="Next slide"><span class="hs-arrow-icon" aria-hidden="true">→</span></button>
@@ -346,14 +346,14 @@
       <div class="eyebrow">No installation</div>
       <h2 id="how-title">Download and run the EXE</h2>
       <p class="quick-install-lead">Run Diagnorium.exe — no installation needed. Home screen: Computer, Internet and Watch.</p>
-      <p class="quick-install-meta">Version 1.5.2. Unsigned: Windows may warn — “More info” → “Run anyway”. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a></p>
+      <p class="quick-install-meta">Version 1.5.3. Unsigned: Windows may warn — “More info” → “Run anyway”. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a></p>
       <p class="quick-install-meta">Without WebView2, the built-in interface opens; a screen reader needs it.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Download the Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="report/">Open the report page</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · <a href="../download/SHA256SUMS.txt">Checksum</a> · <a href="../download/Diagnorium-1.5.2-win-x64.zip" download>ZIP with README</a> · <a href="report/?demo=1">Example report</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · <a href="../download/SHA256SUMS.txt">Checksum</a> · <a href="../download/Diagnorium-1.5.3-win-x64.zip" download>ZIP with README</a> · <a href="report/?demo=1">Example report</a></p>
       <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download the file</h3><p>One file: <code>Diagnorium.exe</code>. The ZIP with README is a fallback.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Run it</h3><p>Press the check button on the Computer or Internet card — usually under a minute. Some readings need admin rights.</p></article>
-        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>It lists findings, “What to do next” and “Terms in plain words”. Interface and reports: Russian and English; files stay with you.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>See what problems were found, what may be causing them and what to check first. The report stays on your computer.</p></article>
       </div>
     </section>
 <section class="faq">
@@ -382,7 +382,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Stepan Martyanov · 1.5.2</span>
+      <span>© 2026 · Stepan Martyanov · 1.5.3</span>
       <nav class="footer-links" aria-label="Footer links">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
         <a href="news/">News</a>

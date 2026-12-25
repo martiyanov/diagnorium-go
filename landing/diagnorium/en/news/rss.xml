@@ -4,22 +4,48 @@
     <title>Diagnorium — News</title>
     <link>https://diagnorium.com/en/news/</link>
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>Short news about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
+    <description>Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
     <language>en-US</language>
     <lastBuildDate>Fri, 25 Dec 2026 07:00:00 GMT</lastBuildDate>
     <item>
-      <title>2026-12-25: How Diagnorium differs from AIDA64</title>
-      <link>https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/</link>
-      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/</guid>
+      <title>AIDA64: sensors, SMART, stress tests and benchmarks</title>
+      <link>https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/</guid>
       <pubDate>Fri, 25 Dec 2026 07:00:00 GMT</pubDate>
-      <description>AIDA64 8.50.8600 is a paid tool for deep hardware research. Diagnorium is a free local report that helps you work out what is going on with your computer. We compared them as of 25 December 2026: it is not a replacement, but a different scenario. AIDA64: sensors, SMART, stress tests and benchmarks Diagnorium: a free report and a slowdown episode Not a replacement for AIDA64, but a different scenario</description>
+      <category>AIDA64 · where it goes deeper</category>
+      <description>AIDA64 8.50.8600: what the paid hardware diagnostics tool covers — sensors, SMART, stress tests, benchmarks, reports and edition prices.</description>
     </item>
     <item>
-      <title>2026-12-24: WinRust and WordCraft: rewriting Windows and Word in Rust</title>
-      <link>https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/</link>
-      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/</guid>
+      <title>Diagnorium: a free report and a slowdown episode</title>
+      <link>https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/</guid>
+      <pubDate>Fri, 25 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Diagnorium · another scenario</category>
+      <description>Diagnorium: a free Windows report with no installation and a ±60-second slowdown episode recording. What the report includes and what it leaves out.</description>
+    </item>
+    <item>
+      <title>AIDA64 or Diagnorium: not a replacement, a different scenario</title>
+      <link>https://diagnorium.com/en/news/2026-12-25-aida64-vs-diagnorium/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-25-aida64-vs-diagnorium/</guid>
+      <pubDate>Fri, 25 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Bottom line</category>
+      <description>AIDA64 measures hardware; Diagnorium helps work out why a computer is slow and what to check next. They are different scenarios, not substitutes.</description>
+    </item>
+    <item>
+      <title>WinRust: a Windows shell in Rust</title>
+      <link>https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/</guid>
       <pubDate>Thu, 24 Dec 2026 07:00:00 GMT</pubDate>
-      <description>Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet. WinRust: a Windows shell in Rust WordCraft: an open-source word processor in Rust</description>
+      <category>Windows · Rust</category>
+      <description>WinRust rebuilds the Windows shell in Rust: taskbar, file manager, NTFS search and Task Manager. What the authors claim and what to check before trying it.</description>
+    </item>
+    <item>
+      <title>WordCraft: an open-source word processor in Rust</title>
+      <link>https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/</guid>
+      <pubDate>Thu, 24 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Office · Rust</category>
+      <description>WordCraft by ArtCraft: an open-source Rust word processor with a ribbon, styles, tables and .docx support — what it does and why it is not Microsoft Word.</description>
     </item>
   </channel>
 </rss>

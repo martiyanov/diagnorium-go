@@ -27,7 +27,11 @@ for (const rel of homes) {
   assert.equal(count(s, /<progress class="hr-bar/g), 2, `${rel}: expected two diagnostic gauges`);
   assert.equal(count(s, /<span class="scope-num">/g), 8, `${rel}: expected eight scope rows`);
   assert.ok(s.includes("data-scope-list"), `${rel}: scope table is missing`);
-  assert.ok(s.includes('value="88.4"') && s.includes('value="17.9"'), `${rel}: demo values are missing`);
+  if (rel === "index.html" || rel === "en/index.html") {
+    assert.ok(s.includes('value="92"') && s.includes('value="86"'), `${rel}: demo values are missing`);
+  } else {
+    assert.ok(s.includes('value="88.4"') && s.includes('value="17.9"'), `${rel}: demo values are missing`);
+  }
   assert.ok(s.includes("15 / 15"), `${rel}: completeness counter is missing`);
   assert.ok(s.includes("HP Pavilion Laptop 15-ck0xx"), `${rel}: demo device is missing`);
   assert.ok(s.includes("data-hs-track"), `${rel}: slider track is missing`);
@@ -52,7 +56,8 @@ assert.ok(read("index.html").includes("2 аварийных завершения
 assert.ok(read("index.html").includes("с высоким приоритетом"), "RU priority boundary is missing");
 assert.ok(read("index.html").includes("8 находок"), "RU findings count must use «находок»");
 assert.ok(!read("index.html").includes("8 наблюдений"), "RU findings count must not call all results observations");
-assert.ok(read("index.html").includes("Память <small>занята на</small>"), "RU memory label must agree in gender");
+assert.ok(read("index.html").includes("Износ по данным Windows"), "RU disk wear label must be present");
+assert.match(read("style.css"), /\.hs-bluescreen \{[^}]*background:\s*#0078d7/i, "BSOD must be recognisably blue, not dark");
 assert.match(read("de/index.html"), /Arbeitsspeicher/);
 assert.doesNotMatch(read("de/index.html"), />Erinnerung</, "German memory translation must be fixed");
 assert.match(read("es/index.html"), /controladores/i);
@@ -111,7 +116,7 @@ for (const rel of ["index.html", "en/index.html"]) {
   assert.doesNotMatch(s, /temperature|SMART|датчик|температур|антивирус|лечит|cleanup|чистк/i, `${rel}: feature promises must not mention SMART, temperature, cleanup or antivirus`);
 }
 const ruHome = read("index.html");
-for (const phrase of ["Сейчас тормозит", "за минуту до и после", "Что делать дальше", "Термины простыми словами", "на русском и английском", "Компьютер → Роутер → Внешняя сеть → DNS", "Наблюдение"]) {
+for (const phrase of ["Сейчас тормозит", "за минуту до и после", "Что делать дальше", "AIDA64", "на русском и английском", "Компьютер → Роутер → Внешняя сеть → DNS", "Наблюдение"]) {
   assert.ok(ruHome.includes(phrase), `RU homepage: missing current feature wording: ${phrase}`);
 }
 const enHome = read("en/index.html");

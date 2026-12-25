@@ -45,12 +45,12 @@
   <section id="loader" class="loader">
     <div class="pill"><span class="dot"></span> Отчёт формируется у вас в браузере</div>
     <h1>Откройте отчёт</h1>
-    <p class="lead">Выберите файл отчёта, который сохранил Diagnorium, — JSON или HTML, — либо готовый отчёт, скачанный с этой страницы. При просмотре содержимое отчёта не отправляется на сервер.</p>
+    <p class="lead">Выберите файл, который сохранил Diagnorium (JSON или HTML), или готовый отчёт, скачанный с этой страницы. Содержимое отчёта не отправляется на сервер.</p>
 
     <label class="drop" id="drop" for="file">
       <span class="drop-icon" aria-hidden="true">⇧</span>
       <strong>Перетащите файл сюда или нажмите, чтобы выбрать</strong>
-      <span class="drop-hint">JSON или HTML от Diagnorium (HTML уже содержит данные отчёта)</span>
+      <span class="drop-hint">JSON или HTML от Diagnorium: в HTML данные отчёта уже внутри</span>
       <input id="file" type="file" accept=".json,application/json,.html,text/html" aria-label="Выбрать файл отчёта">
     </label>
     <p id="file-name" class="file-name" aria-live="polite"></p>
@@ -60,7 +60,7 @@
       <a class="btn ghost" href="../#how">Где взять файл?</a>
       <a class="btn ghost" id="demo-link" href="?demo=1">Посмотреть пример отчёта</a>
     </div>
-    <p class="small-note">Если страница открыта не с сайта, вернитесь на <a href="../">основную страницу</a> и откройте «Пример».</p>
+    <p class="small-note">Если страница открыта не с сайта, вернитесь на <a href="../">основную страницу</a> и откройте «Пример отчёта».</p>
   </section>
 
   <section id="result" hidden aria-live="polite">
@@ -68,7 +68,7 @@
 <div id="report"></div>
     <aside class="report-alt">
       <b>Если Windows не подходит</b>
-      <p>Если диагностика не подтверждает необходимость апгрейда, а вы хотите уйти с Windows, можно присмотреться к Omarchy. Это альтернатива системе, а не замена модернизации: она не добавляет ресурсов и не гарантирует ускорение.</p>
+      <p>Если диагностика не показывает, что компьютеру не хватает ресурсов, а уйти с Windows всё равно хочется, можно присмотреться к Omarchy. Это альтернатива Windows, а не замена новому железу: Omarchy не добавляет ресурсов и не гарантирует ускорение.</p>
       <a href="../beyond-windows/#ram-or-omarchy">Сравнить варианты →</a>
     </aside>
     <aside class="report-alt report-monitor">
@@ -94,13 +94,13 @@
       </div>
       <img class="share-preview" id="share-preview" alt="Карточка результата Diagnorium" hidden>
       <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
-      <p class="share-story">Помогли рекомендации? <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Расскажите о результате в Telegram-канале</a> — с вашего согласия лучшие истории опубликуем.</p>
+      <p class="share-story">Если рекомендации помогли, <a href="https://t.me/diagnorium" target="_blank" rel="noopener">расскажите о результате в Telegram-канале</a> — истории публикуем только с вашего согласия.</p>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <span>© 2026 · Diagnorium · 0.5.6</span>
+  <span>© 2026 · Diagnorium · 1.5.3</span>
   <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
   <a href="../">← На главную</a>
 </footer>

@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
 // Russian public copy, including generated report strings and JS dictionaries.
 const ruFiles = [
   "index.html", "watch/index.html", "beyond-windows/index.html", "report/index.html", "report/report.js",
-  "assets/analyzer.js", "privacy/index.html",
+  "assets/analyzer.js", "privacy/index.html", "404.html",
   "download/README.txt", "download/README.en.txt", "llms.txt",
 ];
 const informal = /(?<![А-Яа-яЁёA-Za-z])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твою|твоего|твоей|твоём|твоем|давай|попробуй|скачай|нажми|выбери|открой|запусти|проверь|напиши|посмотри|расскажи|сохрани|возьми|выполни|запиши|остановись|загрузись|устанавливай|перезагрузись|дождись|выключи)(?![А-Яа-яЁёA-Za-z])/i;
@@ -45,6 +45,41 @@ for (const rel of ruFiles) {
 }
 assert.equal(hits, 0, `${hits} Russian style issue(s) found`);
 
+// New plain-language rules for the pages edited in this pass. The main page,
+// report.js/analyzer.js and llms.txt are handled by other edits, so the new
+// stamps are checked only on the files owned here. Old phrases are still
+// banned above, but those regexes never require the old copy to exist.
+const ownRuFiles = [
+  "watch/index.html", "beyond-windows/index.html", "report/index.html",
+  "privacy/index.html", "404.html", "download/README.txt",
+];
+const newStamps = [
+  [/файлы остаются у вас/i, "штамп «Файлы остаются у вас»"],
+  [/данные остаются у вас/i, "штамп «Данные остаются у вас»"],
+  [/отчёт оста(?:ётся|нется) у вас/i, "штамп «Отчёт остаётся у вас»"],
+  [/интерфейс и отчёты\s*[—–-]\s*на русском/i, "штамп «Интерфейс и отчёты — на русском»"],
+  [/в отчёте\s*[—–-]\s*находки/i, "штамп «В отчёте — находки»"],
+  [/термины простыми словами/i, "лишний блок «Термины простыми словами»"],
+  [/что делать дальше/i, "штамп «Что делать дальше»"],
+  [/получить отчёт/i, "штамп «Получить отчёт»"],
+  [/выявленн\w*\s+находк/i, "«Выявленные находки»"],
+  [/осуществля\w*\s+сбор/i, "канцелярит «Осуществляет сбор»"],
+  [/рекомендации по улучшению производительности/i, "штамп «Рекомендации по улучшению производительности»"],
+  [/выполнить диагностику системы/i, "штамп «Выполнить диагностику системы»"],
+  [/апгрейд/i, "англицизм «апгрейд»"],
+  [/[\"']?Тома и место[\"']?/i, "калька «Тома и место»"],
+];
+let ownHits = 0;
+for (const rel of ownRuFiles) {
+  const s = read(rel);
+  for (const [re, label] of newStamps) {
+    if (re.test(s)) { console.error(`${rel}: ${label}`); ownHits++; }
+  }
+}
+assert.equal(ownHits, 0, `${ownHits} new Russian stamp(s) found`);
+assert.match(read("download/README.txt"), /Доступны русский и английский языки/, "README: plain wording about available languages is missing");
+assert.match(read("watch/index.html"), /Данные не уходят в сеть/, "Watch page: plain wording about local data is missing");
+
 const ruIndex = read("index.html");
 const ruVisible = ruIndex.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
 for (const [re, label] of [
@@ -64,9 +99,9 @@ for (const [re, label] of [
 assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, из-за чего и что с этим делать\.<\/em><\/h1>/);
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-assert.doesNotMatch(pill, /1\.5\.2/, "version should not be in the hero pill");
+assert.doesNotMatch(pill, /1\.5\.3/, "version should not be in the hero pill");
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /1\.5\.2/, "version must be shown in the footer");
+assert.match(footer, /1\.5\.3/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 assert.match(footer, /links\.martiyanov\.com/, "all-projects link must remain in the footer");

@@ -1,8 +1,14 @@
-Diagnorium 1.5.2 — Windows 10 / 11 x64
+Diagnorium 1.5.3 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.5.2
+What is new in 1.5.3
 --------------------
+• News is split into separate stories with permanent links: each story has its own URL, RSS item and feed card; old daily issues remain as archives.
+• The home slider is updated: a realistic blue screen, Watch, the internet chain, drive wear and the result slide.
+• Russian copy on the site is cleaned up; FAQ adds AIDA64/HWiNFO and PC technicians.
+
+What was in 1.5.2
+-----------------
 • Watch: the report now has a “Key point” block; the site has a detailed “How Watch works” page with an example result, report contents and FAQ.
 • The app more clearly explains what you get after “It’s slow now”.
 --------------------
@@ -114,4 +120,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: ea29e589df82d5fee920858b51645cc68e5d310e9ff4085a27a403542a4f3f83
+SHA-256 Diagnorium.exe: 6b8b89afd6dba7568a37070798ffb689a081e1eb7bd79acf05a558e8a44aefa9
