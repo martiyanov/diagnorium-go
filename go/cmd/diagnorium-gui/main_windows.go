@@ -135,7 +135,7 @@ func main() {
 		case "--smoke-close", "--smoke-close-security":
 			_ = os.Setenv("DIAGNORIUM_SMOKE", strings.TrimPrefix(os.Args[1], "--smoke-"))
 			os.Exit(runSupervisor())
-		case "--smoke-quick", "--smoke-security", "--smoke-cancel", "--smoke-useful", "--smoke-repeat":
+		case "--smoke-quick", "--smoke-security", "--smoke-cancel", "--smoke-useful", "--smoke-repeat", "--smoke-netcheck":
 			// Internal smoke mode: after the WebView2 page is actually ready,
 			// call the same Go method as the visible button. Used by the
 			// Windows gate automation; not shown in the UI.
@@ -691,7 +691,7 @@ func renderUIHTML() (string, error) {
 // supervisor treats WebView2 startup as failed and opens the native fallback.
 func (g *gui) uiReady() bool {
 	logGUI("uiReady: called by page")
-	if mode := os.Getenv("DIAGNORIUM_SMOKE"); mode == "quick" || mode == "security" || mode == "cancel" || mode == "close" || mode == "close-security" || mode == "useful" || mode == "repeat" {
+	if mode := os.Getenv("DIAGNORIUM_SMOKE"); mode == "quick" || mode == "security" || mode == "cancel" || mode == "close" || mode == "close-security" || mode == "useful" || mode == "repeat" || mode == "netcheck" {
 		logGUI("uiReady: smoke mode=%q", mode)
 		if mode == "security" || mode == "close-security" {
 			g.w.Eval(`document.getElementById("tab-security").click()`)
@@ -718,6 +718,12 @@ func (g *gui) uiReady() bool {
 				g.w.Destroy()
 			case "useful":
 				// just show the tab; no scan
+			case "netcheck":
+				g.w.Eval(`document.querySelector("[data-netcheck]").click()`)
+			case "quick":
+				// Go through the real home button so the diagnostics tab,
+				// progress screen and result are what the user actually sees.
+				g.w.Eval(`document.getElementById("home-quick").click()`)
 			case "repeat":
 				// Full UI path: click Start, wait for the Go scan to finish,
 				// click "Повторить", wait for the second result.

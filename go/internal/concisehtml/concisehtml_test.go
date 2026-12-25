@@ -17,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "0.5.9"},
+		Agent:          reportmodel.Agent{Version: "0.5.10"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -254,5 +254,18 @@ func TestSummarySharedAndNoConfidence(t *testing.T) {
 	}
 	if !strings.Contains(h, "Коротко") {
 		t.Fatal("HTML missing summary block")
+	}
+}
+
+func TestConciseReportGlossaryAndRoute(t *testing.T) {
+	out, err := Generate(baseReport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	for _, want := range []string{"Что делать дальше", "Термины простыми словами", "SSD и HDD", "SMART", "WHEA", "Файл подкачки", "Если не хочется разбираться"} {
+		if !strings.Contains(h, want) {
+			t.Errorf("report missing %q", want)
+		}
 	}
 }
