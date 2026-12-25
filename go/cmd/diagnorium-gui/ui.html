@@ -351,7 +351,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.4.0</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.5.0</div>
   </div>
 </header>
 
@@ -562,6 +562,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <button class="btn primary" id="open-report-btn" type="button"><span data-i18n="result.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="save-report-btn" type="button" data-i18n="result.save">Сохранить в…</button>
         <button class="btn ghost" id="again-btn" type="button" data-i18n="result.again">Повторить проверку</button>
+        <button class="btn ghost" id="check-cooling-btn" type="button" data-i18n="result.cooling">Проверить охлаждение…</button>
       </div>
       <p class="small result-saved" data-i18n="result.saved">Отчёт сохранён на компьютере</p>
       <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате" data-i18n-aria-label="a11y.resultSummary">
@@ -573,6 +574,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <ol id="result-nextsteps-list"></ol>
       </article>
       <p class="small" id="save-note" hidden></p>
+      <p class="small" id="cooling-note" hidden></p>
       <p class="error" id="result-error" hidden></p>
       <details class="glossary" id="result-glossary">
         <summary data-i18n="gl.summary">Термины простыми словами</summary>
@@ -868,6 +870,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "result.openReport": "Открыть полный отчёт в браузере",
       "result.save": "Сохранить в…",
       "result.again": "Повторить проверку",
+      "result.cooling": "Проверить охлаждение…",
       "result.saved": "Отчёт сохранён на компьютере",
       "result.short": "Коротко",
       "result.next": "Что делать дальше",
@@ -1119,6 +1122,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "result.openReport": "Open the full report in the browser",
       "result.save": "Save as…",
       "result.again": "Repeat check",
+      "result.cooling": "Check cooling…",
       "result.saved": "Report saved on this computer",
       "result.short": "In short",
       "result.next": "What to do next",
@@ -1420,6 +1424,15 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }
   $("start-btn").addEventListener("click", startScan);
   $("again-btn").addEventListener("click", startScan);
+  if ($("check-cooling-btn")) $("check-cooling-btn").addEventListener("click", async () => {
+    try {
+      const r = await win.checkCooling();
+      if (!r || r.cancelled) return;
+      const en = (document.documentElement.lang || "ru").toLowerCase().startsWith("en");
+      $("cooling-note").hidden = false;
+      $("cooling-note").textContent = (en ? "Thermal report opened: " : "Тепловой отчёт открыт: ") + baseName(r.path) + (r.openError ? " · " + r.openError : "");
+    } catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось проверить охлаждение.")); }
+  });
   $("cancel-btn").addEventListener("click", async () => {
     if (!scanning) return;
     $("cancel-btn").disabled = true;

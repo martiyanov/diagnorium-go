@@ -197,6 +197,7 @@ func runWebViewUI() int {
 		"startNetcheck":       g.startNetcheck,
 		"cancelNetcheck":      g.cancelNetcheck,
 		"openNetcheckReport":  g.openNetcheckReport,
+		"checkCooling":        g.checkCooling,
 		"getLanguageSetting":  g.getLanguageSetting,
 		"setLanguageSetting":  g.setLanguageSetting,
 

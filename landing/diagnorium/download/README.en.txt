@@ -1,7 +1,10 @@
-Diagnorium 1.4.0 — Windows 10 / 11 x64
+Diagnorium 1.5.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.4.0
+What is new in 1.5.0
+--------------------
+• B46 (experimental): passive thermal analysis from an HWiNFO CSV via "Check cooling…" in the result; chart and HTML report.
+• Quick shows ACPI thermal zones with their source; the load test remains in the CLI.
 --------------------
 • B42 (experimental): storage health in the computer check — wear, power-on hours, read/write errors, drive temperature when reported; no full SMART catalog or lifetime forecast.
 --------------------
@@ -104,4 +107,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 5e57c6978ae6c84987607e33b9130fcd25b09186350f06488f14a8ffc24cb96f
+SHA-256 Diagnorium.exe: 0fb79b4bdec0fe0678ccb8b0e439674f13c012179885878786f60ccd0afb0b8c

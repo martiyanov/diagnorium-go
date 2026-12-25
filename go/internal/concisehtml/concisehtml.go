@@ -992,6 +992,13 @@ func buildView(r *reportmodel.Report) view {
 		}
 		v.Technical = append(v.Technical, kv{tr("Накопитель", "Storage"), s})
 	}
+	if len(r.Thermal.ACPI) > 0 {
+		vals := make([]string, 0, len(r.Thermal.ACPI))
+		for _, t := range r.Thermal.ACPI {
+			vals = append(vals, fnum(t)+" °C")
+		}
+		v.Technical = append(v.Technical, kv{tr("Температурные зоны ACPI", "ACPI thermal zones"), strings.Join(vals, " · ") + tr(" (аппаратные зоны, не обязательно процессор; пассивное чтение)", " (hardware zones, not necessarily the CPU; passive read)")})
+	}
 	v.Technical = append(v.Technical, kv{tr("Автозагрузка", "Startup"), strconv.Itoa(r.Startup.Count) + " " + countWord(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей", "visible entry", "visible entries")})
 	if days > 0 {
 		ev := trf("за %d дн.: аварийных завершений — %d, ошибок оборудования — %d, зависаний — %d, ошибок обновлений — %d, неожиданных выключений — %d",
