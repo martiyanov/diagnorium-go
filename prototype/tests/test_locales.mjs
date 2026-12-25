@@ -107,7 +107,7 @@ for (const page of pages) {
       assert.ok(org, `${rel}: Organization block`);
       assert.equal(org.name, "Diagnorium", `${rel}: publisher brand`);
       assert.equal(app.publisher["@id"], org["@id"], `${rel}: app publisher reference`);
-      assert.equal(app.softwareVersion, "0.4.1", `${rel}: software version`);
+      assert.equal(app.softwareVersion, "0.4.2", `${rel}: software version`);
       assert.equal(app.inLanguage, locale.inlang, `${rel}: app inLanguage`);
     }
     assert.ok(hasPathInLd(ld, expectedCanonical), `${rel}: JSON-LD page URL`);
@@ -142,7 +142,7 @@ for (const page of pages) {
       assert.doesNotMatch(s, /Windows is slow and glitchy again\./, `${rel}: English headline left untranslated`);
       assert.equal((s.match(/href="\/en\/report\//g) || []).length > 0, true, `${rel}: report link`);
       assert.doesNotMatch(s, /href="\/(?:es|zh-cn|hi|ar|pt-br|de|ja)\/report\//, `${rel}: report must not point to an absent locale report`);
-      if (page === "") assert.ok(s.includes("0.4.1"), `${rel}: exact product version is missing`);
+      if (page === "") assert.ok(s.includes("0.4.2"), `${rel}: exact product version is missing`);
     }
   }
 }

@@ -33,6 +33,7 @@ type reportData struct {
 	Status      string
 	Coverage    string
 	Summary     reportSummary
+	Comparison  comparisonView
 	Top         []reportProcess
 	Rows        []reportRow
 	CPUPoints   string
@@ -41,6 +42,16 @@ type reportData struct {
 	HasMem      bool
 	Limitations []string
 	Problems    []string
+}
+
+type comparisonRow struct {
+	Label, Earlier, Around, Later, Change string
+}
+
+type comparisonView struct {
+	Comparable bool
+	Note       string
+	Rows       []comparisonRow
 }
 
 type reportSummary struct {
@@ -180,6 +191,23 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
 	}
 
+	// Descriptive three-window comparison (added in 0.4.2). This is a pure
+	// summary of the saved samples; it does not change the JSON schema.
+	cmp := SummarizeEpisode(ep)
+	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
+	if cmp.Comparable {
+		for _, m := range cmp.Metrics {
+			row := comparisonRow{
+				Label:   metricLabel(m),
+				Earlier: fmtWindowStats(m.Earlier, m.Unit, m.Digits),
+				Around:  fmtWindowStats(m.Around, m.Unit, m.Digits),
+				Later:   fmtWindowStats(m.Later, m.Unit, m.Digits),
+				Change:  fmtAroundChange(m),
+			}
+			d.Comparison.Rows = append(d.Comparison.Rows, row)
+		}
+	}
+
 	// Aggregate top processes across samples by image name. This is descriptive:
 	// a process share is a measured fact, not an upgrade recommendation.
 	type agg struct {
@@ -251,11 +279,56 @@ func buildReportData(ep Episode) reportData {
 	d.Limitations = []string{
 		"Это запись измерений, а не диагноз. Watch MVP 0.1 не определяет узкое место автоматически и не даёт рекомендаций по апгрейду — это следующий этап.",
 		"Нет GPU/FPS, температур и бенчмарков; «узкое место» по одному эпизоду не назначается.",
+		"Сравнение «около отметки» — средние и максимумы в окнах −60…−15 с, −15…+15 с и +15…+60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.",
 		"CPU — средняя загрузка всех логических процессоров, кроме систем с более чем 64 логическими CPU (GetSystemTimes ограничен группой процессоров). Дисковые счётчики — агрегат _Total по всем физическим дискам, а не отдельно системный накопитель.",
 		"Недоступные значения обозначены «—» и не равны нулю. Часть системных процессов может быть недоступна без прав администратора; Watch не запрашивает повышение прав.",
 		"Данные сохранены только на этом компьютере. Watch не отправляет ничего в сеть; отчёт можно передать вручную.",
 	}
 	return d
+}
+
+func metricLabel(m MetricComparison) string {
+	if m.Unit == "" {
+		return m.Label
+	}
+	return m.Label + ", " + m.Unit
+}
+
+func fmtWindowStats(w WindowStats, unit string, digits int) string {
+	if w.Count == 0 {
+		return "—"
+	}
+	suffix := ""
+	if unit != "" {
+		suffix = " " + unit
+	}
+	return "ср. " + fmtNum(w.Mean, digits) + suffix +
+		" · макс. " + fmtNum(w.Max, digits) + suffix +
+		" · n=" + fmt.Sprintf("%d", w.Count)
+}
+
+func fmtAroundChange(m MetricComparison) string {
+	if m.AroundChange == nil {
+		return "—"
+	}
+	v := *m.AroundChange
+	unit := m.Unit
+	if unit == "%" {
+		unit = "п.п."
+	} else if unit == "" {
+		unit = "ед."
+	}
+	// Treat differences below half of the displayed precision as "no change".
+	threshold := 0.5 * math.Pow10(-m.Digits)
+	if math.Abs(v) < threshold {
+		return "без изменений"
+	}
+	dir := "выше"
+	if v < 0 {
+		dir = "ниже"
+		v = -v
+	}
+	return dir + " на " + fmtNum(v, m.Digits) + " " + unit
 }
 
 func avgMax(v []float64) (avg, max float64, ok bool) {
@@ -388,7 +461,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Это локальная запись измерений: она показывает, что происходило в системе до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch MVP 0.1 только сохраняет факты; выводы и рекомендации — отдельный этап.</p>
+<p>Это локальная запись измерений: она показывает, что происходило в системе до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Watch 0.4.2 сохраняет факты и показывает, что изменилось около отметки; выводы о причине и рекомендации — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
@@ -399,6 +472,12 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 </div>
 {{if .HasCPU}}<div class="chart"><div class="cap">Загрузка CPU, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График загрузки CPU"><line x1="10" y1="50" x2="590" y2="50" stroke="#d9d5c8" stroke-width="1"/><polyline fill="none" stroke="#20211E" stroke-width="2" points="{{.CPUPoints}}"/></svg></div>{{end}}
 {{if .HasMem}}<div class="chart"><div class="cap">Занятая физическая память, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График занятости памяти"><line x1="10" y1="50" x2="590" y2="50" stroke="#d9d5c8" stroke-width="1"/><polyline fill="none" stroke="#20211E" stroke-width="2" points="{{.MemPoints}}"/></svg></div>{{end}}
+<h2>Что изменилось около отметки</h2>
+{{if .Comparison.Comparable}}
+<p class="small">Средние и максимумы в трёх окнах относительно вашей отметки: «ранее» — от −60 до −15 с, «около отметки» — от −15 до +15 с, «позже» — от +15 до +60 с. Отметка пользователя не обязательно совпадает с началом замедления. Это описание измерений, а не вывод о причине.</p>
+<table><thead><tr><th>Показатель</th><th>Ранее<br>−60…−15 с</th><th>Около отметки<br>−15…+15 с</th><th>Позже<br>+15…+60 с</th><th>Изменение среднего<br>около отметки к «ранее»</th></tr></thead><tbody>{{range .Comparison.Rows}}<tr><td>{{.Label}}</td><td>{{.Earlier}}</td><td>{{.Around}}</td><td>{{.Later}}</td><td>{{.Change}}</td></tr>{{end}}</tbody></table>
+<p class="small">«ср.» — среднее арифметическое валидных измерений в окне; «макс.» — максимум; n — число валидных измерений. Изменение — разница средних; знак «выше/ниже» означает только направление показателя. Причины замедления не установлены.</p>
+{{else}}<div class="note"><b>Сравнение не сформировано.</b> {{.Comparison.Note}}</div>{{end}}
 <h2>Процессы с наибольшей средней загрузкой CPU</h2>
 {{if .Top}}<table><thead><tr><th>Процесс</th><th>Средняя доля всех CPU</th><th>Максимум</th></tr></thead><tbody>{{range .Top}}<tr><td>{{.Name}}</td><td class="num">{{.Avg}} %</td><td class="num">{{.Max}} %</td></tr>{{end}}</tbody></table>{{else}}<p class="small">Топ процессов недоступен: снимки процессов не собирались или не хватило времени.</p>{{end}}
 <h2>Измерения</h2>

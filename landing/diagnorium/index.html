@@ -82,7 +82,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.4.1",
+      "softwareVersion": "0.4.2",
       "inLanguage": "ru-RU",
       "isAccessibleForFree": true,
       "offers": {
@@ -328,7 +328,7 @@
       <p class="quick-install-meta">Если WebView2 не установлен, сразу откроется встроенный интерфейс: проверки, отчёты и «Полезное» работают и там. Установка WebView2 — необязательная кнопка: открывается официальная страница Microsoft, приложение само ничего не скачивает и не устанавливает. Встроенный интерфейс не поддерживает экранный диктор — для работы с диктором нужен WebView2.</p>
       <p class="quick-start-actions"><a class="btn primary" href="download/Diagnorium.exe" download>Скачать Diagnorium для Windows <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="report/">Открыть страницу отчёта</a></p>
       <p class="quick-install-meta">Файл пока не подписан. Windows может предупредить о неизвестном издателе или заблокировать запуск. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a> · <a href="report/?demo=1">Посмотреть пример отчёта</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · без установки · <a href="download/SHA256SUMS.txt">Контрольная сумма</a> · <a href="download/Diagnorium-0.4.1-win-x64.zip" download>Запасной архив с инструкцией</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · без установки · <a href="download/SHA256SUMS.txt">Контрольная сумма</a> · <a href="download/Diagnorium-0.4.2-win-x64.zip" download>Запасной архив с инструкцией</a></p>
       <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Скачайте файл</h3><p>Файл <code>Diagnorium.exe</code> — один файл, архив не нужен (архив с README — запасной вариант).</p></article>
         <article class="step"><div class="step-num">2</div><h3>Запустите</h3><p>Дважды щёлкните по файлу и нажмите «Начать проверку». Обычно это меньше минуты. Диагностика только читает данные и ничего не отправляет в сеть.</p></article>
@@ -385,7 +385,7 @@
     <div class="audit-form" id="report-upload">
       <h3>Отправить отчёт через форму</h3>
       <p class="audit-form-lead">Файл отчёта до 2 МБ. Передача защищена; после отправки формы файл уходит на наш сервер. Заявка хранится на сервере до 30 дней. <a href="/privacy/">Сроки хранения других копий — в политике.</a></p>
-      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="Слишком часто. Подождите {seconds} сек. и попробуйте снова." data-sending="Отправляем…" data-success-confirm="Заявка получена. Номер: {id}. Подтверждение и копия отчёта отправлены на указанный email." data-success="Заявка получена. Номер: {id}. Ответ придёт на указанный email, если вы его оставили." data-error="Не удалось отправить. Попробуйте ещё раз или напишите на support@diagnorium.com." data-old-report-error="Это отчёт старой версии 0.3.0 — в нём нет данных для отправки. Скачайте Diagnorium 0.4.1, сделайте новый отчёт и выберите его файл." data-format-error="Не удалось прочитать файл отчёта. Выберите файл, сохранённый Diagnorium.">
+      <form action="/api/report-request" method="post" enctype="multipart/form-data" data-audit-form data-rate="Слишком часто. Подождите {seconds} сек. и попробуйте снова." data-sending="Отправляем…" data-success-confirm="Заявка получена. Номер: {id}. Подтверждение и копия отчёта отправлены на указанный email." data-success="Заявка получена. Номер: {id}. Ответ придёт на указанный email, если вы его оставили." data-error="Не удалось отправить. Попробуйте ещё раз или напишите на support@diagnorium.com." data-old-report-error="Это отчёт старой версии 0.3.0 — в нём нет данных для отправки. Скачайте Diagnorium 0.4.2, сделайте новый отчёт и выберите его файл." data-format-error="Не удалось прочитать файл отчёта. Выберите файл, сохранённый Diagnorium.">
         <input type="hidden" name="lang" value="ru">
         <label class="form-field">
           <span>Файл отчёта</span>
@@ -450,7 +450,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Степан Мартьянов · 0.4.1</span>
+      <span>© 2026 · Степан Мартьянов · 0.4.2</span>
       <nav class="footer-links" aria-label="Ссылки в подвале">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
         <a href="news/">Новости</a>
