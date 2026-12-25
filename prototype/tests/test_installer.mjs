@@ -19,13 +19,13 @@ for (const part of ['Diagnorium.exe', 'diagnorium.ru/download', 'diagnorium.com/
 }
 
 const sums = read("download/SHA256SUMS.txt");
-const zipSha = (sums.match(/^([a-f0-9]{64})  Diagnorium-0\.5\.5-win-x64\.zip$/m) || [])[1];
+const zipSha = (sums.match(/^([a-f0-9]{64})  Diagnorium-0\.5\.6-win-x64\.zip$/m) || [])[1];
 const exeSha = (sums.match(/^([a-f0-9]{64})  Diagnorium\.exe$/m) || [])[1];
 assert.ok(zipSha && exeSha, "ZIP and EXE checksums are missing");
 const builtExe = fs.readFileSync(path.resolve(site, "..", "..", "go", "dist", "diagnorium-gui-preview.exe"));
 assert.equal(crypto.createHash("sha256").update(builtExe).digest("hex"), exeSha, "EXE in download must equal the built GUI EXE");
 
-const zipBuf = fs.readFileSync(path.join(site, "download", "Diagnorium-0.5.5-win-x64.zip"));
+const zipBuf = fs.readFileSync(path.join(site, "download", "Diagnorium-0.5.6-win-x64.zip"));
 assert.equal(crypto.createHash("sha256").update(zipBuf).digest("hex"), zipSha, "ZIP checksum in SHA256SUMS is stale");
 for (const name of ["README.txt", "README.en.txt"]) {
   const listed = (sums.match(new RegExp(`^([a-f0-9]{64})  ${name}$`, "m")) || [])[1];
@@ -51,10 +51,10 @@ function zipEntryNames(buf) {
   return names.sort();
 }
 assert.deepEqual(zipEntryNames(zipBuf), [
-  "Diagnorium-0.5.5-win-x64/",
-  "Diagnorium-0.5.5-win-x64/Diagnorium.exe",
-  "Diagnorium-0.5.5-win-x64/README.txt",
-  "Diagnorium-0.5.5-win-x64/SHA256SUMS.txt",
+  "Diagnorium-0.5.6-win-x64/",
+  "Diagnorium-0.5.6-win-x64/Diagnorium.exe",
+  "Diagnorium-0.5.6-win-x64/README.txt",
+  "Diagnorium-0.5.6-win-x64/SHA256SUMS.txt",
 ]);
 assert.equal(zipBuf.includes(Buffer.from("README-project.md")), false, "stale README-project.md must not be in the release ZIP");
 assert.equal(zipBuf.includes(Buffer.from("START-HERE")), false, "START-HERE must not return to the active ZIP");
@@ -73,7 +73,7 @@ for (const [base] of locales) {
   assert.ok(block, `${base}: portable how block missing`);
   const prefix = base === "" ? "" : "../";
   assert.ok(block.includes(`href="${prefix}download/Diagnorium.exe" download`), `${base}: direct EXE download button missing`);
-  assert.ok(block.includes(`href="${prefix}download/Diagnorium-0.5.5-win-x64.zip" download`), `${base}: fallback ZIP link missing`);
+  assert.ok(block.includes(`href="${prefix}download/Diagnorium-0.5.6-win-x64.zip" download`), `${base}: fallback ZIP link missing`);
   assert.ok(block.includes("Diagnorium.exe"), `${base}: portable EXE is not explained`);
   assert.ok(block.includes(`${prefix}download/SHA256SUMS.txt`), `${base}: checksum link missing`);
   assert.ok(block.includes("https://github.com/martiyanov/diagnorium-go"), `${base}: unsigned-file warning is missing from the how block`);
@@ -82,9 +82,9 @@ for (const [base] of locales) {
   const hero = (s.match(/<div class="cta">[\s\S]*?<\/div>/) || [""])[0];
   assert.ok(hero.includes(`href="${prefix}download/Diagnorium.exe"`), `${base}: hero must download the EXE directly`);
   const pill = (s.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-  assert.doesNotMatch(pill, /0\.5\.5/, `${base}: version must not be in the top hero pill`);
+  assert.doesNotMatch(pill, /0\.5\.6/, `${base}: version must not be in the top hero pill`);
   const footer = (s.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-  assert.match(footer, /0\.5\.5/, `${base}: version must be in the footer`);
+  assert.match(footer, /0\.5\.6/, `${base}: version must be in the footer`);
   const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
   assert.doesNotMatch(nav, /links\.martiyanov\.com/, `${base}: all-projects link must be out of the top nav`);
   assert.match(footer, /links\.martiyanov\.com/, `${base}: all-projects link must remain in the footer`);
@@ -94,16 +94,16 @@ for (const [base] of locales) {
 }
 
 assert.doesNotMatch(read("llms.txt"), /install\.ps1|powershell|irm https?:\/\/[^\s]+\/install\.ps1/i, "llms still advertises installation");
-assert.match(read("llms.txt"), /Diagnorium-0\.5\.5-win-x64\.zip/);
+assert.match(read("llms.txt"), /Diagnorium-0\.5\.6-win-x64\.zip/);
 assert.match(read("llms.txt"), /no installer, no system changes/i);
 assert.doesNotMatch(read("llms.txt"), /PATH/, "public llms.txt must not mention the PATH variable");
 assert.doesNotMatch(read("llms.txt"), /Individual report review|report-request|#ai-audit/i);
 for (const rel of ["index.html", "en/index.html", "llms.txt", "download/README.txt", "download/README.en.txt"]) {
   assert.doesNotMatch(read(rel), /diagnose-windows\.ps1|diagnorium-test(?:-0\.2)?\.zip|Windows PowerShell 5\.1|START-HERE/i, `legacy PowerShell 0.2 material is back in ${rel}`);
 }
-assert.match(read("index.html"), /href="download\/Diagnorium-0\.5\.5-win-x64\.zip"/);
-assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-0\.5\.5-win-x64\.zip"/);
-assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-0.5.5-win-x64.zip")), true);
+assert.match(read("index.html"), /href="download\/Diagnorium-0\.5\.6-win-x64\.zip"/);
+assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-0\.5\.6-win-x64\.zip"/);
+assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-0.5.6-win-x64.zip")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium.exe")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE.cmd")), false, "START-HERE.cmd must not return to active download/");
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE-EN.cmd")), false, "START-HERE-EN.cmd must not return to active download/");

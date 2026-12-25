@@ -235,6 +235,15 @@ function balanceLevel(item) {
   return 2;
 }
 
+// The visual volume is strength ("margin"), the inverse of attention priority:
+// 4 = strong side (longest green), 3 = some margin, 2 = thin, 1 = constraint
+// (shortest red), 0 = no data (short dashed placeholder).
+function balanceStrength(item) {
+  const lvl = balanceLevel(item);
+  if (!lvl) return 0;
+  return Math.max(1, Math.min(4, 5 - lvl));
+}
+
 function balancePoint(radius, degrees) {
   const a = (degrees * Math.PI) / 180;
   return [120 + radius * Math.sin(a), 120 - radius * Math.cos(a)];
@@ -272,12 +281,12 @@ function balanceHtml(balance) {
   const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
   const guides = [82, 92, 102, 112].map((r) => `<circle class="balance-guide" cx="120" cy="120" r="${r}"></circle>`).join("");
   const wedges = items.map((item, index) => {
-    const lvl = balanceLevel(item);
+    const lvl = balanceStrength(item);
     const [ix, iy] = balancePoint(72 + Math.max(1, lvl) * 5, index * 60);
     return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index, lvl)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
   }).join("");
   const topOverlay = topIndex >= 0
-    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceLevel(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
+    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceStrength(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
     : "";
   const palette = [
     ["alert", "!", "узкое место"],
@@ -290,7 +299,7 @@ function balanceHtml(balance) {
     const gi = items.filter((item) => item.status === group.key);
     if (!gi.length) return "";
     const groupRows = gi.map((item) => {
-      const lvl = balanceLevel(item);
+      const lvl = balanceStrength(item);
       const pips = [1, 2, 3, 4].map((n) => `<i class="${n <= lvl ? "on" : ""}"></i>`).join("");
       return `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
         <span class="balance-dot" aria-hidden="true"></span>
@@ -308,9 +317,10 @@ function balanceHtml(balance) {
     </div>`;
   }).join("");
   const topLvl = top ? balanceLevel(top) : 0;
+  const topStrength = top ? balanceStrength(top) : 0;
   const centerKicker = top ? (topLvl >= 4 ? "Узкое место" : "Главный сигнал") : (counts.unknown ? "Картина неполная" : "Узких мест нет");
   const centerTitle = top ? top.label : (counts.unknown ? "Мало данных" : "Сильные стороны");
-  const centerSub = top ? `уровень ${topLvl} из 4` : (counts.ok ? `сильных: ${counts.ok}` : "—");
+  const centerSub = top ? `запас ${topStrength} из 4` : (counts.ok ? `сильных: ${counts.ok}` : "—");
   let focusHtml;
   if (top && topLvl >= 4) {
     focusHtml = `<p class="balance-focus"><b>Сначала — узкое место.</b> Пока ограничение не снято, остальные сектора не требуют работы. Это приоритет по данным снимка, а не доказанная причина.</p>`;
@@ -327,7 +337,7 @@ function balanceHtml(balance) {
         <div class="balance-kicker">Коротко о главном</div>
         <h3 id="report-balance-title">Колесо баланса</h3>
       </div>
-      <p class="balance-lead">Длина столбика — сила ограничения: 4 — узкое место, 3 — высокий приоритет, 2 — повод проверить, 1 — сильная сторона. Чем длиннее, тем раньше разбирать. Это приоритет внимания, не оценка мощности.</p>
+      <p class="balance-lead">Длина столбика — запас устойчивости: 4 — сильная сторона, 3 — запас есть, 2 — тонко, 1 — узкое место. Чем короче, тем раньше разбирать. Это приоритет внимания, не оценка мощности.</p>
     </div>
     ${focusHtml}
     <div class="balance-body">
@@ -348,7 +358,7 @@ function balanceHtml(balance) {
         ${groups}
       </div>
     </div>
-    <p class="balance-note"><b>Как читать:</b> высота столбика — приоритет внимания по доступным данным (0–4), а не балл мощности и не доказанная причина. Сначала снимите ограничение; «Сильные стороны» не трогайте, пока оно не снято. Колесо не оценивает процессор и видеокарту, скорость в играх и температуру под нагрузкой; HDD/SSD — тип носителя, а не замер скорости.</p>
+    <p class="balance-note"><b>Как читать:</b> высота столбика — запас устойчивости по доступным данным (0–4), а не балл мощности и не доказанная причина. Сначала снимите ограничение; «Сильные стороны» не трогайте, пока оно не снято. Колесо не оценивает процессор и видеокарту, скорость в играх и температуру под нагрузкой; HDD/SSD — тип носителя, а не замер скорости.</p>
   </section>`;
 }
 
