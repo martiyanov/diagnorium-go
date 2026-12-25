@@ -52,9 +52,9 @@ for (const rel of homes) {
   assert.doesNotMatch(s, /style=/, `${rel}: inline style is blocked by CSP`);
 }
 
-assert.ok(read("index.html").includes("2 аварийных завершения"), "RU blue-screen lead is missing");
-assert.ok(read("index.html").includes("с высоким приоритетом"), "RU priority boundary is missing");
-assert.ok(read("index.html").includes("8 находок"), "RU findings count must use «находок»");
+assert.ok(read("index.html").includes("дважды завершал работу с ошибкой"), "RU blue-screen lead is missing");
+assert.ok(read("index.html").includes("требует внимания"), "RU priority boundary is missing");
+assert.ok(read("index.html").includes("8 замечаний"), "RU findings count must use «замечаний»");
 assert.ok(!read("index.html").includes("8 наблюдений"), "RU findings count must not call all results observations");
 assert.ok(read("index.html").includes("Износ по данным Windows"), "RU disk wear label must be present");
 assert.match(read("style.css"), /\.hs-bluescreen \{[^}]*background:\s*#0078d7/i, "BSOD must be recognisably blue, not dark");

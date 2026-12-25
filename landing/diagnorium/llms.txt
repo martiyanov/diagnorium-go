@@ -1,13 +1,13 @@
 # Diagnorium
 
-> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 1.5.3, public release). The home screen has Computer and Internet (on-demand checks) and Watch (a background slowdown recorder); below are Services, drivers and connections and About. The interface and local reports are in Russian and English; reports are short, plain-language, saved locally as HTML.
+> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 1.5.4, public release). The home screen has Computer and Internet (on-demand checks) and Watch (a background slowdown recorder); below are Services, drivers and connections and About. The interface and local reports are in Russian and English; reports are short, plain-language, saved locally as HTML.
 
 Getting started (Windows 10/11 x64; portable, no installation):
 - Download the EXE: https://diagnorium.ru/download/Diagnorium.exe
 - Run it (double-click). No installer, no system changes, no administrator rights.
   The first screen has Computer, Internet and Watch. On the Computer card press “Check →” for a quick scan; the Internet check runs only when you press it.
 - Reports are saved locally and opened from the app; the app can save a copy via "Save as…" (dialog starts in Downloads, any folder allowed); nothing is uploaded. The Internet check is the only action that uses the network, and only when you start it.
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.5.3-win-x64.zip
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.5.4-win-x64.zip
 - Checksums: https://diagnorium.ru/download/SHA256SUMS.txt
 - Unsigned build: SmartScreen may warn — "More info" → "Run anyway".
 - Main UI uses WebView2. If absent, the built-in fallback opens immediately; the optional WebView2 button opens the official Microsoft page (Diagnorium does not download or run installers). The fallback does not expose screen-reader names; use WebView2 with a screen reader.
@@ -46,7 +46,7 @@ Other language versions (home / Beyond Windows):
 
 What it checks: Computer — memory and page file, CPU load, volumes and storage health, startup items, crash/hang events in Windows event logs, drivers, processes. Internet — the chain Computer → Router → External network → DNS, then ping/loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat) when a connection is confirmed. Watch — a manually started background mode (Windows tray) that samples every 5 seconds. On “It’s slow now” (in the app or tray) it saves a local HTML report for the −60…+60 s window around the mark: CPU and memory charts, three windows (earlier −60…−15 / around −15…+15 / later +15…+60 s), a metrics comparison table (CPU, RAM in use, commit, disk latency and queue, page swapping), top processes by average CPU load, and “what is visible → what it may mean → what to do → how to check the result” cards; with no threshold crossed it says “No changes needed”, with insufficient coverage “Not enough data”. It does not speed up the PC, diagnose the cause or recommend upgrades. Reports include next steps and plain-language explanations.
 
-Experimental in 1.5.3 (not validated on physical hardware):
+Experimental in 1.5.4 (not validated on physical hardware):
 - B42 — storage reliability counters from the standard Windows Storage API: wear, power-on hours, read/write errors, latency and temperature when reported. In an ordinary non-elevated run they may be unavailable; zero is not proof of a healthy drive. This is not a full SMART catalogue or a failure forecast.
 - B46 — temperature analysis: ACPI thermal zones in the Quick technical section (hardware zones, not necessarily the CPU) and an optional local import of an HWiNFO CSV via “Check cooling…” in the WebView2 UI. There is no native CPU-core sensor, no background temperature collection and no load test in the GUI; no replacement for thermal paste is recommended from a single reading.
 
@@ -61,12 +61,12 @@ Technical:
 - No accounts or payments. Yandex Metrica counts visits with cookies; Webvisor
   and clickmap are disabled. Report pages opened with #report=/#reportz= do not
   start analytics; URL and referrer fragments are stripped from Metrica calls.
-- The Go 1.5.3 GUI was run on real Windows 11 x64 and Windows 10 x64 (Quick, Security, cancel/repeat/timeouts, DPI, keyboard focus, Defender/SmartScreen); a wider hardware and ARM64 matrix is still ahead.
+- The Go 1.5.4 GUI was run on real Windows 11 x64 and Windows 10 x64 (Quick, Security, cancel/repeat/timeouts, DPI, keyboard focus, Defender/SmartScreen); a wider hardware and ARM64 matrix is still ahead.
 - The local report is a standalone HTML page; the old JSON report viewer remains for archive/demo.
 
 Downloads:
 - EXE: https://diagnorium.ru/download/Diagnorium.exe
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.5.3-win-x64.zip
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.5.4-win-x64.zip
 - https://diagnorium.ru/download/SHA256SUMS.txt
 
 Feedback: email support@diagnorium.com or use the Telegram channel below.
@@ -74,6 +74,6 @@ Feedback: email support@diagnorium.com or use the Telegram channel below.
 Telegram channel (daily news, RU): https://t.me/diagnorium
 Telegram chat (RU): https://t.me/+5u5NoPY73rc0M2Ri
 Source code: https://github.com/martiyanov/diagnorium-go
-Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v1.5.3
+Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v1.5.4
 
 Beyond Windows page: an independent, non-affiliated look at Omarchy (Arch Linux + Hyprland), with honest limits; no Rust-rewritten Microsoft Office claims, no installation from any environment, games are not all compatible.

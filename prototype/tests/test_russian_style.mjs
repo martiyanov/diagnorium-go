@@ -96,12 +96,12 @@ for (const [re, label] of [
 ]) {
   assert.doesNotMatch(ruVisible, re, `main page: ${label} must be explained or replaced with plain Russian`);
 }
-assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, из-за чего и что с этим делать\.<\/em><\/h1>/);
+assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, почему и что с этим делать\.<\/em><\/h1>/);
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-assert.doesNotMatch(pill, /1\.5\.3/, "version should not be in the hero pill");
+assert.doesNotMatch(pill, /1\.5\.4/, "version should not be in the hero pill");
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /1\.5\.3/, "version must be shown in the footer");
+assert.match(footer, /1\.5\.4/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 assert.match(footer, /links\.martiyanov\.com/, "all-projects link must remain in the footer");

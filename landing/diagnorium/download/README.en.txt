@@ -1,8 +1,12 @@
-Diagnorium 1.5.3 — Windows 10 / 11 x64
+Diagnorium 1.5.4 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.5.3
+What is new in 1.5.4
 --------------------
+• Russian homepage rewritten by an editor: “Three diagnostic modes”, clearer hero, slides, cards, steps and FAQ.
+
+What was in 1.5.3
+-----------------
 • News is split into separate stories with permanent links: each story has its own URL, RSS item and feed card; old daily issues remain as archives.
 • The home slider is updated: a realistic blue screen, Watch, the internet chain, drive wear and the result slide.
 • Russian copy on the site is cleaned up; FAQ adds AIDA64/HWiNFO and PC technicians.
@@ -120,4 +124,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 6b8b89afd6dba7568a37070798ffb689a081e1eb7bd79acf05a558e8a44aefa9
+SHA-256 Diagnorium.exe: f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020

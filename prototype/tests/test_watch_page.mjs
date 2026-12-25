@@ -82,7 +82,7 @@ for (const p of pages) {
   assert.equal(faq.mainEntity.length, 5, `${p.rel}: FAQ JSON-LD has five questions`);
   for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text.length > 20, `${p.rel}: FAQ answer is too short`);
   const app = graph.find((x) => x["@type"] === "SoftwareApplication");
-  assert.equal(app.softwareVersion, "1.5.3", `${p.rel}: app version`);
+  assert.equal(app.softwareVersion, "1.5.4", `${p.rel}: app version`);
   assert.equal(app.isAccessibleForFree, true, `${p.rel}: app is free`);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11", `${p.rel}: app OS`);
   const org = graph.find((x) => x["@type"] === "Organization");
@@ -178,7 +178,7 @@ assert.ok(enMain.includes("Process names are fictional"), "EN: process names mus
 
 // The homepage Watch card must say what the user gets and link to this page.
 for (const [rel, phrases] of [
-  ["index.html", ["графики CPU и памяти", "сравнение «ранее / около / позже»", "топ процессов", "Как это работает", 'href="watch/"']],
+  ["index.html", ["графики процессора и памяти", "сравнение показателей за минуту до и после замедления", "самых ресурсоёмких программ", "Как это работает", 'href="watch/"']],
   ["en/index.html", ["CPU and memory charts", "“earlier / around / later” comparison", "top processes", "How Watch works", 'href="watch/"']],
 ]) {
   const home = read(rel);

@@ -31,6 +31,6 @@ assert.match(links, /"repo":\s*"https:\/\/github\.com\/martiyanov\/diagnorium-go
 // point to the same repository.
 const site = read("landing/diagnorium/index.html");
 assert.match(site, /github\.com\/martiyanov\/diagnorium-go/, "site: open-source link missing");
-assert.match(site, /не подписан/i, "site: unsigned-build warning missing");
+assert.match(site, /не имеет цифровой подписи|не подписан/i, "site: unsigned-build warning missing");
 
 console.log("Open-source note regression: OK");
