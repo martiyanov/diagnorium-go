@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/lxn/walk"
+	"github.com/lxn/win"
 	"github.com/martiyanov/diagnorium-go/internal/watch"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -56,6 +57,8 @@ type watchController struct {
 	lastReport string
 	lastError  string
 	pre        time.Duration
+	post       time.Duration
+	markStart  time.Time
 
 	statusAct    *walk.Action
 	markAct      *walk.Action
@@ -224,6 +227,7 @@ func newWatchController(smoke bool) (*watchController, error) {
 	c.m = watch.NewMonitor(watch.NewCollector(), cfg)
 	c.ctx, c.cancel = context.WithCancel(context.Background())
 	c.pre = cfg.Pre
+	c.post = cfg.Post
 
 	if c.statusAct, err = addWatchAction(ni, "Watch: накапливаю данные…", nil, true); err != nil {
 		c.disposeWindow()
@@ -233,11 +237,10 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, err
 	}
-	if c.openAct, err = addWatchAction(ni, "Открыть последний отчёт", func() { c.openLast() }, false); err != nil {
+	if c.openAct, err = addWatchAction(ni, "Открыть Diagnorium", func() { openMainWindow() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
 	}
-	_ = c.openAct.SetEnabled(watch.LatestReport(c.dir) != "")
 	if c.pauseAct, err = addWatchAction(ni, "Приостановить наблюдение", func() { c.togglePause() }, false); err != nil {
 		c.disposeWindow()
 		return nil, err
@@ -271,6 +274,15 @@ func newWatchController(smoke bool) (*watchController, error) {
 		c.disposeWindow()
 		return nil, fmt.Errorf("показать иконку: %w", err)
 	}
+	// Left click on the tray icon opens (or activates) the main window; the
+	// context menu stays available on right click. The main window shows the
+	// live Watch status, progress and latest metrics.
+	ni.MouseUp().Attach(func(x, y int, button walk.MouseButton) {
+		if button == walk.LeftButton {
+			openMainWindow()
+		}
+	})
+	go c.statusLoop()
 	ok = true
 	c.logf("TRAY_READY")
 	return c, nil
@@ -373,6 +385,7 @@ func (c *watchController) mark() {
 		return
 	}
 	c.marking = true
+	c.markStart = time.Now()
 	c.mu.Unlock()
 	_ = c.markAct.SetEnabled(false)
 	c.setStatus("Watch: идёт запись эпизода…")
@@ -400,6 +413,7 @@ func (c *watchController) mark() {
 func (c *watchController) finishMark(err error, jsonPath, htmlPath string, complete bool) {
 	c.mu.Lock()
 	c.marking = false
+	c.markStart = time.Time{}
 	c.lastError = ""
 	if err != nil {
 		c.lastError = err.Error()
@@ -685,3 +699,26 @@ func runWatchSmoke() int {
 // keep unused reference to errors package when building variants where
 // acquireWatchInstance's error is only wrapped.
 var _ = errors.Is
+
+// openMainWindow activates an existing main Diagnorium window; if none is
+// running it starts a fresh GUI instance. This is intentionally the same
+// binary (without --watch), so the main window can show live Watch status.
+func openMainWindow() {
+	title, err := windows.UTF16PtrFromString("Diagnorium — проверка компьютера")
+	if err == nil {
+		if hwnd := win.FindWindow(nil, title); hwnd != 0 {
+			if win.IsIconic(hwnd) {
+				win.ShowWindow(hwnd, win.SW_RESTORE)
+			} else {
+				win.ShowWindow(hwnd, win.SW_SHOW)
+			}
+			win.SetForegroundWindow(hwnd)
+			return
+		}
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	_ = exec.Command(exe).Start()
+}

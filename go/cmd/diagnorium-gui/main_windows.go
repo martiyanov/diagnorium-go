@@ -170,6 +170,7 @@ func runWebViewUI() int {
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
 		"startWatch":          startWatchFromGUI,
+		"watchStatus":         watchStatusMap,
 		"startNetcheck":       startNetcheckFromGUI,
 
 		"startSecurityScan":           g.startSecurityScan,

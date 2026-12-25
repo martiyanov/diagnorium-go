@@ -6,7 +6,14 @@
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Short news about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
     <language>en-US</language>
-    <lastBuildDate>Thu, 24 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>2026-12-25: How Diagnorium differs from AIDA64</title>
+      <link>https://diagnorium.com/en/news/#post-2026-12-25</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/#post-2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 07:00:00 GMT</pubDate>
+      <description>AIDA64 8.50.8600 is a paid tool for deep hardware research. Diagnorium is a free local report that helps you work out what is going on with your computer. We compared them as of 25 December 2026: it is not a replacement, but a different scenario. AIDA64: sensors, SMART, stress tests and benchmarks Diagnorium: a free report and a slowdown episode Not a replacement for AIDA64, but a different scenario</description>
+    </item>
     <item>
       <title>2026-12-24: WinRust and WordCraft: rewriting Windows and Word in Rust</title>
       <link>https://diagnorium.com/en/news/#post-2026-12-24</link>

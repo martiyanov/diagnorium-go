@@ -199,6 +199,17 @@ func (m *Monitor) Status() Status {
 	return st
 }
 
+// Latest returns the most recent sample in the ring, if any. The UI uses it
+// for a live Watch status panel; it is safe for concurrent use.
+func (m *Monitor) Latest() (Sample, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if len(m.ring) == 0 {
+		return Sample{}, false
+	}
+	return m.ring[len(m.ring)-1], true
+}
+
 // Capture records an episode: it snapshots the ring at the mark, keeps
 // sampling for cfg.Post (Run must be running), and returns the combined
 // measurements. A single Capture may run at a time. If ctx ends early the

@@ -1,6 +1,143 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "posts": [
+    {
+      "date": "2026-12-25",
+      "ru": {
+        "title": "Чем Diagnorium отличается от AIDA64",
+        "lead": "AIDA64 8.50.8600 — платный инструмент для глубокого исследования железа. Diagnorium — бесплатный локальный отчёт, который помогает разобраться, что происходит с компьютером. Сравнили возможности на 25.12.2026: это не замена, а разные сценарии.",
+        "items": [
+          {
+            "title": "AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки",
+            "text": "AIDA64 8.50.8600 (срез на 25.12.2026) — глубокая диагностика железа. Более 250 сенсорных устройств: температуры, напряжения, вентиляторы, мощность. Есть SMART и System Stability Test для процессора, памяти, диска и GPU, бенчмарки CPU/FPU, кэша и памяти, диска и GPGPU, 50+ страниц о железе и 50+ о ПО, база на 250 000 записей, отчёты HTML/MHTML/XML/CSV/SQL, логи CSV/HTML с ротацией 1–72 ч и алерты. Для техников и парков — Engineer и Business; Network Audit только инвентаризация. Цены: Extreme — $65,95 за 3 ПК с годом обновлений и поддержки (коммерческое использование запрещено); Engineer — $239,90 за одного техника; Business — $239,90 за 10 узлов; Network Audit — $142,90 за 10 узлов. Trial — 30 дней, бесплатной полной версии нет.",
+            "sources": [
+              {
+                "label": "AIDA64 Extreme — возможности",
+                "url": "https://www.aida64.com/products/aida64-extreme"
+              },
+              {
+                "label": "AIDA64 — сравнение редакций",
+                "url": "https://www.aida64.com/compare-aida64-features"
+              },
+              {
+                "label": "AIDA64 Extreme — цена и условия",
+                "url": "https://www.aida64.com/online-store/aida64-extreme"
+              },
+              {
+                "label": "AIDA64 — лицензирование",
+                "url": "https://www.aida64.com/licensing"
+              }
+            ],
+            "tag": "AIDA64 · где глубже"
+          },
+          {
+            "title": "Diagnorium: бесплатный отчёт и эпизод замедления",
+            "text": "Diagnorium — бесплатный инструмент с открытым кодом для Windows 10/11: запускается без установки, отчёт остаётся у пользователя. Обычный скан и Watch работают локально; сетевой тест запускается только по кнопке, потому что обращается к сети. Отчёт короткий: что найдено, на что обратить внимание и что проверить дополнительно. Watch — экспериментальная функция: по отметке «Сейчас тормозит» сохраняет эпизод ±60 секунд, топ-5 процессов каждые 5 секунд и блок «Что изменилось около отметки» — средние и максимумы CPU, памяти и диска до, около и после отметки. Это факты для разбора, а не вывод «тормозит из-за X». Чего нет: мониторинга температуры, напряжений и вентиляторов, SMART, стресс-тестов и бенчмарков. У AIDA64 готового сценария записи эпизода замедления и автоматического вывода о причине тоже нет — данные она даёт, но сопоставлять их приходится самому.",
+            "sources": [
+              {
+                "label": "Diagnorium — как это работает",
+                "url": "https://diagnorium.ru/"
+              },
+              {
+                "label": "Diagnorium — пример отчёта",
+                "url": "https://diagnorium.ru/report/?demo=1"
+              },
+              {
+                "label": "Diagnorium — открытый код",
+                "url": "https://github.com/martiyanov/diagnorium-go"
+              }
+            ],
+            "tag": "Diagnorium · другой сценарий"
+          },
+          {
+            "title": "Не замена AIDA64, а другой сценарий",
+            "text": "Короткий ответ: Diagnorium не заменяет AIDA64. AIDA64 — когда нужно измерить железо, посмотреть температуры и SMART, прогнать стресс-тест или вести логи и алерты для парка машин. Diagnorium — когда компьютер тормозит, причина неочевидна и нужен бесплатный локальный отчёт, с которого можно начать разбор. AIDA64 отвечает на вопрос «что внутри и насколько быстро», Diagnorium — «что происходит, когда тормозит, и что проверить». Цены и возможности AIDA64 — срез на 25.12.2026; перед покупкой проверяйте официальный сайт.",
+            "sources": [
+              {
+                "label": "AIDA64 — сравнение возможностей",
+                "url": "https://www.aida64.com/compare-aida64-features"
+              },
+              {
+                "label": "Diagnorium — бесплатная диагностика Windows",
+                "url": "https://diagnorium.ru/"
+              },
+              {
+                "label": "Diagnorium — открытый код",
+                "url": "https://github.com/martiyanov/diagnorium-go"
+              }
+            ],
+            "tag": "Вывод"
+          }
+        ]
+      },
+      "en": {
+        "title": "How Diagnorium differs from AIDA64",
+        "lead": "AIDA64 8.50.8600 is a paid tool for deep hardware research. Diagnorium is a free local report that helps you work out what is going on with your computer. We compared them as of 25 December 2026: it is not a replacement, but a different scenario.",
+        "items": [
+          {
+            "title": "AIDA64: sensors, SMART, stress tests and benchmarks",
+            "text": "AIDA64 8.50.8600 (as of 25 December 2026) is a deep hardware diagnostics tool. More than 250 sensor devices: temperatures, voltages, fans, power. It has SMART and a System Stability Test for CPU, memory, disk and GPU, benchmarks for CPU/FPU, cache and memory, disk and GPGPU, 50+ hardware and 50+ software pages, a database of 250,000 entries, HTML/MHTML/XML/CSV/SQL reports, CSV/HTML logs with 1–72 h rotation and alerts. For technicians and fleets there are Engineer and Business; Network Audit is inventory only. Prices: Extreme is $65.95 for 3 PCs with a year of updates and support (commercial use is not allowed); Engineer is $239.90 for one technician; Business is $239.90 for 10 nodes; Network Audit is $142.90 for 10 nodes. The trial lasts 30 days; there is no free full version.",
+            "sources": [
+              {
+                "label": "AIDA64 Extreme — features",
+                "url": "https://www.aida64.com/products/aida64-extreme"
+              },
+              {
+                "label": "AIDA64 — edition comparison",
+                "url": "https://www.aida64.com/compare-aida64-features"
+              },
+              {
+                "label": "AIDA64 Extreme — pricing and terms",
+                "url": "https://www.aida64.com/online-store/aida64-extreme"
+              },
+              {
+                "label": "AIDA64 — licensing",
+                "url": "https://www.aida64.com/licensing"
+              }
+            ],
+            "tag": "AIDA64 · where it goes deeper"
+          },
+          {
+            "title": "Diagnorium: a free report and a slowdown episode",
+            "text": "Diagnorium is a free, open-source tool for Windows 10/11: it runs without installation and the report stays with the user. A regular scan and Watch work locally; the network test only runs on an explicit button because it goes online. The report is short: what was found, what to pay attention to and what to check next. Watch is an experimental feature: pressing “It’s slow now” saves a ±60 second episode, the top 5 processes every 5 seconds and a “What changed around the mark” block — average and maximum CPU, memory and disk figures before, around and after the mark. These are facts for analysis, not a verdict “slow because of X”. What it does not have: temperature, voltage and fan monitoring, SMART, stress tests or benchmarks. AIDA64 does not have a ready-made slowdown-episode recording scenario or an automatic causal verdict either: it gives you the data, but you have to correlate it yourself.",
+            "sources": [
+              {
+                "label": "Diagnorium — how it works",
+                "url": "https://diagnorium.com/en/"
+              },
+              {
+                "label": "Diagnorium — example report",
+                "url": "https://diagnorium.com/en/report/?demo=1"
+              },
+              {
+                "label": "Diagnorium — open source",
+                "url": "https://github.com/martiyanov/diagnorium-go"
+              }
+            ],
+            "tag": "Diagnorium · another scenario"
+          },
+          {
+            "title": "Not a replacement for AIDA64, but a different scenario",
+            "text": "The short answer: Diagnorium does not replace AIDA64. AIDA64 is for measuring hardware, checking temperatures and SMART, running a stress test or keeping logs and alerts for a fleet of machines. Diagnorium is for when a computer is slow, the cause is not obvious and you need a free local report to start from. AIDA64 answers “what is inside and how fast is it”; Diagnorium answers “what is happening when it slows down, and what should I check”. AIDA64 prices and features are as of 25 December 2026; check the official site before buying.",
+            "sources": [
+              {
+                "label": "AIDA64 — feature comparison",
+                "url": "https://www.aida64.com/compare-aida64-features"
+              },
+              {
+                "label": "Diagnorium — free Windows diagnostics",
+                "url": "https://diagnorium.com/en/"
+              },
+              {
+                "label": "Diagnorium — open source",
+                "url": "https://github.com/martiyanov/diagnorium-go"
+              }
+            ],
+            "tag": "Bottom line"
+          }
+        ]
+      }
+    },
     {
       "date": "2026-12-24",
       "ru": {

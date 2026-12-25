@@ -131,6 +131,21 @@ func newFBView(mw *walk.MainWindow) (*fbView, error) {
 	cw.MouseMove().Attach(v.onMouseMove)
 	cw.MouseUp().Attach(v.onMouseUp)
 	cw.KeyDown().Attach(v.onKeyDown)
+	go func() {
+		defer func() { _ = recover() }()
+		t := time.NewTicker(time.Second)
+		defer t.Stop()
+		for range t.C {
+			if v.mw == nil {
+				return
+			}
+			v.mw.Synchronize(func() {
+				if v.mw != nil {
+					_ = v.Invalidate()
+				}
+			})
+		}
+	}()
 	return v, nil
 }
 
@@ -420,12 +435,12 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
 	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.3", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 0.5.4", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
 	v.tabBar(c, x0, x1, 64)
-	top := 64 + 48 + 24
+	top := 64 + 40 + 12
 	footerY := H - 42
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: footerY, Width: contentW, Height: 1})
 	v.text(c, "mono", "dim", "ТОЛЬКО ЧТЕНИЕ · БЕЗ ОТПРАВКИ ДАННЫХ", walk.Rectangle{X: x0, Y: footerY + 11, Width: contentW / 2, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
@@ -485,30 +500,120 @@ func (v *fbView) tabBar(c *walk.Canvas, x0, x1, y int) {
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: y + 49, Width: x1 - x0, Height: 1})
 }
 
+func optPct(p *float64) string {
+	if p == nil {
+		return "—"
+	}
+	return fmt.Sprintf("%.0f%%", *p)
+}
+
+func optMs(p *float64) string {
+	if p == nil {
+		return "—"
+	}
+	return fmt.Sprintf("%.1f мс", *p)
+}
+
 func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
+	st := readWatchStatus()
 	v.kicker(c, "DIAGNORIUM · WINDOWS 10 / 11 X64", x0, top)
-	v.text(c, "title", "ink", "Что нужно проверить?", walk.Rectangle{X: x0, Y: top + 24, Width: x1 - x0, Height: 60}, walk.TextLeft|walk.TextTop|walk.TextSingleLine)
-	v.text(c, "lead", "text", "Три коротких действия. Всё локально: без установки, без отправки отчёта.", walk.Rectangle{X: x0, Y: top + 92, Width: x1 - x0, Height: 30}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	y := top + 142
-	gap := 12
+	v.text(c, "title", "ink", "Что нужно проверить?", walk.Rectangle{X: x0, Y: top + 20, Width: x1 - x0, Height: 54}, walk.TextLeft|walk.TextTop|walk.TextSingleLine)
+	y := top + 84
+	gap := 14
 	cardW := (x1 - x0 - 2*gap) / 3
 	cards := []struct{ num, title, desc, btn, id, kind string }{
-		{"01 · КОМПЬЮТЕР", "Проверить компьютер", "Память, диски, автозагрузка и ошибки. Обычно меньше минуты.", "Проверить компьютер  →", "home.quick", "primary"},
-		{"02 · ЗАМЕДЛЕНИЕ", "Поймать замедление", "Watch запишет ±60 секунд вокруг момента, когда стало тормозить.", "Запустить Watch  →", "home.watch", "secondary"},
-		{"03 · ИНТЕРНЕТ", "Проверить сеть", "Пинг, DNS, TCP, скорость и задержка под нагрузкой. По кнопке.", "Проверить интернет  →", "home.netcheck", "secondary"},
+		{"01 · КОМПЬЮТЕР", "Компьютер", "Память, диски, автозагрузка и ошибки.", "Проверить  →", "home.quick", "primary"},
+		{"02 · ЗАМЕДЛЕНИЕ", "Замедление", "Watch запишет ±60 секунд вокруг торможения.", "К Watch  →", "home.watch", "secondary"},
+		{"03 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "secondary"},
 	}
 	for i, card := range cards {
 		cx := x0 + i*(cardW+gap)
-		v.border(c, "line", walk.Rectangle{X: cx, Y: y, Width: cardW, Height: 190})
-		v.text(c, "mono", "dim", card.num, walk.Rectangle{X: cx + 14, Y: y + 12, Width: cardW - 28, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-		v.text(c, "bold", "ink", card.title, walk.Rectangle{X: cx + 14, Y: y + 36, Width: cardW - 28, Height: 28}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-		v.text(c, "small", "muted", card.desc, walk.Rectangle{X: cx + 14, Y: y + 68, Width: cardW - 28, Height: 50}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-		v.button(c, card.id, card.btn, card.kind, cx+14, y+136, cardW-28, 40, true)
+		v.border(c, "line", walk.Rectangle{X: cx, Y: y, Width: cardW, Height: 140})
+		v.text(c, "mono", "dim", card.num, walk.Rectangle{X: cx + 14, Y: y + 10, Width: cardW - 28, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "bold", "ink", card.title, walk.Rectangle{X: cx + 14, Y: y + 29, Width: cardW - 28, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "small", "muted", card.desc, walk.Rectangle{X: cx + 14, Y: y + 55, Width: cardW - 28, Height: 36}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.button(c, card.id, card.btn, card.kind, cx+14, y+96, cardW-28, 36, true)
 	}
-	ly := y + 210
-	v.button(c, "home.extended", "Расширенная диагностика: службы, драйверы, сертификаты", "ghost", x0-10, ly, 560, 34, true)
-	v.button(c, "home.about", "О программе", "ghost", x1-200, ly, 200, 34, true)
-	v.text(c, "small", "dim", "Watch запускается в трее: нажмите его иконку → «Сейчас тормозит» в момент замедления.", walk.Rectangle{X: x0, Y: ly + 44, Width: x1 - x0, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	wy := y + 152
+	wh := 176
+	v.border(c, "line", walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh})
+	v.kicker(c, "WATCH · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
+	title, detail := "Наблюдение выключено", "Запустите Watch: он запишет ±60 секунд вокруг момента, когда стало тормозить."
+	stateColor := "muted"
+	if st.Running {
+		switch st.State {
+		case "paused":
+			title, detail, stateColor = "На паузе", "Наблюдение приостановлено в меню трея.", "red"
+		case "capturing":
+			title = "Записываю эпизод"
+			detail = fmt.Sprintf("Осталось %d с. Не закрывайте Watch до конца записи.", st.CaptureRemainingSecs)
+			stateColor = "ink"
+		case "ready":
+			title, detail, stateColor = "Наблюдение активно", "Готов к записи. Отметьте «Сейчас тормозит» в меню трея.", "ink"
+		default:
+			title = "Накапливаю данные"
+			detail = fmt.Sprintf("Буфер: %.0f из %d с. Ещё немного — и можно отмечать.", st.SpanSeconds, st.PreSeconds)
+		}
+	}
+	v.text(c, "bold", stateColor, title, walk.Rectangle{X: x0 + 16, Y: wy + 32, Width: 250, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "small", "muted", detail, walk.Rectangle{X: x0 + 16, Y: wy + 58, Width: 250, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	if st.Running {
+		v.progress(c, x0+16, wy+98, 230, 6, st.Progress, 100)
+		plabel := fmt.Sprintf("Буфер %d%%", st.Progress)
+		if st.State == "capturing" {
+			plabel = fmt.Sprintf("Запись %d%%", st.Progress)
+		}
+		v.text(c, "mono", "dim", plabel, walk.Rectangle{X: x0 + 16, Y: wy + 110, Width: 230, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	} else {
+		v.progress(c, x0+16, wy+98, 230, 6, 0, 100)
+		v.text(c, "mono", "dim", "НЕТ ДАННЫХ", walk.Rectangle{X: x0 + 16, Y: wy + 110, Width: 230, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	}
+	// Current metrics: always present, placeholders when Watch is off.
+	mx := x0 + 292
+	v.text(c, "mono", "dim", "СЕЙЧАС", walk.Rectangle{X: mx, Y: wy + 12, Width: 100, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	cols := []struct{ label, val string }{
+		{"Процессор", optPct(st.CPUPercent)},
+		{"Память", optPct(st.MemoryLoadPercent)},
+		{"Диск · задержка", optMs(st.DiskLatencyMs)},
+	}
+	for i, col := range cols {
+		xx := mx + i*176
+		v.text(c, "mono", "dim", strings.ToUpper(col.label), walk.Rectangle{X: xx, Y: wy + 34, Width: 168, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "stat", "ink", col.val, walk.Rectangle{X: xx, Y: wy + 52, Width: 168, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	}
+	topProc := "—"
+	if st.TopProcess != "" {
+		topProc = st.TopProcess
+		if st.TopProcessCPU != nil {
+			topProc += fmt.Sprintf(" · %.0f%%", *st.TopProcessCPU)
+		}
+	}
+	v.text(c, "small", "muted", "Наибольшая нагрузка CPU: "+topProc, walk.Rectangle{X: mx, Y: wy + 94, Width: x1 - mx - 16, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	ep := "Эпизодов пока нет"
+	if st.Episodes > 0 {
+		ep = fmt.Sprintf("Эпизодов: %d", st.Episodes)
+		if st.LastReportAt != "" {
+			ep += " · последний " + st.LastReportAt
+		}
+	}
+	v.text(c, "small", "dim", ep, walk.Rectangle{X: mx, Y: wy + 118, Width: 360, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	// Actions: primary entry to Watch / report. Keep the two buttons aligned.
+	if st.Running {
+		label := "Открыть отчёт  →"
+		if st.LastReport == "" {
+			label = "Отчёт появится после эпизода"
+		}
+		v.button(c, "home.watchreport", label, "secondary", x1-206, wy+wh-46, 190, 34, st.LastReport != "")
+	} else {
+		v.button(c, "home.watch", "Запустить Watch  →", "primary", x1-206, wy+wh-46, 190, 34, true)
+		if st.LastReport != "" {
+			v.button(c, "home.watchreport", "Последний отчёт", "ghost", x1-406, wy+wh-46, 180, 34, true)
+		}
+	}
+	// Secondary navigation as one aligned row, not two floating links.
+	ly := wy + wh + 10
+	v.button(c, "home.extended", "Расширенная диагностика: службы, драйверы, сертификаты", "ghost", x0-10, ly, 560, 30, true)
+	v.button(c, "home.about", "О программе", "ghost", x1-180, ly, 180, 30, true)
 }
 
 func (v *fbView) kicker(c *walk.Canvas, s string, x, y int) {
@@ -754,6 +859,8 @@ func (v *fbView) dispatch(id string) {
 		if v.quickState != 1 && v.secState != 1 {
 			v.tab = 2
 		}
+	case "home.watchreport":
+		openLatestWatchReport()
 	case "home.watch":
 		if err := startWatchFromGUI(); err != nil {
 			walk.MsgBox(v.mw, "Diagnorium Watch", "Не удалось запустить Watch: "+err.Error(), walk.MsgBoxIconWarning)

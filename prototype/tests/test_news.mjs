@@ -53,11 +53,37 @@ assert.match(readSite("news/rss.xml"), /<rss version="2.0"/);
 assert.ok(readSite("news/rss.xml").includes(`#post-${data.posts[0].date}`), "RU RSS misses latest post");
 assert.ok(readSite("en/news/rss.xml").includes(`#post-${data.posts[0].date}`), "EN RSS misses latest post");
 
-// Discoverability: links from both home pages, sitemap and llms.
+// Discoverability: news must be in the top nav of all nine home locales (not only
+// the footer), and the latest issue must be reflected in both sitemaps and llms.
+const navNews = [
+  ["index.html", "news/", "Новости"],
+  ["en/index.html", "news/", "News"],
+  ["es/index.html", "/en/news/", "Noticias"],
+  ["zh-cn/index.html", "/en/news/", "新闻"],
+  ["hi/index.html", "/en/news/", "समाचार"],
+  ["ar/index.html", "/en/news/", "أخبار"],
+  ["pt-br/index.html", "/en/news/", "Notícias"],
+  ["de/index.html", "/en/news/", "Nachrichten"],
+  ["ja/index.html", "/en/news/", "ニュース"],
+];
+for (const [rel, href, label] of navNews) {
+  const nav = (readSite(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav news link missing`);
+}
 assert.ok(readSite("index.html").includes('<a href="news/">Новости</a>'), "RU home: news link missing");
 assert.ok(readSite("en/index.html").includes('<a href="news/">News</a>'), "EN home: news link missing");
 assert.ok(readSite("sitemap.xml").includes("<loc>https://diagnorium.ru/news/</loc>"), "RU sitemap: news missing");
 assert.ok(readSite("sitemap-en.xml").includes("<loc>https://diagnorium.com/en/news/</loc>"), "EN sitemap: news missing");
+for (const [rel, loc] of [["sitemap.xml", "https://diagnorium.ru/news/"], ["sitemap-en.xml", "https://diagnorium.com/en/news/"]]) {
+  const s = readSite(rel);
+  const at = s.indexOf(`<loc>${loc}</loc>`);
+  assert.ok(at >= 0, `${rel}: news loc missing`);
+  const lastmod = (s.slice(at).match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+  assert.equal(lastmod, data.posts[0].date, `${rel}: news lastmod must match the latest issue`);
+}
 assert.ok(readSite("llms.txt").includes("https://diagnorium.ru/news/"), "llms.txt: news missing");
+const comparePost = data.posts.find((post) => post.ru.title === "Чем Diagnorium отличается от AIDA64");
+assert.ok(comparePost, "AIDA64 comparison issue missing from posts.json");
+assert.ok(readSite("llms.txt").includes(`news/#post-${comparePost.date}`), "llms.txt: AIDA64 comparison link missing");
 
 console.log(`News regression: OK (${data.posts.length} issue(s), latest ${data.posts[0].date})`);
