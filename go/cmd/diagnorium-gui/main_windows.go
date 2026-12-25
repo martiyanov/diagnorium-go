@@ -188,8 +188,10 @@ func runWebViewUI() int {
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
 		"startWatch":          startWatchFromGUI,
+		"requestWatchMark":    requestWatchMark,
 		"watchStatus":         watchStatusMap,
 		"startNetcheck":       g.startNetcheck,
+		"cancelNetcheck":      g.cancelNetcheck,
 		"openNetcheckReport":  g.openNetcheckReport,
 
 		"startSecurityScan":           g.startSecurityScan,
@@ -253,6 +255,16 @@ func (g *gui) startNetcheck() error {
 	return nil
 }
 
+func (g *gui) cancelNetcheck() error {
+	g.mu.Lock()
+	cancel := g.netcheckCancel
+	g.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	return nil
+}
+
 func (g *gui) openNetcheckReport() error {
 	g.mu.Lock()
 	path := g.netcheckPath
@@ -267,7 +279,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 	res := netcheck.Run(runCtx, netcheck.Config{
 		Version: netcheckVersion,
 		OnProgress: func(p netcheck.Progress) {
-			g.emitFor(gen, "window.__netProgress", netProgressEvent{
+			g.emitNetFor(gen, "window.__netProgress", netProgressEvent{
 				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail,
 			})
 		},
@@ -281,14 +293,14 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 	}
 	g.mu.Unlock()
 	if saveErr != nil {
-		g.emitFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: "Не удалось сохранить отчёт о сети: " + saveErr.Error()})
+		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: "Не удалось сохранить отчёт о сети: " + saveErr.Error()})
 		return
 	}
 	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res)}
 	if err := openPath(path); err != nil {
 		done.OpenError = err.Error()
 	}
-	g.emitFor(gen, "window.__netDone", done)
+	g.emitNetFor(gen, "window.__netDone", done)
 }
 
 func (g *gui) startQuickScan() error {
@@ -382,6 +394,17 @@ func (g *gui) finishScan(gen uint64, path string) {
 func (g *gui) emitFor(gen uint64, fn string, v any) {
 	g.mu.Lock()
 	current := g.gen
+	g.mu.Unlock()
+	if current != gen {
+		return
+	}
+	g.emit(fn, v)
+}
+
+// emitNetFor is emitFor for the independent netcheck generation counter.
+func (g *gui) emitNetFor(gen uint64, fn string, v any) {
+	g.mu.Lock()
+	current := g.netcheckGen
 	g.mu.Unlock()
 	if current != gen {
 		return
@@ -656,10 +679,10 @@ func renderUIHTML() (string, error) {
 	}
 	html := string(ui)
 	fonts := map[string]string{
-		"{{FONT_SANS_CYR}}":  "fonts/ibm-plex-sans-cyrillic-wght-normal.woff2",
-		"{{FONT_SANS_LAT}}":  "fonts/ibm-plex-sans-latin-wght-normal.woff2",
-		"{{FONT_MONO_CYR}}":  "fonts/ibm-plex-mono-cyrillic-500-normal.woff2",
-		"{{FONT_MONO_LAT}}":  "fonts/ibm-plex-mono-latin-500-normal.woff2",
+		"{{FONT_SANS_CYR}}":  "fonts/golos-text-cyrillic.woff2",
+		"{{FONT_SANS_LAT}}":  "fonts/golos-text-latin.woff2",
+		"{{FONT_MONO_CYR}}":  "fonts/jetbrains-mono-cyrillic.woff2",
+		"{{FONT_MONO_LAT}}":  "fonts/jetbrains-mono-latin.woff2",
 		"{{FONT_SERIF_CYR}}": "fonts/literata-cyrillic-wght-normal.woff2",
 		"{{FONT_SERIF_LAT}}": "fonts/literata-latin-wght-normal.woff2",
 	}

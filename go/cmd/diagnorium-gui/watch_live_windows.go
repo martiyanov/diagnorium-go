@@ -39,6 +39,25 @@ func watchStatusPath() string {
 	return filepath.Join(filepath.Dir(watch.DefaultDir()), "status.json")
 }
 
+func watchMarkRequestPath() string {
+	return filepath.Join(filepath.Dir(watch.DefaultDir()), "mark-request")
+}
+
+// requestWatchMark asks the running Watch process to record an episode. The
+// main window and Watch are separate processes, so the request is a small
+// atomic file picked up by statusLoop on the next tick.
+func requestWatchMark() error {
+	path := watchMarkRequestPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(time.Now().Format(time.RFC3339Nano)), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
 func latestEpisodeInfo() (int, string, string) {
 	dir := watch.DefaultDir()
 	paths, _ := filepath.Glob(filepath.Join(dir, "watch-*.json"))
@@ -180,6 +199,10 @@ func (c *watchController) statusLoop() {
 			_ = os.Remove(watchStatusPath())
 			return
 		case <-t.C:
+			if _, err := os.Stat(watchMarkRequestPath()); err == nil {
+				_ = os.Remove(watchMarkRequestPath())
+				c.mw.Synchronize(func() { c.mark() })
+			}
 			c.writeLiveStatus()
 		}
 	}

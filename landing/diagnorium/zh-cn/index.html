@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://diagnorium.com/zh-cn/">
 <link rel="canonical" href="https://diagnorium.com/zh-cn/">
-<meta name="theme-color" content="#f7f4ea">
+<meta name="theme-color" content="#f2f5ef">
 <meta name="application-name" content="Diagnorium">
 <meta name="apple-mobile-web-app-title" content="Diagnorium">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="../style.css?v=86ba68311b84">
+<link rel="stylesheet" href="../style.css?v=99c77e6c3b57">
 <!-- 搜索引擎优化：开始 -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Stepan Martyanov">
@@ -83,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.0.1",
+      "softwareVersion": "1.1.0",
       "inLanguage": "zh-CN",
       "isAccessibleForFree": true,
       "offers": {
@@ -96,7 +96,7 @@
       "featureList": [
         "免费本地 Windows 10/11 x64 诊断",
         "检查内存、驱动器、事件日志、驱动程序和 ACPI 传感器",
-        "包含证据、限制和置信度的报告",
+        "包含证据、限制和后续步骤的报告",
         "无需安装、无需帐户或远程访问"
       ],
       "author": {
@@ -199,7 +199,7 @@
       <div class="hero-copy">
         <div class="pill"><span class="dot"></span> 免费 Windows 诊断</div>
         <h1>Windows 又慢又出问题。<br><em class="hero-question">让我们找出原因以及如何解决它。</em></h1>
-        <p class="lead">Windows 会收集临时文件，后台应用程序会占用内存，启动速度会变慢，错误会堆积起来。 Diagnorium 可帮助您找出干扰计算机的因素：需要修复什么、需要调整什么以及何时值得考虑更换系统。没有魔法，也没有“双倍快”的承诺。</p>
+        <p class="lead">Diagnorium 检查内存、驱动器、启动项和崩溃日志，并提示需要注意什么、下一步检查什么。免费，在您的电脑上完成。</p>
         <div class="cta">
           <a class="btn primary" href="../download/Diagnorium.exe" download>下载 Diagnorium <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="/en/report/?demo=1">查看示例报告</a>
@@ -213,6 +213,7 @@
         <p class="hr-device" dir="ltr">HP Pavilion Laptop 15-ck0xx <span>Windows 11 · 17.12.2026</span></p>
         <div class="hs-track" data-hs-track tabindex="0" role="group" aria-label="示例报告幻灯片">
             <article class="hs-slide is-active" data-hs-slide aria-label="1 / 5 — 蓝屏">
+              <span class="hs-frag" aria-hidden="true">01 / 05</span>
               <div class="hs-bluescreen" aria-hidden="true">
                 <span class="hs-bs-face" dir="ltr">:(</span>
                 <span class="hs-bs-line">Windows 已停止</span>
@@ -222,6 +223,7 @@
               <p class="hs-body">14 天内 <b>2 次异常关机</b>、<b>6 次意外重启</b>，还有一条 WHEA 事件。报告把它列为带代码 <code>0x9F</code> 的发现，而不是猜测。</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="2 / 5 — 内存" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">02 / 05</span>
               <h2 class="hs-title">内存快满了</h2>
               <div class="hr-measures hs-measure">
                 <div class="hr-measure">
@@ -233,6 +235,7 @@
               <p class="hs-caption">这是检查时的快照，不是长期诊断。</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="3 / 5 — 磁盘" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">03 / 05</span>
               <h2 class="hs-title">系统在 SSD，页面文件在 HDD</h2>
               <div class="hs-diskline"><span><b>C:</b> 系统</span><strong>SSD</strong></div>
               <div class="hs-diskline"><span><b>页面文件</b> D:\pagefile.sys</span><strong>HDD</strong></div>
@@ -245,6 +248,7 @@
               <p class="hs-body">可用空间 <b>17.9%</b>。有时要改的是设置，而不是买新硬盘。</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="4 / 5 — 先做什么" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">04 / 05</span>
               <h2 class="hs-title">先做什么</h2>
               <ol class="hs-steps">
                 <li><span class="hs-step-n">01</span><span>保存 bugcheck 代码，检查驱动程序和更新。</span></li>
@@ -254,6 +258,7 @@
               <p class="hs-caption">报告列出 8 条发现和 1 条高优先级。这不是最终诊断。</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="5 / 5 — 结论" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">05 / 05</span>
               <h2 class="hs-title">先检查。再购买。</h2>
               <div class="hs-stats">
                 <div class="hs-stat"><b>15 / 15</b><span>项检查</span></div>
@@ -296,14 +301,53 @@
 
 
 
-<section id="how" class="section quick-install" aria-labelledby="how-title">
+    <section class="capabilities" aria-labelledby="caps-title">
+      <div class="cap-head">
+        <div class="eyebrow">三个部分</div>
+        <h2 id="caps-title">两次一次性检查，一个观察模式</h2>
+        <p class="cap-lead">“计算机”和“互联网”是按需启动的一次性检查。“观察”是单独的后台模式：由你手动开启，在托盘中运行，直到你停止。</p>
+      </div>
+      <div class="cap-grid">
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">01</span><span class="cap-kind">一次性检查</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg></span><h3>计算机</h3></div>
+          <p>内存、驱动器、启动项、崩溃日志、驱动程序和温度传感器。报告会列出发现的问题和后续步骤。</p>
+        </article>
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">02</span><span class="cap-kind">一次性检查</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/></svg></span><h3>互联网</h3></div>
+          <p>连接速度、延迟和稳定性。这是唯一会访问网络的检查，且只在你启动时进行；报告保留在你的电脑上。</p>
+        </article>
+      </div>
+      <article class="cap cap-watch">
+        <div class="cap-top"><span class="cap-num">03</span><span class="cap-kind">后台模式</span></div>
+        <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.3-6.5 4.4 13 2.3-6.5h6"/></svg></span><h3>观察</h3></div>
+        <p>在后台记录测量数据。电脑变慢时，在应用或托盘中标记：报告会显示标记前后一分钟内发生了什么变化。它不会加快电脑，也不会自动判定原因。</p>
+      </article>
+    </section>
+    <section class="shots" aria-labelledby="shots-title">
+      <div class="eyebrow">界面</div>
+      <h2 id="shots-title">应用界面</h2>
+      <div class="shots-grid">
+        <figure class="shot">
+          <div class="shot-frame"><img src="../assets/app-home-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Diagnorium 首页：“计算机”和“互联网”卡片，以及深色“观察”面板。"></div>
+          <figcaption><span class="shot-num">01</span><span><span class="shot-name">首页</span> — “计算机”“互联网”和已开启的“观察”。</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-frame"><img src="../assets/app-result-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Diagnorium 结果页：检查计数，以及打开和保存报告的按钮。"></div>
+          <figcaption><span class="shot-num">02</span><span><span class="shot-name">结果</span> — 完成了多少项检查、发现了什么，以及下一步做什么。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="how" class="section quick-install" aria-labelledby="how-title">
       <div class="eyebrow">无需安装</div>
       <h2 id="how-title">下载 EXE 并运行</h2>
       <p class="quick-install-lead">只有一个文件，无需解压：<code>Diagnorium.exe</code>。下载后双击即可。无需安装、无需修改系统，也不需要管理员权限。</p>
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated. The interface uses WebView2; if it is absent, the built-in fallback opens immediately.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>下载 Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="/en/report/">打开报告页面</a></p>
       <p class="quick-install-meta">该文件尚未经过数字签名。Windows 可能会提示发布者未知或阻止启动。 <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">开源</a> · <a href="/en/report/?demo=1">查看示例报告</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · 无需安装 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-1.0.1-win-x64.zip" download>含 README 的 ZIP</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · 无需安装 · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-1.1.0-win-x64.zip" download>含 README 的 ZIP</a></p>
             <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download and run</h3><p>Download <code>Diagnorium.exe</code> above and double-click it. No installation is needed.</p></article>
         <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>The app interface and local report are currently in Russian. On the first tab (Diagnostics), click the main button to start the scan; it usually takes under a minute.</p></article>
@@ -336,7 +380,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫 · 1.0.1</span>
+      <span>© 2026 · 斯捷潘·马尔蒂亚诺夫 · 1.1.0</span>
       <nav class="footer-links" aria-label="页脚链接">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram</a>
         <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">反馈</a>

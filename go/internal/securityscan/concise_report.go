@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
 type secItem struct {
@@ -319,54 +321,15 @@ func renderConcise(r *Report) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-const secPageTemplate = `<!doctype html>
+var secPageTemplate = strings.Replace(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Проверка служб и соединений — Diagnorium</title>
 <style>
-:root{--paper:#f7f4ea;--card:#fffdf6;--ink:#20211e;--text:#2a2b26;--muted:#565a4e;--dim:#6b6f62;--line:#d8d3c1;--lime:#d8f45b;--red:#a83420}
-*{box-sizing:border-box}
-html{min-height:100%}
-body{margin:0;background:var(--paper);color:var(--text);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
-body::before{content:"";display:block;height:5px;background:var(--ink)}
-.page{max-width:860px;margin:0 auto;padding:28px 36px 42px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px}
-.brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:24px;color:var(--ink);letter-spacing:-.02em}
-.brand i{display:inline-block;width:22px;height:22px;line-height:21px;text-align:center;background:var(--ink);color:var(--lime);font-style:normal;font-size:15px;margin-right:8px;vertical-align:2px}
-.meta{font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right}
-h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
-.lead{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:680px}
-.passport{font-size:13px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin:0 0 30px}
-h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:34px 0 14px;color:var(--ink)}
-.issue{background:var(--card);border:1px solid var(--line);border-left:4px solid #8a9a3a;padding:18px 20px;margin:0 0 14px}
-.tag{font-family:Consolas,"Courier New",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.issue h3{font-size:19px;line-height:1.35;margin:0 0 7px;font-weight:650}
-.issue p{margin:0 0 9px}
-.issue .detail{font-size:13px;color:var(--dim)}
-.action{background:var(--paper);border:1px solid var(--line);padding:11px 14px;margin-top:11px}
-.action b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
-.action p{margin:0}
-.items{border-top:1px solid var(--line);margin-top:12px}
-.item{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
-.item .name{font-weight:600;min-width:180px}
-.item .path{color:var(--muted);font-size:12px;word-break:break-all;text-align:right}
-.ok{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lime);padding:15px 18px;margin:12px 0 0}
-.ok h2{font-size:21px;margin:0 0 5px}
-.ok p{margin:0}
-ul{margin:8px 0 0;padding-left:20px}
-li{margin:0 0 5px}
-.small{font-size:13px;color:var(--muted)}
-details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
-td{border-top:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
-td:first-child{width:190px;color:var(--muted)}
-footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
-@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}.item{display:block}.item .path{text-align:left}}
-@media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok{break-inside:avoid}details{display:none}}
+/*{{REPORT_STYLE}}*/
 </style>
 </head>
 <body>
@@ -398,7 +361,7 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 {{if .OKLine}}
 <section class="ok">
-  <h2>Остальное в порядке</h2>
+  <h2>Других проблем не обнаружено</h2>
   <p>{{.OKLine}}</p>
 </section>
 {{end}}
@@ -427,5 +390,5 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 </main>
 </div>
 </body>
-</html>
-`
+</html>`,
+	"/*{{REPORT_STYLE}}*/", reportstyle.ConciseCSS, 1)

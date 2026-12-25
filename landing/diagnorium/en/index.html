@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://diagnorium.com/en/">
 <link rel="canonical" href="https://diagnorium.com/en/">
-<meta name="theme-color" content="#f7f4ea">
+<meta name="theme-color" content="#f2f5ef">
 <meta name="application-name" content="Diagnorium">
 <meta name="apple-mobile-web-app-title" content="Diagnorium">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="../style.css?v=86ba68311b84">
+<link rel="stylesheet" href="../style.css?v=99c77e6c3b57">
 <!-- seo:start -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Stepan Martyanov">
@@ -83,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.0.1",
+      "softwareVersion": "1.1.0",
       "inLanguage": "en-US",
       "isAccessibleForFree": true,
       "offers": {
@@ -96,7 +96,7 @@
       "featureList": [
         "Free local Windows 10/11 x64 diagnostics",
         "Checks memory, drives, event logs, drivers and ACPI sensors",
-        "A report with evidence, limits and confidence levels",
+        "A report with evidence, limits and next steps",
         "No installation, account or remote access"
       ],
       "author": {
@@ -201,7 +201,7 @@
       <div class="hero-copy">
         <div class="pill"><span class="dot"></span> Free Windows diagnostics</div>
         <h1>Windows is slow and glitchy again.<br><em class="hero-question">Let’s find out why — and how to fix it.</em></h1>
-        <p class="lead">Windows gathers temporary files, background apps eat memory, startup grows and errors pile up. Diagnorium helps you find out what is interfering with your computer: what to fix, what to tune, and when it is worth considering a change of system. No magic and no “twice as fast” promises.</p>
+        <p class="lead">Diagnorium checks memory, drives, startup and crash logs — then shows what deserves attention and what to check next. Free, local, no installation.</p>
         <div class="cta">
           <a class="btn primary" href="../download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="report/?demo=1">View an example report</a>
@@ -215,6 +215,7 @@
         <p class="hr-device" dir="ltr">HP Pavilion Laptop 15-ck0xx <span>Windows 11 · 17.12.2026</span></p>
         <div class="hs-track" data-hs-track tabindex="0" role="group" aria-label="Example report slides">
             <article class="hs-slide is-active" data-hs-slide aria-label="1 / 5 — Blue screen">
+              <span class="hs-frag" aria-hidden="true">01 / 05</span>
               <div class="hs-bluescreen" aria-hidden="true">
                 <span class="hs-bs-face" dir="ltr">:(</span>
                 <span class="hs-bs-line">Windows stopped</span>
@@ -224,6 +225,7 @@
               <p class="hs-body"><b>2 crash shutdowns</b> in 14 days, <b>6 unexpected restarts</b> and a WHEA event. The report records a finding with code <code>0x9F</code> — not a guess.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="2 / 5 — Memory" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">02 / 05</span>
               <h2 class="hs-title">Memory is almost full</h2>
               <div class="hr-measures hs-measure">
                 <div class="hr-measure">
@@ -235,6 +237,7 @@
               <p class="hs-caption">A snapshot at check time, not a permanent diagnosis.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="3 / 5 — Disk" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">03 / 05</span>
               <h2 class="hs-title">System on SSD, pagefile on HDD</h2>
               <div class="hs-diskline"><span><b>C:</b> system</span><strong>SSD</strong></div>
               <div class="hs-diskline"><span><b>Pagefile</b> D:\pagefile.sys</span><strong>HDD</strong></div>
@@ -247,6 +250,7 @@
               <p class="hs-body">Free <b>17.9%</b>. Sometimes the fix is a setting, not a new drive.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="4 / 5 — First steps" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">04 / 05</span>
               <h2 class="hs-title">First steps</h2>
               <ol class="hs-steps">
                 <li><span class="hs-step-n">01</span><span>Keep the bugcheck code and check drivers and updates.</span></li>
@@ -256,6 +260,7 @@
               <p class="hs-caption">The report lists 8 findings and 1 high priority. This is not a final diagnosis.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="5 / 5 — Result" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">05 / 05</span>
               <h2 class="hs-title">Check first. Buy later.</h2>
               <div class="hs-stats">
                 <div class="hs-stat"><b>15 / 15</b><span>checks</span></div>
@@ -298,20 +303,59 @@
 
 
 
-<section id="how" class="section quick-install" aria-labelledby="how-title">
+    <section class="capabilities" aria-labelledby="caps-title">
+      <div class="cap-head">
+        <div class="eyebrow">Three parts</div>
+        <h2 id="caps-title">Two one-off checks and one observation</h2>
+        <p class="cap-lead">Computer and Internet are one-off checks you start yourself. Observation is a separate background mode: you switch it on, and it runs in the tray until you stop it.</p>
+      </div>
+      <div class="cap-grid">
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">01</span><span class="cap-kind">One-off check</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg></span><h3>Computer</h3></div>
+          <p>Memory, drives, startup, crash logs, drivers and temperature sensors. The report lists findings and next steps.</p>
+        </article>
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">02</span><span class="cap-kind">One-off check</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/></svg></span><h3>Internet</h3></div>
+          <p>Speed, latency and connection stability. It is the only check that uses the network, and only when you start it; the report stays with you.</p>
+        </article>
+      </div>
+      <article class="cap cap-watch">
+        <div class="cap-top"><span class="cap-num">03</span><span class="cap-kind">Background mode</span></div>
+        <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.3-6.5 4.4 13 2.3-6.5h6"/></svg></span><h3>Observation</h3></div>
+        <p>Records measurements in the background. When the computer slows down, mark it in the app or in the tray: the report shows what changed in the minute before and after. It does not speed the computer up or name the cause automatically.</p>
+      </article>
+    </section>
+    <section class="shots" aria-labelledby="shots-title">
+      <div class="eyebrow">Interface</div>
+      <h2 id="shots-title">What the app looks like</h2>
+      <div class="shots-grid">
+        <figure class="shot">
+          <div class="shot-frame"><img src="../assets/app-home-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Diagnorium home screen: the Computer and Internet cards and the dark Observation panel."></div>
+          <figcaption><span class="shot-num">01</span><span><span class="shot-name">Home</span> — Computer, Internet and Observation switched on.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-frame"><img src="../assets/app-result-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Diagnorium result screen: summary counts and the buttons to open and save the report."></div>
+          <figcaption><span class="shot-num">02</span><span><span class="shot-name">Result</span> — how many checks ran, what was found and what to do next.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="how" class="section quick-install" aria-labelledby="how-title">
       <div class="eyebrow">No installation</div>
       <h2 id="how-title">Download and run the EXE</h2>
-      <p class="quick-install-lead">Download Diagnorium.exe and run it. The home screen has Computer, Internet and Observation; Services, drivers and connections is below. No installation and no administrator rights are required; some readings need admin rights.</p>
+      <p class="quick-install-lead">Download Diagnorium.exe and run it. The home screen has Computer, Internet and Observation; Services, drivers and connections is below. No installation is required; without administrator rights some readings will be unavailable.</p>
       <p class="quick-install-meta"><strong>Language note:</strong> the app interface and local report are currently in Russian; this page and instructions are translated.</p>
-      <p class="quick-install-meta">This is the public 1.0.1 release. If Windows SmartScreen says "Windows protected your PC": click "More info" → "Run anyway" — the EXE is not signed yet. Defender scanned this EXE on Windows 11 and found no threats.</p>
+      <p class="quick-install-meta">This is the public 1.1.0 release. If Windows SmartScreen says "Windows protected your PC": click "More info" → "Run anyway" — the EXE is not signed yet. Defender scanned this EXE on Windows 11 and found no threats.</p>
       <p class="quick-install-meta">If WebView2 is absent, the built-in interface opens immediately: scans, reports and Useful links work there. Installing WebView2 is an optional button that opens the official Microsoft page; Diagnorium does not download or execute installers itself. The built-in interface does not expose screen-reader names — use the WebView2 UI with a screen reader. The app interface and local report are currently in Russian.</p>
       <p class="quick-start-actions"><a class="btn primary" href="../download/Diagnorium.exe" download>Download the Windows EXE <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="report/">Open the report page</a></p>
       <p class="quick-install-meta">The file is not digitally signed yet. Windows may warn about an unknown publisher or block the launch. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a> · <a href="report/?demo=1">View an example report</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · no installation · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-1.0.1-win-x64.zip" download>ZIP with README</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · no installation · <a href="../download/SHA256SUMS.txt">SHA-256</a> · <a href="../download/Diagnorium-1.1.0-win-x64.zip" download>ZIP with README</a></p>
       <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Download the EXE</h3><p>One file: <code>Diagnorium.exe</code>. Nothing to unpack; the ZIP with README is a fallback.</p></article>
-        <article class="step"><div class="step-num">2</div><h3>Start the scan</h3><p>On the first tab (Diagnostics), click the main button. It usually takes under a minute. The app interface and local report are currently in Russian.</p></article>
-        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>The short report is saved locally and opens from the app. It lists only problems and what to do, then what else is OK and what was not checked.</p></article>
+        <article class="step"><div class="step-num">2</div><h3>Start a check</h3><p>On the home screen, press the check button on the Computer or Internet card. It usually takes under a minute. The computer check only reads data; the internet check contacts the network when you start it. The app interface and local report are currently in Russian.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Read the report</h3><p>The short report is saved locally and opens in the browser. It lists only problems and what to do, then what else is OK and what was not checked.</p></article>
       </div>
     </section>
 <section class="faq">
@@ -340,7 +384,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Stepan Martyanov · 1.0.1</span>
+      <span>© 2026 · Stepan Martyanov · 1.1.0</span>
       <nav class="footer-links" aria-label="Footer links">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
         <a href="news/">News</a>

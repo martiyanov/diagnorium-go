@@ -1,9 +1,11 @@
 //go:build windows
 
 // Native fallback for Windows 10/11 without a usable WebView2 Runtime.
-// It uses Walk's GDI canvas to draw the same paper / ink / lime language as
-// the main HTML UI: brand, two tabs, quick/security states, buttons, progress
-// and result. All data collection still goes through the shared Go workers.
+// It uses Walk's GDI canvas to draw the same "Protocol" language as the main
+// HTML UI: cold paper, white surfaces, ink, jade primary buttons, coral for
+// the active Watch panel and warnings. Brand, home, quick/security states,
+// buttons, progress and result stay on one canvas. All data collection still
+// goes through the shared Go workers.
 package main
 
 import (
@@ -28,6 +30,7 @@ import (
 type fbHit struct {
 	rect walk.Rectangle
 	id   string
+	dark bool // hit region sits on the dark active-Watch panel
 }
 
 type fbView struct {
@@ -49,6 +52,7 @@ type fbView struct {
 	focused        string
 	tab            int // 0 diagnostics, 1 security
 	scrollZero     int
+	onDark         bool // next registered hit is on the dark Watch panel
 
 	quickProgress int
 	quickTotal    int
@@ -89,12 +93,16 @@ func fbNewFont(family string, size int, style walk.FontStyle) *walk.Font {
 
 func newFBView(mw *walk.MainWindow) (*fbView, error) {
 	v := &fbView{mw: mw, tab: -1, quickTotal: 15, secTotal: 4, quickStatus: "", secStatus: ""}
+	// Golos Text and JetBrains Mono are embedded as WOFF2 for the WebView2 UI;
+	// GDI cannot consume WOFF2 without installing the fonts, and the fallback
+	// must not touch the system. It deliberately stays on the system sans
+	// (Segoe UI) and Consolas, which ship with Windows 10/11.
 	v.fonts = map[string]*walk.Font{
-		"brand":  fbNewFont("Georgia", 19, walk.FontBold),
-		"title":  fbNewFont("Georgia", 25, 0),
-		"h2":     fbNewFont("Georgia", 20, 0),
-		"h3":     fbNewFont("Georgia", 14, 0),
-		"stat":   fbNewFont("Georgia", 23, 0),
+		"brand":  fbNewFont("Segoe UI", 19, walk.FontBold),
+		"title":  fbNewFont("Segoe UI", 24, walk.FontBold),
+		"h2":     fbNewFont("Segoe UI", 18, walk.FontBold),
+		"h3":     fbNewFont("Segoe UI", 13, walk.FontBold),
+		"stat":   fbNewFont("Segoe UI", 22, walk.FontBold),
 		"lead":   fbNewFont("Segoe UI", 11, 0),
 		"body":   fbNewFont("Segoe UI", 10, 0),
 		"bold":   fbNewFont("Segoe UI", 10, walk.FontBold),
@@ -108,16 +116,23 @@ func newFBView(mw *walk.MainWindow) (*fbView, error) {
 	v.brush = map[string]*walk.SolidColorBrush{}
 	for name, col := range map[string]walk.Color{
 		"paper": fbPaper, "card": fbCard, "ink": fbInk, "text": fbText,
-		"muted": fbMuted, "dim": fbDim, "line": fbLine, "lime": fbLime,
-		"limeHover": fbLimeHover, "limePress": fbLimePress,
-		"disabled": fbDisabled, "red": fbRed, "white": fbWhitePaper,
+		"muted": fbMuted, "dim": fbDim, "line": fbLine,
+		"primary": fbPrimary, "primaryHover": fbPrimaryHover, "primaryPress": fbPrimaryPress,
+		"onPrimary": fbOnPrimary, "wash": fbWash, "washPress": fbWashPress,
+		"disabled": fbDisabled, "red": fbRed, "signal": fbSignal,
+		"dark": fbDark, "darkText": fbDarkText, "darkMuted": fbDarkMuted,
+		"darkLine": fbDarkLine, "darkHover": fbDarkHover,
 	} {
 		if b, err := walk.NewSolidColorBrush(col); err == nil {
 			v.brush[name] = b
 		}
 	}
 	v.pen = map[string]*walk.CosmeticPen{}
-	for name, col := range map[string]walk.Color{"ink": fbInk, "line": fbLine, "muted": fbMuted, "red": fbRed} {
+	for name, col := range map[string]walk.Color{
+		"ink": fbInk, "line": fbLine, "muted": fbMuted, "red": fbRed,
+		"primary": fbPrimary, "signal": fbSignal, "onPrimary": fbOnPrimary,
+		"darkLine": fbDarkLine, "darkText": fbDarkText,
+	} {
 		if p, err := walk.NewCosmeticPen(walk.PenSolid, col); err == nil {
 			v.pen[name] = p
 		}
@@ -306,7 +321,7 @@ func (v *fbView) srect(r walk.Rectangle) walk.Rectangle {
 }
 
 func (v *fbView) hit(id string, r walk.Rectangle) {
-	v.hits = append(v.hits, fbHit{rect: v.srect(r), id: id})
+	v.hits = append(v.hits, fbHit{rect: v.srect(r), id: id, dark: v.onDark})
 	v.focusables = append(v.focusables, id)
 }
 
@@ -349,45 +364,82 @@ func (v *fbView) color(name string) walk.Color {
 		return fbMuted
 	case "dim":
 		return fbDim
-	case "lime":
-		return fbLime
+	case "primary":
+		return fbPrimary
+	case "onPrimary":
+		return fbOnPrimary
+	case "signal":
+		return fbSignal
 	case "red":
 		return fbRed
+	case "dark":
+		return fbDark
+	case "darkText":
+		return fbDarkText
+	case "darkMuted":
+		return fbDarkMuted
+	case "darkLine":
+		return fbDarkLine
 	}
 	return fbText
 }
 
-// button draws a flat branded button and registers its hit rectangle.
+// button draws a flat Protocol button and registers its hit rectangle.
+// Kinds: primary (jade, white text), secondary (white, ink border), ghost
+// (text only) and dark (on the active-Watch instrument panel).
 func (v *fbView) button(c *walk.Canvas, id, label, kind string, x, y, w, h int, enabled bool) {
 	r := walk.Rectangle{X: x, Y: y, Width: w, Height: h}
-	bg, fg, border := "paper", "ink", "line"
+	bg, fg, border := "card", "ink", "ink"
 	switch kind {
 	case "primary":
-		bg, fg, border = "lime", "ink", "ink"
+		bg, fg, border = "primary", "onPrimary", "primary"
 		if v.isHover(id) && enabled {
-			bg = "limeHover"
+			bg, border = "primaryHover", "primaryHover"
 		}
 		if v.isPressed(id) && enabled {
-			bg = "limePress"
+			bg, border = "primaryPress", "primaryPress"
 		}
 	case "secondary":
-		bg, fg, border = "paper", "ink", "ink"
+		bg, fg, border = "card", "ink", "ink"
 		if v.isHover(id) && enabled {
-			bg = "card"
+			bg = "wash"
+		}
+		if v.isPressed(id) && enabled {
+			bg = "washPress"
 		}
 	case "ghost":
 		bg, fg, border = "paper", "muted", "paper"
 		if v.isHover(id) && enabled {
 			fg = "ink"
 		}
-	}
-	if !enabled {
-		fg = "dim"
-		if kind == "primary" {
-			bg, border = "disabled", "line"
+		if v.isPressed(id) && enabled {
+			fg = "ink"
+		}
+	case "dark":
+		bg, fg, border = "dark", "darkText", "darkLine"
+		if v.isHover(id) && enabled {
+			bg, border = "darkHover", "darkText"
+		}
+		if v.isPressed(id) && enabled {
+			bg, border = "darkHover", "darkText"
 		}
 	}
-	v.fill(c, bg, r)
+	if !enabled {
+		if kind == "dark" {
+			bg, fg, border = "dark", "darkMuted", "darkLine"
+		} else {
+			fg = "dim"
+			if kind == "primary" || kind == "secondary" {
+				bg, border = "disabled", "line"
+			}
+		}
+	}
+	// Ghost buttons have no chrome of their own: leaving the surface visible
+	// lets them sit on paper (home links) and on white cards (the idle Watch
+	// "Последний отчёт" action) without a grey block behind the label.
+	if kind != "ghost" {
+		v.fill(c, bg, r)
+	}
 	if border != "paper" {
 		v.border(c, border, r)
 	}
@@ -406,6 +458,7 @@ func (v *fbView) panel(c *walk.Canvas, x0, x1, y int) int { return y }
 func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	v.hits = v.hits[:0]
 	v.focusables = v.focusables[:0]
+	v.onDark = false
 	// Walk's canvas bounds are the screen rectangle; the widget's own bounds
 	// are the client-area size we paint into.
 	vb := v.BoundsPixels()
@@ -431,12 +484,14 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 	x0, x1 := pad, W-pad
 	contentW := x1 - x0
 
-	// Header: brand mark, wordmark, right-side meta.
+	// Header: D / Scan brand mark, wordmark, right-side meta. The coral
+	// marker is the logo accent from the Protocol identity, not a CTA.
 	v.fill(c, "ink", walk.Rectangle{X: x0, Y: 18, Width: 28, Height: 28})
-	v.fill(c, "lime", walk.Rectangle{X: x0 + 20, Y: 22, Width: 4, Height: 4})
-	v.text(c, "brand", "lime", "D", walk.Rectangle{X: x0, Y: 16, Width: 26, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
+	v.fill(c, "paper", walk.Rectangle{X: x0 + 18, Y: 20, Width: 8, Height: 8})
+	v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
+	v.text(c, "brand", "onPrimary", "D", walk.Rectangle{X: x0 + 1, Y: 16, Width: 24, Height: 30}, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 38, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.0.1", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.1.0", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -466,9 +521,13 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 				continue
 			}
 			r := h.rect
+			ring := "ink"
+			if h.dark {
+				ring = "darkText"
+			}
 			for _, off := range []int{1, 2} {
 				rr := walk.Rectangle{X: r.X - off, Y: r.Y - off, Width: r.Width + 2*off, Height: r.Height + 2*off}
-				if p := v.pen["ink"]; p != nil {
+				if p := v.pen[ring]; p != nil {
 					_ = c.DrawRectanglePixels(p, rr)
 				}
 			}
@@ -496,8 +555,8 @@ func (v *fbView) tabBar(c *walk.Canvas, x0, x1, y int) {
 	}
 	v.text(c, "bold", "ink", "← Назад", walk.Rectangle{X: x0, Y: y + 10, Width: 190, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	v.text(c, "mono", "dim", " / ", walk.Rectangle{X: x0 + 188, Y: y + 12, Width: 24, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "bold", "muted", name, walk.Rectangle{X: x0 + 210, Y: y + 10, Width: 360, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.fill(c, "lime", walk.Rectangle{X: x0, Y: y + 46, Width: 140, Height: 3})
+	v.text(c, "bold", "ink", name, walk.Rectangle{X: x0 + 210, Y: y + 10, Width: 360, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.fill(c, "primary", walk.Rectangle{X: x0, Y: y + 46, Width: 140, Height: 3})
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: y + 49, Width: x1 - x0, Height: 1})
 }
 
@@ -524,11 +583,13 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	cardW := (x1 - x0 - gap) / 2
 	cards := []struct{ num, title, desc, btn, id, kind string }{
 		{"01 · КОМПЬЮТЕР", "Компьютер", "Память, диски, автозагрузка и ошибки.", "Проверить  →", "home.quick", "primary"},
-		{"02 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "secondary"},
+		{"02 · ИНТЕРНЕТ", "Интернет", "Пинг, DNS, TCP, скорость и задержка.", "Проверить  →", "home.netcheck", "primary"},
 	}
 	for i, card := range cards {
 		cx := x0 + i*(cardW+gap)
-		v.border(c, "line", walk.Rectangle{X: cx, Y: y, Width: cardW, Height: 140})
+		cardRect := walk.Rectangle{X: cx, Y: y, Width: cardW, Height: 140}
+		v.fill(c, "card", cardRect)
+		v.border(c, "line", cardRect)
 		v.text(c, "mono", "dim", card.num, walk.Rectangle{X: cx + 14, Y: y + 10, Width: cardW - 28, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.text(c, "bold", "ink", card.title, walk.Rectangle{X: cx + 14, Y: y + 29, Width: cardW - 28, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.text(c, "small", "muted", card.desc, walk.Rectangle{X: cx + 14, Y: y + 55, Width: cardW - 28, Height: 36}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
@@ -536,75 +597,78 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	wy := y + 152
 	wh := 176
-	v.border(c, "line", walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh})
-	v.kicker(c, "НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
+	panel := walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh}
 	title, detail := "Наблюдение выключено", "Включите наблюдение. При торможении — «Сейчас тормозит» в трее. Получите отчёт: что менялось за минуту до и после."
-	stateColor := "muted"
 	if st.Running {
+		// Active Watch is the single dark instrument panel in Protocol: light
+		// ink, muted green labels, coral signal dot/progress and a dark button.
+		v.fill(c, "dark", panel)
+		v.border(c, "darkLine", panel)
+		v.kickerDark(c, "НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12, true)
+		stateColor := "darkText"
 		switch st.State {
 		case "paused":
-			title, detail, stateColor = "На паузе", "Наблюдение приостановлено в меню трея.", "red"
+			title, detail, stateColor = "На паузе", "Наблюдение приостановлено в меню трея.", "signal"
 		case "capturing":
 			title = "Записываю эпизод"
 			detail = fmt.Sprintf("Осталось %d с. Не закрывайте наблюдение до конца записи.", st.CaptureRemainingSecs)
-			stateColor = "ink"
 		case "ready":
-			title, detail, stateColor = "Наблюдение активно", "Готов к записи. Отметьте «Сейчас тормозит» в меню трея.", "ink"
+			title, detail = "Наблюдение активно", "Готов к записи. Отметьте «Сейчас тормозит» в меню трея."
 		default:
 			title = "Накапливаю данные"
 			detail = fmt.Sprintf("Буфер: %.0f из %d с. Ещё немного — и можно отмечать.", st.SpanSeconds, st.PreSeconds)
 		}
-	}
-	v.text(c, "bold", stateColor, title, walk.Rectangle{X: x0 + 16, Y: wy + 32, Width: 250, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "small", "muted", detail, walk.Rectangle{X: x0 + 16, Y: wy + 58, Width: 250, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
-	if st.Running {
-		v.progress(c, x0+16, wy+98, 230, 6, st.Progress, 100)
+		v.text(c, "bold", stateColor, title, walk.Rectangle{X: x0 + 16, Y: wy + 32, Width: 250, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "small", "darkMuted", detail, walk.Rectangle{X: x0 + 16, Y: wy + 58, Width: 250, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		v.progressDark(c, x0+16, wy+98, 230, 6, st.Progress, 100)
 		plabel := fmt.Sprintf("Буфер %d%%", st.Progress)
 		if st.State == "capturing" {
 			plabel = fmt.Sprintf("Запись %d%%", st.Progress)
 		}
-		v.text(c, "mono", "dim", plabel, walk.Rectangle{X: x0 + 16, Y: wy + 110, Width: 230, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	} else {
-		v.progress(c, x0+16, wy+98, 230, 6, 0, 100)
-		v.text(c, "mono", "dim", "НЕТ ДАННЫХ", walk.Rectangle{X: x0 + 16, Y: wy + 110, Width: 230, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	}
-	// Current metrics: always present, placeholders when Watch is off.
-	mx := x0 + 292
-	v.text(c, "mono", "dim", "СЕЙЧАС", walk.Rectangle{X: mx, Y: wy + 12, Width: 100, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	cols := []struct{ label, val string }{
-		{"Процессор", optPct(st.CPUPercent)},
-		{"Память", optPct(st.MemoryLoadPercent)},
-		{"Диск · задержка", optMs(st.DiskLatencyMs)},
-	}
-	for i, col := range cols {
-		xx := mx + i*176
-		v.text(c, "mono", "dim", strings.ToUpper(col.label), walk.Rectangle{X: xx, Y: wy + 34, Width: 168, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-		v.text(c, "stat", "ink", col.val, walk.Rectangle{X: xx, Y: wy + 52, Width: 168, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	}
-	topProc := "—"
-	if st.TopProcess != "" {
-		topProc = st.TopProcess
-		if st.TopProcessCPU != nil {
-			topProc += fmt.Sprintf(" · %.0f%%", *st.TopProcessCPU)
+		v.text(c, "mono", "darkMuted", plabel, walk.Rectangle{X: x0 + 16, Y: wy + 110, Width: 230, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		mx := x0 + 292
+		v.text(c, "mono", "darkMuted", "СЕЙЧАС", walk.Rectangle{X: mx, Y: wy + 12, Width: 100, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		cols := []struct{ label, val string }{
+			{"Процессор", optPct(st.CPUPercent)},
+			{"Память", optPct(st.MemoryLoadPercent)},
+			{"Диск · задержка", optMs(st.DiskLatencyMs)},
 		}
-	}
-	v.text(c, "small", "muted", "Наибольшая нагрузка CPU: "+topProc, walk.Rectangle{X: mx, Y: wy + 94, Width: x1 - mx - 16, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	ep := "Эпизодов пока нет"
-	if st.Episodes > 0 {
-		ep = fmt.Sprintf("Эпизодов: %d", st.Episodes)
-		if st.LastReportAt != "" {
-			ep += " · последний " + st.LastReportAt
+		for i, col := range cols {
+			xx := mx + i*176
+			v.text(c, "mono", "darkMuted", strings.ToUpper(col.label), walk.Rectangle{X: xx, Y: wy + 34, Width: 168, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+			v.text(c, "stat", "darkText", col.val, walk.Rectangle{X: xx, Y: wy + 52, Width: 168, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		}
-	}
-	v.text(c, "small", "dim", ep, walk.Rectangle{X: mx, Y: wy + 118, Width: 360, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	// Actions: primary entry to Watch / report. Keep the two buttons aligned.
-	if st.Running {
+		topProc := "—"
+		if st.TopProcess != "" {
+			topProc = st.TopProcess
+			if st.TopProcessCPU != nil {
+				topProc += fmt.Sprintf(" · %.0f%%", *st.TopProcessCPU)
+			}
+		}
+		v.text(c, "small", "darkMuted", "Наибольшая нагрузка CPU: "+topProc, walk.Rectangle{X: mx, Y: wy + 94, Width: x1 - mx - 16, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		ep := "Эпизодов пока нет"
+		if st.Episodes > 0 {
+			ep = fmt.Sprintf("Эпизодов: %d", st.Episodes)
+			if st.LastReportAt != "" {
+				ep += " · последний " + st.LastReportAt
+			}
+		}
+		v.text(c, "small", "darkMuted", ep, walk.Rectangle{X: mx, Y: wy + 118, Width: 360, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		label := "Открыть отчёт  →"
 		if st.LastReport == "" {
 			label = "Отчёт появится после эпизода"
 		}
-		v.button(c, "home.watchreport", label, "secondary", x1-206, wy+wh-46, 190, 34, st.LastReport != "")
+		v.onDark = true
+		v.button(c, "home.watchreport", label, "dark", x1-206, wy+wh-46, 190, 34, st.LastReport != "")
+		v.onDark = false
 	} else {
+		// Idle Watch is a light card without metrics: a single quiet entry
+		// point, as in the Protocol home screen.
+		v.fill(c, "card", panel)
+		v.border(c, "line", panel)
+		v.kicker(c, "НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", x0+16, wy+12)
+		v.text(c, "bold", "ink", title, walk.Rectangle{X: x0 + 16, Y: wy + 32, Width: 320, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "small", "muted", detail, walk.Rectangle{X: x0 + 16, Y: wy + 58, Width: x1 - x0 - 250, Height: 44}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		v.button(c, "home.watch", "Начать наблюдение  →", "primary", x1-206, wy+wh-46, 190, 34, true)
 		if st.LastReport != "" {
 			v.button(c, "home.watchreport", "Последний отчёт", "ghost", x1-406, wy+wh-46, 180, 34, true)
@@ -617,9 +681,19 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 }
 
 func (v *fbView) kicker(c *walk.Canvas, s string, x, y int) {
-	v.fill(c, "lime", walk.Rectangle{X: x, Y: y + 4, Width: 7, Height: 7})
-	v.border(c, "ink", walk.Rectangle{X: x, Y: y + 4, Width: 7, Height: 7})
+	v.fill(c, "primary", walk.Rectangle{X: x, Y: y + 4, Width: 7, Height: 7})
 	v.text(c, "kicker", "muted", s, walk.Rectangle{X: x + 15, Y: y, Width: 500, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+}
+
+// kickerDark is the section label on the dark Watch panel. The coral square
+// marks the live instrument state and is the only decorative use of signal.
+func (v *fbView) kickerDark(c *walk.Canvas, s string, x, y int, live bool) {
+	dot := "primary"
+	if live {
+		dot = "signal"
+	}
+	v.fill(c, dot, walk.Rectangle{X: x, Y: y + 4, Width: 7, Height: 7})
+	v.text(c, "kicker", "darkMuted", s, walk.Rectangle{X: x + 15, Y: y, Width: 500, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 }
 
 // rightItems keeps three text fields (number/title/description) in one type.
@@ -652,6 +726,18 @@ func (v *fbView) progress(c *walk.Canvas, x, y, w, h, value, total int) {
 		ww := int(float64(w-2) * float64(value) / float64(total))
 		if ww > 0 {
 			v.fill(c, "ink", walk.Rectangle{X: x + 1, Y: y + 1, Width: ww, Height: h - 2})
+		}
+	}
+}
+
+// progressDark is the Watch progress bar on the dark instrument panel: a
+// dark rule track with the coral signal as the fill.
+func (v *fbView) progressDark(c *walk.Canvas, x, y, w, h, value, total int) {
+	v.fill(c, "darkLine", walk.Rectangle{X: x, Y: y, Width: w, Height: h})
+	if total > 0 && value > 0 {
+		ww := int(float64(w-2) * float64(value) / float64(total))
+		if ww > 0 {
+			v.fill(c, "signal", walk.Rectangle{X: x + 1, Y: y + 1, Width: ww, Height: h - 2})
 		}
 	}
 }

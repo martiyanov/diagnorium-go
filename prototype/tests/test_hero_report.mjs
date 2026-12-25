@@ -71,8 +71,8 @@ assert.doesNotMatch(slider, /setInterval/, "hero slider must not autoplay");
 
 const css = read("style.css");
 assert.match(css, /@import url\("assets\/fonts\/fonts\.css"\);/);
-assert.match(css, /--sans: "IBM Plex Sans Variable"/);
-assert.match(css, /--serif: "Literata Variable"/);
+assert.match(css, /--sans: "Golos Text"/);
+assert.match(css, /--serif: "Golos Text"/);
 assert.match(css, /\.hero-report \{/);
 assert.match(css, /\.hs-track \{/);
 assert.match(css, /\.hs-slide \{/);

@@ -6,6 +6,8 @@ import (
 	"math"
 	"sort"
 	"strings"
+
+	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
 type reportProcess struct {
@@ -191,7 +193,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = "минимум " + fmtNum(minVal(freeVals), 1) + " % на системном диске"
 	}
 
-	// Descriptive three-window comparison (added in 1.0.1). This is a pure
+	// Descriptive three-window comparison (added in 1.1.0). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -420,35 +422,14 @@ func chartPoints(samples []Sample, pick func(Sample) *float64, maxVal float64) s
 	return strings.Join(parts, " ")
 }
 
-var reportTemplate = template.Must(template.New("watch-report").Parse(`<!doctype html>
+var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Replace(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnorium Наблюдение — эпизод {{.Episode.ID}}</title>
 <style>
-:root{--paper:#F7F4EA;--ink:#20211E;--muted:#64655f;--line:#d9d5c8;--lime:#D8F45B;--card:#fffdf6;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-main{max-width:980px;margin:0 auto;padding:36px 22px 60px}
-header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
-.kicker{font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1{font-size:32px;line-height:1.15;margin:8px 0 8px}h2{font-size:18px;margin:26px 0 10px}
-.badge{display:inline-block;background:var(--lime);border:1px solid var(--ink);padding:3px 8px;font:600 12px/1.3 ui-monospace,Consolas,monospace}
-.status{display:inline-block;margin-left:8px;font-size:13px;color:var(--muted)}.bad{color:var(--red)}
-.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.card{border:1px solid var(--line);background:var(--card);padding:12px 14px}
-.card .label{font:700 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.card .value{font-size:18px;font-weight:650;line-height:1.25}.card .sub{font-size:12px;color:var(--muted);margin-top:3px}
-.chart{border:1px solid var(--line);background:var(--card);padding:10px 12px;margin-top:8px}
-.chart svg{width:100%;height:100px;display:block}.chart .cap{font-size:12px;color:var(--muted);margin-bottom:4px}
-table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}th,td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.after td:first-child{border-left:3px solid var(--lime);padding-left:5px;font-weight:600}
-.note{border-left:4px solid var(--lime);background:#fffbe7;padding:12px 14px;margin:16px 0;font-size:14px}
-ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:var(--muted)}
-.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
-@media print{body{background:#fff}main{max-width:none}.card,.chart,table{break-inside:avoid}}
+/*{{REPORT_STYLE}}*/
 </style>
 </head>
 <body><main>
@@ -458,8 +439,8 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div><span class="badge">ЭПИЗОД {{.Episode.ID}}</span><span class="status{{if not .Episode.Complete}} bad{{end}}">{{.Status}}</span></div>
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
-{{if .Problems}}<div class="note"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.0.1 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+{{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.1.0 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
@@ -468,8 +449,8 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <div class="card"><div class="label">Commit / файл подкачки</div><div class="value">{{if .Summary.Commit}}{{.Summary.Commit}}{{else}}—{{end}}</div><div class="sub">{{if .Summary.Pages}}обмен страниц: {{.Summary.Pages}}{{else}}обмен страниц: —{{end}}</div></div>
 <div class="card"><div class="label">Системный диск</div><div class="value">{{if .Summary.DiskFree}}{{.Summary.DiskFree}}{{else}}—{{end}}</div><div class="sub">свободное место, %</div></div>
 </div>
-{{if .HasCPU}}<div class="chart"><div class="cap">Загрузка CPU, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График загрузки CPU"><line x1="10" y1="50" x2="590" y2="50" stroke="#d9d5c8" stroke-width="1"/><polyline fill="none" stroke="#20211E" stroke-width="2" points="{{.CPUPoints}}"/></svg></div>{{end}}
-{{if .HasMem}}<div class="chart"><div class="cap">Занятая физическая память, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График занятости памяти"><line x1="10" y1="50" x2="590" y2="50" stroke="#d9d5c8" stroke-width="1"/><polyline fill="none" stroke="#20211E" stroke-width="2" points="{{.MemPoints}}"/></svg></div>{{end}}
+{{if .HasCPU}}<div class="chart"><div class="cap">Загрузка CPU, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График загрузки CPU"><line x1="10" y1="50" x2="590" y2="50" stroke="#cfd9d2" stroke-width="1"/><polyline fill="none" stroke="#125e52" stroke-width="2" points="{{.CPUPoints}}"/></svg></div>{{end}}
+{{if .HasMem}}<div class="chart"><div class="cap">Занятая физическая память, %</div><svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="График занятости памяти"><line x1="10" y1="50" x2="590" y2="50" stroke="#cfd9d2" stroke-width="1"/><polyline fill="none" stroke="#125e52" stroke-width="2" points="{{.MemPoints}}"/></svg></div>{{end}}
 <h2>Что изменилось около отметки</h2>
 {{if .Comparison.Comparable}}
 <p class="small">Средние и максимумы в трёх окнах относительно вашей отметки: «ранее» — от −60 до −15 с, «около отметки» — от −15 до +15 с, «позже» — от +15 до +60 с. Отметка пользователя не обязательно совпадает с началом замедления. Это описание измерений, а не вывод о причине.</p>
@@ -483,5 +464,5 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <h2>Ограничения</h2>
 <ul>{{range .Limitations}}<li>{{.}}</li>{{end}}</ul>
 <footer>Diagnorium Наблюдение · локальный файл, без сети · не заключение; проверьте данные перед решениями.</footer>
-</main></body></html>
-`))
+</main></body></html>`,
+	"/*{{REPORT_STYLE}}*/", reportstyle.MonitorCSS, 1)))

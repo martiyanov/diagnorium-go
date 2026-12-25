@@ -17,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "1.0.1"},
+		Agent:          reportmodel.Agent{Version: "1.1.0"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -33,7 +33,7 @@ func TestConciseReportCalm(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(out)
-	for _, want := range []string{"Проблем не найдено", "Остальное в порядке", "Проверки, которые удалось выполнить", "Подробные измерения для специалиста"} {
+	for _, want := range []string{"Проблем не найдено", "Других проблем не обнаружено", "Проверки, которые удалось выполнить", "Подробные измерения для специалиста"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -215,6 +215,23 @@ func TestConciseReportNoBottleneckClaimWithoutData(t *testing.T) {
 	}
 	if strings.Contains(h, "Процессор был загружен на 100%") {
 		t.Error("CPU candidate must not appear without CPU load")
+	}
+}
+
+func TestConciseReportCPUHeadingMatchesMeasurement(t *testing.T) {
+	r := baseReport()
+	load := 90.0
+	r.CPU.LoadPercent = &load
+	out, err := Generate(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(out)
+	if !strings.Contains(h, "Процессор был загружен на 90%") {
+		t.Fatal("CPU candidate heading must use the measured load")
+	}
+	if strings.Contains(h, "Процессор был загружен на 100%") {
+		t.Fatal("CPU candidate heading must not claim 100% when the measurement is 90%")
 	}
 }
 

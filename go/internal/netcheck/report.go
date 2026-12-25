@@ -5,6 +5,8 @@ import (
 	"html/template"
 	"math"
 	"strings"
+
+	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
 type pingRow struct {
@@ -172,35 +174,14 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 	return []byte(b.String()), nil
 }
 
-var netReportTemplate = template.Must(template.New("netcheck-report").Parse(`<!doctype html>
+var netReportTemplate = template.Must(template.New("netcheck-report").Parse(strings.Replace(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnorium — проверка сети</title>
 <style>
-:root{--paper:#F7F4EA;--ink:#20211E;--muted:#64655f;--line:#d9d5c8;--lime:#D8F45B;--card:#fffdf6;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-main{max-width:980px;margin:0 auto;padding:36px 22px 60px}
-header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px}
-.kicker{font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1{font-size:32px;line-height:1.15;margin:8px 0}h2{font-size:18px;margin:26px 0 10px}
-.badge{display:inline-block;background:var(--lime);border:1px solid var(--ink);padding:3px 8px;font:600 12px/1.3 ui-monospace,Consolas,monospace}
-.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.card{border:1px solid var(--line);background:var(--card);padding:12px 14px}
-.card .label{font:700 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.card .value{font-size:21px;font-weight:650;line-height:1.25}.card .sub{font-size:12px;color:var(--muted);margin-top:3px}
-table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);margin-top:8px}th,td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
-.note{border-left:4px solid var(--lime);background:#fffbe7;padding:12px 14px;margin:16px 0;font-size:14px}
-.summary{border:1px solid var(--ink);background:#fffbe7;padding:14px 18px 15px;margin:0 0 18px}
-.summary .label{font:700 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.summary p{margin:0;font-size:16px;line-height:1.5}
-.warn{border-left:4px solid var(--red);background:#fff4f0;padding:12px 14px;margin:16px 0;font-size:14px}
-ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:var(--muted)}
-.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
-@media print{body{background:#fff}main{max-width:none}.card,table{break-inside:avoid}}
+/*{{REPORT_STYLE}}*/
 </style>
 </head>
 <body><main>
@@ -248,5 +229,5 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}.small{font-size:12px;color:va
 <h2>Что важно знать</h2>
 <ul>{{range .Notes}}<li>{{.}}</li>{{end}}</ul>
 <footer>Diagnorium {{.Version}} · сетевой тест · отчёт сохранён только на этом компьютере · не является заключением о качестве услуги связи.</footer>
-</main></body></html>
-`))
+</main></body></html>`,
+	"/*{{REPORT_STYLE}}*/", reportstyle.MonitorCSS, 1)))

@@ -83,7 +83,7 @@ assert.match(enIndex, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enReport, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/report\/"/);
 assert.match(enIndex, /hreflang="en" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enIndex, /hreflang="ru" href="https:\/\/diagnorium\.ru\/"/);
-assert.match(enIndex, /href="\.\.\/download\/Diagnorium-1\.0\.1-win-x64\.zip"/);
+assert.match(enIndex, /href="\.\.\/download\/Diagnorium-1\.1\.0-win-x64\.zip"/);
 assert.doesNotMatch(enIndex + enReport, /martiyanov\.com\/diagnorium/);
 
 const ruIndex = fs.readFileSync(path.join(site, "index.html"), "utf8");

@@ -40,7 +40,7 @@ for (const p of pages) {
   assert.equal(page.url, p.canonical);
   assert.equal(page.inLanguage, p.lang);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11");
-  assert.equal(app.softwareVersion, "1.0.1");
+  assert.equal(app.softwareVersion, "1.1.0");
   assert.equal(app.isAccessibleForFree, true);
   assert.equal(app.offers.price, "0");
   assert.equal(app.downloadUrl, p.archive);
@@ -55,7 +55,7 @@ for (const p of pages) {
 for (const rel of ["report/index.html", "en/report/index.html"]) {
   assert.match(read(rel), /<meta name="robots" content="noindex,follow">/);
   assert.match(read(rel), /hreflang="x-default" href="https:\/\/diagnorium\.com\/en\/report\/"/);
-  assert.match(read(rel), /<meta name="theme-color" content="#f7f4ea">/);
+  assert.match(read(rel), /<meta name="theme-color" content="#f2f5ef">/);
 }
 
 assert.match(read("robots-ru.txt"), /Sitemap: https:\/\/diagnorium\.ru\/sitemap\.xml/);
@@ -88,7 +88,7 @@ for (const p of beyondPages) {
   assert.match(s, new RegExp(`hreflang="ru" href="${p.ru.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   assert.match(s, new RegExp(`hreflang="en" href="${p.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   assert.match(s, new RegExp(`hreflang="x-default" href="${p.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
-  assert.match(s, /<meta name="theme-color" content="#f7f4ea">/);
+  assert.match(s, /<meta name="theme-color" content="#f2f5ef">/);
   const titles = [...s.matchAll(/<title>(.*?)<\/title>/g)];
   assert.equal(titles.length, 1);
   assert.ok(titles[0][1].length <= 72);
@@ -109,8 +109,11 @@ assert.match(read("sitemap.xml"), /<loc>https:\/\/diagnorium\.ru\/beyond-windows
 assert.match(read("sitemap.xml"), /hreflang="en" href="https:\/\/diagnorium\.com\/en\/beyond-windows\/"/);
 assert.match(read("sitemap-en.xml"), /<loc>https:\/\/diagnorium\.com\/en\/beyond-windows\/<\/loc>/);
 assert.match(read("sitemap-en.xml"), /hreflang="ru" href="https:\/\/diagnorium\.ru\/beyond-windows\/"/);
-assert.match(read("style.css"), /--bg: #f7f4ea/);
-assert.match(read("report/report.css"), /--bg: #f7f4ea/);
+assert.match(read("style.css"), /--bg: #f2f5ef/);
+assert.match(read("report/report.css"), /--bg: #f2f5ef/);
+assert.match(read("report/report.css"), /--sans: "Golos Text"/);
+assert.match(read("report/report.css"), /--mono: "JetBrains Mono"/);
+assert.doesNotMatch(read("report/report.css"), /#d8f45b|Literata|Georgia/i);
 assert.doesNotMatch(read("style.css") + read("report/report.css"), /#0b0e12/);
 for (const rel of ["index.html", "en/index.html"]) {
   const s = read(rel);
@@ -232,14 +235,14 @@ assert.doesNotMatch(llmsWithoutInstallerBlock, /powershell|\.ps1/i, "PowerShell 
 for (const rel of ["index.html", "en/index.html", "llms.txt", "download/README.txt", "download/README.en.txt"]) {
   assert.doesNotMatch(read(rel), /diagnose-windows\.ps1|diagnorium-test(?:-0\.2)?\.zip|Windows PowerShell 5\.1|START-HERE/i, `legacy PowerShell 0.2 material is back in ${rel}`);
 }
-assert.match(read("index.html"), /href="download\/Diagnorium-1\.0\.1-win-x64\.zip"/);
-assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-1\.0\.1-win-x64\.zip"/);
-assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-1.0.1-win-x64.zip")), true);
+assert.match(read("index.html"), /href="download\/Diagnorium-1\.1\.0-win-x64\.zip"/);
+assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-1\.1\.0-win-x64\.zip"/);
+assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-1.1.0-win-x64.zip")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium.exe")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE-EN.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "archive", "0.2", "diagnose-windows.ps1")), true);
-assert.match(read("llms.txt"), /1\.0\.1/);
+assert.match(read("llms.txt"), /1\.1\.0/);
 
 const metrica = read("assets/metrica.js");
 assert.match(metrica, /115186874/);

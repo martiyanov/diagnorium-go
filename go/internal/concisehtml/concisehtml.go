@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
+	"github.com/martiyanov/diagnorium-go/internal/reportstyle"
 )
 
 // ModuleName maps a collector module ID to the same plain-Russian name the
@@ -289,7 +290,11 @@ func summarizeView(v view) []SummaryItem {
 		add(SummaryItem{Kind: "ok", Label: "Проблем не найдено", Title: v.Headline, Text: v.Lead})
 	}
 	if len(items) < 5 && v.OKLine != "" {
-		add(SummaryItem{Kind: "ok", Label: "Остальное в порядке", Title: "Остальное в порядке", Text: v.OKLine})
+		okTitle := "Других проблем не обнаружено"
+		if len(v.NotChecked) > 0 {
+			okTitle = "Других проблем не обнаружено по доступным данным"
+		}
+		add(SummaryItem{Kind: "ok", Label: okTitle, Title: okTitle, Text: v.OKLine})
 	}
 	if len(items) < 5 && len(v.NotChecked) > 0 {
 		text := "Не все проверки дали данные. Подробности — в разделе «Что не проверено» ниже."
@@ -758,7 +763,7 @@ func buildView(r *reportmodel.Report) view {
 			}
 		}
 		bns = append(bns, bottleneck{
-			Title: "Процессор был загружен на 100%", Confidence: "низкая — один снимок",
+			Title: "Процессор был загружен на " + inum(*r.CPU.LoadPercent) + "%", Confidence: "низкая — один снимок",
 			Evidence: ev,
 			Action:   "Посмотрите, какие программы нагружали процессор; если это не рабочая нагрузка, закройте лишнее и повторите проверку. Для игр и вычислений нужен отдельный замер, а не этот снимок.",
 		})
@@ -978,73 +983,15 @@ func plainError(s string) string {
 	}
 }
 
-const pageTemplate = `<!doctype html>
+var pageTemplate = strings.Replace(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>{{.Title}}</title>
 <style>
-:root{--paper:#f7f4ea;--card:#fffdf6;--ink:#20211e;--text:#2a2b26;--muted:#565a4e;--dim:#6b6f62;--line:#d8d3c1;--lime:#d8f45b;--red:#a83420}
-*{box-sizing:border-box}
-html{min-height:100%}
-body{margin:0;background:var(--paper);color:var(--text);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
-body::before{content:"";display:block;height:5px;background:var(--ink)}
-.page{max-width:860px;margin:0 auto;padding:28px 36px 42px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px}
-.brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:24px;color:var(--ink);letter-spacing:-.02em}
-.brand i{display:inline-block;width:22px;height:22px;line-height:21px;text-align:center;background:var(--ink);color:var(--lime);font-style:normal;font-size:15px;margin-right:8px;vertical-align:2px}
-.meta{font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right}
-h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
-.lead{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:680px}
-.passport{font-size:13px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin:0 0 30px}
-h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:34px 0 14px;color:var(--ink)}
-.summary-box{border:1px solid var(--ink);background:var(--card);padding:16px 20px 6px;margin:0 0 28px}
-.summary-box h2{font-size:21px;margin:0 0 8px}
-.summary-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 22px}
-.summary-item{padding:11px 0 12px;border-top:1px solid var(--line)}
-.summary-item h3{font-size:16px;line-height:1.35;margin:0 0 4px;font-weight:650}
-.summary-item p{margin:0 0 4px;font-size:14px}
-.summary-item .tag{display:block;margin-bottom:4px}
-.summary-item.important .tag{color:var(--red)}
-.summary-item.assumption .tag{color:#7a5b00}
-.summary-item.ok .tag{color:#52651a}
-.summary-item.limit .tag{color:var(--muted)}
-.summary-action{font-size:13px;color:var(--muted)}
-.summary-action b{text-transform:uppercase;font-size:10px;letter-spacing:.05em;color:var(--ink)}
-.issue{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);padding:18px 20px;margin:0 0 14px}
-.issue.medium{border-left-color:#b7791f}
-.issue.high{border-left-color:var(--red)}
-.issue.info{border-left-color:#8a9a3a}
-.issue.low{border-left-color:var(--dim)}
-.tag{font-family:Consolas,"Courier New",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
-.issue.high .tag{color:var(--red)}
-.issue h3{font-size:19px;line-height:1.35;margin:0 0 7px;font-weight:650}
-.issue p{margin:0 0 9px}
-.issue .detail{font-size:13px;color:var(--dim)}
-.action{background:var(--paper);border:1px solid var(--line);padding:11px 14px;margin-top:11px}
-.action b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
-.action p{margin:0}
-.ok{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lime);padding:15px 18px;margin:12px 0 0}
-.ok h2{font-size:21px;margin:0 0 5px}
-.ok p{margin:0}
-ul{margin:8px 0 0;padding-left:20px}
-li{margin:0 0 5px}
-.small{font-size:13px;color:var(--muted)}
-.glossary .route{margin:8px 0 0;padding-left:22px}
-.glossary .route li{margin:0 0 8px}
-.glossary .terms{display:grid;grid-template-columns:190px minmax(0,1fr);gap:7px 16px;margin:10px 0 12px;font-size:14px}
-.glossary .terms dt{font-weight:650;color:var(--ink)}
-.glossary .terms dd{margin:0;color:var(--text)}
-details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
-td{border-top:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
-td:first-child{width:170px;color:var(--muted)}
-footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
-@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}.summary-list{grid-template-columns:1fr}}
-@media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok{break-inside:avoid}details{display:none}}
+/*{{REPORT_STYLE}}*/
 </style>
 </head>
 <body>
@@ -1104,7 +1051,7 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 
 {{if .OKLine}}
 <section class="ok">
-  <h2>Остальное в порядке</h2>
+  <h2>{{if .NotChecked}}Других проблем не обнаружено по доступным данным{{else}}Других проблем не обнаружено{{end}}</h2>
   <p>{{.OKLine}}</p>
 </section>
 {{end}}
@@ -1215,5 +1162,5 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 </main>
 </div>
 </body>
-</html>
-`
+</html>`,
+	"/*{{REPORT_STYLE}}*/", reportstyle.ConciseCSS, 1)

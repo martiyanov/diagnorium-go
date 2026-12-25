@@ -607,35 +607,37 @@ function drawShareCard(model) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   const W = 1200, H = 630, M = 72;
-  const ink = "#20211E", lime = "#D8F45B", paper = "#F7F4EA", muted = "#5F6458";
+  const ink = "#13211C", paper = "#F2F5EF", accent = "#125E52", signalInk = "#A83C1B", muted = "#52635A", line = "#CFD9D2";
+  const sans = '"Golos Text", -apple-system, "Segoe UI", Arial, sans-serif';
+  const mono = '"JetBrains Mono", ui-monospace, Consolas, monospace';
   ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = lime; ctx.fillRect(0, 0, W, 18);
-  ctx.strokeStyle = "rgba(32,33,30,.28)"; ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 18);
+  ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52);
   ctx.fillStyle = ink; ctx.fillRect(M, 58, 52, 52);
-  ctx.fillStyle = lime; ctx.font = "700 39px Arial, Helvetica, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText("D", M + 26, 85);
-  ctx.fillStyle = ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = "700 30px Arial, Helvetica, sans-serif"; ctx.fillText("Diagnorium", M + 72, 94);
-  ctx.textAlign = "right"; ctx.font = "700 19px Arial, Helvetica, sans-serif"; ctx.fillText(model.kicker, W - M, 91);
-  ctx.strokeStyle = "rgba(32,33,30,.28)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(M, 132); ctx.lineTo(W - M, 132); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = `700 39px ${sans}`; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText("D", M + 26, 85);
+  ctx.fillStyle = ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = `700 30px ${sans}`; ctx.fillText("Diagnorium", M + 72, 94);
+  ctx.textAlign = "right"; ctx.font = `500 18px ${mono}`; ctx.fillText(model.kicker, W - M, 91);
+  ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(M, 132); ctx.lineTo(W - M, 132); ctx.stroke();
   ctx.textAlign = "left"; ctx.fillStyle = ink;
   let hs = 86;
   for (; hs >= 46; hs -= 2) {
-    ctx.font = `700 ${hs}px Georgia, "Times New Roman", serif`;
+    ctx.font = `700 ${hs}px ${sans}`;
     if (ctx.measureText(model.headline).width <= W - 2 * M) break;
   }
   ctx.fillText(model.headline, M, 258);
-  ctx.fillStyle = lime; ctx.fillRect(M, 286, 280, 12);
+  ctx.fillStyle = accent; ctx.fillRect(M, 286, 280, 12);
   const cols = [[M, model.checksValue, model.checksLabel], [M + 330, model.findingsValue, model.findingsLabel], [M + 650, model.highValue, model.highLabel]];
-  for (const [x, value, label] of cols) {
-    ctx.fillStyle = ink; ctx.textAlign = "left"; ctx.font = "700 54px Arial, Helvetica, sans-serif"; ctx.fillText(value, x, 405);
-    ctx.fillStyle = muted; ctx.font = "400 20px Arial, Helvetica, sans-serif"; ctx.fillText(label, x, 436);
-  }
-  ctx.strokeStyle = "rgba(32,33,30,.28)"; ctx.beginPath(); ctx.moveTo(M, 478); ctx.lineTo(W - M, 478); ctx.stroke();
-  ctx.fillStyle = ink; ctx.font = '700 34px Georgia, "Times New Roman", serif'; ctx.textAlign = "left"; ctx.fillText(model.tagline, M, 541);
-  ctx.font = "700 25px Arial, Helvetica, sans-serif"; ctx.textAlign = "right"; ctx.fillText(model.site, W - M, 541);
-  ctx.fillStyle = muted; ctx.font = "400 17px Arial, Helvetica, sans-serif"; ctx.textAlign = "left"; ctx.fillText(model.note, M, 585);
+  const high = parseInt(model.highValue, 10) || 0;
+  cols.forEach(([x, value, label], i) => {
+    ctx.fillStyle = i === 2 && high > 0 ? signalInk : ink; ctx.textAlign = "left"; ctx.font = `500 54px ${mono}`; ctx.fillText(value, x, 405);
+    ctx.fillStyle = muted; ctx.font = `400 20px ${sans}`; ctx.fillText(label, x, 436);
+  });
+  ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(M, 478); ctx.lineTo(W - M, 478); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = `700 34px ${sans}`; ctx.textAlign = "left"; ctx.fillText(model.tagline, M, 541);
+  ctx.font = `500 24px ${mono}`; ctx.textAlign = "right"; ctx.fillText(model.site, W - M, 541);
+  ctx.fillStyle = muted; ctx.font = `400 17px ${sans}`; ctx.textAlign = "left"; ctx.fillText(model.note, M, 585);
   return canvas;
 }
-
 function shareCardBlob() {
   return new Promise((resolve, reject) => {
     try {

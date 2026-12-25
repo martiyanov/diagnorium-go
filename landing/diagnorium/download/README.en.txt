@@ -1,5 +1,14 @@
-Diagnorium 1.0.1 — Windows 10 / 11 x64
+Diagnorium 1.1.0 — Windows 10 / 11 x64
 ======================================
+
+What is new in 1.1.0
+--------------------
+• A "Protocol" redesign: Golos Text + JetBrains Mono, cool palette, white cards,
+  dark active Watch panel.
+• Home: white icon cards; in-app "Lagging now" button.
+• Result: compact summary; fixed CPU headline (100% at 90%); clearer OK wording.
+• Internet: real stages, live measurements, cancel, result; fixed progress events.
+• HTML reports, native fallback and the site now share the Protocol style.
 
 Free local Windows diagnostics: no installer, no system changes, no uploads
 (the network test runs only when you press its button).
@@ -71,4 +80,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 6266e2f557d42083d812a55e79f9112a3a002568839c7df4ca9b27418411ad8e
+SHA-256 Diagnorium.exe: 1ab70eedbdeeceb5fd9298abb4f0306dc18dcebf8f575dfc8e87fe5d955f5e3f

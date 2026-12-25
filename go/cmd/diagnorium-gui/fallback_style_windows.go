@@ -1,8 +1,9 @@
 //go:build windows
 
 // Palette shared by the native Walk fallback. The fallback itself is painted
-// on a single custom canvas in fallback_windows.go; these are the same paper /
-// ink / lime tokens as the HTML interface.
+// on a single custom canvas in fallback_windows.go; these are the same
+// "Protocol" tokens as the HTML interface (cold paper, ink, jade primary,
+// coral signal, dark Watch panel).
 package main
 
 import (
@@ -14,19 +15,27 @@ import (
 )
 
 var (
-	fbPaper      = walk.RGB(247, 244, 234)
-	fbCard       = walk.RGB(255, 253, 246)
-	fbInk        = walk.RGB(32, 33, 30)
-	fbText       = walk.RGB(42, 43, 38)
-	fbMuted      = walk.RGB(100, 104, 92)
-	fbDim        = walk.RGB(122, 126, 112)
-	fbLine       = walk.RGB(216, 211, 193)
-	fbLime       = walk.RGB(216, 244, 91)
-	fbLimeHover  = walk.RGB(203, 230, 87)
-	fbLimePress  = walk.RGB(189, 214, 80)
-	fbDisabled   = walk.RGB(232, 228, 214)
-	fbRed        = walk.RGB(168, 52, 32)
-	fbWhitePaper = walk.RGB(255, 255, 255)
+	fbPaper        = walk.RGB(242, 245, 239) // #F2F5EF cold paper
+	fbCard         = walk.RGB(255, 255, 255) // #FFFFFF surface
+	fbInk          = walk.RGB(19, 33, 28)    // #13211C ink
+	fbText         = walk.RGB(34, 51, 44)    // #22332C body text
+	fbMuted        = walk.RGB(82, 99, 90)    // #52635A muted text
+	fbDim          = walk.RGB(92, 108, 99)   // #5C6C63 captions / mono labels
+	fbLine         = walk.RGB(207, 217, 210) // #CFD9D2 rules and borders
+	fbPrimary      = walk.RGB(18, 94, 82)    // #125E52 jade action
+	fbPrimaryHover = walk.RGB(15, 78, 68)    // #0F4E44
+	fbPrimaryPress = walk.RGB(12, 65, 57)    // #0C4139
+	fbOnPrimary    = walk.RGB(255, 255, 255) // white text on jade
+	fbWash         = walk.RGB(221, 235, 227) // #DDEBE3 secondary hover
+	fbWashPress    = walk.RGB(208, 226, 217) // #D0E2D9
+	fbDisabled     = walk.RGB(227, 235, 230) // #E3EBE6 disabled surface
+	fbRed          = walk.RGB(190, 62, 43)   // #BE3E2B errors / attention on light
+	fbSignal       = walk.RGB(226, 96, 56)   // #E26038 coral: active Watch, logo mark
+	fbDark         = walk.RGB(16, 36, 31)    // #10241F active Watch panel
+	fbDarkText     = walk.RGB(237, 246, 241) // #EDF6F1 text on dark
+	fbDarkMuted    = walk.RGB(157, 185, 174) // #9DB9AE muted text on dark
+	fbDarkLine     = walk.RGB(43, 71, 62)    // #2B473E rules on dark
+	fbDarkHover    = walk.RGB(27, 53, 47)    // #1B352F dark button hover
 )
 
 // applyHighContrastPalette switches the fallback to Windows system colours
@@ -47,6 +56,7 @@ func applyHighContrastPalette() {
 	window := walk.Color(win.GetSysColor(win.COLOR_WINDOW))
 	text := walk.Color(win.GetSysColor(win.COLOR_WINDOWTEXT))
 	highlight := walk.Color(win.GetSysColor(win.COLOR_HIGHLIGHT))
+	highlightText := walk.Color(win.GetSysColor(win.COLOR_HIGHLIGHTTEXT))
 	fbPaper = window
 	fbCard = window
 	fbInk = text
@@ -54,10 +64,18 @@ func applyHighContrastPalette() {
 	fbMuted = text
 	fbDim = text
 	fbLine = text
-	fbLime = highlight
-	fbLimeHover = highlight
-	fbLimePress = highlight
+	fbPrimary = highlight
+	fbPrimaryHover = highlight
+	fbPrimaryPress = highlight
+	fbOnPrimary = highlightText
+	fbWash = window
+	fbWashPress = window
 	fbDisabled = window
 	fbRed = text
-	fbWhitePaper = window
+	fbSignal = highlight
+	fbDark = window
+	fbDarkText = text
+	fbDarkMuted = text
+	fbDarkLine = text
+	fbDarkHover = window
 }

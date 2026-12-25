@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://diagnorium.ru/">
 <link rel="canonical" href="https://diagnorium.ru/">
-<meta name="theme-color" content="#f7f4ea">
+<meta name="theme-color" content="#f2f5ef">
 <meta name="application-name" content="Diagnorium">
 <meta name="apple-mobile-web-app-title" content="Diagnorium">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="style.css?v=86ba68311b84">
+<link rel="stylesheet" href="style.css?v=99c77e6c3b57">
 <!-- seo:start -->
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="Stepan Martyanov">
@@ -83,7 +83,7 @@
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "System diagnostics",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.0.1",
+      "softwareVersion": "1.1.0",
       "inLanguage": "ru-RU",
       "isAccessibleForFree": true,
       "offers": {
@@ -96,7 +96,7 @@
       "featureList": [
         "Бесплатная локальная диагностика Windows 10/11 x64",
         "Проверка памяти, дисков, журналов событий, драйверов и датчиков температуры",
-        "Отчёт с доказательствами, ограничениями и уровнем уверенности",
+        "Отчёт с фактами, ограничениями и понятными следующими шагами",
         "Без установки, регистрации и удалённого доступа"
       ],
       "author": {
@@ -201,7 +201,7 @@
       <div class="hero-copy">
         <div class="pill"><span class="dot"></span> Бесплатная диагностика Windows</div>
         <h1>Windows опять тормозит и глючит.<br><em class="hero-question">Выясним, из-за чего и что с этим делать.</em></h1>
-        <p class="lead">Windows копит временные файлы, программы занимают память, в автозагрузке появляется лишнее, а в журналах накапливаются ошибки. Diagnorium проверит память, диски, автозагрузку и журналы ошибок. Покажет, на что обратить внимание и что проверить дополнительно. Проверка бесплатная и проходит на вашем компьютере.</p>
+        <p class="lead">Diagnorium проверит память, диски, автозагрузку и журналы ошибок — покажет, на что обратить внимание и что проверить дальше. Бесплатно, на вашем компьютере.</p>
         <div class="cta">
           <a class="btn primary" href="download/Diagnorium.exe" download>Скачать Diagnorium <span aria-hidden="true">↓</span></a>
           <a class="btn ghost" href="report/?demo=1">Посмотреть пример отчёта</a>
@@ -215,15 +215,17 @@
         <p class="hr-device" dir="ltr">HP Pavilion Laptop 15-ck0xx <span>Windows 11 · 17.12.2026</span></p>
         <div class="hs-track" data-hs-track tabindex="0" role="group" aria-label="Слайды примера отчёта">
             <article class="hs-slide is-active" data-hs-slide aria-label="1 / 5 — Синий экран">
+              <span class="hs-frag" aria-hidden="true">01 / 05</span>
               <div class="hs-bluescreen" aria-hidden="true">
                 <span class="hs-bs-face" dir="ltr">:(</span>
                 <span class="hs-bs-line">Критическая ошибка Windows</span>
                 <span class="hs-bs-code">код ошибки 0x9F</span>
               </div>
               <h2 class="hs-title">Синий экран</h2>
-              <p class="hs-body">В журнале Windows — <b>2 аварийных завершения</b> за 14 дней, <b>6 неожиданных сбросов</b> и сообщение об ошибке оборудования. В отчёте — находка с кодом ошибки и оценкой уверенности. Причину сбоя нужно проверить дополнительно.</p>
+              <p class="hs-body">В журнале Windows — <b>2 аварийных завершения</b> за 14 дней, <b>6 неожиданных сбросов</b> и сообщение об ошибке оборудования. В отчёте — находка с кодом ошибки и пояснением, насколько она подтверждена. Причину сбоя нужно проверить дополнительно.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="2 / 5 — Память" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">02 / 05</span>
               <h2 class="hs-title">Память почти полностью занята</h2>
               <div class="hr-measures hs-measure">
                 <div class="hr-measure">
@@ -235,6 +237,7 @@
               <p class="hs-caption">Это снимок на момент проверки, а не постоянный диагноз.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="3 / 5 — Диск" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">03 / 05</span>
               <h2 class="hs-title">Windows на быстром диске, файл подкачки — на медленном</h2>
               <div class="hs-diskline"><span><b>Системный диск</b></span><strong>быстрый</strong></div>
               <div class="hs-diskline"><span><b>Файл подкачки</b></span><strong>медленный</strong></div>
@@ -247,6 +250,7 @@
               <p class="hs-body">Файл подкачки — это место на диске для данных, которым не хватило оперативной памяти. На медленном диске это может замедлять работу.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="4 / 5 — Первые шаги" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">04 / 05</span>
               <h2 class="hs-title">Первые шаги</h2>
               <ol class="hs-steps">
                 <li><span class="hs-step-n">01</span><span>Сохраните код ошибки и проверьте обновления Windows и драйверы.</span></li>
@@ -256,6 +260,7 @@
               <p class="hs-caption">В отчёте — 8 находок, одна из них — с высоким приоритетом. Это не окончательный диагноз.</p>
             </article>
             <article class="hs-slide" data-hs-slide aria-label="5 / 5 — Итог" aria-hidden="true" inert>
+              <span class="hs-frag" aria-hidden="true">05 / 05</span>
               <h2 class="hs-title">Сначала проверка. Потом покупки.</h2>
               <div class="hs-stats">
                 <div class="hs-stat"><b>15 / 15</b><span>проверок</span></div>
@@ -298,19 +303,58 @@
 
 
 
-<section id="how" class="section quick-install" aria-labelledby="how-title">
+    <section class="capabilities" aria-labelledby="caps-title">
+      <div class="cap-head">
+        <div class="eyebrow">Три части</div>
+        <h2 id="caps-title">Две разовые проверки и одно наблюдение</h2>
+        <p class="cap-lead">«Компьютер» и «Интернет» — разовые проверки по кнопке. «Наблюдение» — отдельный фоновый режим: включается вручную и работает в трее, пока вы его не остановите.</p>
+      </div>
+      <div class="cap-grid">
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">01</span><span class="cap-kind">Разовая проверка</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg></span><h3>Компьютер</h3></div>
+          <p>Память, диски, автозагрузка, журналы сбоев, драйверы и датчики температуры. В отчёте — находки и следующие шаги.</p>
+        </article>
+        <article class="cap">
+          <div class="cap-top"><span class="cap-num">02</span><span class="cap-kind">Разовая проверка</span></div>
+          <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/></svg></span><h3>Интернет</h3></div>
+          <p>Скорость, задержки и стабильность соединения. Обращается к сети только по вашему запуску; отчёт остаётся у вас.</p>
+        </article>
+      </div>
+      <article class="cap cap-watch">
+        <div class="cap-top"><span class="cap-num">03</span><span class="cap-kind">Фоновый режим</span></div>
+        <div class="cap-head-row"><span class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.3-6.5 4.4 13 2.3-6.5h6"/></svg></span><h3>Наблюдение</h3></div>
+        <p>Пишет измерения в фоне. Когда компьютер тормозит, нажмите «Сейчас тормозит» в приложении или трее — отчёт покажет, что менялось за минуту до и после. Это не ускоряет компьютер и не называет причину автоматически.</p>
+      </article>
+    </section>
+    <section class="shots" aria-labelledby="shots-title">
+      <div class="eyebrow">Интерфейс</div>
+      <h2 id="shots-title">Так выглядит приложение</h2>
+      <div class="shots-grid">
+        <figure class="shot">
+          <div class="shot-frame"><img src="assets/app-home-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Главная Diagnorium: карточки «Компьютер» и «Интернет» и тёмная панель «Наблюдение»."></div>
+          <figcaption><span class="shot-num">01</span><span><span class="shot-name">Главная</span> — «Компьютер», «Интернет» и включённое «Наблюдение».</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="shot-frame"><img src="assets/app-result-protocol.webp" width="1262" height="803" loading="lazy" decoding="async" alt="Результат проверки Diagnorium: итоговые показатели и кнопки открытия и сохранения отчёта."></div>
+          <figcaption><span class="shot-num">02</span><span><span class="shot-name">Результат</span> — сколько проверок выполнено, что найдено и что делать дальше.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="how" class="section quick-install" aria-labelledby="how-title">
       <div class="eyebrow">Без установки</div>
       <h2 id="how-title">Скачайте Diagnorium и запустите</h2>
       <p class="quick-install-lead">Скачайте Diagnorium.exe и запустите. На главном экране — «Компьютер», «Интернет» и «Наблюдение»; ниже — «Службы, драйверы и подключения». Устанавливать программу не нужно; без прав администратора часть показателей будет недоступна.</p>
-      <p class="quick-install-meta">Это публичная версия 1.0.1. Если Windows SmartScreen пишет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае»: файл пока не подписан. Проверка Microsoft Defender на Windows 11 угроз не нашла.</p>
+      <p class="quick-install-meta">Это публичная версия 1.1.0. Если Windows SmartScreen пишет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае»: файл пока не подписан. Проверка Microsoft Defender на Windows 11 угроз не нашла.</p>
       <p class="quick-install-meta">Если WebView2 не установлен, сразу откроется встроенный интерфейс: проверки, отчёты и «Полезное» работают и там. Установка WebView2 — необязательная кнопка: открывается официальная страница Microsoft, приложение само ничего не скачивает и не устанавливает. Встроенный интерфейс не поддерживает экранный диктор — для работы с диктором нужен WebView2.</p>
       <p class="quick-start-actions"><a class="btn primary" href="download/Diagnorium.exe" download>Скачать Diagnorium для Windows <span aria-hidden="true">↓</span></a> <a class="btn ghost" href="report/">Открыть страницу отчёта</a></p>
       <p class="quick-install-meta">Файл пока не подписан. Windows может предупредить о неизвестном издателе или заблокировать запуск. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a> · <a href="report/?demo=1">Посмотреть пример отчёта</a></p>
-      <p class="quick-install-meta">Windows 10/11 x64 · без установки · <a href="download/SHA256SUMS.txt">Контрольная сумма</a> · <a href="download/Diagnorium-1.0.1-win-x64.zip" download>Запасной архив с инструкцией</a></p>
+      <p class="quick-install-meta">Windows 10/11 x64 · без установки · <a href="download/SHA256SUMS.txt">Контрольная сумма</a> · <a href="download/Diagnorium-1.1.0-win-x64.zip" download>Запасной архив с инструкцией</a></p>
       <div class="steps">
         <article class="step"><div class="step-num">1</div><h3>Скачайте файл</h3><p>Файл <code>Diagnorium.exe</code> — один файл, архив не нужен (архив с README — запасной вариант).</p></article>
-        <article class="step"><div class="step-num">2</div><h3>Запустите</h3><p>Дважды щёлкните по файлу и нажмите «Начать проверку». Обычно это меньше минуты. Диагностика только читает данные и ничего не отправляет в сеть.</p></article>
-        <article class="step"><div class="step-num">3</div><h3>Откройте отчёт</h3><p>Отчёт откроется кнопкой «Открыть отчёт». Кнопка «Сохранить в…» сохранит копию в любую папку — диалог откроется в «Загрузки». В отчёте — только проблемы и что с ними делать, затем «Остальное в порядке» и «Что не проверено».</p></article>
+        <article class="step"><div class="step-num">2</div><h3>Запустите</h3><p>Дважды щёлкните по файлу и нажмите «Проверить» на карточке «Компьютер» или «Интернет». Обычно это меньше минуты. Проверка компьютера только читает данные; проверка интернета обращается к сети по вашему запуску.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Откройте отчёт</h3><p>Отчёт откроется кнопкой «Открыть полный отчёт в браузере». Кнопка «Сохранить в…» сохранит копию в любую папку — диалог откроется в «Загрузки». В отчёте — только проблемы и что с ними делать, затем «Остальное в порядке» и «Что не проверено».</p></article>
       </div>
     </section>
 <section class="faq">
@@ -339,7 +383,7 @@
 
   <footer class="footer">
     <div class="footer-main">
-      <span>© 2026 · Степан Мартьянов · 1.0.1</span>
+      <span>© 2026 · Степан Мартьянов · 1.1.0</span>
       <nav class="footer-links" aria-label="Ссылки в подвале">
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
         <a href="news/">Новости</a>
