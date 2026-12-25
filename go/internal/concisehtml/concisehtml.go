@@ -423,6 +423,22 @@ func buildView(r *reportmodel.Report) view {
 			Action: tr("Сохраните важные файлы на отдельный носитель и проверьте накопитель. Пока риск потери данных не оценён, не запускайте тяжёлые операции вроде переноса системы или восстановления.", "Back up important files to a separate drive and check the storage device. Until the risk of data loss is assessed, avoid heavy operations such as moving the system or recovering data."),
 		})
 	}
+	// B42: wear is an estimate reported by the drive, not a failure verdict.
+	var wornDisk []string
+	for _, d := range r.Disks {
+		if d.Wear != nil && *d.Wear >= 80 {
+			wornDisk = append(wornDisk, trf("%s: износ %s%%", "%s: wear %s%%", d.FriendlyName, inum(*d.Wear)))
+		}
+	}
+	if len(wornDisk) > 0 {
+		mark("disk")
+		add(finding{Severity: sevMed, Category: "disk",
+			Title:  tr("Износ накопителя высокий", "High storage wear reported"),
+			What:   tr("Накопитель сообщает высокий износ. Это не приговор, но повод заранее позаботиться о копии важных файлов и планировать замену.", "The drive reports high wear. This is not a verdict, but a reason to back up important files in advance and plan a replacement."),
+			Detail: tr("По данным Windows: ", "Windows reports: ") + strings.Join(wornDisk, " · "),
+			Action: tr("Сохраните важные файлы на отдельный носитель. Проверьте накопитель в фирменной утилите производителя; не покупайте новый диск только по одному числу без проверки.", "Back up important files to another drive. Check the drive with the manufacturer’s tool; do not buy a new drive based on one number alone."),
+		})
+	}
 
 	// --- Low disk space -----------------------------------------------------
 	for i := range r.Volumes {
@@ -955,9 +971,24 @@ func buildView(r *reportmodel.Report) view {
 	for _, d := range r.Disks {
 		s := trf("%s: состояние — %s; работа — %s", "%s: health — %s; status — %s", d.FriendlyName, ruDiskStatus(d.HealthStatus), ruDiskStatus(d.OperationalStatus))
 		if d.SmartCountersAvailable {
-			s += tr("; счётчики самодиагностики доступны", "; self-test counters available")
+			s += tr("; счётчики надёжности доступны", "; reliability counters available")
+			if d.Wear != nil {
+				s += trf("; износ %s%%", "; wear %s%%", fnum(*d.Wear))
+			}
+			if d.PowerOnHours != nil {
+				s += trf("; наработка %s ч", "; power-on %s h", fnum(*d.PowerOnHours))
+			}
+			if d.TemperatureC != nil {
+				s += trf("; температура %s °C", "; temperature %s °C", fnum(*d.TemperatureC))
+			}
+			if d.ReadErrorsUncorrected != nil && *d.ReadErrorsUncorrected > 0 {
+				s += trf("; неисправленные ошибки чтения: %s", "; uncorrected read errors: %s", inum(*d.ReadErrorsUncorrected))
+			}
+			if d.WriteErrorsUncorrected != nil && *d.WriteErrorsUncorrected > 0 {
+				s += trf("; неисправленные ошибки записи: %s", "; uncorrected write errors: %s", inum(*d.WriteErrorsUncorrected))
+			}
 		} else {
-			s += tr("; счётчики самодиагностики недоступны", "; self-test counters unavailable")
+			s += tr("; счётчики надёжности недоступны", "; reliability counters unavailable")
 		}
 		v.Technical = append(v.Technical, kv{tr("Накопитель", "Storage"), s})
 	}

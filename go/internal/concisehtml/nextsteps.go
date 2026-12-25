@@ -61,6 +61,20 @@ func NextStepsFor(r *reportmodel.Report) []NextStep {
 			tr("В Диспетчере задач → «Автозагрузка» отключите то, что не нужно при старте Windows. Это не удаляет программы.", "In Task Manager → Startup, disable what you do not need at Windows sign-in. This does not uninstall programs."),
 			tr("Перезагрузитесь и повторите проверку: число записей должно уменьшиться.", "Restart and repeat the check: the number of entries should drop."))
 	}
+	// B42: measured drive wear or uncorrected errors are a reason to protect data.
+	diskRisk := false
+	for _, d := range r.Disks {
+		if (d.Wear != nil && *d.Wear >= 80) ||
+			(d.ReadErrorsUncorrected != nil && *d.ReadErrorsUncorrected > 0) ||
+			(d.WriteErrorsUncorrected != nil && *d.WriteErrorsUncorrected > 0) {
+			diskRisk = true
+		}
+	}
+	if diskRisk {
+		add(tr("Сохраните важные файлы и проверьте накопитель", "Back up important files and check the drive"),
+			tr("Windows сообщает высокий износ или неисправленные ошибки накопителя. Сначала сделайте копию важных данных и проверьте диск в фирменной утилите производителя; это не приговор и не повод покупать диск без проверки.", "Windows reports high wear or uncorrected drive errors. First copy important data and check the drive with the manufacturer’s tool; this is not a verdict and not a reason to buy a drive without checking."),
+			tr("Повторите проверку после копирования; ошибки должны исчезнуть, износ не растёт скачками.", "Repeat the check after copying; errors should disappear and wear should not jump sharply."))
+	}
 	if len(steps) == 0 {
 		add(tr("Ничего менять не нужно", "No changes needed"),
 			tr("По доступным данным явных проблем нет. Не меняйте настройки и не покупайте комплектующие без причины.", "The available data shows no clear problems. Do not change settings or buy parts without a reason."),

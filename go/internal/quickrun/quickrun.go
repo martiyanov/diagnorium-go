@@ -22,7 +22,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const Version = "1.3.0"
+const Version = "1.4.0"
 
 // Options controls a Quick Scan.
 type Options struct {
@@ -135,6 +135,9 @@ func RunQuick(ctx context.Context, opts Options) (*reportmodel.Report, error) {
 		}
 		r.Diagnostics.ModuleResults = append(r.Diagnostics.ModuleResults, mr)
 	}
+	// B42: reliability counters from the built-in Storage cmdlet; done outside
+	// the job-limited worker so spawning PowerShell is allowed. Best effort.
+	wincollect.EnrichStorageReliability(ctx, r.Disks)
 	r.DurationSec = math.Round(time.Since(started).Seconds()*100) / 100
 	r.CollectedAtUTC = time.Now().UTC().Format(time.RFC3339)
 	return r, nil

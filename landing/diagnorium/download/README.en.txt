@@ -1,7 +1,9 @@
-Diagnorium 1.3.0 — Windows 10 / 11 x64
+Diagnorium 1.4.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.3.0
+What is new in 1.4.0
+--------------------
+• B42 (experimental): storage health in the computer check — wear, power-on hours, read/write errors, drive temperature when reported; no full SMART catalog or lifetime forecast.
 --------------------
 • B35: measurement-driven "What to do next" — what was found → what it means → what to do → how to check; Quick GUI/HTML, Internet, Watch, Security.
 • B44: site home shortened to 450–650 words, capabilities updated.
@@ -102,4 +104,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: c770da31ece07ced39032af5f2515115ed5dfb28adbfa46e25f9512691203800
+SHA-256 Diagnorium.exe: 5e57c6978ae6c84987607e33b9130fcd25b09186350f06488f14a8ffc24cb96f

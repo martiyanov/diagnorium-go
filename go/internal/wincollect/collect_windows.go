@@ -32,8 +32,6 @@ func IsElevated() bool {
 	return windows.GetCurrentProcessToken().IsElevated()
 }
 
-func f64(v float64) *float64 { return &v }
-
 func isoDateFromWMI(value string) *string {
 	s := strings.TrimSpace(value)
 	if len(s) < 8 {
@@ -518,15 +516,17 @@ func runStorage(ctx context.Context) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Reliability counters are enriched after all isolated modules finish (see
+	// EnrichStorageReliability): spawning PowerShell from the job-limited worker
+	// fails with "Not enough quota".
 	out := make([]reportmodel.Disk, 0, len(rows))
 	for _, row := range rows {
 		d := reportmodel.Disk{
-			FriendlyName:           strings.TrimSpace(row.FriendlyName),
-			MediaType:              mediaName(row.MediaType),
-			BusType:                busName(row.BusType),
-			HealthStatus:           healthName(row.HealthStatus),
-			OperationalStatus:      operationalName(row.OperationalStatus),
-			SmartCountersAvailable: false,
+			FriendlyName:      strings.TrimSpace(row.FriendlyName),
+			MediaType:         mediaName(row.MediaType),
+			BusType:           busName(row.BusType),
+			HealthStatus:      healthName(row.HealthStatus),
+			OperationalStatus: operationalName(row.OperationalStatus),
 		}
 		if row.Size > 0 {
 			d.SizeGB = f64(math.Round(float64(row.Size)/(1024*1024*1024)*10) / 10)

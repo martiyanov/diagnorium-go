@@ -29,7 +29,7 @@ func assertNoCyrillic(t *testing.T, label, text string) {
 func TestSummaryEnglish(t *testing.T) {
 	t.Setenv("DIAGNORIUM_LANG", "en")
 	good := Result{
-		Ping:        []PingTarget{{Host: "1.3.0.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
+		Ping:        []PingTarget{{Host: "1.4.0.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
 		DNS:         []DNSCheck{{Host: "ya.ru", DurationMs: 20, Addresses: []string{"1.2.3.4"}}},
 		TCP:         []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed:       SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 55.2, UploadMbps: 18.1},
@@ -44,7 +44,7 @@ func TestSummaryEnglish(t *testing.T) {
 	assertNoCyrillic(t, "EN good summary", s)
 
 	dnsProblem := Result{
-		Ping:  []PingTarget{{Host: "1.3.0.1", Sent: 8, Received: 8, AvgMs: 25}},
+		Ping:  []PingTarget{{Host: "1.4.0.1", Sent: 8, Received: 8, AvgMs: 25}},
 		DNS:   []DNSCheck{{Host: "ya.ru", Error: "lookup failed"}, {Host: "google.com", Addresses: []string{"1.2.3.4"}}},
 		TCP:   []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed: SpeedResult{DownloadBytes: 1, DownloadMbps: 40},
@@ -58,7 +58,7 @@ func TestSummaryEnglish(t *testing.T) {
 	assertNoCyrillic(t, "EN problem summary", s)
 
 	icmpBlocked := Result{
-		Ping:  []PingTarget{{Host: "1.3.0.1", Sent: 8, Received: 0, LossPercent: 100}},
+		Ping:  []PingTarget{{Host: "1.4.0.1", Sent: 8, Received: 0, LossPercent: 100}},
 		DNS:   []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:   []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed: SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 30, UploadMbps: 10},
@@ -92,7 +92,7 @@ func TestSummaryEnglish(t *testing.T) {
 	assertNoCyrillic(t, "EN cancelled summary", s)
 
 	noSpeed := Result{
-		Ping: []PingTarget{{Host: "1.3.0.1", Sent: 8, Received: 8, AvgMs: 30}},
+		Ping: []PingTarget{{Host: "1.4.0.1", Sent: 8, Received: 8, AvgMs: 30}},
 		DNS:  []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:  []TCPCheck{{Target: "ya.ru:443", OK: true}},
 	}
@@ -148,9 +148,9 @@ func TestChainEnglish(t *testing.T) {
 	}
 
 	// Router silent, everything else works.
-	goodPing := []PingTarget{{Host: "1.3.0.1", Sent: 3, Received: 3, AvgMs: 20}}
+	goodPing := []PingTarget{{Host: "1.4.0.1", Sent: 3, Received: 3, AvgMs: 20}}
 	goodDNS := []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}}
-	goodTCP := []TCPCheck{{Target: "1.3.0.1:443", OK: true}}
+	goodTCP := []TCPCheck{{Target: "1.4.0.1:443", OK: true}}
 	routerSilent := ClassifyChain(ChainInput{
 		Info: adapter, Gateway: GatewayProbeResult{OK: false}, GatewayChecked: true,
 		ChecksRan: true, Ping: goodPing, DNS: goodDNS, TCP: goodTCP,
@@ -173,7 +173,7 @@ func TestChainEnglish(t *testing.T) {
 func TestRenderHTMLEnglish(t *testing.T) {
 	t.Setenv("DIAGNORIUM_LANG", "en")
 	adapter := chainAdapter()
-	ping := []PingTarget{{Host: "1.3.0.1", Sent: 8, Received: 8, AvgMs: 25, MinMs: 20, MaxMs: 30, JitterMs: 1.5, LossPercent: 0}}
+	ping := []PingTarget{{Host: "1.4.0.1", Sent: 8, Received: 8, AvgMs: 25, MinMs: 20, MaxMs: 30, JitterMs: 1.5, LossPercent: 0}}
 	dns := []DNSCheck{{Host: "ya.ru", DurationMs: 12, Addresses: []string{"1.2.3.4"}}}
 	tcp := []TCPCheck{{Target: "ya.ru:443", OK: true, DurationMs: 15}}
 	res := Result{
