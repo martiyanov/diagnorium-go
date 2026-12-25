@@ -1,12 +1,16 @@
-Diagnorium 1.2.0 — Windows 10 / 11 x64
+Diagnorium 1.3.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.2.0
+What is new in 1.3.0
+--------------------
+• B35: measurement-driven "What to do next" — what was found → what it means → what to do → how to check; Quick GUI/HTML, Internet, Watch, Security.
+• B44: site home shortened to 450–650 words, capabilities updated.
+• B41: old request auto-delete verified; expiry control 19–20.01.2027.
 --------------------
 • B45: full RU/EN localization — WebView2, native fallback, tray, notifications, dialogs and HTML reports.
 • Auto language from Windows or manual choice in About (after restart).
 --------------------
-• B35: plain-language glossary on the result and internet screens.
+• B35: “What to do next” and “Terms in plain words” on the result and internet screens.
 --------------------
 • Native fallback now shows the real D/Scan instead of the old D-in-a-square.
 • B68: Internet check shows Computer → Router → External network → DNS chain and skips speed when offline.
@@ -32,7 +36,7 @@ Run
 2. Run Diagnorium.exe. No administrator rights are required.
 3. On the home screen choose:
    • Computer → Check — 15 short checks;
-   • Observation (Watch) → Start observation — record a slowdown episode;
+   • Watch → Start Watch — record a slowdown episode;
    • Internet → Check — speed, latency, loss, bufferbloat.
    A normal check takes under a minute.
 
@@ -47,7 +51,7 @@ wherever you choose.
 What is new in 0.5.6–1.0.1
 --------------------------
 • Report saving: "Save as…" to any folder (dialog starts in Downloads).
-• Observation (English: Watch): live status in the main
+• Watch: live status in the main
   window — progress, CPU, memory, disk, top process, episode count and the last
   report. The tray icon opens the main window; the menu has "It's slow now",
   "Open Diagnorium", pause/resume, "Settings" (autostart, delete history), "Exit".
@@ -59,10 +63,12 @@ What is new in 0.5.6–1.0.1
 
 What it checks
 --------------
-Computer: memory, disks and free space, startup, event logs and drivers, sensors.
-Extended diagnostics: services, drivers, root certificates, TCP/UDP. Network:
+Computer: memory and page file, CPU load, disks and free space, startup, event
+logs, drivers and processes. Reports include “What to do next” and “Terms in
+plain words”. Extended diagnostics: services, drivers, root certificates,
+TCP/UDP. Network: the chain Computer → Router → External network → DNS, then
 ICMP ping/loss, DNS, TCP:443, download/upload, latency under load (up to ~40 MB,
-only on the button). Observation (Watch): ±60 seconds around "It's slow now".
+only on the button). Watch: ±60 seconds around “It’s slow now”.
 Diagnorium is not an antivirus and does not change settings.
 
 Interface and WebView2
@@ -71,13 +77,16 @@ WebView2 is the primary UI; without the Runtime the native fallback opens with
 the same actions. The app never downloads or installs anything itself. The
 fallback supports keyboard, High Contrast and DPI; a screen reader is not
 supported in the fallback.
+The interface and reports are in Russian and English; the app follows the
+Windows UI language or lets you choose Russian / English in About (after restart).
 
 Limitations
 -----------
 • Unsigned build: SmartScreen warns. "More info" → "Run anyway" is optional; if
   you do not trust it, inspect the source/SHA-256 or build it yourself.
-• SMART counters and temperatures are not read yet (in development; the report
-  links to HWiNFO and CrystalDiskInfo).
+• SMART counters and temperatures are not read directly: ACPI readings, where
+  available, are not CPU core temperature; the report links to HWiNFO and
+  CrystalDiskInfo.
 • Tested on Windows 11 x64 and Windows 10 x64; ARM64 and a wide hardware matrix
   are not covered.
 • Not an antivirus, no "infected" verdict, no automatic fixes.
@@ -93,4 +102,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 6b07eee50283c23bfb311e904ce9fbf481f635a7ccce51708a9c7b6d4d3224cc
+SHA-256 Diagnorium.exe: c770da31ece07ced39032af5f2515115ed5dfb28adbfa46e25f9512691203800

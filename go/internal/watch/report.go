@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"html/template"
 	"math"
-	"sort"
 	"strings"
 
 	"github.com/martiyanov/diagnorium-go/internal/applang"
@@ -37,6 +36,9 @@ type reportData struct {
 	Coverage    string
 	Summary     reportSummary
 	Comparison  comparisonView
+	Advice      []reportAdvice
+	AdviceNote  string
+	NoChanges   string
 	Top         []reportProcess
 	Rows        []reportRow
 	CPUPoints   string
@@ -205,7 +207,7 @@ func buildReportData(ep Episode) reportData {
 		d.Summary.DiskFree = trf("минимум %s %% на системном диске", "minimum %s%% on the system drive", fmtNum(minVal(freeVals), 1))
 	}
 
-	// Descriptive three-window comparison (added in 1.2.0). This is a pure
+	// Descriptive three-window comparison (added in 1.3.0). This is a pure
 	// summary of the saved samples; it does not change the JSON schema.
 	cmp := SummarizeEpisode(ep)
 	d.Comparison = comparisonView{Comparable: cmp.Comparable, Note: cmp.Reason}
@@ -221,48 +223,22 @@ func buildReportData(ep Episode) reportData {
 			d.Comparison.Rows = append(d.Comparison.Rows, row)
 		}
 	}
+	d.Advice, d.NoChanges = episodeAdvice(ep, cmp)
+	if cmp.Comparable {
+		d.AdviceNote = tr("Рекомендация появляется, только если изменение среднего около отметки к «ранее» достигает порога: CPU — 15 п.п., занятая RAM — 10 п.п., commit — 15 п.п., задержка диска — 10 мс, очередь диска — 1, обмен страниц — 500 стр/с; также учитывается высокая загрузка около отметки. Это наблюдения, а не диагноз.",
+			"A recommendation appears only when the change in the average around the mark vs “earlier” reaches a threshold: CPU — 15 p.p., RAM in use — 10 p.p., commit — 15 p.p., disk latency — 10 ms, disk queue — 1, page swapping — 500 pages/s; a high level around the mark is also taken into account. These are observations, not a diagnosis.")
+	}
 
 	// Aggregate top processes across samples by image name. This is descriptive:
 	// a process share is a measured fact, not an upgrade recommendation.
-	type agg struct {
-		name    string
-		sum     float64
-		max     float64
-		present int
-	}
-	byName := map[string]*agg{}
-	for _, s := range ep.Samples {
-		for _, p := range s.TopCPU {
-			key := strings.ToLower(p.Name)
-			a := byName[key]
-			if a == nil {
-				a = &agg{name: p.Name}
-				byName[key] = a
-			}
-			a.sum += p.CPUPercent
-			if p.CPUPercent > a.max {
-				a.max = p.CPUPercent
-			}
-			a.present++
-		}
-	}
-	procList := make([]*agg, 0, len(byName))
-	for _, a := range byName {
-		procList = append(procList, a)
-	}
-	sort.SliceStable(procList, func(i, j int) bool {
-		if procList[i].sum != procList[j].sum {
-			return procList[i].sum > procList[j].sum
-		}
-		return procList[i].name < procList[j].name
-	})
+	procList := aggregateTopProcesses(ep)
 	for i, a := range procList {
 		if i >= 5 {
 			break
 		}
-		avg := a.sum / float64(len(ep.Samples))
+		avg := a.Sum / float64(len(ep.Samples))
 		d.Top = append(d.Top, reportProcess{
-			Name: a.name, Avg: fmtNum(avg, 1), Max: fmtNum(a.max, 1),
+			Name: a.Name, Avg: fmtNum(avg, 1), Max: fmtNum(a.Max, 1),
 			Picked: trf("%.1f %% в среднем по эпизоду", "%.1f%% average over the episode", avg),
 		})
 	}
@@ -442,6 +418,14 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <title>Diagnorium Наблюдение — эпизод {{.Episode.ID}}</title>
 <style>
 /*{{REPORT_STYLE}}*/
+.advice{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0}
+.advice h3{font-family:var(--sans);font-size:16px;line-height:1.3;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.advice p{margin:0 0 6px;font-size:14px}
+.advice p:last-child{margin-bottom:0}
+.advice b{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.advice p.check b{color:var(--muted)}
+.advice-note{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.advice-none{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0;font-size:14px;color:var(--text)}
 </style>
 </head>
 <body><main>
@@ -452,7 +436,7 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.2.0 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, во время и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> Наблюдение 1.3.0 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 <h2>Коротко</h2>
 <div class="grid">
 <div class="card"><div class="label">Процессор</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">средняя/максимум загрузки всех логических CPU</div></div>
@@ -469,6 +453,17 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <table><thead><tr><th>Показатель</th><th>Ранее<br>−60…−15 с</th><th>Около отметки<br>−15…+15 с</th><th>Позже<br>+15…+60 с</th><th>Изменение среднего<br>около отметки к «ранее»</th></tr></thead><tbody>{{range .Comparison.Rows}}<tr><td>{{.Label}}</td><td>{{.Earlier}}</td><td>{{.Around}}</td><td>{{.Later}}</td><td>{{.Change}}</td></tr>{{end}}</tbody></table>
 <p class="small">«ср.» — среднее арифметическое валидных измерений в окне; «макс.» — максимум; n — число валидных измерений. Изменение — разница средних; знак «выше/ниже» означает только направление показателя. Причины замедления не установлены.</p>
 {{else}}<div class="note"><b>Сравнение не сформировано.</b> {{.Comparison.Note}}</div>{{end}}
+<h2>Что делать</h2>
+{{if .AdviceNote}}<p class="advice-note">{{.AdviceNote}}</p>{{end}}
+{{if .Advice}}{{range .Advice}}
+<article class="advice">
+  <h3>{{.Title}}</h3>
+  <p><b>Что видно</b> {{.Observed}}</p>
+  <p><b>Что это может означать</b> {{.Meaning}}</p>
+  {{if .Action}}<p><b>Что сделать</b> {{.Action}}</p>{{end}}
+  {{if .Check}}<p class="check"><b>Как проверить результат</b> {{.Check}}</p>{{end}}
+</article>
+{{end}}{{else if .NoChanges}}<div class="advice-none">{{.NoChanges}}</div>{{end}}
 <h2>Процессы с наибольшей средней загрузкой CPU</h2>
 {{if .Top}}<table><thead><tr><th>Процесс</th><th>Средняя доля всех CPU</th><th>Максимум</th></tr></thead><tbody>{{range .Top}}<tr><td>{{.Name}}</td><td class="num">{{.Avg}} %</td><td class="num">{{.Max}} %</td></tr>{{end}}</tbody></table>{{else}}<p class="small">Топ процессов недоступен: снимки процессов не собирались или не хватило времени.</p>{{end}}
 <h2>Измерения</h2>

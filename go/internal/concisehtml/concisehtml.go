@@ -118,6 +118,7 @@ type view struct {
 	Bottlenecks      []bottleneck
 	BottleneckLimits []string
 	Summary          []SummaryItem
+	NextSteps        []NextStep
 }
 
 func labelFor(sev int) string {
@@ -988,6 +989,7 @@ func buildView(r *reportmodel.Report) view {
 		v.Technical = append(v.Technical, kv{tr("Права", "Rights"), tr("без прав администратора", "standard user")})
 	}
 	v.Summary = summarizeView(v)
+	v.NextSteps = NextStepsFor(r)
 	return v
 }
 
@@ -1108,10 +1110,7 @@ var pageTemplate = strings.Replace(`<!doctype html>
 <section class="glossary">
 <h2>Что делать дальше</h2>
 <ol class="route">
-<li><b>Сначала — бесплатные шаги.</b> Освободите место, закройте лишние программы, проверьте автозагрузку и обновите драйверы по инструкции. Если в отчёте есть важные находки — начните с них.</li>
-<li><b>Повторите проверку.</b> Сделайте те же действия и запустите Diagnorium снова: так видно, помогло ли изменение. Для эпизодических тормозов включите «Наблюдение».</li>
-<li><b>Апгрейд — только по узкому месту.</b> Если память почти всегда занята, а диск — HDD, сначала проверьте это; покупать «мощный компьютер» вслепую не нужно. Решение по точной модели принимает специалист.</li>
-<li><b>Если не хочется разбираться.</b> Покажите полный отчёт мастеру или ИИ; перед отправкой проверьте, что в нём нет лишних личных данных. Diagnorium сам отчёт никуда не отправляет.</li>
+{{range .NextSteps}}<li><b>{{.Title}}</b><br>{{.Text}}{{if .How}}<br><span class="small"><b>Как проверить:</b> {{.How}}</span>{{end}}</li>{{end}}
 </ol>
 <h2>Термины простыми словами</h2>
 <dl class="terms">

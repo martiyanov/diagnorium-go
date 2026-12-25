@@ -331,7 +331,7 @@ func ClassifyChain(in ChainInput) Connection {
 	}
 	links := []ChainLink{comp, router, ext, dns}
 	conn := Connection{Links: links}
-	conn.Observation, conn.WhatToDo = describeChain(links, in)
+	conn.Observation, conn.WhatToDo, conn.HowToCheck = describeChain(links, in)
 
 	// The speed test is bound to the own endpoint by hostname. It is skipped
 	// when the connection chain shows there is nothing to measure; the long
@@ -374,7 +374,7 @@ func humanSkipReason(reason string) string {
 	}
 }
 
-func describeChain(links []ChainLink, in ChainInput) (string, []string) {
+func describeChain(links []ChainLink, in ChainInput) (string, []string, []string) {
 	comp := stateOf(links, LinkComputer)
 	router := stateOf(links, LinkRouter)
 	ext := stateOf(links, LinkExternal)
@@ -390,6 +390,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 					tr("Проверьте, что компьютер подключён к сети роутера, а не только к адаптеру.", "Check that the computer is connected to the router's network, not just to the adapter."),
 					tr("Откройте «Параметры → Сеть и Интернет» и проверьте IP-адрес и шлюз.", "Open Settings → Network & Internet and check the IP address and gateway."),
 					tr("Если используется VPN или PPPoE, подключите его и повторите проверку.", "If you use a VPN or PPPoE, connect it and repeat the check."),
+				},
+				[]string{
+					tr("После настройки IP-адреса и шлюза повторите проверку: маршрут по умолчанию и шлюз должны определиться.", "After setting the IP address and gateway, repeat the check: the default route and gateway should be determined."),
 				}
 		}
 		return tr("Сетевой адаптер не подключён, поэтому связь с роутером, внешней сетью и DNS не проверялась. Это наблюдение локальной проверки, а не вывод о причине.",
@@ -398,6 +401,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 				tr("Проверьте, включён ли Wi‑Fi или вставлен кабель сетевого адаптера.", "Check whether Wi‑Fi is on or the network cable is plugged in."),
 				tr("Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.", "Open Settings → Network & Internet and check the adapter state."),
 				tr("После подключения к сети запустите проверку ещё раз.", "After connecting to the network, run the check again."),
+			},
+			[]string{
+				tr("После подключения к сети повторите проверку: адаптер, шлюз, внешние адреса и DNS должны ответить.", "After connecting to the network, repeat the check: the adapter, gateway, external addresses and DNS should answer."),
 			}
 
 	case ext == LinkFail:
@@ -408,6 +414,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 					tr("Проверьте, включён ли роутер и подключён ли он к интернету: кабель провайдера и индикаторы.", "Check that the router is on and connected to the internet: the provider's cable and the indicator lights."),
 					tr("Перезагрузите роутер и повторите проверку.", "Reboot the router and repeat the check."),
 					tr("Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.", "If the problem persists, contact your provider. But local measurements do not prove that the cause is on their side."),
+				},
+				[]string{
+					tr("После перезагрузки роутера повторите проверку: шлюз, внешние адреса и DNS должны ответить.", "After rebooting the router, repeat the check: the gateway, external addresses and DNS should answer."),
 				}
 		}
 		return tr("Адаптер подключён и шлюз отвечает, но контрольные внешние адреса (ICMP и TCP :443) и DNS недоступны. По локальным измерениям нельзя точно определить, где обрыв: у роутера, на линии провайдера или дальше.",
@@ -416,6 +425,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 				tr("Проверьте подключение роутера к интернету: кабель провайдера и индикаторы на роутере.", "Check the router's connection to the internet: the provider's cable and the lights on the router."),
 				tr("Перезагрузите роутер и повторите проверку.", "Reboot the router and repeat the check."),
 				tr("Если проблема сохраняется, обратитесь к провайдеру. Но локальные измерения не доказывают, что причина на его стороне.", "If the problem persists, contact your provider. But local measurements do not prove that the cause is on their side."),
+			},
+			[]string{
+				tr("После перезагрузки роутера повторите проверку: внешние адреса и DNS должны ответить.", "After rebooting the router, repeat the check: the external addresses and DNS should answer."),
 			}
 
 	case dns == LinkFail:
@@ -428,7 +440,8 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 				tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.", "Check the DNS settings in Settings → Network & Internet or on the router."),
 				tr("Если включены VPN или прокси, временно отключите их и повторите проверку.", "If VPN or a proxy is enabled, temporarily disable it and repeat the check."),
 				tr("Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.", "Try rebooting the router; if that does not help, specify a different DNS server."),
-			}
+			},
+			[]string{dnsCheckText(in.DNS)}
 
 	case dns == LinkPartial:
 		ok, total := countDNS(in.DNS)
@@ -437,7 +450,8 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 				tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет» или на роутере.", "Check the DNS settings in Settings → Network & Internet or on the router."),
 				tr("Если включены VPN или прокси, временно отключите их и повторите проверку.", "If VPN or a proxy is enabled, temporarily disable it and repeat the check."),
 				tr("Попробуйте перезагрузить роутер; если не поможет — укажите другой DNS-сервер.", "Try rebooting the router; if that does not help, specify a different DNS server."),
-			}
+			},
+			[]string{dnsCheckText(in.DNS)}
 
 	case ext == LinkPartial:
 		return tr("Контрольные внешние адреса ответили частично: часть проверок недоступна, часть работает. Это может быть блокировка отдельных адресов или сервисов, а не полный обрыв.",
@@ -445,14 +459,20 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 			[]string{
 				tr("Если конкретные сайты или сервисы не открываются, проверьте VPN, прокси и фильтрацию.", "If specific sites or services do not open, check VPN, proxy and filtering."),
 				tr("Повторите проверку позже: результат зависит от того, какие контрольные адреса доступны.", "Repeat the check later: the result depends on which control addresses are reachable."),
+			},
+			[]string{
+				tr("Повторите проверку позже: все контрольные адреса и TCP :443 должны ответить.", "Repeat the check later: all control addresses and TCP :443 should answer."),
 			}
 
 	case router == LinkFail:
 		return tr("Шлюз не ответил на ICMP и TCP 53/80/443, но внешняя сеть и DNS доступны. Возможно, роутер просто не отвечает на такие проверки, а не обрыв.",
 				"The gateway did not respond to ICMP or TCP 53/80/443, but the external network and DNS are reachable. The router may simply not answer such checks rather than being disconnected."),
 			[]string{
-				tr("Если интернет работает, это может быть особенность роутера или блокировка ICMP и портов.", "If the internet works, this may be a router quirk or blocking of ICMP and ports."),
+				tr("Ничего менять не нужно, если интернет работает: это может быть особенность роутера или блокировка ICMP и портов.", "No changes needed if the internet works: this may be a router quirk or blocking of ICMP and ports."),
 				tr("Если сайты не открываются, проверьте VPN и прокси и повторите проверку.", "If sites do not open, check VPN and proxy and repeat the check."),
+			},
+			[]string{
+				tr("Ничего менять не нужно, если сайты открываются. Повторите проверку, если проблемы появятся.", "No changes needed if sites open. Repeat the check if problems appear."),
 			}
 
 	case comp == LinkUnknown:
@@ -461,6 +481,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 			[]string{
 				tr("Откройте «Параметры → Сеть и Интернет» и проверьте состояние адаптера.", "Open Settings → Network & Internet and check the adapter state."),
 				tr("Повторите проверку подключения целиком.", "Repeat the whole connection check."),
+			},
+			[]string{
+				tr("Повторите проверку: состояние адаптера должно определиться.", "Repeat the check: the adapter state should be determined."),
 			}
 
 	case ext == LinkSkipped || ext == LinkUnknown || dns == LinkSkipped || dns == LinkUnknown:
@@ -470,6 +493,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 				[]string{
 					tr("Повторите проверку подключения целиком.", "Repeat the whole connection check."),
 					tr("Проверьте настройки DNS в «Параметрах → Сеть и Интернет».", "Check the DNS settings in Settings → Network & Internet."),
+				},
+				[]string{
+					tr("Повторите проверку: DNS должен подтвердить все контрольные имена.", "Repeat the check: DNS should confirm all control names."),
 				}
 		}
 		return tr("Проверка цепочки не завершена: внешняя сеть или DNS не проверялись до конца. Запустите проверку ещё раз и дождитесь её окончания.",
@@ -477,6 +503,9 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 			[]string{
 				tr("Запустите проверку интернета ещё раз и дождитесь её окончания.", "Run the internet check again and wait for it to finish."),
 				tr("Если проверка прерывается, проверьте подключение к сети и повторите её.", "If the check is interrupted, check your network connection and repeat it."),
+			},
+			[]string{
+				tr("Повторите проверку и дождитесь её окончания: все звенья должны получить данные.", "Repeat the check and wait for it to finish: all links should get data."),
 			}
 	}
 
@@ -486,9 +515,22 @@ func describeChain(links []ChainLink, in ChainInput) (string, []string) {
 		obs = tr("Адаптер подключён, внешние адреса и DNS отвечают. Шлюз по умолчанию определить не удалось, поэтому проверка роутера не выполнялась.", "The adapter is connected, external addresses and DNS respond. The default gateway could not be determined, so the router was not checked.")
 	}
 	return obs, []string{
-		tr("Соединение работает — дополнительных действий не требуется.", "The connection works — no additional action is needed."),
+		tr("Ничего менять не нужно — соединение работает, дополнительных действий не требуется.", "No changes needed — the connection works, no further action is required."),
 		tr("Если сайты всё равно не открываются, проверьте VPN, прокси и настройки даты и времени.", "If sites still do not open, check VPN, proxy and the date and time settings."),
+	}, []string{
+		tr("Повторите проверку в обычных условиях: все четыре звена должны снова ответить.", "Repeat the check under normal conditions: all four links should answer again."),
 	}
+}
+
+// dnsCheckText is the expected outcome of a repeat check after DNS/VPN
+// changes. It includes the measured count when there are results, so the
+// verification has a concrete criterion.
+func dnsCheckText(rows []DNSCheck) string {
+	ok, total := countDNS(rows)
+	if total > 0 {
+		return trf("После смены DNS или отключения VPN повторите проверку: все контрольные имена DNS должны разрешиться (сейчас — %d из %d).", "After changing DNS or disabling VPN, repeat the check: all control DNS names should resolve (now %d of %d).", ok, total)
+	}
+	return tr("После смены DNS или отключения VPN повторите проверку: все контрольные имена DNS должны разрешиться.", "After changing DNS or disabling VPN, repeat the check: all control DNS names should resolve.")
 }
 
 func interimChain(info NetworkInfo, infoErr string, gw GatewayProbeResult, checked bool) []ChainLink {

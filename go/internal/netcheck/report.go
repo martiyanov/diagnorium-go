@@ -46,6 +46,7 @@ type reportView struct {
 	ChainRows                              []chainRow
 	Observation                            string
 	WhatToDo                               []string
+	HowToCheck                             []string
 	Facts                                  []string
 	SpeedSkipNote                          string
 }
@@ -137,6 +138,7 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 		}
 		v.Observation = res.Connection.Observation
 		v.WhatToDo = res.Connection.WhatToDo
+		v.HowToCheck = res.Connection.HowToCheck
 		v.Facts = res.Connection.Facts
 	}
 	if res.Speed.Skipped {
@@ -226,7 +228,7 @@ func RenderHTML(res Result, version string) ([]byte, error) {
 	v.Problems = res.Problems
 	v.Notes = []string{
 		tr("Цепочка «Компьютер → Роутер → Внешняя сеть → DNS» проверяется локально: она показывает, какие звенья ответили, но не определяет однозначно, где обрыв. Шлюз может не отвечать на ICMP и порты при работающем интернете.", "The chain “Computer → Router → External network → DNS” is checked locally: it shows which links answered, but does not determine exactly where the break is. The gateway may not answer ICMP and ports while the internet works."),
-		tr("Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.2.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.", "The test runs only when started manually. Packets go to Diagnorium's own endpoint (diagnorium.ru/netcheck) and the public addresses 1.2.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; those destinations see your external IP. The report stays local."),
+		tr("Тест запускается только вручную. Пакеты идут на собственный endpoint Diagnorium (diagnorium.ru/netcheck) и публичные адреса 1.3.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; эти адресаты видят ваш внешний IP. Отчёт остаётся локально.", "The test runs only when started manually. Packets go to Diagnorium's own endpoint (diagnorium.ru/netcheck) and the public addresses 1.3.0.1, 8.8.8.8, 9.9.9.9, ya.ru, google.com; those destinations see your external IP. The report stays local."),
 		tr("До ~40 МБ трафика; endpoint не сохраняет тела запросов. Скорость измеряется в пределах лимита и времени, а не как гарантированный максимум тарифа.", "Up to ~40 MB of traffic; the endpoint does not store request bodies. Speed is measured within the limit and time, not as a guaranteed maximum of your plan."),
 		tr("ICMP-потери могут быть блокировкой ICMP, а не потерей интернета. Скорость и задержка зависят от Wi-Fi, VPN, фоновых загрузок и тарифа — это ориентир, а не вывод «виноват провайдер». Bufferbloat — рост задержки под нагрузкой на одинаковом probe; оценка A–F не используется, источник ограничения не устанавливается.", "ICMP loss may be ICMP filtering rather than a loss of internet. Speed and latency depend on Wi-Fi, VPN, background downloads and your plan — this is a guide, not a conclusion that “the provider is at fault”. Bufferbloat is the increase in latency under load on the same probe; no A–F grade is used and the source of the limitation is not established."),
 	}
@@ -277,6 +279,7 @@ ol.todo{margin:8px 0 0;padding-left:22px}ol.todo li{margin:0 0 6px}
 <table class="chain"><thead><tr><th>Звено</th><th>Статус</th><th>Что видно</th></tr></thead><tbody>{{range .ChainRows}}<tr><td>{{.Title}}</td><td><span class="chain-state chain-{{.State}}">{{.StateLabel}}</span></td><td><b>{{.Summary}}</b>{{if .Detail}}<br><span class="chain-detail">{{.Detail}}</span>{{end}}</td></tr>{{end}}</tbody></table>
 {{if .Observation}}<div class="note"><b>Наблюдение:</b> {{.Observation}}</div>{{end}}
 {{if .WhatToDo}}<h2>Что делать</h2><ol class="todo">{{range .WhatToDo}}<li>{{.}}</li>{{end}}</ol>{{end}}
+{{if .HowToCheck}}<h2>Как проверить результат</h2><p class="small">Повторите проверку в тех же условиях после действий выше. Ориентир — ожидаемый результат, а не гарантия: локальные измерения не назначают виновного.</p><ol class="todo">{{range .HowToCheck}}<li>{{.}}</li>{{end}}</ol>{{end}}
 {{if .Facts}}<h3 class="subhead">Факты</h3><ul>{{range .Facts}}<li>{{.}}</li>{{end}}</ul>{{end}}
 {{end}}
 <h2>Коротко</h2>

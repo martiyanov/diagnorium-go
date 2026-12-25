@@ -17,6 +17,14 @@ var reportTemplateEN = template.Must(template.New("watch-report-en").Parse(strin
 <title>Diagnorium Watch — episode {{.Episode.ID}}</title>
 <style>
 /*{{REPORT_STYLE}}*/
+.advice{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0}
+.advice h3{font-family:var(--sans);font-size:16px;line-height:1.3;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.advice p{margin:0 0 6px;font-size:14px}
+.advice p:last-child{margin-bottom:0}
+.advice b{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.advice p.check b{color:var(--muted)}
+.advice-note{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.advice-none{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0;font-size:14px;color:var(--text)}
 </style>
 </head>
 <body><main>
@@ -27,7 +35,7 @@ var reportTemplateEN = template.Must(template.New("watch-report-en").Parse(strin
 <div class="meta"><span>Mark: {{.When}}</span><span>Before: {{.Episode.PreSeconds}} s · after: {{.Episode.PostSeconds}} s</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Collection issues:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>A local record of measurements before, during and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Watch 1.2.0 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
+<p>A local record of measurements before, during and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Watch 1.3.0 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
 <h2>Summary</h2>
 <div class="grid">
 <div class="card"><div class="label">Processor</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">average/maximum load of all logical CPUs</div></div>
@@ -44,6 +52,17 @@ var reportTemplateEN = template.Must(template.New("watch-report-en").Parse(strin
 <table><thead><tr><th>Metric</th><th>Earlier<br>−60…−15 s</th><th>Around the mark<br>−15…+15 s</th><th>Later<br>+15…+60 s</th><th>Change of the average<br>around vs “earlier”</th></tr></thead><tbody>{{range .Comparison.Rows}}<tr><td>{{.Label}}</td><td>{{.Earlier}}</td><td>{{.Around}}</td><td>{{.Later}}</td><td>{{.Change}}</td></tr>{{end}}</tbody></table>
 <p class="small">“avg.” is the arithmetic mean of valid measurements in the window; “max.” is the maximum; n is the number of valid measurements. The change is the difference of means; the sign “higher/lower” only indicates the direction of the metric. The causes of the slowdown are not established.</p>
 {{else}}<div class="note"><b>Comparison not built.</b> {{.Comparison.Note}}</div>{{end}}
+<h2>What to do</h2>
+{{if .AdviceNote}}<p class="advice-note">{{.AdviceNote}}</p>{{end}}
+{{if .Advice}}{{range .Advice}}
+<article class="advice">
+  <h3>{{.Title}}</h3>
+  <p><b>What is visible</b> {{.Observed}}</p>
+  <p><b>What it may mean</b> {{.Meaning}}</p>
+  {{if .Action}}<p><b>What to do</b> {{.Action}}</p>{{end}}
+  {{if .Check}}<p class="check"><b>How to check the result</b> {{.Check}}</p>{{end}}
+</article>
+{{end}}{{else if .NoChanges}}<div class="advice-none">{{.NoChanges}}</div>{{end}}
 <h2>Processes with the highest average CPU load</h2>
 {{if .Top}}<table><thead><tr><th>Process</th><th>Average share of all CPUs</th><th>Maximum</th></tr></thead><tbody>{{range .Top}}<tr><td>{{.Name}}</td><td class="num">{{.Avg}} %</td><td class="num">{{.Max}} %</td></tr>{{end}}</tbody></table>{{else}}<p class="small">Top processes unavailable: process snapshots were not collected or there was not enough time.</p>{{end}}
 <h2>Measurements</h2>

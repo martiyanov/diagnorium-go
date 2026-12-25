@@ -22,8 +22,11 @@ type secIssue struct {
 	What   string
 	Detail string
 	Action string
-	Items  []secItem
-	More   string
+	// Check is the "how to verify" half of the finding: what to look at and
+	// what a repeat check should show. It never declares a program malicious.
+	Check string
+	Items []secItem
+	More  string
 }
 
 type secKV struct {
@@ -180,7 +183,8 @@ func buildSecView(r *Report) secView {
 				Tag:    tr("К сведению", "For information"),
 				Title:  strconv.Itoa(len(items)) + " " + secCount(len(items), "служба запускается", "службы запускаются", "служб запускаются", "service runs", "services run") + tr(" не из папки Windows", " outside the Windows folder"),
 				What:   tr("Обычно это службы установленных программ — например, защитного ПО, браузера или средств удалённого доступа. Это не признак вируса, но эти программы стоит узнавать.", "These are usually services of installed programs — for example, security software, a browser or remote access tools. This is not a sign of a virus, but you should recognise these programs."),
-				Action: tr("Посмотрите список ниже. Если какая-то служба вам незнакома, не отключайте её вслепую: проверьте название в интернете или покажите специалисту.", "Look at the list below. If a service is unfamiliar, do not disable it blindly: look up the name online or show it to a specialist."),
+				Action: tr("Посмотрите список ниже. Если служба незнакома, не отключайте её вслепую: проверьте подпись и издателя файла, путь и название программы или покажите специалисту.", "Look at the list below. If a service is unfamiliar, do not disable it blindly: check the file's signature and publisher, the path and the program name, or show it to a specialist."),
+				Check:  tr("Откройте «Свойства» файла → «Цифровые подписи»: имя подписанта должно совпадать с издателем программы. Если подписи нет или издатель незнаком, не запускайте файл и покажите его специалисту. После обновления или удаления программы повторите проверку: число таких служб должно уменьшиться.", "Open the file's Properties → Digital Signatures: the signer name should match the program's publisher. If there is no signature or the publisher is unfamiliar, do not run the file and show it to a specialist. After updating or removing the program, repeat the check: the number of such services should go down."),
 				Items:  items, More: more,
 			})
 		}
@@ -204,6 +208,7 @@ func buildSecView(r *Report) secView {
 			Title:  strconv.Itoa(s.DriversOutsideWindows) + " " + secCount(s.DriversOutsideWindows, "драйвер загружается", "драйвера загружаются", "драйверов загружаются", "driver loads", "drivers load") + tr(" не из папки Windows", " outside the Windows folder"),
 			What:   tr("Это может быть драйвер установленного оборудования или защитной программы. Проверьте, узнаёте ли вы эти устройства.", "This may be a driver of installed hardware or security software. Check whether you recognise these devices."),
 			Action: tr("Если драйвер незнаком, не отключайте его без проверки: покажите список специалисту или проверьте подпись и издателя файла.", "If a driver is unfamiliar, do not disable it without checking: show the list to a specialist or check the file's signature and publisher."),
+			Check:  tr("Откройте «Свойства» файла драйвера → «Цифровые подписи» и проверьте подписанта и издателя. Если подписи нет или издатель незнаком, не отключайте драйвер: покажите файл специалисту. После обновления драйвера у производителя компьютера повторите проверку: число таких драйверов не должно вырасти.", "Open the driver file's Properties → Digital Signatures and check the signer and publisher. If there is no signature or the publisher is unfamiliar, do not disable the driver: show the file to a specialist. After updating the driver from the PC manufacturer, repeat the check: the number of such drivers should not grow."),
 			Items:  items, More: more,
 		})
 	}
@@ -224,6 +229,7 @@ func buildSecView(r *Report) secView {
 			Title:  tr("Есть корневые сертификаты со сроком действия после 2050 года", "Some root certificates are valid after 2050"),
 			What:   tr("Долгий срок сам по себе не означает перехват: так бывает у корпоративных и некоторых государственных сертификатов. Но такие сертификаты стоит узнавать.", "A long validity period alone does not mean interception: corporate and some government certificates can be like this. But you should recognise such certificates."),
 			Action: tr("Посмотрите список. Если сертификат вам незнаком, не удаляйте его вслепую — это может нарушить работу программ или сети. Покажите список специалисту.", "Look at the list. If a certificate is unfamiliar, do not delete it blindly — that may break programs or the network. Show the list to a specialist."),
+			Check:  tr("Сверьте субъект и издателя сертификата с организациями, которым вы доверяете: например, работодатель, банк, антивирус. Если организация незнакома, не удаляйте сертификат вслепую — покажите его специалисту. После изменения списка корневых сертификатов повторите проверку: число таких сертификатов должно уменьшиться.", "Compare the certificate's subject and issuer with organisations you trust: for example your employer, bank or antivirus vendor. If the organisation is unfamiliar, do not delete the certificate blindly — show it to a specialist. After changing the root certificate list, repeat the check: the number of such certificates should go down."),
 			Items:  items, More: more,
 		})
 	}
@@ -269,10 +275,10 @@ func buildSecView(r *Report) secView {
 		v.Lead = tr("Часть проверок не выполнена — судить об отсутствии проблем нельзя. Смотрите «Что не удалось выяснить».", "Some checks did not complete — you cannot judge the absence of problems. See “What could not be determined”.")
 	case len(v.Notes) > 0:
 		v.Headline = tr("Явных проблем не найдено", "No obvious problems found")
-		v.Lead = trf("Есть %d %s — что стоит проверить. Это не диагноз и не оценка опасности.", "There are %d %s worth checking. This is not a diagnosis or a risk score.", len(v.Notes), secCount(len(v.Notes), "наблюдение", "наблюдения", "наблюдений", "observation", "observations"))
+		v.Lead = trf("Есть %d %s — что стоит проверить. Это не диагноз и не оценка опасности. Если все перечисленные компоненты вам знакомы, ничего менять не нужно; если нет — начните с проверки подписи и издателя.", "There are %d %s worth checking. This is not a diagnosis or a risk score. If all of the listed components are familiar to you, no changes are needed; if not, start by checking the signature and publisher.", len(v.Notes), secCount(len(v.Notes), "наблюдение", "наблюдения", "наблюдений", "observation", "observations"))
 	default:
 		v.Headline = tr("Явных проблем не найдено", "No obvious problems found")
-		v.Lead = tr("Проверки выполнены, замечаний нет. Это не антивирусная проверка.", "The checks completed with no findings. This is not an antivirus check.")
+		v.Lead = tr("Проверки выполнены, замечаний нет. Это не антивирусная проверка. Ничего менять не нужно.", "The checks completed with no findings. This is not an antivirus check. No changes needed.")
 	}
 
 	var ok []string
@@ -367,6 +373,7 @@ var secPageTemplate = strings.Replace(`<!doctype html>
   {{if .Items}}<div class="items">{{range .Items}}<div class="item"><span class="name">{{.Title}}</span><span class="path">{{.Detail}}</span></div>{{end}}</div>{{end}}
   {{if .More}}<p class="detail">{{.More}}</p>{{end}}
   {{if .Action}}<div class="action"><b>Что сделать</b><p>{{.Action}}</p></div>{{end}}
+  {{if .Check}}<div class="action check"><b>Как проверить результат</b><p>{{.Check}}</p></div>{{end}}
 </article>
 {{end}}
 </section>

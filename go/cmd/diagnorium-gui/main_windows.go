@@ -67,6 +67,7 @@ type doneEvent struct {
 	ErrorCount int                       `json:"errorCount"`
 	Total      int                       `json:"total"`
 	Summary    []concisehtml.SummaryItem `json:"summary,omitempty"`
+	NextSteps  []concisehtml.NextStep    `json:"next_steps,omitempty"`
 }
 
 type gui struct {
@@ -380,7 +381,7 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 	summary := concisehtml.SummaryFor(report)
 	g.finishScan(gen, path)
 	logGUI("runScan: emitting done path=%q summary=%d", path, len(summary))
-	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary})
+	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary, NextSteps: concisehtml.NextStepsFor(report)})
 }
 
 // finishScan stores the ready report path (or clears it on failure) and

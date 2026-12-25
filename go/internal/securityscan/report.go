@@ -65,6 +65,42 @@ func (r *Report) HasData(id string) bool {
 	return st == "ok" || st == "partial"
 }
 
+// NoFindings reports whether the scan is complete and has nothing worth
+// checking: every module returned ok and none of the observations listed by
+// the concise report is present. The full report uses it to say "no changes
+// needed" instead of implying that something must be fixed.
+func (r *Report) NoFindings() bool {
+	if r == nil || len(r.Modules) == 0 {
+		return false
+	}
+	for _, m := range r.Modules {
+		if strings.ToLower(strings.TrimSpace(m.Status)) != "ok" {
+			return false
+		}
+	}
+	for _, s := range r.Services {
+		if outsideWindows(s.PathName) && !familiarOutsideService(s) {
+			return false
+		}
+	}
+	for _, d := range r.Drivers {
+		if outsideWindows(d.PathName) {
+			return false
+		}
+	}
+	for _, c := range r.Certificates {
+		if len(c.NotAfter) >= 4 && c.NotAfter[:4] >= "2050" {
+			return false
+		}
+	}
+	for _, e := range r.Endpoints {
+		if e.PathStatus != "ok" && e.PathStatus != "" {
+			return false
+		}
+	}
+	return true
+}
+
 func orDash(s string) string {
 	if strings.TrimSpace(s) == "" {
 		return "—"
@@ -292,6 +328,8 @@ a{color:var(--accent)}
     <h2>Что делать с этим</h2>
     <p>Если среди служб, драйверов, сертификатов или слушателей есть незнакомые вам компоненты, не делайте вывод по одному названию или открытому порту. Проверьте назначение и издателя, при сомнении запустите антивирусную проверку через «Безопасность Windows» или другой официальный сканер, при необходимости обратитесь к специалисту; на рабочем компьютере — в ИБ.</p>
     <p>Если есть основания подозревать слежку, не работайте с чувствительными данными на этом компьютере; при необходимости отключите сеть. Diagnorium ничего не удаляет, не останавливает службы и не меняет систему.</p>
+    {{if .NoFindings}}<p><b>Ничего менять не нужно.</b> Проверки выполнены, замечаний нет. Это не антивирусная проверка и не оценка защищённости.</p>{{end}}
+    <p><b>Как проверить результат.</b> После обновления, удаления или настройки незнакомой программы запустите проверку ещё раз: число незнакомых служб, драйверов, сертификатов и сетевых записей должно уменьшиться. Если вы проверяли подпись файла, имя подписанта должно совпадать с издателем программы. Сама запись в списке не доказывает вредоносность и не является вердиктом.</p>
     <p class="small">{{range .Notes}}{{.}}<br>{{end}}</p>
   </section>
   <div class="footer"><span>Diagnorium · проверка служб и соединений · локальный файл</span><span>без отправки на сервер · без внешних запросов</span></div>

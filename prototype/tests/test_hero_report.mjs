@@ -87,4 +87,38 @@ for (const file of ["fonts.css", "ibm-plex-sans-cyrillic-wght-normal.woff2", "ib
 }
 assert.equal(fs.existsSync(path.join(site, "assets", "pain-slider.js")), false, "unused old slider script should be removed");
 
+// B44: the RU/EN homepages stay inside the 450–650 visible-word budget and
+// describe the current feature set: two one-off checks, Watch with its marker
+// button and ±1 minute report, RU/EN interface and local reports, the B68
+// connection chain, and the report's next-steps/glossary blocks.
+const visibleWords = (html) => {
+  const main = (html.match(/<main>[\s\S]*?<\/main>/) || [""])[0];
+  const text = main
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ");
+  return (text.match(/\p{L}+(?:[-’']\p{L}+)*/gu) || []).length;
+};
+for (const rel of ["index.html", "en/index.html"]) {
+  const s = read(rel);
+  const words = visibleWords(s);
+  assert.ok(words >= 450 && words <= 650, `${rel}: visible word count ${words} is outside 450–650`);
+  const caps = (s.match(/<section class="capabilities"[\s\S]*?<\/section>/) || [""])[0];
+  assert.equal(count(caps, /<article class="cap">/g), 2, `${rel}: expected two equal one-off cards`);
+  assert.equal(count(caps, /<article class="cap cap-watch">/g), 1, `${rel}: expected one wide Watch card`);
+  assert.doesNotMatch(s, /temperature|SMART|датчик|температур|антивирус|лечит|cleanup|чистк/i, `${rel}: feature promises must not mention SMART, temperature, cleanup or antivirus`);
+}
+const ruHome = read("index.html");
+for (const phrase of ["Сейчас тормозит", "за минуту до и после", "Что делать дальше", "Термины простыми словами", "на русском и английском", "Компьютер → Роутер → Внешняя сеть → DNS", "Наблюдение"]) {
+  assert.ok(ruHome.includes(phrase), `RU homepage: missing current feature wording: ${phrase}`);
+}
+const enHome = read("en/index.html");
+for (const phrase of ["It’s slow now", "in the minute before and after", "What to do next", "Terms in plain words", "Russian and English", "Computer → Router → External network → DNS", "Watch"]) {
+  assert.ok(enHome.includes(phrase), `EN homepage: missing current feature wording: ${phrase}`);
+}
+assert.doesNotMatch(enHome, /Observation/, "EN homepage: the feature is called Watch, not Observation");
+assert.doesNotMatch(enHome, /currently in Russian/i, "EN homepage: Russian-only language note is stale");
+
 console.log("Hero report slider regression: OK (9 locales, 5 slides)");

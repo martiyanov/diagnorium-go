@@ -41,6 +41,7 @@ var secPageTemplateEN = strings.Replace(`<!doctype html>
   {{if .Items}}<div class="items">{{range .Items}}<div class="item"><span class="name">{{.Title}}</span><span class="path">{{.Detail}}</span></div>{{end}}</div>{{end}}
   {{if .More}}<p class="detail">{{.More}}</p>{{end}}
   {{if .Action}}<div class="action"><b>What to do</b><p>{{.Action}}</p></div>{{end}}
+  {{if .Check}}<div class="action check"><b>How to check the result</b><p>{{.Check}}</p></div>{{end}}
 </article>
 {{end}}
 </section>
@@ -203,6 +204,8 @@ a{color:var(--accent)}
     <h2>What to do about it</h2>
     <p>If there are services, drivers, certificates or listeners you do not recognise, do not draw conclusions from a single name or open port. Check the purpose and publisher; if in doubt, run an antivirus scan through Windows Security or another official scanner, and contact a specialist if needed; at a work computer — your security team.</p>
     <p>If you have reason to suspect surveillance, do not work with sensitive data on this computer; disconnect the network if necessary. Diagnorium does not delete anything, stop services or change the system.</p>
+    {{if .NoFindings}}<p><b>No changes needed.</b> The checks completed with no findings. This is not an antivirus check or a security assessment.</p>{{end}}
+    <p><b>How to check the result.</b> After updating, removing or configuring an unfamiliar program, run the check again: the number of unfamiliar services, drivers, certificates and network entries should go down. If you checked a file signature, the signer name should match the program's publisher. An entry in the list does not prove maliciousness and is not a verdict.</p>
     <p class="small">{{range .Notes}}{{.}}<br>{{end}}</p>
   </section>
   <div class="footer"><span>Diagnorium · services and connections check · local file</span><span>no server upload · no external requests</span></div>

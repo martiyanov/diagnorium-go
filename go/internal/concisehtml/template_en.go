@@ -110,10 +110,7 @@ var pageTemplateEN = strings.Replace(`<!doctype html>
 <section class="glossary">
 <h2>What to do next</h2>
 <ol class="route">
-<li><b>Start with free steps.</b> Free up space, close extra programs, review startup and update drivers as described. If the report has important findings, start with them.</li>
-<li><b>Repeat the check.</b> Do the same actions and run Diagnorium again: that shows whether the change helped. For occasional slowdowns, turn on Watch.</li>
-<li><b>Upgrade only for a confirmed bottleneck.</b> If memory is almost always full and the disk is an HDD, check that first; there is no need to buy a “powerful computer” blindly. The decision on the exact model is made by a specialist.</li>
-<li><b>If you do not want to dig into it.</b> Show the full report to a technician or an AI; before sending, check that it contains no unnecessary personal data. Diagnorium does not send the report anywhere by itself.</li>
+{{range .NextSteps}}<li><b>{{.Title}}</b><br>{{.Text}}{{if .How}}<br><span class="small"><b>How to check:</b> {{.How}}</span>{{end}}</li>{{end}}
 </ol>
 <h2>Terms in plain words</h2>
 <dl class="terms">

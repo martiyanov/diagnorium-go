@@ -44,6 +44,7 @@ ol.todo{margin:8px 0 0;padding-left:22px}ol.todo li{margin:0 0 6px}
 <table class="chain"><thead><tr><th>Link</th><th>Status</th><th>What is visible</th></tr></thead><tbody>{{range .ChainRows}}<tr><td>{{.Title}}</td><td><span class="chain-state chain-{{.State}}">{{.StateLabel}}</span></td><td><b>{{.Summary}}</b>{{if .Detail}}<br><span class="chain-detail">{{.Detail}}</span>{{end}}</td></tr>{{end}}</tbody></table>
 {{if .Observation}}<div class="note"><b>Observation:</b> {{.Observation}}</div>{{end}}
 {{if .WhatToDo}}<h2>What to do</h2><ol class="todo">{{range .WhatToDo}}<li>{{.}}</li>{{end}}</ol>{{end}}
+{{if .HowToCheck}}<h2>How to check the result</h2><p class="small">Repeat the check under the same conditions after the actions above. The expected outcome is a guide, not a guarantee: local measurements do not assign a culprit.</p><ol class="todo">{{range .HowToCheck}}<li>{{.}}</li>{{end}}</ol>{{end}}
 {{if .Facts}}<h3 class="subhead">Facts</h3><ul>{{range .Facts}}<li>{{.}}</li>{{end}}</ul>{{end}}
 {{end}}
 <h2>Summary</h2>
