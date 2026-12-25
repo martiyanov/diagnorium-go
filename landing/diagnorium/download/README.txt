@@ -1,7 +1,11 @@
-Diagnorium 1.1.0 — Windows 10 / 11 x64
+Diagnorium 1.1.1 — Windows 10 / 11 x64
 ======================================
 
-Что нового в 1.1.0
+Что нового в 1.1.1
+------------------
+• Новый знак D/Scan и иконка в палитре «Протокол»: тёмный D, коралловое окно,
+  светлая подложка; обновлены ICO, favicon и иконки сайта.
+• Предыдущее в 1.1.0
 ------------------
 • Редизайн A «Протокол»: Golos Text + JetBrains Mono, холодная палитра,
   белые карточки, тёмная панель активного «Наблюдения».
@@ -97,4 +101,4 @@ Diagnorium 1.1.0 — Windows 10 / 11 x64
 Проект: https://diagnorium.ru/ · исходники: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; код, сайт, тесты и сборка)
 
-SHA-256 Diagnorium.exe: 1ab70eedbdeeceb5fd9298abb4f0306dc18dcebf8f575dfc8e87fe5d955f5e3f
+SHA-256 Diagnorium.exe: 87214848f99b71f6c2007e61d285fa5920a6e237ec7d1d9fb77620ec5fcd83b4

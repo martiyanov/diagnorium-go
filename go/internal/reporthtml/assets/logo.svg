@@ -1,8 +1,8 @@
 <!-- Diagnorium logo: D / Scan. Concept by ChatGPT, 2026-12-18. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="diag-logo-title">
   <title id="diag-logo-title">Diagnorium — D / Scan</title>
-  <path fill="#20211E" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"></path>
-  <path fill="#20211E" d="M34 59H69V69H34Z"></path>
-  <rect x="60" y="46" width="24" height="36" rx="3" fill="#20211E"></rect>
-  <rect x="66" y="52" width="12" height="24" rx="1" fill="#D8F45B"></rect>
+  <path fill="#13211C" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"></path>
+  <path fill="#13211C" d="M34 59H69V69H34Z"></path>
+  <rect x="60" y="46" width="24" height="36" rx="3" fill="#13211C"></rect>
+  <rect x="66" y="52" width="12" height="24" rx="1" fill="#E26038"></rect>
 </svg>

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Diagnorium">
-  <rect x="4" y="4" width="248" height="248" rx="56" fill="#F7F4EA" stroke="#20211E" stroke-width="8"/>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#F2F5EF" stroke="#13211C" stroke-width="8"/>
   <g transform="translate(44 44) scale(1.3125)">
-    <path fill="#20211E" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"/>
-    <path fill="#20211E" d="M34 59H69V69H34Z"/>
-    <rect x="60" y="46" width="24" height="36" rx="3" fill="#20211E"/>
-    <rect x="66" y="52" width="12" height="24" rx="1" fill="#D8F45B"/>
+    <path fill="#13211C" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"/>
+    <path fill="#13211C" d="M34 59H69V69H34Z"/>
+    <rect x="60" y="46" width="24" height="36" rx="3" fill="#13211C"/>
+    <rect x="66" y="52" width="12" height="24" rx="1" fill="#E26038"/>
   </g>
 </svg>

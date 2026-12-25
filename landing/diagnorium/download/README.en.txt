@@ -1,7 +1,10 @@
-Diagnorium 1.1.0 — Windows 10 / 11 x64
+Diagnorium 1.1.1 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.1.0
+What is new in 1.1.1
+--------------------
+• New D/Scan mark and icon in Protocol palette: dark D, coral window, light backing; ICO, favicon and site icons updated.
+• Previously in 1.1.0
 --------------------
 • A "Protocol" redesign: Golos Text + JetBrains Mono, cool palette, white cards,
   dark active Watch panel.
@@ -80,4 +83,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 1ab70eedbdeeceb5fd9298abb4f0306dc18dcebf8f575dfc8e87fe5d955f5e3f
+SHA-256 Diagnorium.exe: 87214848f99b71f6c2007e61d285fa5920a6e237ec7d1d9fb77620ec5fcd83b4
