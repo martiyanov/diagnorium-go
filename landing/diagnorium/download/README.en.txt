@@ -1,4 +1,4 @@
-Diagnorium 0.5.10 — Windows 10 / 11 x64
+Diagnorium 0.5.9 — Windows 10 / 11 x64
 ======================================
 
 Free local Windows diagnostics: no installer, no system changes, no uploads
@@ -23,7 +23,7 @@ The report is saved locally and opened with "Open report". In the result window:
 No hidden system folders to hunt for: the buttons put the file in Downloads or
 wherever you choose.
 
-What is new in 0.5.6–0.5.10
+What is new in 0.5.6–0.5.9
 --------------------------
 • Report saving: "To Downloads" and "Save as…" to any folder.
 • Observation (English: Watch): live status in the main
@@ -72,4 +72,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 44b9e7634a10676749bf9c9e92d633e501574708b90d32204c5fc4b4cfda0e0c
+SHA-256 Diagnorium.exe: 120cff6a9ce74c6b1a469c56eb6f5cb6a91942c73e8505774c0f8708799aa394

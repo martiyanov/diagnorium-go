@@ -2,7 +2,7 @@
   "schema_version": "0.2",
   "agent": {
     "name": "diagnorium-proto",
-    "version": "0.5.10",
+    "version": "0.5.9",
     "rules_version": "0.2.1"
   },
   "run_id": "demo-2026-12-17-001",

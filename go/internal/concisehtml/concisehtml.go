@@ -1032,11 +1032,6 @@ h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;li
 ul{margin:8px 0 0;padding-left:20px}
 li{margin:0 0 5px}
 .small{font-size:13px;color:var(--muted)}
-.glossary .route{margin:8px 0 0;padding-left:22px}
-.glossary .route li{margin:0 0 8px}
-.glossary .terms{display:grid;grid-template-columns:190px minmax(0,1fr);gap:7px 16px;margin:10px 0 12px;font-size:14px}
-.glossary .terms dt{font-weight:650;color:var(--ink)}
-.glossary .terms dd{margin:0;color:var(--text)}
 details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
@@ -1134,28 +1129,6 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-si
 </ul>
 </section>
 {{end}}
-
-<section class="glossary">
-<h2>Что делать дальше</h2>
-<ol class="route">
-<li><b>Сначала — бесплатные шаги.</b> Освободите место, закройте лишние программы, проверьте автозагрузку и обновите драйверы по инструкции. Если в отчёте есть важные находки — начните с них.</li>
-<li><b>Повторите проверку.</b> Сделайте те же действия и запустите Diagnorium снова: так видно, помогло ли изменение. Для эпизодических тормозов включите «Наблюдение».</li>
-<li><b>Апгрейд — только по узкому месту.</b> Если память почти всегда занята, а диск — HDD, сначала проверьте это; покупать «мощный компьютер» вслепую не нужно. Решение по точной модели принимает специалист.</li>
-<li><b>Если не хочется разбираться.</b> Покажите полный отчёт мастеру или ИИ; перед отправкой проверьте, что в нём нет лишних личных данных. Diagnorium сам отчёт никуда не отправляет.</li>
-</ol>
-<h2>Термины простыми словами</h2>
-<dl class="terms">
-<dt>SSD и HDD</dt><dd>SSD — быстрый накопитель без движущихся частей. HDD — жёсткий диск с пластинами; он обычно медленнее.</dd>
-<dt>Драйвер</dt><dd>Программа, через которую Windows общается с устройством: видеокартой, сетью, диском.</dd>
-<dt>BIOS</dt><dd>Базовая прошивка материнской платы. Обновляйте только по официальной инструкции производителя.</dd>
-<dt>SMART</dt><dd>Встроенная самодиагностика диска. Windows может не показать её без отдельной утилиты; неизвестное значение не значит «всё хорошо».</dd>
-<dt>WHEA</dt><dd>Сообщения Windows об ошибках оборудования. Это признак для проверки, а не установленный диагноз.</dd>
-<dt>Аварийное завершение Windows</dt><dd>Система выключилась из-за критической ошибки. Код ошибки помогает искать причину, но сам её не называет.</dd>
-<dt>Файл подкачки</dt><dd>Место на диске, куда Windows выгружает часть оперативной памяти. На HDD он может замедлять работу.</dd>
-<dt>Автозагрузка</dt><dd>Программы, которые запускаются вместе с Windows. Лишние можно отключить в Диспетчере задач.</dd>
-</dl>
-<p class="small">Не знаете, что значит слово? Не меняйте настройки вслепую: сначала проверьте, что оно относится к вашему компьютеру.</p>
-</section>
 
 {{if .CPUProcLoad}}
 <section>
