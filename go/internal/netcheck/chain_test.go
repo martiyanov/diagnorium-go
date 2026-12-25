@@ -45,9 +45,9 @@ func TestClassifyChainStates(t *testing.T) {
 		AdapterUp: true, AdapterName: "WLAN", AdapterType: "Wi‑Fi",
 		IP: "192.168.1.42", Gateway: "192.168.1.1", HasGateway: true, RouteKnown: true,
 	}
-	goodPing := []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 3, AvgMs: 20}}
+	goodPing := []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 3, AvgMs: 20}}
 	goodDNS := []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}}
-	goodTCP := []TCPCheck{{Target: "1.5.0.1:443", OK: true}}
+	goodTCP := []TCPCheck{{Target: "1.5.1.1:443", OK: true}}
 	badDNS := []DNSCheck{{Host: "ya.ru", Error: "lookup failed"}}
 
 	tests := []struct {
@@ -133,10 +133,10 @@ func TestClassifyChainStates(t *testing.T) {
 				Gateway:        GatewayProbeResult{OK: true, Method: "ICMP"},
 				GatewayChecked: true,
 				ChecksRan:      true,
-				Ping:           []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 0, LossPercent: 100}},
+				Ping:           []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 0, LossPercent: 100}},
 				DNS:            badDNS,
 				TCP: []TCPCheck{
-					{Target: "1.5.0.1:443", OK: true},
+					{Target: "1.5.1.1:443", OK: true},
 					{Target: "ya.ru:443", Error: "lookup failed"},
 				},
 			},
@@ -164,9 +164,9 @@ func TestClassifyChainStates(t *testing.T) {
 				Gateway:        GatewayProbeResult{OK: true, Method: "ICMP"},
 				GatewayChecked: true,
 				ChecksRan:      true,
-				Ping:           []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 0, LossPercent: 100}},
+				Ping:           []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 0, LossPercent: 100}},
 				DNS:            goodDNS,
-				TCP:            []TCPCheck{{Target: "1.5.0.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
+				TCP:            []TCPCheck{{Target: "1.5.1.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
 			},
 			want:     map[string]LinkState{LinkComputer: LinkOK, LinkRouter: LinkOK, LinkExternal: LinkPartial, LinkDNS: LinkOK},
 			wantSkip: false,
@@ -221,9 +221,9 @@ func TestChainSummary(t *testing.T) {
 
 	dns := ClassifyChain(ChainInput{
 		Info: adapter, Gateway: GatewayProbeResult{OK: true}, GatewayChecked: true, ChecksRan: true,
-		Ping: []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 3, AvgMs: 20}},
+		Ping: []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 3, AvgMs: 20}},
 		DNS:  []DNSCheck{{Host: "ya.ru", Error: "lookup failed"}},
-		TCP:  []TCPCheck{{Target: "1.5.0.1:443", OK: true}},
+		TCP:  []TCPCheck{{Target: "1.5.1.1:443", OK: true}},
 	})
 	s = Summary(Result{Connection: dns})
 	for _, want := range []string{"DNS не подтвердил работу", "Проверьте DNS"} {
@@ -234,9 +234,9 @@ func TestChainSummary(t *testing.T) {
 
 	partial := ClassifyChain(ChainInput{
 		Info: adapter, Gateway: GatewayProbeResult{OK: true}, GatewayChecked: true, ChecksRan: true,
-		Ping: []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 2, LossPercent: 33}},
+		Ping: []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 2, LossPercent: 33}},
 		DNS:  []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
-		TCP:  []TCPCheck{{Target: "1.5.0.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
+		TCP:  []TCPCheck{{Target: "1.5.1.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
 	})
 	if !strings.Contains(partial.Observation, "частично") {
 		t.Errorf("partial external observation: %s", partial.Observation)

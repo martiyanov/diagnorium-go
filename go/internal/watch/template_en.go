@@ -35,7 +35,7 @@ var reportTemplateEN = template.Must(template.New("watch-report-en").Parse(strin
 <div class="meta"><span>Mark: {{.When}}</span><span>Before: {{.Episode.PreSeconds}} s · after: {{.Episode.PostSeconds}} s</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Collection issues:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>A local record of measurements before, during and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Watch 1.5.0 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
+<p>A local record of measurements before, during and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Watch 1.5.1 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
 <h2>Summary</h2>
 <div class="grid">
 <div class="card"><div class="label">Processor</div><div class="value">{{if .Summary.CPU}}{{.Summary.CPU}}{{else}}—{{end}}</div><div class="sub">average/maximum load of all logical CPUs</div></div>

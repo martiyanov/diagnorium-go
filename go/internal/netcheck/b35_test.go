@@ -10,7 +10,7 @@ import (
 // every finding carries an action and a measurable criterion for a repeat test.
 func problemResult() Result {
 	return Result{
-		Ping:  []PingTarget{{Host: "1.5.0.1", Sent: 8, Received: 7, AvgMs: 250, LossPercent: 12.5}},
+		Ping:  []PingTarget{{Host: "1.5.1.1", Sent: 8, Received: 7, AvgMs: 250, LossPercent: 12.5}},
 		DNS:   []DNSCheck{{Host: "ya.ru", Error: "lookup failed"}, {Host: "google.com", Addresses: []string{"1.2.3.4"}}},
 		TCP:   []TCPCheck{{Target: "ya.ru:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
 		Speed: SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 4.5, UploadMbps: 2},
@@ -47,7 +47,7 @@ func TestB35SummaryProblemHasActionAndCheck(t *testing.T) {
 func TestB35SummaryGoodSaysNoChangesNeeded(t *testing.T) {
 	// RU.
 	good := Result{
-		Ping:        []PingTarget{{Host: "1.5.0.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
+		Ping:        []PingTarget{{Host: "1.5.1.1", Sent: 8, Received: 8, AvgMs: 25, LossPercent: 0}},
 		DNS:         []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:         []TCPCheck{{Target: "ya.ru:443", OK: true}},
 		Speed:       SpeedResult{DownloadBytes: 1, UploadBytes: 1, DownloadMbps: 55.2, UploadMbps: 18.1},
@@ -88,7 +88,7 @@ func TestB35SummaryInsufficientDataDoesNotClaimNoChanges(t *testing.T) {
 
 	// Ping/DNS/TCP answered but speed was not measured: qualify the conclusion.
 	noSpeed := Result{
-		Ping: []PingTarget{{Host: "1.5.0.1", Sent: 8, Received: 8, AvgMs: 30}},
+		Ping: []PingTarget{{Host: "1.5.1.1", Sent: 8, Received: 8, AvgMs: 30}},
 		DNS:  []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}},
 		TCP:  []TCPCheck{{Target: "ya.ru:443", OK: true}},
 	}
@@ -115,9 +115,9 @@ func TestB35SummaryInsufficientDataDoesNotClaimNoChanges(t *testing.T) {
 
 func TestB35EveryChainPathHasVerification(t *testing.T) {
 	adapter := chainAdapter()
-	goodPing := []PingTarget{{Host: "1.5.0.1", Sent: 3, Received: 3, AvgMs: 20}}
+	goodPing := []PingTarget{{Host: "1.5.1.1", Sent: 3, Received: 3, AvgMs: 20}}
 	goodDNS := []DNSCheck{{Host: "ya.ru", Addresses: []string{"1.2.3.4"}}}
-	goodTCP := []TCPCheck{{Target: "1.5.0.1:443", OK: true}}
+	goodTCP := []TCPCheck{{Target: "1.5.1.1:443", OK: true}}
 
 	cases := []struct {
 		name             string
@@ -178,7 +178,7 @@ func TestB35EveryChainPathHasVerification(t *testing.T) {
 			in: ChainInput{
 				Info: adapter, Gateway: GatewayProbeResult{OK: true, Method: "ICMP"}, GatewayChecked: true,
 				ChecksRan: true, Ping: goodPing, DNS: goodDNS,
-				TCP: []TCPCheck{{Target: "1.5.0.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
+				TCP: []TCPCheck{{Target: "1.5.1.1:443", OK: true}, {Target: "8.8.8.8:443", Error: "timeout"}},
 			},
 		},
 		{
@@ -239,7 +239,7 @@ func TestB35EveryChainPathHasVerification(t *testing.T) {
 
 func TestB35ReportShowsHowToCheckRUandEN(t *testing.T) {
 	adapter := chainAdapter()
-	ping := []PingTarget{{Host: "1.5.0.1", Sent: 8, Received: 8, AvgMs: 25, MinMs: 20, MaxMs: 30, JitterMs: 1.5, LossPercent: 0}}
+	ping := []PingTarget{{Host: "1.5.1.1", Sent: 8, Received: 8, AvgMs: 25, MinMs: 20, MaxMs: 30, JitterMs: 1.5, LossPercent: 0}}
 	dns := []DNSCheck{{Host: "ya.ru", DurationMs: 12, Addresses: []string{"1.2.3.4"}}}
 	tcp := []TCPCheck{{Target: "ya.ru:443", OK: true, DurationMs: 15}}
 	// The classification and tr() are evaluated for the current language, so

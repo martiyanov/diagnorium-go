@@ -522,6 +522,7 @@ func runStorage(ctx context.Context) (any, error) {
 	out := make([]reportmodel.Disk, 0, len(rows))
 	for _, row := range rows {
 		d := reportmodel.Disk{
+			DeviceID:          strings.TrimSpace(row.DeviceId),
 			FriendlyName:      strings.TrimSpace(row.FriendlyName),
 			MediaType:         mediaName(row.MediaType),
 			BusType:           busName(row.BusType),

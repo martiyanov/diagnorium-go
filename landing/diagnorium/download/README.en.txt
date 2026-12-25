@@ -1,7 +1,11 @@
-Diagnorium 1.5.0 — Windows 10 / 11 x64
+Diagnorium 1.5.1 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.5.0
+What is new in 1.5.1
+--------------------
+• B42 audit: stable disk matching by DeviceId, hidden PowerShell without a console window, timeout/cleanup, missing data is never substituted.
+• B46: “Check cooling…” now also in native fallback.
+• B35: final wording audit for SMART/temperature advice.
 --------------------
 • B46 (experimental): passive thermal analysis from an HWiNFO CSV via "Check cooling…" in the result; chart and HTML report.
 • Quick shows ACPI thermal zones with their source; the load test remains in the CLI.
@@ -107,4 +111,4 @@ Checks on 25.12.2026
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 0fb79b4bdec0fe0678ccb8b0e439674f13c012179885878786f60ccd0afb0b8c
+SHA-256 Diagnorium.exe: fee5a93cffbaaabd939ac707c338a0b02656cce8fceb9b4117a6d31890365ca1

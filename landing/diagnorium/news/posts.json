@@ -3,6 +3,7 @@
   "posts": [
     {
       "date": "2026-12-25",
+      "slug": "2026-12-25-diagnorium-vs-aida64",
       "ru": {
         "title": "Чем Diagnorium отличается от AIDA64",
         "lead": "AIDA64 8.50.8600 — платный инструмент для глубокого исследования железа. Diagnorium — бесплатный локальный отчёт, который помогает разобраться, что происходит с компьютером. Сравнили возможности на 25.12.2026: это не замена, а разные сценарии.",
@@ -68,7 +69,8 @@
             ],
             "tag": "Вывод"
           }
-        ]
+        ],
+        "description": "Чем Diagnorium отличается от AIDA64: сравнение возможностей на 25.12.2026. Бесплатный локальный отчёт против платного инструмента для глубокого исследования железа."
       },
       "en": {
         "title": "How Diagnorium differs from AIDA64",
@@ -135,11 +137,13 @@
             ],
             "tag": "Bottom line"
           }
-        ]
+        ],
+        "description": "How Diagnorium differs from AIDA64: a feature comparison as of 25 December 2026. A free local report versus a paid tool for in-depth hardware research."
       }
     },
     {
       "date": "2026-12-24",
+      "slug": "2026-12-24-winrust-wordcraft-rust",
       "ru": {
         "title": "WinRust и WordCraft: Rust-переписывание Windows и Word",
         "lead": "Сегодня — два свежих проекта, которые переписывают привычные программы на Rust. Оба открыты и оба пока не заменяют оригиналы один в один.",

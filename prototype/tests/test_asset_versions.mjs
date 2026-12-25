@@ -8,12 +8,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, "..", "..", "landing", "diagnorium");
 
 const hash = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.join(site, rel))).digest("hex").slice(0, 12);
+const posts = JSON.parse(fs.readFileSync(path.join(site, "news", "posts.json"), "utf8")).posts;
+// 23 base pages + two permanent news pages per issue (RU/EN).
+const stylePages = 23 + posts.length * 2;
 const assets = [
-  ["style.css", hash("style.css"), 23],
+  ["style.css", hash("style.css"), stylePages],
   ["report.css", hash("report/report.css"), 2],
   ["report.js", hash("report/report.js"), 1],
   ["report.en.js", hash("en/report/report.en.js"), 1],
   ["hero-slider.js", hash("assets/hero-slider.js"), 9],
+  ["assets/share.js", hash("assets/share.js"), posts.length * 2],
 ];
 
 function walk(dir) {

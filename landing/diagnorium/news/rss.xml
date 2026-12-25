@@ -9,15 +9,15 @@
     <lastBuildDate>Fri, 25 Dec 2026 07:00:00 GMT</lastBuildDate>
     <item>
       <title>2026-12-25: Чем Diagnorium отличается от AIDA64</title>
-      <link>https://diagnorium.ru/news/#post-2026-12-25</link>
-      <guid isPermaLink="true">https://diagnorium.ru/news/#post-2026-12-25</guid>
+      <link>https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/</guid>
       <pubDate>Fri, 25 Dec 2026 07:00:00 GMT</pubDate>
       <description>AIDA64 8.50.8600 — платный инструмент для глубокого исследования железа. Diagnorium — бесплатный локальный отчёт, который помогает разобраться, что происходит с компьютером. Сравнили возможности на 25.12.2026: это не замена, а разные сценарии. AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки Diagnorium: бесплатный отчёт и эпизод замедления Не замена AIDA64, а другой сценарий</description>
     </item>
     <item>
       <title>2026-12-24: WinRust и WordCraft: Rust-переписывание Windows и Word</title>
-      <link>https://diagnorium.ru/news/#post-2026-12-24</link>
-      <guid isPermaLink="true">https://diagnorium.ru/news/#post-2026-12-24</guid>
+      <link>https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/</guid>
       <pubDate>Thu, 24 Dec 2026 07:00:00 GMT</pubDate>
       <description>Сегодня — два свежих проекта, которые переписывают привычные программы на Rust. Оба открыты и оба пока не заменяют оригиналы один в один. WinRust: оболочка Windows на Rust WordCraft: открытый текстовый процессор на Rust</description>
     </item>

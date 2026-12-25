@@ -1,6 +1,10 @@
 package wincollect
 
-import "github.com/martiyanov/diagnorium-go/internal/reportmodel"
+import (
+	"strings"
+
+	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
+)
 
 func f64(v float64) *float64 { return &v }
 
@@ -79,6 +83,37 @@ func applyStorageReliability(d *reportmodel.Disk, r storageReliability) {
 		}
 		if r.WriteLatencyMax > 0 {
 			d.WriteLatencyMaxMS = f64(float64(r.WriteLatencyMax))
+		}
+	}
+}
+
+// enrichDisksWithReliability matches by DeviceId first; index is only a legacy
+// fallback for old report JSON without DeviceID. A disk with no matching
+// counter stays unavailable rather than inheriting another disk's numbers.
+func enrichDisksWithReliability(disks []reportmodel.Disk, rels []storageReliability) {
+	if len(disks) == 0 || len(rels) == 0 {
+		return
+	}
+	relByID := make(map[string]storageReliability, len(rels))
+	for _, r := range rels {
+		relByID[strings.TrimSpace(r.DeviceId)] = r
+	}
+	used := make(map[int]bool, len(rels))
+	for i := range disks {
+		id := strings.TrimSpace(disks[i].DeviceID)
+		if rel, ok := relByID[id]; id != "" && ok {
+			applyStorageReliability(&disks[i], rel)
+			for j := range rels {
+				if strings.TrimSpace(rels[j].DeviceId) == id {
+					used[j] = true
+					break
+				}
+			}
+			continue
+		}
+		if id == "" && i < len(rels) && !used[i] {
+			applyStorageReliability(&disks[i], rels[i])
+			used[i] = true
 		}
 	}
 }

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinRust and WordCraft: rewriting Windows and Word in Rust — Diagnorium</title>
+<meta name="description" content="Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/">
+<meta property="og:title" content="WinRust and WordCraft: rewriting Windows and Word in Rust — Diagnorium">
+<meta property="og:description" content="Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-24T10:00:00+03:00">
+<meta property="article:section" content="News">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WinRust and WordCraft: rewriting Windows and Word in Rust — Diagnorium">
+<meta name="twitter:description" content="Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=5b3c14545332">
+<style>
+  .news-hero{padding:44px 0 24px;max-width:840px}
+  .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
+  .news-hero .lead{font-size:18px;max-width:720px}
+  .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
+  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
+  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px}
+  .news-post-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+  .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-post h2 a{color:inherit;text-decoration:none}
+  .news-post h2 a:hover,.news-post h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+  .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
+  .news-card-foot{margin:14px 0 0}
+  .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-read:hover,.news-read:focus-visible{border-bottom-width:2px}
+  .news-item{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+  .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .news-item h2,.news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
+  .news-item p{font-size:15.5px;line-height:1.62;max-width:800px;margin:0 0 10px}
+  .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+  .news-sources a{overflow-wrap:anywhere}
+  .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
+  .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
+  .news-back{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;margin:0 0 18px}
+  .news-article{max-width:880px;padding:34px 0 8px}
+  .news-article h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+  .news-article .lead{font-size:19px;max-width:760px}
+  .news-article-meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
+  .news-article-meta .news-meta{margin:0}
+  .news-article .news-item h2{font-size:clamp(24px,2.5vw,30px);line-height:1.18;letter-spacing:-.015em;margin:0 0 10px}
+  .news-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .news-share-label{text-transform:uppercase;letter-spacing:.06em}
+  .news-share a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-share button{background:transparent;border:1px solid var(--line);border-radius:var(--radius);padding:4px 10px;color:var(--accent);font:inherit;letter-spacing:inherit;cursor:pointer}
+  .news-share button:hover,.news-share button:focus-visible{border-color:var(--text)}
+  .news-share-status{color:var(--muted)}
+  .news-article-foot{border-top:2px solid var(--text);margin-top:32px;padding-top:16px}
+  .news-related{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.6}
+  .news-materials{border-top:2px solid var(--text);margin-top:34px;padding-top:16px;max-width:880px}
+  .news-materials h2{font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+  .news-materials .news-materials-lead{font-size:14px;color:var(--muted);margin:0 0 16px}
+  .news-materials ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+  .news-materials li{border-top:1px solid var(--line);padding-top:10px}
+  .news-materials a{font-weight:650}
+  .news-materials p{font-size:13.5px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h2,.news-item h3{font-size:20px}.news-materials ul{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","@id":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/#article","headline":"WinRust and WordCraft: rewriting Windows and Word in Rust","description":"Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.","url":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/","mainEntityOfPage":{"@type":"WebPage","@id":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/"},"inLanguage":"en-US","datePublished":"2026-12-24T10:00:00+03:00","dateModified":"2026-12-24T10:00:00+03:00","image":["https://diagnorium.com/og-image-en.png"],"author":{"@type":"Organization","name":"Diagnorium","url":"https://diagnorium.com/en/"},"publisher":{"@type":"Organization","@id":"https://diagnorium.ru/#organization","name":"Diagnorium","logo":{"@type":"ImageObject","url":"https://diagnorium.ru/assets/logo-512.png","width":512,"height":512}},"isPartOf":{"@type":"CollectionPage","@id":"https://diagnorium.com/en/news/","name":"News — Diagnorium"}},{"@type":"BreadcrumbList","@id":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://diagnorium.com/en/"},{"@type":"ListItem","position":2,"name":"News","item":"https://diagnorium.com/en/news/"},{"@type":"ListItem","position":3,"name":"WinRust and WordCraft: rewriting Windows and Word in Rust","item":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/"}]}]}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — News" href="/en/news/rss.xml">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/#how">How it works</a>
+      <a href="/en/news/" aria-current="page">News</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="/en/beyond-windows/">Life after Windows</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main>
+    <article class="news-article" id="post-2026-12-24" aria-labelledby="article-title">
+      <p class="news-back"><a href="/en/news/">← All news</a></p>
+      <header>
+        <div class="pill"><span class="dot"></span> News · Diagnorium</div>
+        <p class="news-article-meta"><time class="news-date" datetime="2026-12-24">December 24, 2026</time> <span class="news-meta">· 2 items</span></p>
+        <h1 id="article-title">WinRust and WordCraft: rewriting Windows and Word in Rust</h1>
+        <p class="lead">Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.</p>
+        <div class="news-share" aria-label="Share this issue">
+          <span class="news-share-label">Share:</span>
+          <a href="https://t.me/share/url?url=https%3A%2F%2Fdiagnorium.com%2Fen%2Fnews%2F2026-12-24-winrust-wordcraft-rust%2F&amp;text=WinRust%20and%20WordCraft%3A%20rewriting%20Windows%20and%20Word%20in%20Rust" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fdiagnorium.com%2Fen%2Fnews%2F2026-12-24-winrust-wordcraft-rust%2F&amp;text=WinRust%20and%20WordCraft%3A%20rewriting%20Windows%20and%20Word%20in%20Rust" target="_blank" rel="noopener">X</a>
+          <button type="button" data-share-copy data-share-url="https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/" data-copied="Link copied" data-failed="Could not copy — select the address in the browser bar">Copy link</button>
+          <span class="news-share-status" role="status" aria-live="polite"></span>
+        </div>
+      </header>
+      <div class="news-item">
+        <p class="news-tag">Windows · Rust</p>
+        <h2>WinRust: a Windows shell in Rust</h2>
+        <p>The HuhDept/WinRust project rebuilds the taskbar, file manager, NTFS search and Task Manager in Rust. Its authors claim a 185× faster search and 46 MB of memory for the whole shell versus 366 MB for explorer.exe — these are the project&#39;s own benchmarks, not an independent test. WinRust is unofficial: it turns off Windows Search and can replace Explorer as the shell; the EXE is unsigned, and the authors recommend trying it in a virtual machine first. Apache-2.0; about 12.5k GitHub stars as of 24 December.</p>
+        <p class="news-sources">Sources: <a href="https://github.com/HuhDept/WinRust" target="_blank" rel="noopener">WinRust — GitHub</a> · <a href="https://github.com/HuhDept/WinRust#benchmark" target="_blank" rel="noopener">WinRust — benchmarks in README</a> · <a href="https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html" target="_blank" rel="noopener">Yahoo Tech — project overview</a></p>
+      </div>
+      <div class="news-item">
+        <p class="news-tag">Office · Rust</p>
+        <h2>WordCraft: an open-source word processor in Rust</h2>
+        <p>WordCraft by the ArtCraft team is an independent clean-room word processor written in pure Rust: ribbon, styles, tables, track changes, references, and .docx reading/writing. It runs on Windows, macOS, Linux, BSD and in the browser via WebAssembly. It is not Microsoft Word but an open project under MIT/Apache-2.0; about 19.6k GitHub stars as of 24 December. It is still alpha; the same team also makes GridCraft, DeckCraft and PhotoCraft. If you have seen the name “CraftyWord”, it most likely refers to this project: we found no separate project with that name.</p>
+        <p class="news-sources">Sources: <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">WordCraft — GitHub</a> · <a href="https://getartcraft.com/apps/wordcraft" target="_blank" rel="noopener">WordCraft — ArtCraft site</a></p>
+      </div>
+      <footer class="news-article-foot">
+        <p class="news-note">Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything. An unsigned EXE that changes the Windows shell deserves a virtual machine first.</p>
+        <nav class="news-related" aria-label="Other issues">
+        <a href="/en/news/2026-12-25-diagnorium-vs-aida64/">← Newer: How Diagnorium differs from AIDA64</a>
+        <a href="/en/news/">All news</a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · Diagnorium</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/en/news/">News</a>
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://links.martiyanov.com/">All projects</a>
+      </nav>
+    </div>
+    <p class="footer-note">News is an editorial digest. Each item links to its sources; project benchmarks are labelled as the authors’ claims.</p>
+  </footer>
+</div>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<script src="/assets/share.js?v=a8d287916b27" defer></script>
+</body>
+</html>

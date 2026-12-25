@@ -35,3 +35,26 @@ func TestApplyStorageReliabilityErrorsOnly(t *testing.T) {
 		t.Fatalf("uncorrected read errors must be preserved: %+v", d)
 	}
 }
+
+func TestEnrichMatchesByDeviceIDNotOrder(t *testing.T) {
+	disks := []reportmodel.Disk{{DeviceID: "2", FriendlyName: "SSD B"}, {DeviceID: "0", FriendlyName: "SSD A"}}
+	rels := []storageReliability{
+		{DeviceId: "0", PowerOnHours: 100, Wear: 5},
+		{DeviceId: "2", PowerOnHours: 900, Wear: 55},
+	}
+	enrichDisksWithReliability(disks, rels)
+	if disks[0].PowerOnHours == nil || *disks[0].PowerOnHours != 900 || disks[0].Wear == nil || *disks[0].Wear != 55 {
+		t.Fatalf("disk 2 must get its own counters, got %+v", disks[0])
+	}
+	if disks[1].PowerOnHours == nil || *disks[1].PowerOnHours != 100 || disks[1].Wear == nil || *disks[1].Wear != 5 {
+		t.Fatalf("disk 0 must get its own counters, got %+v", disks[1])
+	}
+}
+
+func TestEnrichUnmatchedStaysUnavailable(t *testing.T) {
+	disks := []reportmodel.Disk{{DeviceID: "7", FriendlyName: "No counters"}}
+	enrichDisksWithReliability(disks, []storageReliability{{DeviceId: "0", PowerOnHours: 100}})
+	if disks[0].SmartCountersAvailable || disks[0].PowerOnHours != nil {
+		t.Fatalf("unmatched disk must stay unavailable: %+v", disks[0])
+	}
+}

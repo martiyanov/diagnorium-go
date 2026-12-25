@@ -6,11 +6,12 @@ import (
 	"context"
 	"encoding/json"
 	"os/exec"
-	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
+	"golang.org/x/sys/windows"
 )
 
 // collectStorageReliability uses the official Storage cmdlet. The underlying
@@ -22,6 +23,10 @@ func collectStorageReliability(ctx context.Context) ([]storageReliability, error
 	defer cancel()
 	script := `$rows = @(Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId,Wear,PowerOnHours,Temperature,ReadErrorsTotal,ReadErrorsCorrected,ReadErrorsUncorrected,WriteErrorsTotal,WriteErrorsCorrected,WriteErrorsUncorrected,ReadLatencyMax,WriteLatencyMax,StartStopCycleCount); ConvertTo-Json -InputObject $rows -Compress`
 	cmd := exec.CommandContext(cctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)
+	// No console flash from the GUI; let CommandContext terminate the helper,
+	// and bound the wait for inherited pipes so a stuck child cannot leak.
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
+	cmd.WaitDelay = 2 * time.Second
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, err
@@ -53,23 +58,5 @@ func EnrichStorageReliability(ctx context.Context, disks []reportmodel.Disk) {
 	if err != nil || len(rels) == 0 {
 		return
 	}
-	relByID := make(map[string]storageReliability, len(rels))
-	for _, r := range rels {
-		relByID[strings.TrimSpace(r.DeviceId)] = r
-	}
-	// MSFT_PhysicalDisk rows and Get-StorageReliabilityCounter are returned in
-	// the same physical-disk order; DeviceId is 0..N. Apply by DeviceId if it
-	// parses into the slice index, otherwise by order.
-	for i := range disks {
-		rel, ok := relByID[strconv.Itoa(i)]
-		if !ok {
-			// fall back to the i-th reliability row (same enumeration order)
-			if i < len(rels) {
-				rel, ok = rels[i], true
-			}
-		}
-		if ok {
-			applyStorageReliability(&disks[i], rel)
-		}
-	}
+	enrichDisksWithReliability(disks, rels)
 }

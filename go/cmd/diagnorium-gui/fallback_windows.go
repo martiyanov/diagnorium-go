@@ -28,6 +28,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/applang"
 	"github.com/martiyanov/diagnorium-go/internal/quickrun"
 	"github.com/martiyanov/diagnorium-go/internal/securityscan"
+	"github.com/martiyanov/diagnorium-go/internal/thermal"
 )
 
 type fbHit struct {
@@ -521,7 +522,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 		v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
 	}
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 42, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.5.0", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.5.1", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -909,6 +910,7 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.button(c, "quick.open", applang.T("Открыть отчёт  →", "Open report  →"), "primary", leftX, by, 160, 42, true)
 	v.button(c, "quick.save", applang.T("Сохранить в…", "Save as…"), "secondary", leftX+168, by, 130, 42, true)
 	v.button(c, "quick.again", applang.T("Повторить", "Repeat"), "ghost", leftX+306, by, 90, 42, true)
+	v.button(c, "quick.cooling", applang.T("Проверить охлаждение…", "Check cooling…"), "ghost", leftX+404, by, 185, 42, true)
 	if v.quickPath != "" {
 		v.text(c, "small", "dim", applang.T("Диагностика — не антивирус: она не удаляет программы и не ставит диагноз «заражено».",
 			"Diagnostics is not antivirus: it doesn’t remove programs or diagnose “infected”."), walk.Rectangle{X: leftX, Y: by + 56, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
@@ -1105,6 +1107,49 @@ func (v *fbView) dispatch(id string) {
 		v.openFolder(v.secPath)
 	}
 	_ = v.Invalidate()
+}
+
+// checkCoolingNative imports a local HWiNFO CSV and runs the shared passive
+// thermal analyser. No load test, driver install or privilege elevation.
+func (v *fbView) checkCoolingNative() {
+	dlg := &walk.FileDialog{
+		Title:       applang.T("Выберите CSV из HWiNFO", "Choose an HWiNFO CSV"),
+		Filter:      applang.T("CSV HWiNFO (*.csv)|*.csv|Все файлы (*.*)|*.*", "HWiNFO CSV (*.csv)|*.csv|All files (*.*)|*.*"),
+		FilterIndex: 1,
+		Flags:       win.OFN_FILEMUSTEXIST | win.OFN_PATHMUSTEXIST,
+	}
+	if dir, err := downloadsDir(); err == nil {
+		dlg.InitialDirPath = dir
+	}
+	accepted, err := dlg.ShowOpen(v.mw)
+	if err != nil {
+		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
+			applang.T("Не удалось открыть окно выбора файла: ", "Could not open the file dialog: ")+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	if !accepted || strings.TrimSpace(dlg.FilePath) == "" {
+		return
+	}
+	data, err := os.ReadFile(dlg.FilePath)
+	if err != nil {
+		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
+			applang.T("Не удалось прочитать CSV: ", "Could not read the CSV: ")+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	profile, err := thermal.ParseHWiNFO(data, "cpu", 100)
+	if err != nil {
+		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
+			applang.T("Не удалось разобрать CSV: ", "Could not parse the CSV: ")+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	analysis := thermal.Analyze(profile)
+	outPath, err := saveReportHTMLPrefix(thermal.RenderHTML(profile, analysis), "diagnorium-thermal-")
+	if err != nil {
+		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
+			applang.T("Не удалось сохранить тепловой отчёт: ", "Could not save the thermal report: ")+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	v.openReport(outPath)
 }
 
 func (v *fbView) openReport(path string) {

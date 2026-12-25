@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>News — Diagnorium</title>
 <meta name="description" content="Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f2f5ef">
 <meta name="application-name" content="Diagnorium">
 <link rel="canonical" href="https://diagnorium.com/en/news/">
@@ -15,6 +16,9 @@
 <meta property="og:url" content="https://diagnorium.com/en/news/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="News — Diagnorium">
 <meta name="twitter:description" content="Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.">
@@ -24,7 +28,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/style.css?v=a49a363094b4">
+<link rel="stylesheet" href="/style.css?v=5b3c14545332">
 <style>
   .news-hero{padding:44px 0 24px;max-width:840px}
   .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
@@ -35,18 +39,45 @@
   .news-post-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
   .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-post h2 a{color:inherit;text-decoration:none}
+  .news-post h2 a:hover,.news-post h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
   .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
+  .news-card-foot{margin:14px 0 0}
+  .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-read:hover,.news-read:focus-visible{border-bottom-width:2px}
   .news-item{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
   .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
-  .news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
+  .news-item h2,.news-item h3{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
   .news-item p{font-size:15.5px;line-height:1.62;max-width:800px;margin:0 0 10px}
   .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
   .news-sources a{overflow-wrap:anywhere}
   .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
   .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
-  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h3{font-size:20px}}
+  .news-back{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;margin:0 0 18px}
+  .news-article{max-width:880px;padding:34px 0 8px}
+  .news-article h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+  .news-article .lead{font-size:19px;max-width:760px}
+  .news-article-meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
+  .news-article-meta .news-meta{margin:0}
+  .news-article .news-item h2{font-size:clamp(24px,2.5vw,30px);line-height:1.18;letter-spacing:-.015em;margin:0 0 10px}
+  .news-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .news-share-label{text-transform:uppercase;letter-spacing:.06em}
+  .news-share a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-share button{background:transparent;border:1px solid var(--line);border-radius:var(--radius);padding:4px 10px;color:var(--accent);font:inherit;letter-spacing:inherit;cursor:pointer}
+  .news-share button:hover,.news-share button:focus-visible{border-color:var(--text)}
+  .news-share-status{color:var(--muted)}
+  .news-article-foot{border-top:2px solid var(--text);margin-top:32px;padding-top:16px}
+  .news-related{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.6}
+  .news-materials{border-top:2px solid var(--text);margin-top:34px;padding-top:16px;max-width:880px}
+  .news-materials h2{font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+  .news-materials .news-materials-lead{font-size:14px;color:var(--muted);margin:0 0 16px}
+  .news-materials ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+  .news-materials li{border-top:1px solid var(--line);padding-top:10px}
+  .news-materials a{font-weight:650}
+  .news-materials p{font-size:13.5px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-item h2,.news-item h3{font-size:20px}.news-materials ul{grid-template-columns:1fr}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"News — Diagnorium","url":"https://diagnorium.com/en/news/","description":"Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.","inLanguage":"en-US","isPartOf":{"@type":"WebSite","url":"https://diagnorium.com/en/","name":"Diagnorium"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"News — Diagnorium","url":"https://diagnorium.com/en/news/","description":"Short Diagnorium news about Windows performance, moving to Linux and open-source Rust rewrites of paid Windows software — with primary sources.","inLanguage":"en-US","isPartOf":{"@type":"WebSite","url":"https://diagnorium.com/en/","name":"Diagnorium"},"hasPart":[{"@type":"NewsArticle","headline":"How Diagnorium differs from AIDA64","url":"https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/","datePublished":"2026-12-25T10:00:00+03:00"},{"@type":"NewsArticle","headline":"WinRust and WordCraft: rewriting Windows and Word in Rust","url":"https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/","datePublished":"2026-12-24T10:00:00+03:00"}]}</script>
 <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/">
 <link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/">
 <link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/">
@@ -77,52 +108,35 @@
       <p class="news-meta">Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a></p>
     </section>
     <section class="news-feed" aria-label="News issues">
-    <article class="news-post" id="post-2026-12-25" aria-labelledby="post-2026-12-25-title">
+    <article class="news-post news-post-card" id="post-2026-12-25" aria-labelledby="post-2026-12-25-title">
       <div class="news-post-head">
         <time class="news-date" datetime="2026-12-25">December 25, 2026</time>
         <span class="news-meta">3 items</span>
       </div>
-      <h2 id="post-2026-12-25-title">How Diagnorium differs from AIDA64</h2>
+      <h2 id="post-2026-12-25-title"><a href="/en/news/2026-12-25-diagnorium-vs-aida64/">How Diagnorium differs from AIDA64</a></h2>
       <p class="news-post-lead">AIDA64 8.50.8600 is a paid tool for deep hardware research. Diagnorium is a free local report that helps you work out what is going on with your computer. We compared them as of 25 December 2026: it is not a replacement, but a different scenario.</p>
-      <div class="news-item">
-        <p class="news-tag">AIDA64 · where it goes deeper</p>
-        <h3>AIDA64: sensors, SMART, stress tests and benchmarks</h3>
-        <p>AIDA64 8.50.8600 (as of 25 December 2026) is a deep hardware diagnostics tool. More than 250 sensor devices: temperatures, voltages, fans, power. It has SMART and a System Stability Test for CPU, memory, disk and GPU, benchmarks for CPU/FPU, cache and memory, disk and GPGPU, 50+ hardware and 50+ software pages, a database of 250,000 entries, HTML/MHTML/XML/CSV/SQL reports, CSV/HTML logs with 1–72 h rotation and alerts. For technicians and fleets there are Engineer and Business; Network Audit is inventory only. Prices: Extreme is $65.95 for 3 PCs with a year of updates and support (commercial use is not allowed); Engineer is $239.90 for one technician; Business is $239.90 for 10 nodes; Network Audit is $142.90 for 10 nodes. The trial lasts 30 days; there is no free full version.</p>
-        <p class="news-sources">Sources: <a href="https://www.aida64.com/products/aida64-extreme" target="_blank" rel="noopener">AIDA64 Extreme — features</a> · <a href="https://www.aida64.com/compare-aida64-features" target="_blank" rel="noopener">AIDA64 — edition comparison</a> · <a href="https://www.aida64.com/online-store/aida64-extreme" target="_blank" rel="noopener">AIDA64 Extreme — pricing and terms</a> · <a href="https://www.aida64.com/licensing" target="_blank" rel="noopener">AIDA64 — licensing</a></p>
-      </div>
-      <div class="news-item">
-        <p class="news-tag">Diagnorium · another scenario</p>
-        <h3>Diagnorium: a free report and a slowdown episode</h3>
-        <p>Diagnorium is a free, open-source tool for Windows 10/11: it runs without installation and the report stays with the user. A regular scan and Watch work locally; the network test only runs on an explicit button because it goes online. The report is short: what was found, what to pay attention to and what to check next. Watch records an episode: pressing “It’s slow now” saves a ±60 second episode, the top 5 processes every 5 seconds and a “What changed around the mark” block — average and maximum CPU, memory and disk figures before, around and after the mark. These are facts for analysis, not a verdict “slow because of X”. What it does not have: temperature, voltage and fan monitoring, SMART, stress tests or benchmarks. AIDA64 does not have a ready-made slowdown-episode recording scenario or an automatic causal verdict either: it gives you the data, but you have to correlate it yourself.</p>
-        <p class="news-sources">Sources: <a href="https://diagnorium.com/en/" target="_blank" rel="noopener">Diagnorium — how it works</a> · <a href="https://diagnorium.com/en/report/?demo=1" target="_blank" rel="noopener">Diagnorium — example report</a> · <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Diagnorium — open source</a></p>
-      </div>
-      <div class="news-item">
-        <p class="news-tag">Bottom line</p>
-        <h3>Not a replacement for AIDA64, but a different scenario</h3>
-        <p>The short answer: Diagnorium does not replace AIDA64. AIDA64 is for measuring hardware, checking temperatures and SMART, running a stress test or keeping logs and alerts for a fleet of machines. Diagnorium is for when a computer is slow, the cause is not obvious and you need a free local report to start from. AIDA64 answers “what is inside and how fast is it”; Diagnorium answers “what is happening when it slows down, and what should I check”. AIDA64 prices and features are as of 25 December 2026; check the official site before buying.</p>
-        <p class="news-sources">Sources: <a href="https://www.aida64.com/compare-aida64-features" target="_blank" rel="noopener">AIDA64 — feature comparison</a> · <a href="https://diagnorium.com/en/" target="_blank" rel="noopener">Diagnorium — free Windows diagnostics</a> · <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Diagnorium — open source</a></p>
-      </div>
+      <p class="news-card-foot"><a class="news-read" href="/en/news/2026-12-25-diagnorium-vs-aida64/">Read the issue <span aria-hidden="true">→</span></a></p>
     </article>
-    <article class="news-post" id="post-2026-12-24" aria-labelledby="post-2026-12-24-title">
+    <article class="news-post news-post-card" id="post-2026-12-24" aria-labelledby="post-2026-12-24-title">
       <div class="news-post-head">
         <time class="news-date" datetime="2026-12-24">December 24, 2026</time>
         <span class="news-meta">2 items</span>
       </div>
-      <h2 id="post-2026-12-24-title">WinRust and WordCraft: rewriting Windows and Word in Rust</h2>
+      <h2 id="post-2026-12-24-title"><a href="/en/news/2026-12-24-winrust-wordcraft-rust/">WinRust and WordCraft: rewriting Windows and Word in Rust</a></h2>
       <p class="news-post-lead">Two fresh projects are rewriting familiar software in Rust. Both are open source, and neither replaces the original one-to-one yet.</p>
-      <div class="news-item">
-        <p class="news-tag">Windows · Rust</p>
-        <h3>WinRust: a Windows shell in Rust</h3>
-        <p>The HuhDept/WinRust project rebuilds the taskbar, file manager, NTFS search and Task Manager in Rust. Its authors claim a 185× faster search and 46 MB of memory for the whole shell versus 366 MB for explorer.exe — these are the project&#39;s own benchmarks, not an independent test. WinRust is unofficial: it turns off Windows Search and can replace Explorer as the shell; the EXE is unsigned, and the authors recommend trying it in a virtual machine first. Apache-2.0; about 12.5k GitHub stars as of 24 December.</p>
-        <p class="news-sources">Sources: <a href="https://github.com/HuhDept/WinRust" target="_blank" rel="noopener">WinRust — GitHub</a> · <a href="https://github.com/HuhDept/WinRust#benchmark" target="_blank" rel="noopener">WinRust — benchmarks in README</a> · <a href="https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html" target="_blank" rel="noopener">Yahoo Tech — project overview</a></p>
-      </div>
-      <div class="news-item">
-        <p class="news-tag">Office · Rust</p>
-        <h3>WordCraft: an open-source word processor in Rust</h3>
-        <p>WordCraft by the ArtCraft team is an independent clean-room word processor written in pure Rust: ribbon, styles, tables, track changes, references, and .docx reading/writing. It runs on Windows, macOS, Linux, BSD and in the browser via WebAssembly. It is not Microsoft Word but an open project under MIT/Apache-2.0; about 19.6k GitHub stars as of 24 December. It is still alpha; the same team also makes GridCraft, DeckCraft and PhotoCraft. If you have seen the name “CraftyWord”, it most likely refers to this project: we found no separate project with that name.</p>
-        <p class="news-sources">Sources: <a href="https://github.com/storytold/wordcraft" target="_blank" rel="noopener">WordCraft — GitHub</a> · <a href="https://getartcraft.com/apps/wordcraft" target="_blank" rel="noopener">WordCraft — ArtCraft site</a></p>
-      </div>
+      <p class="news-card-foot"><a class="news-read" href="/en/news/2026-12-24-winrust-wordcraft-rust/">Read the issue <span aria-hidden="true">→</span></a></p>
     </article>
+    </section>
+    <section class="news-materials" id="news-materials" aria-labelledby="news-materials-title">
+      <h2 id="news-materials-title">Materials about Diagnorium</h2>
+      <p class="news-materials-lead">Permanent pages about what the tool does and does not do.</p>
+      <ul>
+        <li><a href="/en/#scope-title">What Diagnorium checks</a><p>Eight areas of the computer check and what stays out of scope.</p></li>
+        <li><a href="/en/report/?demo=1">Example report</a><p>Open the demo report in a browser; the page is marked noindex.</p></li>
+        <li><a href="/en/beyond-windows/">Life after Windows</a><p>When repair is not enough and whether changing the system is worth it.</p></li>
+        <li><a href="/en/news/2026-12-25-diagnorium-vs-aida64/">Diagnorium vs AIDA64</a><p>A feature comparison as of 25 December 2026: different scenarios, not a replacement.</p></li>
+        <li><a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Source code</a><p>Source, tests and releases; Apache-2.0.</p></li>
+      </ul>
     </section>
     <p class="news-note">Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything. An unsigned EXE that changes the Windows shell deserves a virtual machine first.</p>
   </main>
@@ -139,5 +153,6 @@
     <p class="footer-note">News is an editorial digest. Each item links to its sources; project benchmarks are labelled as the authors’ claims.</p>
   </footer>
 </div>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
 </body>
 </html>
