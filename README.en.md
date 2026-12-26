@@ -1,88 +1,126 @@
 # Diagnorium
 
-Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + native fallback), local HTML reports, website and tests.
+> **Public release 1.5.4 — published 25.12.2026** at
+> https://diagnorium.com/en/ and https://diagnorium.ru/. A WebView2 +
+> native-fallback GUI, short reports, security check and Useful tab. The build
+> is unsigned (SmartScreen warns) and the built-in fallback does not expose
+> screen-reader names; both limitations are stated on the download pages.
+> Store was deferred; the SignPath Foundation application (submitted 25.12.2026)
+> was declined on 26.12.2026 because the project does not yet have enough public
+> visibility; SignPath invited a re-application after broader recognition or a
+> paid subscription (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)). The build
+> stays unsigned for now; the app (Useful → Open source and verification) and the
+> download README say you do not have to click through SmartScreen: the source,
+> tests and build are open at https://github.com/martiyanov/diagnorium-go
+> (Apache-2.0; updated 24.12.2026 with the full app, site and tests). See
+> `docs/RELEASE-0.3.0-PREVIEW.md` and `docs/DEFENDER-SMARTSCREEN-2026-12-23.md`.
 
-**Status:** public release `1.5.4` (25.12.2026). The build is unsigned, so Windows SmartScreen warns about an unknown publisher; free SignPath Foundation code signing was applied for on 25.12.2026 — see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and [verify your download](https://diagnorium.com/en/download/). This is expected, and **you do not have to click through the warning**. If you do not trust the unsigned EXE, do not run it: the source, tests, SHA-256 and build instructions are open here. Inside the app this is shown under Useful → Open source and verification.
+**Diagnorium** is a free local Windows check. The GUI reads technical data and writes a short local HTML report: only problems and what to do, then "Everything else is OK" and "What was not checked". The app interface and local report are currently in Russian.
 
-- Website: <https://diagnorium.com/en/> · Russian: <https://diagnorium.ru/>
-- Telegram channel: <https://t.me/diagnorium>
-- Example report: <https://diagnorium.com/en/report/?demo=1>
-- License: [Apache-2.0](LICENSE). The Diagnorium name and logo are not covered by the license.
-- Verify your download and code signing: <https://diagnorium.com/en/download/> · [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
+Website: **https://diagnorium.com/en/**  
+Telegram channel: **https://t.me/diagnorium**  
+Example report: **https://diagnorium.com/en/report/?demo=1**
 
-## What is new in 0.3.3 (24.12.2026)
+Long-lived product, editorial and brand decisions for humans and AI agents are in
+[AGENTS.md](AGENTS.md) (in Russian).
 
-- The program's HTML report can now be uploaded to the site: it embeds JSON and a `.json` sidecar is saved next to it. The viewer and form accept HTML and JSON; an old 0.3.0 HTML without data must be regenerated.
-- Result screen buttons: Open folder and Save as… (HTML or JSON).
-- At CPU ≥90% the report shows the top five programs by average load over 15 s.
-- At 10+ startup entries there is a short guide for disabling unnecessary ones; Diagnorium never changes them itself.
-- When SMART/temperature are unavailable, the report links to official HWiNFO and CrystalDiskInfo pages.
-- A Bottlenecks section lists candidates from current data (CPU, memory, HDD/pagefile, startup) with confidence and an explicit list of missing measurements. No benchmarks, no upgrade promises.
-- CLI sources include `diagnorium thermal` (mock profiles and HWiNFO CSV import with an HTML graph), `diagnorium stress`, and `diagnorium smart -from DiskInfo.txt` (CrystalDiskInfo). These commands are not part of the 0.3.3 GUI release yet.
-
-## What is new in 0.5.1 (25.12.2026)
-
-- **Experimental Diagnorium Watch** — slowdown episode recorder: Useful → Start Diagnorium Watch. Tray icon; “It is slow now” saves 60 s before and after into local JSON + HTML. No autostart, no automatic bottleneck diagnosis and no upgrade advice.
-- Feedback links in the site footer and the app (email to support@diagnorium.com).
-- All 0.3.3 features: HTML upload, Save as…, CPU top, startup guide, HWiNFO/CrystalDiskInfo links, bottlenecks section.
-- Public CLI 0.4.0 includes `watch-probe`, `thermal`, `stress`, `smart`.
+Status: **public release 1.5.4**, published 25.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
 
 ## Contents
 
-- `go/` — Go 1.27: collector and checks (`internal/`), CLI (`cmd/diagnorium`), GUI (`cmd/diagnorium-gui`), vendored `go-webview2` and fonts with their licenses.
-- `go/dist/diagnorium-gui-preview.exe` — built x64 GUI EXE; equals `landing/diagnorium/download/Diagnorium.exe`.
-- `landing/diagnorium/` — website and local report viewer sources, 9 locales, `download/` with published EXE/ZIP/SHA-256, `archive/` — the old 0.2.
-- `prototype/` — report schema, examples, regressions and PowerShell helpers.
-- `services/report-intake/` — individual-review request intake (HTTPS form, mail, rate limit).
-- `scripts/` — asset sync and `check.sh`.
-- `docs/post-diagnorium*.md` — publication texts; `docs/SIGNING-PROCESS.md` — public signing process. Other internal notes are not part of this public snapshot.
+- `landing/diagnorium/` — static Russian site; `landing/diagnorium/en/` — English version.
+  - `assets/analyzer.js` and `assets/analyzer.en.js` — rules 0.2.1 (RU / EN copy).
+  - `report/` — local browser viewer; `en/report/` — its English version.
+  - `download/` — Go collector, both READMEs, ZIP, EXE and SHA-256.
+- `prototype/agent/` — archived collector from the previous version; not used by the active product.
+- `prototype/schema/diagnostic-report.schema.json` — strict JSON Schema 0.2.
+- `prototype/tests/` — JS, English and helper regression tests.
+- `audit/` — original 0.1 audit, 36 scenarios and `REMEDIATION-0.2.md`.
+- `docs/SOCIAL-CONTENT.md` — current posts, short-video scripts and a publishing plan.
+- `docs/VIRAL-GROWTH.md` — how the free version spreads: a privacy-safe result card, “check a friend”, before/after and metrics.
+- `docs/post-diagnorium.md`, `docs/post-diagnorium.en.md` — earlier short Telegram texts (updated for the current launch flow).
+- `DIAGNOSTIC_SCENARIOS.md` — registry of 26 scenarios and the honest 0.2 coverage status.
+- `go/` — Go GUI (WebView2 + native fallback, Quick scan, network test, Observation, services check) and CLI (`cmd/diagnorium`).
+- `docs/GO-PROTOTYPE-0.3.md` — results, comparison with the previous version and known gaps.
+- `docs/WINDOWS-GATE-0.2.md` — first real Windows 11 run and the defect it found.
+- `docs/PLAN-0.3.md` — critical review, architecture, stages, estimates and acceptance criteria (for approval).
+- `docs/ECONOMICS.md` — pricing policy and unit economics (proposal to the owner).
+- `docs/COMPETITORS.md` — competitor landscape and positioning brief (Russian).
+- `docs/PAYMENTS.md` — payment rails research: cards, SBP, international cards, crypto, API confirmation, PDF/service fulfilment (mostly Russian).
+- `docs/BACKLOG.md` — RICE backlog.
+- `docs/SEO.md` — SEO state, sitemap/robots/JSON-LD and remaining Search Console, Yandex Webmaster and Bing checks.
 
-## Verify and build
+## Quick start on Windows
 
-Requirements: Go 1.27+, Node.js 24+ (tested on 26), Python 3.9–3.12 for the intake test (Python 3.13+ removed `cgi`; `check.sh` picks a suitable interpreter if one is available). PowerShell 7 is optional for the PowerShell helpers. A real GUI/fallback run requires Windows 10/11 x64.
+Windows 10/11 x64 is required. No installation is needed.
 
-Run all available automated checks:
+1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.5.4-win-x64.zip`).
+2. Run it. The tab-free home screen has Computer, Observation (English: Watch) and Internet actions, a live Watch panel, and links to Extended diagnostics and About. The interface and local report are currently in Russian. Click Check computer; it usually takes under a minute.
+3. The report is saved locally and opens from the app; the result window offers "Save as…" to any folder (the dialog starts in Downloads). It lists only problems and what to do, then "Everything else is OK" and "What was not checked".
 
-```bash
-./scripts/check.sh
+If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 25.12.2026 Defender scanned the current EXE on Windows 11 and Windows 10 — no threats detected. VirusTotal: 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean; report: https://www.virustotal.com/gui/file/f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
+
+The main UI is a WebView2 window. If WebView2 is absent, the built-in native UI opens immediately; the Useful tab and all checks work there too. An optional button on Diagnostics opens the official Microsoft WebView2 page; Diagnorium does not download or execute installers itself.
+
+The CLI remains in the source tree (`go/cmd/diagnorium`) for scripts; it is not the main download.
+
+### CLI for scripts
+
+```powershell
+.\diagnorium-go-preview.exe quick -out diagnorium-report.json -force
 ```
 
-It runs 16 Node regressions, Go tests, the intake API regression, checks SHA-256 of published files, cross-builds the Windows x64 GUI and CLI, and runs PowerShell helpers when `pwsh` is found. The tests do not use the network for diagnostics; Go may download modules listed in `go.sum`.
+- TEMP/folder sizes are off by default; `-include-cleanup-sizes` enables
+  a bounded scan (5000 files / 3 s per folder).
+- Administrator rights are optional; some counters are unavailable without them.
+- The old 0.2 release is kept in `landing/diagnorium/archive/0.2/`.
+- `install.ps1` is a retired deprecation stub; it no longer installs anything or
+  changes PATH, only points to the direct EXE.
 
-Manual commands:
+
+The free automatic report opens locally at `/report/`. The “Download the report as one HTML file” button saves a standalone HTML file: CSS is embedded, sections 8–9 and the source JSON are inside collapsed `<details>`, and no external requests are made. The file can be reopened in `/report/`; the viewer extracts the embedded JSON.
+
+
+**Remote setup** is a planned paid pilot; currently only requests are being collected. A person performs the work, with AI helping to read the report and prepare a checklist. Only agreed operations are allowed: startup, verified temp files, updates and settings; no registry cleaning, disabling protection, BIOS flashing, repartitioning or OS reinstall. It requires a backup, one-time time-limited access, the client present and a change log. Price and scope are discussed after the free report.
+
+After a request the owner gets an email at `support@diagnorium.com` with a short summary and the JSON. The sender gets an automated receipt with the request ID and a copy of the report. Failed SMTP deliveries are retried in the background. See `services/report-intake/README.md` and `docs/DESIGN.md`.
+## Local tests in Docker
+
+GitHub Actions are disabled to avoid spending the limit. Run:
 
 ```bash
-for f in prototype/tests/test_*.mjs; do node "$f"; done
-
-cd go
-go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags='-s -w -H=windowsgui' -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
-
-python3 prototype/tests/test_intake.py
+./scripts/test-docker.sh
 ```
 
-Published hashes and sizes are in [`landing/diagnorium/download/SHA256SUMS.txt`](landing/diagnorium/download/SHA256SUMS.txt); verify: `cd landing/diagnorium/download && shasum -a 256 -c SHA256SUMS.txt`. SHA-256 only confirms that a file matches what was published; it is not a substitute for reading the code.
+It runs Node 24 Alpine (16 JS regression suites and all 36 audit cases), Python 3.12 (report-intake API regression), Go 1.27 (unit tests, including the gzip report fragment and URL budget, + Windows cross-build) and PowerShell 7 (pure helper functions plus script parsing). Expected: 36 PASS / 0 FAIL and helper tests OK. A Linux container does not replace Windows PowerShell 5.1 / CIM testing.
 
-Checks on real Windows (WebView2, fallback, SmartScreen, DPI, screen reader, cancel/timeout) are a separate manual gate; automated tests on macOS/Linux do not replace it.
+## Privacy and safety
 
-## What the app does
+The script does not delete user files, install software, change the registry or make network requests. It writes one report atomically through a temporary file.
 
-- **Diagnostics:** 15 modules — system, BIOS, OS, CPU, memory, GPU, volumes, storage health, startup items, processes, event logs, drivers, antivirus, ACPI sensors, cleanup sizes. The report is local and short: problems and what to do, then "Everything else is OK" and "What was not checked".
-- **Services & network:** services, drivers, root certificates, TCP/UDP endpoints. Not an antivirus: file signatures, antivirus and firewall are not checked.
-- **Useful:** official pages for antivirus scanners and remote help, plus an "Open source and verification" section.
-- Diagnostics are read-only: no installs, no setting changes, no report upload. The only network activity is user-clicked external pages and an explicitly submitted individual-review request.
+Since 0.2 the JSON no longer contains full startup commands/paths, volume labels, full event messages or exception messages. Technical fields remain: process/app/device names, driver versions, event codes. **Review the report before sending it.**
 
-## Limitations
 
-- Limited preview; the GUI and local report are currently in Russian (the site and report have an English version; the GUI is Russian for now).
-- The build is unsigned and SmartScreen warns. Open code is not a promise of absolute security.
-- WebView2 Runtime is not bundled. Without it the native fallback opens: keyboard, High Contrast and DPI are supported, but a screen reader does not announce it.
-- Windows 10/11 x64; ARM64 and a broad hardware matrix are untested. The ACPI sensor is not the CPU core temperature; there is no stress test.
-- Analyzer rules version — `0.2.1`; JSON schema — `0.2`.
+Yandex Metrica is installed with counter `115186874` for `diagnorium.ru` and
+`115186892` for `diagnorium.com`. It collects visit statistics and may use
+cookies; Webvisor, clickmap and form analytics are disabled. The report JSON
+and the contents of the upload form are not sent to Metrica. Loader:
+`landing/diagnorium/assets/metrica.js`.
 
-## License and security
+## About the conclusions
 
-Code is [Apache-2.0](LICENSE), © 2026 Stepan Martyanov. See [NOTICE](NOTICE), [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Do not publish real reports: they contain paths, computer names, services and IP addresses.
+- These are observations from fixed rules, not a final diagnosis.
+- Windows Storage `Healthy` is not a passed SMART test; unknown is not zero and not “healthy”.
+- No stress test; an ACPI sensor is not CPU core temperature.
+- Specific RAM part numbers, prices and SSD models are not chosen automatically.
+- If key modules fail or return incomplete data, the report says “not enough data” instead of “everything is fine”.
+
+## Author
+
+© 2026 Stepan Martyanov. Personal project.
+
+The app, GUI, reports, site and tests source code is published under Apache-2.0:
+[martiyanov/diagnorium-go](https://github.com/martiyanov/diagnorium-go) (commit
+`3fcbb29`, 24.12.2026; a clean public repository without private history). This
+working repository remains private. In-app pointer: Useful → Open source and
+verification.

@@ -1,14 +1,16 @@
 # Code signing policy
 
-**Code signing policy.** Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
 Diagnorium is a free, local, open-source diagnostic tool for Windows 10/11. This policy covers the project's public Windows release artifacts.
 
 ## Current status
 
-The current release **1.5.4 (25 December 2026)** is **not signed**. On 25 December 2026 the maintainer applied for a free SignPath.io subscription for open-source projects. The certificate is issued to **SignPath Foundation**, not to the individual maintainer. Until the application is approved and the first signed release is published, Windows SmartScreen warnings about an unknown publisher are expected. We do not claim that any artifact is signed before it actually is.
+**There is currently no active code-signing certificate.** The current release **1.5.4 (25 December 2026)** is **not signed**. Windows SmartScreen warnings about an unknown publisher are expected.
 
-When approved, release artifacts will be signed by SignPath.io using the SignPath Foundation certificate. Signed artifacts will be listed on the download page and in the GitHub release notes with a SHA-256 for each file.
+On 25 December 2026 the maintainer applied to the [SignPath Foundation](https://signpath.org/) for a free open-source code-signing certificate (the certificate is issued to SignPath Foundation, not to the individual maintainer). On 26 December 2026 SignPath declined the application: the Foundation program requires a higher level of public visibility and adoption (community adoption, external references and sustained engagement) than the project currently has. SignPath invited the project to reapply once it has gained broader recognition, and noted that a paid SignPath subscription is available in the meantime.
+
+We have not purchased any certificate and do not claim that any artifact is signed before it actually is. This policy will be updated before any signed release, including the certificate issuer and verification details. Re-application to SignPath Foundation, a paid SignPath subscription, or another OV certificate are possible future options; EV certificates are not planned.
+
+If SignPath Foundation approves a future re-application, release artifacts would be signed by SignPath.io using the SignPath Foundation certificate. Signed artifacts would be listed on the download page and in the GitHub release notes with a SHA-256 for each file.
 
 ## Roles
 
@@ -21,8 +23,8 @@ No other maintainers, signing approvers, or proprietary components are currently
 ## What is signed and how it is built
 
 - Source repository: <https://github.com/martiyanov/diagnorium-go> (Apache-2.0; a single public repository for the Go core, GUI, reports, site and tests).
-- Future signed releases will be built from a tagged commit by the repository's GitHub Actions Windows build workflow (`.github/workflows/windows-build.yml`); release artifacts will be the GUI executable, the CLI executable and the portable ZIP built from that source.
-- Signing is handled by SignPath.io: the private key is generated and stored on SignPath's HSM and never handled by the project. The project does not sign locally modified or third-party binaries.
+- Future signed releases will be built from a tagged commit by the repository's GitHub Actions Windows build workflow (`.github/workflows/windows-build.yml`); release artifacts would be the GUI executable, the CLI executable and the portable ZIP built from that source.
+- If SignPath is used, signing would be handled by SignPath.io: the private key is generated and stored on SignPath's HSM and never handled by the project. The project does not sign locally modified or third-party binaries.
 - The maintainer approves each signing request only after verifying that: the commit is the intended release tag; the build used the public source and the documented workflow; tests pass; and the artifact hashes match the published values.
 - Signed artifacts must not be modified after signing; if a file is changed, it must be rebuilt and signed again.
 
@@ -43,7 +45,7 @@ Release signing checklist and process: [docs/SIGNING-PROCESS.md](docs/SIGNING-PR
 - Download page and verification guide: <https://diagnorium.ru/download/> (English: <https://diagnorium.com/en/download/>).
 - Published checksums: <https://diagnorium.ru/download/SHA256SUMS.txt>.
 - GitHub Releases: <https://github.com/martiyanov/diagnorium-go/releases>.
-- After signing begins, verify a downloaded file in Windows PowerShell with `Get-AuthenticodeSignature .\Diagnorium.exe` (Status should be `Valid`; SignerCertificate subject should name SignPath Foundation) and compare `Get-FileHash .\Diagnorium.exe -Algorithm SHA256` with the published SHA-256. Until then, `Get-AuthenticodeSignature` is expected to report `NotSigned`.
+- After signing begins, verify a downloaded file in Windows PowerShell with `Get-AuthenticodeSignature .\Diagnorium.exe` (Status should be `Valid`; SignerCertificate subject will identify the actual certificate issuer) and compare `Get-FileHash .\Diagnorium.exe -Algorithm SHA256` with the published SHA-256. Until then, `Get-AuthenticodeSignature` is expected to report `NotSigned`.
 
 ## Contact
 

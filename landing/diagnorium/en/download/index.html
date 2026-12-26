@@ -22,7 +22,7 @@
       <h1>Verify your download</h1>
       <p class="lead">Download Diagnorium only from the official site or GitHub Releases, compare the SHA-256 and read what the Windows warning means. Release <strong>1.5.4</strong> is not signed yet.</p>
 
-      <div class="disclaimer"><strong>Signing status.</strong> 1.5.4 (25 December 2026) is unsigned. We applied for free code signing for open-source projects through SignPath.io. If approved, the certificate will be issued to <strong>SignPath Foundation</strong>, and signed releases will appear on this page and in GitHub Releases. Until then we do not present an unsigned file as coming from a verified publisher.</div>
+      <div class="disclaimer"><strong>Signing status.</strong> 1.5.4 (25 December 2026) is unsigned. We applied to the SignPath Foundation on 25 December 2026, but on 26 December 2026 the application was declined: the Foundation program is designed for projects with an established level of public visibility, and Diagnorium does not yet show enough external signals. SignPath invited us to reapply after broader recognition or to use a paid SignPath subscription. No certificate was purchased; we do not present an unsigned file as coming from a verified publisher.</div>
 
       <h2>Release 1.5.4 files</h2>
       <ul>
@@ -49,7 +49,7 @@
       <p>A browser download warning is a separate check (Chrome Safe Browsing or Microsoft Edge). A signature does not guarantee it will disappear: check the site address and the file hash. A ZIP is only a convenient package, not a way around a security check.</p>
 
       <h2>Code signing</h2>
-      <p><strong>Code signing policy:</strong> free code signing provided by SignPath.io, certificate by SignPath Foundation. The application was submitted on 25 December 2026; until it is approved, releases remain unsigned. After signing begins, check the file with <code>Get-AuthenticodeSignature .\Diagnorium.exe</code>: the status should be <code>Valid</code> and the certificate should be issued to SignPath Foundation. For now, <code>NotSigned</code> is expected.</p>
+      <p><strong>Code signing policy:</strong> there is no active code-signing certificate at the moment, and releases remain unsigned. The SignPath Foundation application (free OSS signing, certificate issued to SignPath Foundation) was declined on 26 December 2026 because of insufficient public visibility; we may reapply after the project grows. We have not purchased a certificate and do not present an unsigned file as verified. When signing is available, check the file with <code>Get-AuthenticodeSignature .\Diagnorium.exe</code>: the status should be <code>Valid</code>, and the certificate should identify the actual issuer. For now, <code>NotSigned</code> is expected.</p>
       <p>Full policy: <a href="https://github.com/martiyanov/diagnorium-go/blob/main/CODE_SIGNING_POLICY.md">CODE_SIGNING_POLICY.md</a>. Project overview: <a href="../">README</a>; data handling: <a href="../privacy/">privacy policy</a>.</p>
 
       <h2>What Diagnorium does not do</h2>
