@@ -43,6 +43,14 @@
       <p><strong>macOS / Linux:</strong> <code>shasum -a 256 Diagnorium.exe</code>.</p>
       <p>A matching hash confirms that the file matches the published one. It does not prove the program is safe; read the source and check where the file came from.</p>
 
+      <h2>Download from the terminal</h2>
+      <p>For technical users: Windows 10/11 includes <code>curl.exe</code>, so you can download without a browser. Such a download usually does not attach Mark of the Web, so SmartScreen generally does not show its prompt. This is not a guarantee and not a way to disable protection: Microsoft Defender, Smart App Control and organisation policies may still act. Verify the SHA-256.</p>
+      <p><strong>Download:</strong></p>
+      <p><code>curl.exe -fL -o Diagnorium.exe https://diagnorium.com/download/Diagnorium.exe</code></p>
+      <p><strong>Verify the hash:</strong></p>
+      <p><code>Get-FileHash .\Diagnorium.exe -Algorithm SHA256</code></p>
+      <p>Compare all 64 characters with the SHA-256 in the table above. If the hash does not match, delete the file and do not run it. To start: <code>.\Diagnorium.exe</code>.</p>
+
       <h2>Why Windows says “Windows protected your PC”</h2>
       <p>SmartScreen warns when it does not recognise the publisher or the specific file. For an unsigned build this is expected and is not a “virus” verdict. Do not ignore the warning without checking: download only from <strong>diagnorium.ru / diagnorium.com</strong> or our GitHub Releases and verify the SHA-256.</p>
       <p>If you do not trust an unsigned file, do not run it. Read the source and tests, wait for a signed release, or contact us. Do not turn off SmartScreen or Microsoft Defender to run it. Windows 11 also has Smart App Control, which is stricter than SmartScreen and may block unsigned code.</p>
