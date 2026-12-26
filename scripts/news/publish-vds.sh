@@ -33,7 +33,10 @@ if [ "${DIAGNORIUM_NEWS_NO_DEPLOY:-0}" != "1" ]; then
     install -d "$FIN_SITE_ROOT/news" "$FIN_SITE_ROOT/en/news"
     rsync -a --delete "$ROOT/landing/diagnorium/news/" "$FIN_SITE_ROOT/news/"
     rsync -a --delete "$ROOT/landing/diagnorium/en/news/" "$FIN_SITE_ROOT/en/news/"
-    install -m 644 "$ROOT/landing/diagnorium/sitemap.xml" "$ROOT/landing/diagnorium/sitemap-en.xml" "$FIN_SITE_ROOT/"
+    # sitemap files are owned by openclaw; overwrite in place (parent dir is root-owned)
+    cat "$ROOT/landing/diagnorium/sitemap.xml" > "$FIN_SITE_ROOT/sitemap.xml"
+    cat "$ROOT/landing/diagnorium/sitemap-en.xml" > "$FIN_SITE_ROOT/sitemap-en.xml"
+    chmod 644 "$FIN_SITE_ROOT/sitemap.xml" "$FIN_SITE_ROOT/sitemap-en.xml"
     echo "deployed locally"
   else
     echo "== deploy news to $FIN_HOST:$FIN_SITE_ROOT =="
