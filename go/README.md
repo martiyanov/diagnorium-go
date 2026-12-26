@@ -89,11 +89,8 @@ assign a safe/infected verdict or a security score.
 Not in this slice: file signatures, protection/firewall status, proxy settings,
 tasks/extended autostart, WFP/NDIS filters and Performance Scan. The first
 slice has unit tests and a Windows cross-build only; a real Windows run is
-still required. The full plan is in
-[`docs/SECURITY-SCAN-PLAN.md`](../docs/SECURITY-SCAN-PLAN.md).
-
-The previous GUI plan and architecture are in
-[`docs/GUI-PLAN.md`](../docs/GUI-PLAN.md).
+still required. Internal planning notes are kept in the private project
+repository and are not part of this public snapshot.
 
 Build the GUI:
 

@@ -35,7 +35,7 @@ Open source for a local Windows diagnostics tool: a Go engine, GUI (WebView2 + n
 - `prototype/` — report schema, examples, regressions and PowerShell helpers.
 - `services/report-intake/` — individual-review request intake (HTTPS form, mail, rate limit).
 - `scripts/` — asset sync and `check.sh`.
-- `docs/post-diagnorium*.md` — publication texts; other internal notes are not part of this public snapshot.
+- `docs/post-diagnorium*.md` — publication texts; `docs/SIGNING-PROCESS.md` — public signing process. Other internal notes are not part of this public snapshot.
 
 ## Verify and build
 

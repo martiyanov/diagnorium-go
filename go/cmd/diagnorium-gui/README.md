@@ -59,9 +59,9 @@ navigation guard (разрешал только about:blank/about:srcdoc). Те�
 `uiReady()` вызывается страницей только после fonts.ready и двух кадров;
 готовность больше не пишется сразу после SetHtml.
 
-Дизайн — `docs/GUI-REDESIGN-2026-12-23.md` (концепция ChatGPT «Протокол
-исследования», 2 режима, состояния idle/running/result/error, Literata +
-IBM Plex, палитра сайта). Шрифты — `fonts/` (WOFF2 + OFL).
+Дизайн — концепция «Протокол исследования» (2 режима, состояния
+idle/running/result/error, Literata + IBM Plex, палитра сайта). Шрифты —
+`fonts/` (WOFF2 + OFL).
 
 ## ARM64 и native fallback
 

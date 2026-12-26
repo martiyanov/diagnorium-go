@@ -16,7 +16,7 @@
 - the controller's `AllowExternalDrop` is turned off when the runtime provides
   `ICoreWebView2Controller4`.
 
-This is the P0.3 fix from `docs/SECURITY-SCAN-REVIEW-2026-12-23.md`. Do not
-replace with upstream blindly: the stock library allows ClipboardRead and does
-not expose native navigation blocking. Build is still `CGO_ENABLED=0`; the
-module is pure Go and winloader is fetched as before.
+This includes the P0.3 security hardening. Do not replace with upstream
+blindly: the stock library allows ClipboardRead and does not expose native
+navigation blocking. Build is still `CGO_ENABLED=0`; the module is pure Go and
+winloader is fetched as before.

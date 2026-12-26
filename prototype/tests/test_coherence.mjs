@@ -72,13 +72,11 @@ assert.match(goReadme, /-timeout 90s/);
 assert.match(goReadme, /#reportz=/);
 const readme = read("README.md");
 const readmeEn = read("README.en.md");
-assert.match(readme, /правила 0\.2\.1/);
-assert.match(readmeEn, /rules 0\.2\.1/);
+assert.match(readme, /Правила анализатора — версия `0\.2\.1`/);
+assert.match(readmeEn, /Analyzer rules version — `0\.2\.1`/);
 assert.doesNotMatch(readme, /около 20 секунд/);
 assert.doesNotMatch(readmeEn, /about 20 seconds/);
-assert.match(readme, /14 \/ 15/);
-assert.match(readme, /docs\/ECONOMICS\.md/);
-assert.match(readme, /docs\/SOCIAL-CONTENT\.md/);
+assert.match(readme, /15 модулей/);
 for (const rel of ["docs/post-diagnorium.md", "docs/post-diagnorium.en.md", "README.md", "README.en.md", "landing/diagnorium/llms.txt"]) {
   const s = typeof rel === "string" ? read(rel) : "";
   assert.doesNotMatch(s, /irm https?:\/\/[^\s`]+\/install\.ps1|Documents\\Diagnorium/i, `${rel}: old installer path/command`);
