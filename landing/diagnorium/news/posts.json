@@ -1,6 +1,84 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "posts": [
+    {
+      "date": "2026-12-27",
+      "slug": "2026-12-27-winrust-0-9-0",
+      "issue": "2026-12-27-winrust-omarchy-snapdragon",
+      "ru": {
+        "title": "WinRust 0.9.0: оболочка Windows на Rust получила больше 700 коммитов",
+        "lead": "WinRust 0.9.0 — замена панели задач, Проводника, поиска и диспетчера задач Windows на Rust. В релизе больше 700 коммитов, но установщик по-прежнему не подписан.",
+        "text": "Вышел WinRust 0.9.0 — открытая (Apache-2.0) замена оболочки Windows на Rust: панель задач, файловый менеджер rust-explorer, поиск, диспетчер задач и набор утилит. Авторы заявляют больше 700 коммитов с версии 0.8.9, арабский интерфейс и десятки исправлений перевода; установщик теперь позволяет выбрать отдельные приложения из набора wintools. Риск прежний: WinRust.exe не подписан, по данным релиза вырос с 38,6 МБ до примерно 49 МБ, SmartScreen и антивирусы могут предупреждать, а авторы советуют сделать точку восстановления и скачивать только с GitHub Releases.",
+        "sources": [
+          {
+            "label": "WinRust — GitHub",
+            "url": "https://github.com/HuhDept/WinRust"
+          },
+          {
+            "label": "WinRust v0.9.0 — релиз",
+            "url": "https://github.com/HuhDept/WinRust/releases/tag/v0.9.0"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "WinRust 0.9.0: оболочка Windows на Rust, больше 700 коммитов и установщик около 49 МБ. По-прежнему без подписи, антивирусы могут ругаться."
+      },
+      "en": {
+        "title": "WinRust 0.9.0: a Rust Windows shell gets more than 700 commits",
+        "lead": "WinRust 0.9.0 replaces the Windows taskbar, File Explorer, search and Task Manager and is written in Rust. The release has more than 700 commits, but the installer is still unsigned.",
+        "text": "WinRust 0.9.0 is out: an open-source (Apache-2.0) Windows shell replacement in Rust with a taskbar, the rust-explorer file manager, search, Task Manager and a set of tools. The authors claim more than 700 commits since 0.8.9, an Arabic interface and dozens of translation fixes; the installer can now pick individual apps from the wintools bundle. The risk is unchanged: WinRust.exe is not code-signed, grew from 38.6 MB in 0.8.9 to about 49 MB according to the release notes, and SmartScreen and some antivirus products may warn; the authors advise a restore point and downloading only from GitHub Releases.",
+        "sources": [
+          {
+            "label": "WinRust — GitHub",
+            "url": "https://github.com/HuhDept/WinRust"
+          },
+          {
+            "label": "WinRust v0.9.0 — release",
+            "url": "https://github.com/HuhDept/WinRust/releases/tag/v0.9.0"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "WinRust 0.9.0: a Rust Windows shell with 700+ commits and a roughly 49 MB installer. Still unsigned, so antivirus tools may flag it."
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "slug": "2026-12-27-omarchy-snapdragon-x2",
+      "issue": "2026-12-27-winrust-omarchy-snapdragon",
+      "ru": {
+        "title": "Omarchy 4.6.3 поставили на Snapdragon X2 без раздела Windows",
+        "lead": "Phoronix проверил Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2 Elite Extreme: Wi-Fi, графика и звук заработали после чистой установки без Windows-раздела.",
+        "text": "Обзор Phoronix: Omarchy 4.6.3 установили на ASUS Zenbook A16 с Qualcomm Snapdragon X2 Elite Extreme и получили Wi-Fi, графику и звук из коробки. Вместо того чтобы держать на диске раздел Windows 11 ARM и запускать qcom-firmware-extract, Omarchy скачивает драйверы ASUS для Windows и распаковывает нужные файлы через 7-Zip — пакет asus-zenbook-a16-firmware добавили в omarchy-pkgs. Ограничение названо в статье: схема держится на стабильности ссылок ASUS; там же есть замеры Omarchy против Ubuntu 26.10 и Windows 11 ARM, но это тесты одного ноутбука.",
+        "sources": [
+          {
+            "label": "Phoronix — обзор",
+            "url": "https://www.phoronix.com/review/omarchy-snapdragon-x2"
+          },
+          {
+            "label": "omarchy-pkgs — pull request",
+            "url": "https://github.com/omacom/omarchy-pkgs/pull/1874"
+          }
+        ],
+        "tag": "Linux · Omarchy",
+        "description": "Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2: Wi-Fi, графика и звук из коробки без Windows-раздела. Схема зависит от драйверов ASUS."
+      },
+      "en": {
+        "title": "Omarchy 4.6.3 installed on Snapdragon X2 without a Windows partition",
+        "lead": "Phoronix tested Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2 Elite Extreme: Wi-Fi, graphics and sound worked after a clean install with no Windows partition.",
+        "text": "Phoronix installed Omarchy 4.6.3 on an ASUS Zenbook A16 with Qualcomm Snapdragon X2 Elite Extreme and got Wi-Fi, graphics and sound out of the box. Instead of keeping a Windows 11 ARM partition and running qcom-firmware-extract, Omarchy downloads ASUS Windows drivers and extracts the needed files with 7-Zip; the asus-zenbook-a16-firmware package was added to omarchy-pkgs. The article names the limit: the approach depends on ASUS download URLs staying stable; it also benchmarks Omarchy against Ubuntu 26.10 and Windows 11 ARM, but those are tests on one laptop.",
+        "sources": [
+          {
+            "label": "Phoronix — review",
+            "url": "https://www.phoronix.com/review/omarchy-snapdragon-x2"
+          },
+          {
+            "label": "omarchy-pkgs — pull request",
+            "url": "https://github.com/omacom/omarchy-pkgs/pull/1874"
+          }
+        ],
+        "tag": "Linux · Omarchy",
+        "description": "Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2: Wi-Fi, graphics and sound out of the box without a Windows partition, relying on ASUS drivers."
+      }
+    },
     {
       "date": "2026-12-26",
       "slug": "2026-12-26-smooth-windows-shell-rust",
@@ -371,6 +449,22 @@
     }
   ],
   "issues": [
+    {
+      "date": "2026-12-27",
+      "slug": "2026-12-27-winrust-omarchy-snapdragon",
+      "articles": [
+        "2026-12-27-winrust-0-9-0",
+        "2026-12-27-omarchy-snapdragon-x2"
+      ],
+      "ru": {
+        "title": "WinRust 0.9.0 и Omarchy на Snapdragon X2: Rust для Windows и Linux без раздела Windows",
+        "lead": "Сегодня: крупный релиз оболочки Windows на Rust и чистая установка Omarchy на ноутбуке Qualcomm Snapdragon X2 без раздела Windows."
+      },
+      "en": {
+        "title": "WinRust 0.9.0 and Omarchy on Snapdragon X2: Rust for Windows and Linux without a Windows partition",
+        "lead": "Today: a major release of a Windows shell written in Rust, and a clean Omarchy install on a Qualcomm Snapdragon X2 laptop without a Windows partition."
+      }
+    },
     {
       "date": "2026-12-26",
       "slug": "2026-12-26-smooth-nvme-hyperbox",

@@ -6,7 +6,23 @@
     <atom:link href="https://diagnorium.ru/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Отдельные новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.</description>
     <language>ru-RU</language>
-    <lastBuildDate>Sat, 26 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>WinRust 0.9.0: оболочка Windows на Rust получила больше 700 коммитов</title>
+      <link>https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/</guid>
+      <pubDate>Sun, 27 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · Rust</category>
+      <description>WinRust 0.9.0: оболочка Windows на Rust, больше 700 коммитов и установщик около 49 МБ. По-прежнему без подписи, антивирусы могут ругаться.</description>
+    </item>
+    <item>
+      <title>Omarchy 4.6.3 поставили на Snapdragon X2 без раздела Windows</title>
+      <link>https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/</guid>
+      <pubDate>Sun, 27 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Linux · Omarchy</category>
+      <description>Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2: Wi-Fi, графика и звук из коробки без Windows-раздела. Схема зависит от драйверов ASUS.</description>
+    </item>
     <item>
       <title>Smooth 0.5: панель задач и «Пуск» на Rust</title>
       <link>https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/</link>
