@@ -22,6 +22,13 @@ Canonical pages:
 - How Watch works (EN): https://diagnorium.com/en/watch/ — what the report contains, a fictional example result, thresholds and limits
 - News (RU, daily): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
 - News (EN, daily): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
+- News stories (27.12.2026):
+  - WinRust 0.9.0: a Rust Windows shell gets more than 700 commits — RU: https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/ · EN: https://diagnorium.com/en/news/2026-12-27-winrust-0-9-0/
+  - Omarchy 4.6.3 installed on Snapdragon X2 without a Windows partition — RU: https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/ · EN: https://diagnorium.com/en/news/2026-12-27-omarchy-snapdragon-x2/
+- News stories (26.12.2026):
+  - Smooth 0.5: a taskbar and Start menu in Rust — RU: https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/ · EN: https://diagnorium.com/en/news/2026-12-26-smooth-windows-shell-rust/
+  - Windows 11 is getting a native NVMe driver — RU: https://diagnorium.ru/news/2026-12-26-windows-11-native-nvme/ · EN: https://diagnorium.com/en/news/2026-12-26-windows-11-native-nvme/
+  - Hyperbox 0.1.80: an email client in Rust — RU: https://diagnorium.ru/news/2026-12-26-hyperbox-rust-email-client/ · EN: https://diagnorium.com/en/news/2026-12-26-hyperbox-rust-email-client/
 - News stories (25.12.2026):
   - AIDA64: sensors, SMART, stress tests and benchmarks — RU: https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/ · EN: https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/
   - Diagnorium: a free report and a slowdown episode — RU: https://diagnorium.ru/news/2026-12-25-diagnorium-free-report/ · EN: https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/
@@ -30,7 +37,7 @@ Canonical pages:
   - WinRust: a Windows shell in Rust — RU: https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/
   - WordCraft: an open-source word processor in Rust — RU: https://diagnorium.ru/news/2026-12-24-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/
 - Each news story has its own permanent page (RU/EN); the news index lists separate stories and every RSS item links to one story.
-- Old daily digest URLs stay as archive pages that link to the split stories: RU: https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
+- Old daily digest URLs stay as archive pages that link to the split stories: RU: https://diagnorium.ru/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.ru/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.com/en/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
 - Life after Windows (RU): https://diagnorium.ru/beyond-windows/
 - Life after Windows (EN): https://diagnorium.com/en/beyond-windows/
 
