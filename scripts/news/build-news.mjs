@@ -493,6 +493,7 @@ function nav(lang, alternates) {
     <nav class="top-nav" aria-label="${en ? "Navigation" : "Навигация"}">
       <a href="${home}#how">${en ? "How it works" : "Как это работает"}</a>
       <a href="${newsPath(lang)}" aria-current="page">${en ? "News" : "Новости"}</a>
+      <a href="${en ? "/en/guides/" : "/guides/"}">${en ? "Guides" : "Статьи"}</a>
       <a href="${en ? "/en/report/?demo=1" : "/report/?demo=1"}">${en ? "Example report" : "Пример отчёта"}</a>
       <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
       <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">${en ? "Open source" : "Открытый код"}</a>
@@ -509,6 +510,7 @@ function footer(lang) {
       <span>© 2026 · ${en ? "Stepan Martyanov" : "Степан Мартьянов"} · Diagnorium</span>
       <nav class="footer-links" aria-label="${en ? "Footer links" : "Ссылки в подвале"}">
         <a href="${newsPath(lang)}">${en ? "News" : "Новости"}</a>
+        <a href="${en ? "/en/guides/" : "/guides/"}">${en ? "Guides" : "Статьи"}</a>
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">${en ? "Telegram channel" : "Telegram-канал"}</a>
         <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
         <a href="https://links.martiyanov.com/">${en ? "All projects" : "Все проекты"}</a>

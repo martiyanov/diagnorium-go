@@ -92,7 +92,7 @@ GitHub Actions are disabled to avoid spending the limit. Run:
 ./scripts/test-docker.sh
 ```
 
-It runs Node 24 Alpine (16 JS regression suites and all 36 audit cases), Python 3.12 (report-intake API regression), Go 1.27 (unit tests, including the gzip report fragment and URL budget, + Windows cross-build) and PowerShell 7 (pure helper functions plus script parsing). Expected: 36 PASS / 0 FAIL and helper tests OK. A Linux container does not replace Windows PowerShell 5.1 / CIM testing.
+It runs Node 24 Alpine (17 JS regression suites and all 36 audit cases), Python 3.12 (report-intake API regression), Go 1.27 (unit tests, including the gzip report fragment and URL budget, + Windows cross-build) and PowerShell 7 (pure helper functions plus script parsing). Expected: 36 PASS / 0 FAIL and helper tests OK. A Linux container does not replace Windows PowerShell 5.1 / CIM testing.
 
 ## Privacy and safety
 

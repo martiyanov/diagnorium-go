@@ -32,6 +32,7 @@ docker run --rm --volume "$ROOT:/work:ro" --workdir /work --env "AUDIT_DIR=$AUDI
   node prototype/tests/test_hero_report.mjs
   node prototype/tests/test_asset_versions.mjs
   node prototype/tests/test_locales.mjs
+  node prototype/tests/test_guides.mjs
   node prototype/tests/test_installer.mjs
   node prototype/tests/test_ai_audit.mjs
   node prototype/tests/test_coherence.mjs

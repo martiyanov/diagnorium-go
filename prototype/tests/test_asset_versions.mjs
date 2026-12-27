@@ -11,9 +11,10 @@ const hash = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.jo
 const newsData = JSON.parse(fs.readFileSync(path.join(site, "news", "posts.json"), "utf8"));
 const posts = newsData.posts;
 const issues = newsData.issues || [];
-// 25 base pages (incl. the RU/EN Watch guides and both news indexes)
+// 31 base pages (incl. the RU/EN Watch guides, download/privacy/404 pages, both
+// news indexes and the four RU/EN Guides pages)
 // + two permanent pages per separate story + two pages per archived old digest.
-const stylePages = 25 + posts.length * 2 + issues.length * 2;
+const stylePages = 31 + posts.length * 2 + issues.length * 2;
 const assets = [
   ["style.css", hash("style.css"), stylePages],
   ["report.css", hash("report/report.css"), 2],

@@ -136,7 +136,7 @@ GitHub Actions для репозитория отключены, чтобы не
 
 Скрипт поднимает несколько контейнеров:
 
-- Node 24 Alpine: 16 регрессий `prototype/tests/test_*.mjs` (viewer parity, collector contract, report race, English, Russian style, SEO, hero report, asset versions, locales, installer/portable, AI audit, coherence, open-source note, news) и все **36** сценариев `audit/diagnorium-audit-tests.mjs`;
+- Node 24 Alpine: 17 регрессий `prototype/tests/test_*.mjs` (viewer parity, collector contract, report race, English, Russian style, SEO, hero report, asset versions, locales, guides, installer/portable, AI audit, coherence, open-source note, news) и все **36** сценариев `audit/diagnorium-audit-tests.mjs`;
 - Go 1.27 Alpine: `go test ./...` (включая gzip-фрагмент отчёта и лимит URL) и кросс-сборка `GOOS=windows GOARCH=amd64` для `diagnorium-go-preview.exe`;
 - PowerShell 7: `prototype/tests/test_powershell_helpers.ps1` и `test_install_parser.ps1`
   (hex-коды, nullable-числа, ограниченный обход папок, синтаксис скриптов).

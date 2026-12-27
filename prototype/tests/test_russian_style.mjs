@@ -12,6 +12,7 @@ const ruFiles = [
   "index.html", "watch/index.html", "beyond-windows/index.html", "report/index.html", "report/report.js",
   "assets/analyzer.js", "privacy/index.html", "404.html",
   "download/README.txt", "download/README.en.txt", "llms.txt",
+  "guides/index.html", "guides/disk-100/index.html",
 ];
 const informal = /(?<![А-Яа-яЁёA-Za-z])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твою|твоего|твоей|твоём|твоем|давай|попробуй|скачай|нажми|выбери|открой|запусти|проверь|напиши|посмотри|расскажи|сохрани|возьми|выполни|запиши|остановись|загрузись|устанавливай|перезагрузись|дождись|выключи)(?![А-Яа-яЁёA-Za-z])/i;
 const banned = [

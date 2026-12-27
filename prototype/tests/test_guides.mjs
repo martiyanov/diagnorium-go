@@ -1,0 +1,317 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const site = path.resolve(here, "..", "..", "landing", "diagnorium");
+const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
+
+const pages = [
+  {
+    rel: "guides/index.html",
+    lang: "ru",
+    inLanguage: "ru-RU",
+    canonical: "https://diagnorium.ru/guides/",
+    ru: "https://diagnorium.ru/guides/",
+    en: "https://diagnorium.com/en/guides/",
+    type: "CollectionPage",
+    title: "Статьи о Windows: разборы проблем — Diagnorium",
+  },
+  {
+    rel: "en/guides/index.html",
+    lang: "en",
+    inLanguage: "en-US",
+    canonical: "https://diagnorium.com/en/guides/",
+    ru: "https://diagnorium.ru/guides/",
+    en: "https://diagnorium.com/en/guides/",
+    type: "CollectionPage",
+    title: "Windows guides: troubleshooting step by step — Diagnorium",
+  },
+  {
+    rel: "guides/disk-100/index.html",
+    lang: "ru",
+    inLanguage: "ru-RU",
+    canonical: "https://diagnorium.ru/guides/disk-100/",
+    ru: "https://diagnorium.ru/guides/disk-100/",
+    en: "https://diagnorium.com/en/guides/disk-100/",
+    type: "Article",
+    title: "Диск загружен на 100%: что это значит и что проверить — Diagnorium",
+  },
+  {
+    rel: "en/guides/disk-100/index.html",
+    lang: "en",
+    inLanguage: "en-US",
+    canonical: "https://diagnorium.com/en/guides/disk-100/",
+    ru: "https://diagnorium.ru/guides/disk-100/",
+    en: "https://diagnorium.com/en/guides/disk-100/",
+    type: "Article",
+    title: "Disk at 100%: what it means and what to check — Diagnorium",
+  },
+];
+
+const decode = (s) =>
+  s
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&laquo;/g, "«")
+    .replace(/&raquo;/g, "»")
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–");
+const norm = (s) => decode(s).replace(/\s+/g, " ").trim();
+
+function jsonLd(s, rel) {
+  const m = s.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(m, `${rel}: JSON-LD is missing`);
+  const data = JSON.parse(m[1]);
+  assert.ok(Array.isArray(data["@graph"]), `${rel}: JSON-LD @graph is missing`);
+  return data["@graph"];
+}
+
+for (const p of pages) {
+  const s = read(p.rel);
+  const rel = p.rel;
+
+  assert.match(s, new RegExp(`<html lang="${p.lang}">`), `${rel}: html lang`);
+  assert.match(s, /<meta name="robots" content="index, follow, max-image-preview:large/);
+  assert.match(s, /<meta name="theme-color" content="#f2f5ef">/);
+  assert.match(s, /<meta name="application-name" content="Diagnorium">/);
+  assert.match(s, /<link rel="manifest" href="\/site\.webmanifest">/);
+  assert.match(s, /<link rel="icon"[^>]*favicon\.ico/);
+
+  const titles = [...s.matchAll(/<title>(.*?)<\/title>/g)];
+  assert.equal(titles.length, 1, `${rel}: expected one title`);
+  assert.equal(titles[0][1], p.title, `${rel}: title`);
+  assert.ok(titles[0][1].length <= 72, `${rel}: title is longer than 72 characters`);
+
+  const descMatch = s.match(/<meta name="description" content="([^"]+)">/);
+  assert.ok(descMatch, `${rel}: meta description is missing`);
+  assert.ok(descMatch[1].length >= 90 && descMatch[1].length <= 170, `${rel}: description length ${descMatch[1].length}`);
+
+  assert.match(s, new RegExp(`<link rel="canonical" href="${p.canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`), `${rel}: canonical`);
+  assert.match(s, new RegExp(`hreflang="ru" href="${p.ru.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `${rel}: hreflang ru`);
+  assert.match(s, new RegExp(`hreflang="en" href="${p.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `${rel}: hreflang en`);
+  assert.match(s, new RegExp(`hreflang="x-default" href="${p.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), `${rel}: hreflang x-default`);
+
+  const expectedLocale = p.lang === "ru" ? "ru_RU" : "en_US";
+  const alternateLocale = p.lang === "ru" ? "en_US" : "ru_RU";
+  assert.match(s, new RegExp(`<meta property="og:locale" content="${expectedLocale}">`), `${rel}: og:locale`);
+  assert.match(s, new RegExp(`<meta property="og:locale:alternate" content="${alternateLocale}">`), `${rel}: og:locale:alternate`);
+  assert.match(s, new RegExp(`<meta property="og:url" content="${p.canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`), `${rel}: og:url`);
+  assert.match(s, /<meta property="og:type" content="(?:article|website)">/);
+  assert.match(s, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(s, /<meta name="twitter:title"/);
+  assert.match(s, /<meta name="twitter:description"/);
+  assert.match(s, /<link rel="alternate" hreflang="ru"/);
+  assert.match(s, /<link rel="alternate" hreflang="en"/);
+  assert.match(s, /<link rel="alternate" hreflang="x-default"/);
+
+  assert.match(s, /href="\/style\.css\?v=[0-9a-f]{12}"/, `${rel}: style.css must be versioned`);
+  assert.doesNotMatch(s, /<style[\s>]/, `${rel}: inline <style> is not expected; shared CSS lives in style.css`);
+  assert.doesNotMatch(s, /\sstyle="/, `${rel}: inline style attributes are blocked by CSP`);
+
+  // Header and footer carry the section links and the public channels.
+  const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav, `${rel}: top nav is missing`);
+  assert.ok(nav.includes('aria-current="page"'), `${rel}: current section is not marked`);
+  assert.match(nav, /rel="noopener"/);
+  assert.ok(s.includes('class="footer-links"'), `${rel}: footer links are missing`);
+  assert.match(s, /<a[^>]+href="https:\/\/t\.me\/diagnorium"[^>]*>/);
+  assert.match(s, /href="https:\/\/martiyanov\.com\/"/);
+  assert.ok(s.includes("assets/logo.svg"), `${rel}: brand logo is missing`);
+  assert.ok(s.includes("/assets/metrica.js"), `${rel}: Metrica loader is missing`);
+
+  // One H1, breadcrumbs, and a working language switcher.
+  assert.equal((s.match(/<h1[\s>]/g) || []).length, 1, `${rel}: expected one H1`);
+  assert.ok(s.includes('class="watch-crumbs guide-crumbs"'), `${rel}: breadcrumbs are missing`);
+  assert.ok(s.includes('class="lang-switch"'), `${rel}: language switcher is missing`);
+  assert.ok(s.includes(`href="${p.ru}" hreflang="ru"`), `${rel}: RU language link`);
+  assert.ok(s.includes(`href="${p.en}" hreflang="en"`), `${rel}: EN language link`);
+
+  const graph = jsonLd(s, rel);
+  const page = graph.find((x) => x["@type"] === p.type);
+  assert.ok(page, `${rel}: ${p.type} JSON-LD is missing`);
+  assert.equal(page.url, p.canonical, `${rel}: JSON-LD page URL`);
+  assert.equal(page.inLanguage, p.inLanguage, `${rel}: JSON-LD inLanguage`);
+  if (p.type === "Article") {
+    const h1 = (s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1];
+    assert.ok(h1, `${rel}: H1 is missing`);
+    assert.equal(page.headline, norm(h1), `${rel}: Article headline must match the H1`);
+  } else {
+    assert.equal(page.name, p.title, `${rel}: CollectionPage name`);
+  }
+  assert.equal(page.description, descMatch[1], `${rel}: JSON-LD description`);
+  assert.ok(page.publisher?.["@id"], `${rel}: JSON-LD publisher`);
+  const org = graph.find((x) => x["@type"] === "Organization");
+  assert.ok(org, `${rel}: Organization JSON-LD is missing`);
+  assert.equal(org["@id"], "https://diagnorium.ru/#organization");
+  assert.equal(org.logo?.contentUrl, "https://diagnorium.ru/assets/logo-512.png");
+  assert.equal(org.logo?.width, 512);
+  assert.equal(org.logo?.height, 512);
+  assert.ok(org.sameAs?.includes("https://t.me/diagnorium"));
+  assert.ok(org.sameAs?.includes("https://github.com/martiyanov/diagnorium-go"));
+  const crumb = graph.find((x) => x["@type"] === "BreadcrumbList");
+  assert.ok(crumb, `${rel}: BreadcrumbList is missing`);
+  assert.ok(crumb.itemListElement.length === (p.type === "Article" ? 3 : 2), `${rel}: breadcrumb length`);
+  assert.equal(crumb.itemListElement.at(-1).item, p.canonical, `${rel}: last breadcrumb item`);
+}
+
+// Homepages of all nine locales expose the Guides section in the top nav.
+const navGuides = [
+  ["index.html", "guides/", "Статьи"],
+  ["en/index.html", "guides/", "Guides"],
+  ["es/index.html", "/en/guides/", "Artículos"],
+  ["zh-cn/index.html", "/en/guides/", "文章"],
+  ["hi/index.html", "/en/guides/", "लेख"],
+  ["ar/index.html", "/en/guides/", "مقالات"],
+  ["pt-br/index.html", "/en/guides/", "Artigos"],
+  ["de/index.html", "/en/guides/", "Artikel"],
+  ["ja/index.html", "/en/guides/", "記事"],
+];
+for (const [rel, href, label] of navGuides) {
+  const nav = (read(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav Guides link is missing`);
+}
+for (const [rel, href] of [
+  ["news/index.html", "/guides/"],
+  ["en/news/index.html", "/en/guides/"],
+  ["watch/index.html", "/guides/"],
+  ["en/watch/index.html", "/en/guides/"],
+]) {
+  const nav = (read(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(`href="${href}"`), `${rel}: top nav Guides link is missing`);
+}
+
+// The index lists the first article and the article links back to the index.
+assert.ok(read("guides/index.html").includes('href="disk-100/"'), "RU index: first article link is missing");
+assert.ok(read("en/guides/index.html").includes('href="disk-100/"'), "EN index: first article link is missing");
+assert.ok(read("guides/index.html").includes("Компьютер зависает"), "RU index: next-article roadmap is missing");
+assert.ok(read("en/guides/index.html").includes("The computer freezes"), "EN index: next-article roadmap is missing");
+
+// Article-only checks: structured data, visible FAQ, sources, honest limits.
+const articles = [
+  {
+    rel: "guides/disk-100/index.html",
+    canonical: "https://diagnorium.ru/guides/disk-100/",
+    headline: "Диск загружен на 100%: что это значит и что проверить",
+    author: "Степан Мартьянов",
+    indexHref: "/guides/",
+    downloadHref: "/download/",
+    reportHref: "/report/?demo=1",
+    watchHref: "/watch/",
+    sources: [
+      "https://support.microsoft.com/en-us/windows/tips-to-improve-pc-performance-in-windows-b3b3ef5b-5953-fb6a-2528-4bbed82fba96",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk",
+      "https://crystalmark.info/en/software/crystaldiskinfo/",
+    ],
+    limits: ["не называет виновника автоматически", "не читает полный SMART", "не проводит стресс-тесты", "не лечит и не настраивает Windows"],
+    honest: ["нулевое значение не доказывает, что диск здоров", "«Healthy» от Windows Storage — не пройденный SMART-тест", "не окончательный диагноз"],
+  },
+  {
+    rel: "en/guides/disk-100/index.html",
+    canonical: "https://diagnorium.com/en/guides/disk-100/",
+    headline: "Disk at 100%: what it means and what to check",
+    author: "Stepan Martyanov",
+    indexHref: "/en/guides/",
+    downloadHref: "/en/download/",
+    reportHref: "/en/report/?demo=1",
+    watchHref: "/en/watch/",
+    sources: [
+      "https://support.microsoft.com/en-us/windows/tips-to-improve-pc-performance-in-windows-b3b3ef5b-5953-fb6a-2528-4bbed82fba96",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk",
+      "https://crystalmark.info/en/software/crystaldiskinfo/",
+    ],
+    limits: ["does not name the culprit automatically", "does not read full SMART", "does not run stress tests", "does not repair or tune Windows"],
+    honest: ["zero does not prove the drive is healthy", "“Healthy” from Windows Storage is not a passed SMART test", "It is not a final diagnosis"],
+  },
+];
+
+for (const a of articles) {
+  const s = read(a.rel);
+  const graph = jsonLd(s, a.rel);
+  const article = graph.find((x) => x["@type"] === "Article");
+  assert.ok(article, `${a.rel}: Article JSON-LD is missing`);
+  assert.equal(article.headline, a.headline, `${a.rel}: Article headline`);
+  assert.equal(article.inLanguage, a.rel.startsWith("en/") ? "en-US" : "ru-RU", `${a.rel}: Article inLanguage`);
+  assert.equal(article.author?.name, a.author, `${a.rel}: Article author`);
+  assert.equal(article.publisher?.["@id"], "https://diagnorium.ru/#organization", `${a.rel}: Article publisher`);
+  assert.equal(article.mainEntityOfPage?.["@id"], `${a.canonical}#webpage`, `${a.rel}: Article mainEntityOfPage`);
+  assert.equal(article.datePublished, "2026-12-27", `${a.rel}: datePublished`);
+  assert.equal(article.dateModified, "2026-12-27", `${a.rel}: dateModified`);
+  for (const url of a.sources) assert.ok(article.citation?.includes(url), `${a.rel}: citation ${url} is missing`);
+
+  const webPage = graph.find((x) => x["@type"] === "WebPage");
+  assert.ok(webPage, `${a.rel}: WebPage JSON-LD is missing`);
+  assert.equal(webPage.mainEntity?.["@id"], `${a.canonical}#article`, `${a.rel}: WebPage mainEntity`);
+  assert.equal(webPage.breadcrumb?.["@id"], `${a.canonical}#breadcrumb`, `${a.rel}: WebPage breadcrumb`);
+
+  const faq = graph.find((x) => x["@type"] === "FAQPage");
+  assert.ok(faq, `${a.rel}: FAQPage JSON-LD is missing`);
+  assert.equal(faq.mainEntity.length, 6, `${a.rel}: expected six FAQ entries`);
+  const visible = [...s.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>\s*<\/details>/g)].map((m) => ({ q: norm(m[1]), a: norm(m[2]) }));
+  assert.equal(visible.length, 6, `${a.rel}: expected six visible FAQ entries`);
+  for (let i = 0; i < faq.mainEntity.length; i++) {
+    const item = faq.mainEntity[i];
+    assert.equal(item["@type"], "Question");
+    assert.equal(item.name, visible[i].q, `${a.rel}: FAQ question ${i + 1} differs from JSON-LD`);
+    assert.equal(item.acceptedAnswer.text, visible[i].a, `${a.rel}: FAQ answer ${i + 1} differs from JSON-LD`);
+  }
+
+  // Article body must link to product pages and back to the section.
+  assert.ok(s.includes(`href="${a.indexHref}"`), `${a.rel}: link back to Guides is missing`);
+  assert.ok(s.includes(a.downloadHref), `${a.rel}: download link is missing`);
+  assert.ok(s.includes(a.reportHref), `${a.rel}: demo report link is missing`);
+  assert.ok(s.includes(a.watchHref), `${a.rel}: Watch link is missing`);
+  for (const source of a.sources) {
+    assert.ok(s.includes(`href="${source}"`), `${a.rel}: source link ${source} is missing`);
+    assert.ok(s.includes(`href="${source}" target="_blank" rel="noopener"`), `${a.rel}: source link ${source} must open safely`);
+  }
+  for (const phrase of [...a.limits, ...a.honest]) {
+    assert.ok(s.includes(phrase), `${a.rel}: honest-limits phrase is missing: ${phrase}`);
+  }
+  assert.doesNotMatch(s, /(?:вылечит|ускорит в два раза|точно определит причину|заменит AIDA64|полностью восстановит данные)/i, `${a.rel}: overpromise`);
+  assert.doesNotMatch(s, /(?:will cure|twice as fast|will identify the exact cause|replaces AIDA64|fully recover your data)/i, `${a.rel}: overpromise`);
+
+  // Table of contents anchors resolve inside the same page.
+  const ids = new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of s.matchAll(/<nav class="guide-toc"[\s\S]*?<\/nav>/g)) {
+    for (const link of m[0].matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(ids.has(link[1]), `${a.rel}: TOC anchor #${link[1]} is missing`);
+    }
+  }
+}
+
+// Sitemaps and llms.txt announce both languages of the section.
+for (const [file, urls] of [
+  ["sitemap.xml", ["https://diagnorium.ru/guides/", "https://diagnorium.ru/guides/disk-100/"]],
+  ["sitemap-en.xml", ["https://diagnorium.com/en/guides/", "https://diagnorium.com/en/guides/disk-100/"]],
+]) {
+  const s = read(file);
+  for (const url of urls) {
+    const at = s.indexOf(`<loc>${url}</loc>`);
+    assert.ok(at >= 0, `${file}: ${url} is missing`);
+    const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
+    assert.ok(chunk.includes("<lastmod>2026-12-27</lastmod>"), `${file}: lastmod for ${url}`);
+    assert.ok(chunk.includes(`hreflang="ru" href="https://diagnorium.ru/guides/`), `${file}: RU alternate for ${url}`);
+    assert.ok(chunk.includes(`hreflang="en" href="https://diagnorium.com/en/guides/`), `${file}: EN alternate for ${url}`);
+    assert.ok(chunk.includes('hreflang="x-default"'), `${file}: x-default for ${url}`);
+  }
+  assert.ok(s.includes("<!-- news:articles:start -->"), `${file}: news marker is missing`);
+}
+
+const llms = read("llms.txt");
+for (const url of [
+  "https://diagnorium.ru/guides/",
+  "https://diagnorium.com/en/guides/",
+  "https://diagnorium.ru/guides/disk-100/",
+  "https://diagnorium.com/en/guides/disk-100/",
+]) {
+  assert.ok(llms.includes(url), `llms.txt: ${url} is missing`);
+}
+
+console.log("Guides regression: OK (4 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");

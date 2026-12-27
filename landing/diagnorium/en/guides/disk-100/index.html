@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk at 100%: what it means and what to check — Diagnorium</title>
+<meta name="description" content="Disk at 100% in Task Manager? What the graph means, how to find the process behind it, when to check drive health and back up first.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/guides/disk-100/">
+<meta property="og:title" content="Disk at 100%: what it means and what to check — Diagnorium">
+<meta property="og:description" content="Disk at 100% in Task Manager? What the graph means, how to find the process behind it, when to check drive health and back up first.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.com/en/guides/disk-100/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Disk at 100%: what it means and what to check — Diagnorium">
+<meta property="article:published_time" content="2026-12-27T10:00:00+03:00">
+<meta property="article:modified_time" content="2026-12-27T10:00:00+03:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="Windows · Disks">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disk at 100%: what it means and what to check — Diagnorium">
+<meta name="twitter:description" content="Disk at 100% in Task Manager? What the graph means, how to find the process behind it, when to check drive health and back up first.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="Disk at 100%: what it means and what to check — Diagnorium">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/disk-100/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/disk-100/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/disk-100/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=10d0cd29ea89">
+<script src="/assets/metrica.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://diagnorium.com/en/guides/disk-100/#article",
+      "url": "https://diagnorium.com/en/guides/disk-100/",
+      "headline": "Disk at 100%: what it means and what to check",
+      "description": "Disk at 100% in Task Manager? What the graph means, how to find the process behind it, when to check drive health and back up first.",
+      "inLanguage": "en-US",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "articleSection": "Guides",
+      "keywords": "disk at 100, disk usage 100 percent, Task Manager, Windows 11, check disk, chkdsk, SMART",
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://martiyanov.com/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntityOfPage": {
+        "@id": "https://diagnorium.com/en/guides/disk-100/#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/guides/disk-100/#webpage"
+      },
+      "citation": [
+        "https://support.microsoft.com/en-us/windows/tips-to-improve-pc-performance-in-windows-b3b3ef5b-5953-fb6a-2528-4bbed82fba96",
+        "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk",
+        "https://crystalmark.info/en/software/crystaldiskinfo/"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://diagnorium.com/en/guides/disk-100/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://diagnorium.com/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://diagnorium.com/en/guides/" },
+        { "@type": "ListItem", "position": 3, "name": "Disk at 100%", "item": "https://diagnorium.com/en/guides/disk-100/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/en/guides/disk-100/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "The disk is at 100%, but the computer still works. Is that normal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Short spikes are normal. If the load lasts a few minutes while the computer stays responsive, Windows is probably installing an update, indexing files or syncing cloud storage. Check which process is busy. If the 100% load keeps returning and comes with freezes, it is time to check the drive and the system."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the disk at 100% after a Windows 11 update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Right after an update, Windows often installs new components, rebuilds its search index, updates drivers and runs background maintenance. Give it 10–15 minutes and restart, then check Windows Update. If the load lasts longer and the PC freezes, find the process, check free space and drive health. Rolling back an update is a last resort; Diagnorium does not roll back updates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find which program is using the disk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Task Manager → Processes and sort by the Disk column. For details, use Resource Monitor → Disk: it shows processes, transfer rates, response time and queue length. Diagnorium shows the overall picture and event logs, but not real-time disk usage per process."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I disable Windows Search or SysMain?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We do not recommend disabling them permanently just to make the graph look better. They can be useful, and turning them off does not remove the cause. If you suspect indexing, let it finish and check which folders are indexed. SysMain offers little benefit on an SSD, but disabling it rarely solves a 100% disk problem on its own."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Diagnorium help when the disk is at 100%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It checks volumes and free space, drive reliability counters, crash and hang events, processes, startup items and drivers. Watch records a report around a slowdown episode. It does not repair the system, replace SMART tools or name the culprit automatically; the report stays on your computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I replace the drive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With SMART warnings, repeated I/O errors, clicking noises, freezes at 100% with very low throughput or file corruption. Back up first, then replace the drive or contact a repair service. An old but healthy HDD is a speed question, not an emergency; replace it deliberately."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/en/guides/disk-100/#webpage",
+      "url": "https://diagnorium.com/en/guides/disk-100/",
+      "name": "Disk at 100%: what it means and what to check — Diagnorium",
+      "description": "Disk at 100% in Task Manager? What the graph means, how to find the process behind it, when to check drive health and back up first.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://diagnorium.com/en/guides/disk-100/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://diagnorium.com/en/guides/disk-100/#article"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://diagnorium.com/en/#website",
+      "url": "https://diagnorium.com/en/",
+      "name": "Diagnorium",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/">Home</a>
+      <a href="/en/download/">Download</a>
+      <a href="/en/news/">News</a>
+      <a href="/en/guides/" aria-current="page">Guides</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/guides/disk-100/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/guides/disk-100/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="watch-crumbs guide-crumbs" aria-label="Breadcrumbs">
+      <a href="/en/">Home</a><span aria-hidden="true">/</span><a href="/en/guides/">Guides</a><span aria-hidden="true">/</span><span>Disk at 100%</span>
+    </nav>
+
+    <article class="guide-article" aria-labelledby="guide-title">
+      <header class="guide-head">
+        <div class="pill"><span class="dot"></span> Guides · Diagnorium</div>
+        <h1 id="guide-title">Disk at 100%: what it means and what to check</h1>
+        <p class="lead">If Task Manager shows your disk at 100%, it does not mean the drive is full or broken. The figure shows how much of the time the drive was busy handling requests. Short spikes while Windows starts, installs updates or copies files are normal. Here is how to tell ordinary work from a problem — and when to check the drive and make a backup.</p>
+        <p class="guide-meta"><time datetime="2026-12-27">27 December 2026</time> <span>12 min read</span> <span>Stepan Martyanov</span></p>
+      </header>
+
+      <nav class="guide-toc" aria-labelledby="toc-title">
+        <p class="guide-toc-title" id="toc-title">Contents</p>
+        <ol>
+          <li><a href="#what-100">What 100% means</a></li>
+          <li><a href="#right-now">If the PC is frozen right now</a></li>
+          <li><a href="#find-process">How to find the culprit</a></li>
+          <li><a href="#culprits">Common culprits</a></li>
+          <li><a href="#check-drive">Space, type and drive health</a></li>
+          <li><a href="#diagnorium">What Diagnorium shows</a></li>
+          <li><a href="#replace">When to replace the drive</a></li>
+          <li><a href="#avoid">What not to do</a></li>
+          <li><a href="#checklist">Quick checklist</a></li>
+        </ol>
+      </nav>
+
+      <div class="guide-body">
+        <section id="what-100">
+          <h2>What 100% means in Task Manager</h2>
+          <p>On the Processes tab, every process has a Disk column. It shows the percentage of time the drive was busy servicing requests during the sampling interval. <strong>100% means “the drive was working the whole time”, not “the drive is full” and not “the drive is failing”.</strong></p>
+          <p>Three different things are easy to confuse:</p>
+          <ul>
+            <li><strong>Free space</strong> — how much room is left on the volume. You can see it in File Explorer and in Storage settings.</li>
+            <li><strong>Health</strong> — I/O errors, reliability counters and SMART. A 100% reading in Task Manager says nothing about this on its own.</li>
+            <li><strong>Speed</strong> — throughput and latency. A drive can be 100% busy while moving only a few megabytes per second, especially an old hard drive handling many small requests.</li>
+          </ul>
+          <p>Open Task Manager (<code>Ctrl+Shift+Esc</code>), go to Processes and sort by the Disk column. Then open Performance → Disk: it shows active time, read and write speed and average response time. The “Open Resource Monitor” link takes you to per-process details.</p>
+          <div class="guide-note">
+            <span class="guide-note-label">Rule of thumb</span>
+            <p>A brief spike to 100% is no reason to panic. It happens when Windows starts, installs updates, indexes files, copies large files, runs an antivirus scan or unpacks archives. If the load drops after a few minutes and the system stays responsive, the drive was most likely just doing its job.</p>
+          </div>
+          <p>What should raise concern is different: the load stays near 100% for a long time with no clear reason, the computer stutters and read/write speed stays low. Then you need to find which process is creating the queue and check the drive itself.</p>
+        </section>
+
+        <section id="right-now">
+          <h2>If the PC is frozen right now</h2>
+          <ul class="guide-checklist">
+            <li><b>Try opening Task Manager.</b> If it opens, check which process is using the disk and what CPU and memory are doing. Do not end “System”, “Microsoft Defender” or Windows services at random: that can crash the session.</li>
+            <li><b>If the system does not respond, wait 1–2 minutes.</b> An update or indexing job sometimes finishes on its own.</li>
+            <li><b>Try <code>Ctrl+Alt+Del</code>.</b> If the screen does not change and the pointer does not move, hold the power button for 5–10 seconds. Unsaved data may be lost.</li>
+            <li><b>After restarting, note when the freeze happened.</b> Check whether it repeats and what the drive was doing at that moment: updating, indexing, syncing, backing up.</li>
+            <li><b>Do not rush into <code>chkdsk /f</code> or <code>/r</code> and “optimisers”.</b> First check whether any data is at risk, and make a backup if the drive looks suspicious.</li>
+          </ul>
+        </section>
+
+        <section id="find-process">
+          <h2>How to find what is actually loading the disk</h2>
+          <p>Start with Task Manager: Processes, sort by Disk in descending order. Watch for 1–2 minutes rather than a single frame: the values change.</p>
+          <ol>
+            <li><strong>Match the load to an action.</strong> Are updates installing, a game downloading, cloud storage syncing, files copying or a backup running? Then disk activity is expected.</li>
+            <li><strong>Open Resource Monitor.</strong> Performance → Disk → Open Resource Monitor → Disk tab. In the “Processes with Disk Activity” and “Storage” tables, look at transfer rate, response time and queue length.</li>
+            <li><strong>Check whether “System” is at the top.</strong> That name covers more than updates: the pagefile, lazy writes and system services. Resource Monitor and Event Viewer help show what is actually working.</li>
+            <li><strong>Check how much free memory you have.</strong> When RAM is short, Windows uses the pagefile more heavily, and the disk can stay busy even without a “heavy” app.</li>
+            <li><strong>If nothing visible is happening and the disk is still busy,</strong> check storage drivers, the event log and drive health.</li>
+          </ol>
+          <p>It helps to write down when the load appears and what you did just before. That record will help both your own troubleshooting and anyone you show a report to.</p>
+        </section>
+
+        <section id="culprits">
+          <h2>Common culprits</h2>
+          <p>Process and service names vary by Windows version and installed software. What matters is not the name itself but what the program is doing at that moment.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Common processes that load the disk" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">What you see</th><th scope="col">What is usually happening</th><th scope="col">What to do</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Windows Update, TiWorker.exe, TrustedInstaller, MoUsoCoreWorker</td><td>Installing updates and preparing the system afterwards</td><td>Do not interrupt the update. Let it finish, restart and check Windows Update.</td></tr>
+                <tr><td>Windows Search (SearchIndexer.exe)</td><td>Indexing files and mail</td><td>Let indexing finish. Do not disable the service permanently; if load is constant, check which folders are indexed.</td></tr>
+                <tr><td>Microsoft Defender (MsMpEng.exe)</td><td>A scheduled or background scan, definition updates</td><td>Check whether a full scan is running. Do not turn protection off; wait for it to finish.</td></tr>
+                <tr><td>System</td><td>Updates, pagefile, lazy writes, system operations</td><td>Use Resource Monitor and Event Viewer. If memory is nearly full, check RAM size and running apps.</td></tr>
+                <tr><td>SysMain (Superfetch)</td><td>Preloading frequently used data</td><td>Load usually drops after startup. Disabling the service is neither the first step nor a cure for the cause.</td></tr>
+                <tr><td>OneDrive, Google Drive, Dropbox, Yandex Disk</td><td>Syncing and uploading files</td><td>Check sync status; pause it while you work if needed.</td></tr>
+                <tr><td>Browsers, Steam and other launchers, torrents, archivers</td><td>Cache, updates, downloading and verifying files, unpacking</td><td>Close extra tabs and apps, pause downloads and check free space.</td></tr>
+                <tr><td>Backup and video-editing software</td><td>Copying large amounts of data and writing</td><td>Schedule such jobs for when you do not need the PC; check whether they overlap with other work.</td></tr>
+                <tr><td>Storage, controller and chipset drivers</td><td>A bad update or an incompatible version</td><td>Check drivers from the laptop or motherboard vendor. Do not roll back at random; create a restore point first.</td></tr>
+                <tr><td>The drive itself: HDD, SSD, cable, port</td><td>Wear, overheating, I/O errors, a poor connection</td><td>Check health, temperature and the event log; back up if anything looks wrong.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Another common cause is two security suites installed at the same time. They may scan the same files and create constant load. Keep one and remove the other through its normal uninstaller.</p>
+        </section>
+
+        <section id="check-drive">
+          <h2>Check the drive itself: space, type and health</h2>
+          <h3>Free space</h3>
+          <p>The file system, updates, pagefile and SSD all need headroom. A practical guideline is to keep at least 10–15% free space, and more on an SSD. If space is short, free it through Settings → System → Storage (temporary files and Storage Sense), uninstall unused apps and move large files to another drive.</p>
+          <p>Do not delete files from <code>C:\Windows</code>, <code>Program Files</code> or <code>ProgramData</code> by hand: that can damage the system. Use the built-in Windows tools for cleanup. Low space can make load worse, but it does not explain 100% on its own — check the other causes too.</p>
+          <h3>Type and age</h3>
+          <p>Task Manager → Performance → Disk shows whether the drive is an SSD or an HDD. An old 5400 rpm laptop HDD with a small cache can sit at 100% during updates, indexing and app launches: it has high latency on small random operations. That is not necessarily a failure, but it is also not “normal” if the computer has become noticeably slower.</p>
+          <p>Check the connection: SATA cable, port, and whether the drive is properly seated in a laptop. If the drive is external or connected through an adapter, the link may be unstable. After moving or replacing hardware, errors can come from a poor contact.</p>
+          <h3>Health and errors</h3>
+          <p>Back up important data before running deep checks. The checks themselves are usually safe, but on a dying drive any load increases the risk of losing data.</p>
+          <p><strong>Diagnorium</strong>’s Computer check looks at volumes and free space, plus experimental Windows Storage reliability counters: wear, power-on hours, read/write errors, latency and temperature when the drive reports them. These values may be unavailable without administrator rights; zero does not prove the drive is healthy, and “Healthy” from Windows Storage is not a passed SMART test. It is a hint, not a failure forecast.</p>
+          <p>For a closer SMART look, you can open a third-party tool such as CrystalDiskInfo. Watch for warnings about reallocated or pending sectors, read errors and CRC. One alarming counter is not a verdict, but it is a reason to back up and inspect the drive. Diagnorium does not replace such tools and does not read the full SMART catalogue.</p>
+          <p><strong>Event Viewer.</strong> In Event Viewer → Windows Logs → System, look for warnings and errors from sources <code>disk</code>, <code>Ntfs</code>, <code>storahci</code>, <code>nvme</code>: resets, timeouts and I/O errors. If they repeat, that matters more than a high graph.</p>
+          <p><strong>chkdsk.</strong> The command checks the file system, not the physical health of the drive. Run Command Prompt as administrator. <code>chkdsk C: /scan</code> is an online scan without a restart; it looks for errors and makes no changes. <code>chkdsk C: /f</code> fixes file-system errors and may require a restart. <code>chkdsk C: /r</code> also scans for bad sectors and tries to recover readable data; it takes a long time and includes repairs.</p>
+          <div class="guide-warn">
+            <span class="guide-warn-label">Caution</span>
+            <p>Do not run <code>chkdsk /f</code> or <code>/r</code> on a drive with warning signs (clicking, I/O errors, SMART warnings) and no backup. Do not interrupt the check. If the drive is starting to fail, the task is not to “repair” it with a utility but to save the data.</p>
+          </div>
+          <p><strong>Temperature.</strong> Overheating SSDs and HDDs can throttle and produce errors. Make sure the vents are not blocked and check the drive temperature if a utility or the counters report it. Diagnorium does not monitor sensors continuously; for a one-off reading, built-in tools or HWiNFO will do.</p>
+        </section>
+
+        <section id="diagnorium">
+          <h2>What Diagnorium shows — and what it does not do</h2>
+          <p>Diagnorium is a free portable app for Windows 10/11 x64. It installs nothing and changes nothing in the system, and saves the report locally. Three things are useful for this situation:</p>
+          <ul>
+            <li><strong>The Computer check</strong>: volumes and free space, drive reliability counters, crash and hang events in Windows logs, processes, startup items, drivers, CPU and memory load.</li>
+            <li><strong>Watch</strong> — if the freezes are short and Task Manager never catches them. Start Watch in advance, then press “It’s slow now” when the slowdown happens. The app saves a local report for the minute before and after the marker: CPU, memory, disk latency and queue, pagefile activity and the processes with the highest average CPU load.</li>
+            <li><strong>A report with explanations</strong>: what is visible, what it may mean and what to check next. It is not a final diagnosis: the report describes measurements and observations rather than establishing the cause.</li>
+          </ul>
+          <p>What the app does not do: it does not show real-time disk usage per process (use Task Manager or Resource Monitor for that), does not read full SMART, does not run stress tests, does not repair or tune Windows, does not disable services and does not name the culprit automatically. If the PC freezes and the report is empty, that does not prove the drive is fine: check what the app does not measure.</p>
+          <p>Download the app and verify its checksum on the <a href="/en/download/">Download page</a>, open a <a href="/en/report/?demo=1">demo report</a>, and read how episode recording works on the <a href="/en/watch/">Watch page</a>.</p>
+        </section>
+
+        <section id="replace">
+          <h2>When to replace the drive or contact a repair service</h2>
+          <p>Warning signs that should not be ignored:</p>
+          <ul>
+            <li>SMART or reliability counters show warnings: reallocated, pending or uncorrectable sectors, read/write errors.</li>
+            <li>The event log keeps reporting errors from <code>disk</code>, <code>Ntfs</code>, <code>storahci</code> or <code>nvme</code>: resets, timeouts, I/O errors.</li>
+            <li>The drive clicks, whirs, spins up several times or disappears from the system.</li>
+            <li>The system freezes at 100% with very low transfer speed, files are corrupted or go missing, <code>chkdsk</code> finds errors again.</li>
+            <li>The drive overheats and the errors come back after it cools down.</li>
+          </ul>
+          <p>The order of steps: first back up important data to another drive or to the cloud; then replace the drive or contact a repair service. Do not run deep tests or <code>chkdsk /r</code> on a suspect drive: every read can make things worse. If the data is unique and the drive is already unstable, contact data-recovery specialists rather than experimenting.</p>
+          <p>If the drive is old but healthy and the PC has simply become slower, moving to an SSD may help — but only after checking memory, temperature, drivers and startup items. A new drive will not fix the problem if the cause is insufficient RAM, overheating or a background app.</p>
+        </section>
+
+        <section id="avoid">
+          <h2>What not to do</h2>
+          <ul>
+            <li><strong>Disable Microsoft Defender, Windows Search or SysMain permanently</strong> just to lower the graph. That hides the symptom, reduces protection or convenience and does not remove the cause.</li>
+            <li><strong>Run <code>chkdsk /f</code> or <code>/r</code> on a suspect drive without a backup</strong> or interrupt the check.</li>
+            <li><strong>Defragment an SSD manually.</strong> Windows handles TRIM and maintenance itself; forced defragmentation is not needed.</li>
+            <li><strong>Disable the pagefile when RAM is short.</strong> That can make the system less stable; check the amount of RAM and the running apps instead.</li>
+            <li><strong>Clean the registry with “optimisers”</strong>, install questionable “boosters” or delete files from system folders by hand.</li>
+            <li><strong>Change drivers or roll back updates at random</strong>, without a restore point and without knowing what changed.</li>
+            <li><strong>Ignore SMART warnings and I/O errors:</strong> “it still works” is no guarantee that the data is safe.</li>
+          </ul>
+          <p>Some of these tips appear on forums. They may change the numbers for a while, but they do not answer why the disk is busy. Observe and check first, change things second.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>Quick checklist</h2>
+          <ol class="guide-checklist">
+            <li><b>See what is loading the disk.</b> Task Manager → Processes → sort by Disk; Resource Monitor → Disk: latency, queue, processes.</li>
+            <li><b>Match it to an action.</b> An update, indexing, sync, game, backup — expected load; if nothing is happening, dig further.</li>
+            <li><b>Check free space and drive type.</b> Keep at least 10–15% free, especially on an SSD; an old HDD can be slow by nature.</li>
+            <li><b>Assess health.</b> Diagnorium — reliability counters and crash logs; CrystalDiskInfo — SMART; Event Viewer — <code>disk</code> and <code>Ntfs</code> errors.</li>
+            <li><b>Back up if there are warning signs.</b> That matters more than any test.</li>
+            <li><b>Check the file system.</b> <code>chkdsk C: /scan</code> is a safe first step; <code>/f</code> and <code>/r</code> only after a backup and with the risks in mind.</li>
+            <li><b>If freezes repeat, record an episode.</b> Diagnorium Watch or a note of the time and processes; then check memory, temperature and drivers.</li>
+            <li><b>With signs of failure, replace or repair.</b> Do not run deep tests on a drive with data you have not backed up.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="guide-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details>
+          <summary>The disk is at 100%, but the computer still works. Is that normal?</summary>
+          <p>Short spikes are normal. If the load lasts a few minutes while the computer stays responsive, Windows is probably installing an update, indexing files or syncing cloud storage. Check which process is busy. If the 100% load keeps returning and comes with freezes, it is time to check the drive and the system.</p>
+        </details>
+        <details>
+          <summary>Why is the disk at 100% after a Windows 11 update?</summary>
+          <p>Right after an update, Windows often installs new components, rebuilds its search index, updates drivers and runs background maintenance. Give it 10–15 minutes and restart, then check Windows Update. If the load lasts longer and the PC freezes, find the process, check free space and drive health. Rolling back an update is a last resort; Diagnorium does not roll back updates.</p>
+        </details>
+        <details>
+          <summary>How do I find which program is using the disk?</summary>
+          <p>Open Task Manager → Processes and sort by the Disk column. For details, use Resource Monitor → Disk: it shows processes, transfer rates, response time and queue length. Diagnorium shows the overall picture and event logs, but not real-time disk usage per process.</p>
+        </details>
+        <details>
+          <summary>Can I disable Windows Search or SysMain?</summary>
+          <p>We do not recommend disabling them permanently just to make the graph look better. They can be useful, and turning them off does not remove the cause. If you suspect indexing, let it finish and check which folders are indexed. SysMain offers little benefit on an SSD, but disabling it rarely solves a 100% disk problem on its own.</p>
+        </details>
+        <details>
+          <summary>How does Diagnorium help when the disk is at 100%?</summary>
+          <p>It checks volumes and free space, drive reliability counters, crash and hang events, processes, startup items and drivers. Watch records a report around a slowdown episode. It does not repair the system, replace SMART tools or name the culprit automatically; the report stays on your computer.</p>
+        </details>
+        <details>
+          <summary>When should I replace the drive?</summary>
+          <p>With SMART warnings, repeated I/O errors, clicking noises, freezes at 100% with very low throughput or file corruption. Back up first, then replace the drive or contact a repair service. An old but healthy HDD is a speed question, not an emergency; replace it deliberately.</p>
+        </details>
+      </section>
+
+      <section class="guide-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources and further reading</h2>
+        <ol>
+          <li><a href="https://support.microsoft.com/en-us/windows/tips-to-improve-pc-performance-in-windows-b3b3ef5b-5953-fb6a-2528-4bbed82fba96" target="_blank" rel="noopener">Microsoft Support. Tips to improve PC performance in Windows</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk" target="_blank" rel="noopener">Microsoft Learn. chkdsk</a></li>
+          <li><a href="https://crystalmark.info/en/software/crystaldiskinfo/" target="_blank" rel="noopener">CrystalMark. CrystalDiskInfo</a></li>
+          <li><a href="/en/report/?demo=1">Diagnorium. Example report</a></li>
+          <li><a href="/en/watch/">Diagnorium. How Watch works</a></li>
+        </ol>
+      </section>
+
+      <div class="watch-cta guide-cta">
+        <div>
+          <h2>Check your computer now</h2>
+          <p>Diagnorium checks disks, memory, CPU, startup items and error logs for free. The report stays on your computer; there is nothing to install.</p>
+        </div>
+        <div class="watch-cta-actions">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/en/report/?demo=1">See an example report</a>
+        </div>
+        <p class="tiny">The build is not digitally signed yet: SmartScreen may warn you. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">The source code is open</a>.</p>
+      </div>
+
+      <footer class="guide-related">
+        <h2>Read next</h2>
+        <ul>
+          <li><a href="/en/guides/">All guides</a></li>
+          <li><a href="/en/news/">Diagnorium news</a></li>
+          <li><a href="/en/watch/">How Watch records a slowdown episode</a></li>
+          <li><a href="/en/download/">Download and verify the file</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · 1.5.4</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/news/">News</a>
+        <a href="/en/guides/">Guides</a>
+        <a href="/en/download/">Verify download</a>
+        <a href="/en/watch/">Watch</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://martiyanov.com/">All projects</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>
