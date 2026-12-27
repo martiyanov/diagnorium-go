@@ -277,6 +277,11 @@ for (const a of articles) {
   assert.doesNotMatch(s, /(?:вылечит|ускорит в два раза|точно определит причину|заменит AIDA64|полностью восстановит данные)/i, `${a.rel}: overpromise`);
   assert.doesNotMatch(s, /(?:will cure|twice as fast|will identify the exact cause|replaces AIDA64|fully recover your data)/i, `${a.rel}: overpromise`);
 
+  // The culprits table must expose labels for its stacked mobile layout.
+  const tbody = (s.match(/<tbody>[\s\S]*?<\/tbody>/) || [""])[0];
+  assert.ok(tbody, `${a.rel}: culprits table body is missing`);
+  assert.equal((tbody.match(/<td\b[^>]*data-label="/g) || []).length, (tbody.match(/<td\b/g) || []).length, `${a.rel}: every table cell needs a data-label`);
+
   // Table of contents anchors resolve inside the same page.
   const ids = new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   for (const m of s.matchAll(/<nav class="guide-toc"[\s\S]*?<\/nav>/g)) {

@@ -45,7 +45,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/style.css?v=10d0cd29ea89">
+<link rel="stylesheet" href="/style.css?v=931a7477fafe">
 <script src="/assets/metrica.js" defer></script>
 <script type="application/ld+json">
 {
@@ -311,16 +311,16 @@
                 <tr><th scope="col">What you see</th><th scope="col">What is usually happening</th><th scope="col">What to do</th></tr>
               </thead>
               <tbody>
-                <tr><td>Windows Update, TiWorker.exe, TrustedInstaller, MoUsoCoreWorker</td><td>Installing updates and preparing the system afterwards</td><td>Do not interrupt the update. Let it finish, restart and check Windows Update.</td></tr>
-                <tr><td>Windows Search (SearchIndexer.exe)</td><td>Indexing files and mail</td><td>Let indexing finish. Do not disable the service permanently; if load is constant, check which folders are indexed.</td></tr>
-                <tr><td>Microsoft Defender (MsMpEng.exe)</td><td>A scheduled or background scan, definition updates</td><td>Check whether a full scan is running. Do not turn protection off; wait for it to finish.</td></tr>
-                <tr><td>System</td><td>Updates, pagefile, lazy writes, system operations</td><td>Use Resource Monitor and Event Viewer. If memory is nearly full, check RAM size and running apps.</td></tr>
-                <tr><td>SysMain (Superfetch)</td><td>Preloading frequently used data</td><td>Load usually drops after startup. Disabling the service is neither the first step nor a cure for the cause.</td></tr>
-                <tr><td>OneDrive, Google Drive, Dropbox, Yandex Disk</td><td>Syncing and uploading files</td><td>Check sync status; pause it while you work if needed.</td></tr>
-                <tr><td>Browsers, Steam and other launchers, torrents, archivers</td><td>Cache, updates, downloading and verifying files, unpacking</td><td>Close extra tabs and apps, pause downloads and check free space.</td></tr>
-                <tr><td>Backup and video-editing software</td><td>Copying large amounts of data and writing</td><td>Schedule such jobs for when you do not need the PC; check whether they overlap with other work.</td></tr>
-                <tr><td>Storage, controller and chipset drivers</td><td>A bad update or an incompatible version</td><td>Check drivers from the laptop or motherboard vendor. Do not roll back at random; create a restore point first.</td></tr>
-                <tr><td>The drive itself: HDD, SSD, cable, port</td><td>Wear, overheating, I/O errors, a poor connection</td><td>Check health, temperature and the event log; back up if anything looks wrong.</td></tr>
+                <tr><td data-label="What you see">Windows Update, TiWorker.exe, TrustedInstaller, MoUsoCoreWorker</td><td data-label="What is usually happening">Installing updates and preparing the system afterwards</td><td data-label="What to do">Do not interrupt the update. Let it finish, restart and check Windows Update.</td></tr>
+                <tr><td data-label="What you see">Windows Search (SearchIndexer.exe)</td><td data-label="What is usually happening">Indexing files and mail</td><td data-label="What to do">Let indexing finish. Do not disable the service permanently; if load is constant, check which folders are indexed.</td></tr>
+                <tr><td data-label="What you see">Microsoft Defender (MsMpEng.exe)</td><td data-label="What is usually happening">A scheduled or background scan, definition updates</td><td data-label="What to do">Check whether a full scan is running. Do not turn protection off; wait for it to finish.</td></tr>
+                <tr><td data-label="What you see">System</td><td data-label="What is usually happening">Updates, pagefile, lazy writes, system operations</td><td data-label="What to do">Use Resource Monitor and Event Viewer. If memory is nearly full, check RAM size and running apps.</td></tr>
+                <tr><td data-label="What you see">SysMain (Superfetch)</td><td data-label="What is usually happening">Preloading frequently used data</td><td data-label="What to do">Load usually drops after startup. Disabling the service is neither the first step nor a cure for the cause.</td></tr>
+                <tr><td data-label="What you see">OneDrive, Google Drive, Dropbox, Yandex Disk</td><td data-label="What is usually happening">Syncing and uploading files</td><td data-label="What to do">Check sync status; pause it while you work if needed.</td></tr>
+                <tr><td data-label="What you see">Browsers, Steam and other launchers, torrents, archivers</td><td data-label="What is usually happening">Cache, updates, downloading and verifying files, unpacking</td><td data-label="What to do">Close extra tabs and apps, pause downloads and check free space.</td></tr>
+                <tr><td data-label="What you see">Backup and video-editing software</td><td data-label="What is usually happening">Copying large amounts of data and writing</td><td data-label="What to do">Schedule such jobs for when you do not need the PC; check whether they overlap with other work.</td></tr>
+                <tr><td data-label="What you see">Storage, controller and chipset drivers</td><td data-label="What is usually happening">A bad update or an incompatible version</td><td data-label="What to do">Check drivers from the laptop or motherboard vendor. Do not roll back at random; create a restore point first.</td></tr>
+                <tr><td data-label="What you see">The drive itself: HDD, SSD, cable, port</td><td data-label="What is usually happening">Wear, overheating, I/O errors, a poor connection</td><td data-label="What to do">Check health, temperature and the event log; back up if anything looks wrong.</td></tr>
               </tbody>
             </table>
           </div>

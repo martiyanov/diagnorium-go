@@ -605,4 +605,15 @@ code { background: var(--card2); border: 1px solid var(--line); border-radius: 3
   .guide-body section { padding-top: 32px; }
   .guide-card { padding: 18px 16px; }
   .guides-hero { padding-top: 26px; }
+  .guide-meta { gap: 2px 14px; }
+  .guide-meta > * + *::before { content: none; }
+  .guide-table-wrap { overflow-x: visible; border: 0; background: transparent; }
+  .guide-table { min-width: 0; display: block; }
+  .guide-table thead { display: none; }
+  .guide-table tbody, .guide-table tr, .guide-table td { display: block; width: 100%; }
+  .guide-table tr { margin: 0 0 12px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 2px; }
+  .guide-table td { padding: 0 0 9px; border: 0; }
+  .guide-table td:last-child { padding-bottom: 0; }
+  .guide-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .guide-table tbody td:first-child { font-size: 15px; font-weight: 650; }
 }
