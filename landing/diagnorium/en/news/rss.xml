@@ -6,7 +6,31 @@
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
     <language>en-US</language>
-    <lastBuildDate>Fri, 25 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Smooth 0.5: a taskbar and Start menu in Rust</title>
+      <link>https://diagnorium.com/en/news/2026-12-26-smooth-windows-shell-rust/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-26-smooth-windows-shell-rust/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · Rust</category>
+      <description>Smooth 0.5.0 is a new Rust shell for Windows 11: taskbar, Start, Alt+Tab and quick settings in one GPL-3.0 exe.</description>
+    </item>
+    <item>
+      <title>Windows 11 is getting a native NVMe driver</title>
+      <link>https://diagnorium.com/en/news/2026-12-26-windows-11-native-nvme/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-26-windows-11-native-nvme/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · NVMe</category>
+      <description>Microsoft is preparing a native NVMe driver for Windows 11 without SCSI translation. In a server test, random reads rose by 34%.</description>
+    </item>
+    <item>
+      <title>Hyperbox 0.1.80: an email client in Rust</title>
+      <link>https://diagnorium.com/en/news/2026-12-26-hyperbox-rust-email-client/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-26-hyperbox-rust-email-client/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Email · Rust</category>
+      <description>Hyperbox 0.1.80 is an open-source Rust email client without an embedded browser. It claims 17 ms to open a message and 2,100 GitHub stars.</description>
+    </item>
     <item>
       <title>AIDA64: sensors, SMART, stress tests and benchmarks</title>
       <link>https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/</link>

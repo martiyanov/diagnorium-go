@@ -1,6 +1,139 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "posts": [
+    {
+      "date": "2026-12-26",
+      "slug": "2026-12-26-smooth-windows-shell-rust",
+      "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "ru": {
+        "title": "Smooth 0.5: панель задач и «Пуск» на Rust",
+        "lead": "fursonek выпустил Smooth 0.5.0 — оболочку Windows 11 на Rust, которая заменяет панель задач, «Пуск», Alt+Tab и быстрые настройки. Проект ранний, распространяется одним exe и открыт под GPL-3.0.",
+        "text": "Проект fursonek/smooth — новая оболочка Windows 11 на Rust: она заменяет панель задач, меню «Пуск», Alt+Tab и быстрые настройки. Версия 0.5.0 вышла 25 декабря, статус у проекта ранний: один exe-файл, лицензия GPL-3.0 и около 3,6 тыс. звёзд на GitHub к 26 декабря. Авторы заявляют 25 МБ приватной памяти на одном экране 1080p и 3,6 МБ для самого файла, но это их замеры на Ryzen 7 9800X3D и Radeon RX 7900 XTX, а не независимая проверка. Сборка не подписана, поэтому SmartScreen может предупреждать; запуск smooth.exe --try включает оболочку рядом с обычной панелью задач, не меняя систему.",
+        "sources": [
+          {
+            "label": "Smooth — GitHub",
+            "url": "https://github.com/fursonek/smooth"
+          },
+          {
+            "label": "Smooth v0.5.0 — релиз",
+            "url": "https://github.com/fursonek/smooth/releases/tag/v0.5.0"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "Smooth 0.5.0 — новая оболочка Windows 11 на Rust: панель задач, «Пуск», Alt+Tab и быстрые настройки в одном exe под GPL-3.0."
+      },
+      "en": {
+        "title": "Smooth 0.5: a taskbar and Start menu in Rust",
+        "lead": "fursonek released Smooth 0.5.0, a Rust shell for Windows 11 that replaces the taskbar, Start menu, Alt+Tab and quick settings. The project is early, ships as a single exe and is licensed under GPL-3.0.",
+        "text": "fursonek/smooth is a new Windows 11 shell written in Rust: it replaces the taskbar, Start menu, Alt+Tab and quick settings. Version 0.5.0 shipped on December 25; the project is early, GPL-3.0-licensed, comes as a single exe, and had about 3,600 GitHub stars as of December 26. The authors claim 25 MB of private memory on one 1080p screen and a 3.6 MB program file, but these are their own measurements on a Ryzen 7 9800X3D and Radeon RX 7900 XTX, not independent testing. The build is unsigned, so SmartScreen may warn; smooth.exe --try starts the shell beside the regular taskbar without changing the system.",
+        "sources": [
+          {
+            "label": "Smooth — GitHub",
+            "url": "https://github.com/fursonek/smooth"
+          },
+          {
+            "label": "Smooth v0.5.0 — release",
+            "url": "https://github.com/fursonek/smooth/releases/tag/v0.5.0"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "Smooth 0.5.0 is a new Rust shell for Windows 11: taskbar, Start, Alt+Tab and quick settings in one GPL-3.0 exe."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "slug": "2026-12-26-windows-11-native-nvme",
+      "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "ru": {
+        "title": "Windows 11 получит нативный драйвер NVMe",
+        "lead": "Microsoft переносит Native NVMe из Windows Server 2025 в Windows 11: драйвер nvmedisk.sys убирает трансляцию SCSI-команд и даёт накопителям прямые очереди команд. Дата выхода для клиентской Windows не объявлена.",
+        "text": "Microsoft переносит поддержку Native NVMe из Windows Server 2025 в Windows 11: новый драйвер nvmedisk.sys и очередь StorMQ убирают трансляцию SCSI-команд, а NVMe-накопители смогут использовать до 64 тыс. очередей. В тесте Microsoft на Windows Server 2025 число случайных чтений выросло с 10 до 13,4 млн в секунду (+34%), среднее время чтения упало с 0,203 до 0,152 мс. Это замеры Microsoft на сервере со 128 ГБ памяти и четырьмя корпоративными SSD Solidigm, а не на обычном ПК; даты выхода для Windows 11 нет, Windows Latest ожидает постепенное развёртывание в начале 2027 года.",
+        "sources": [
+          {
+            "label": "Windows Latest — разбор",
+            "url": "https://www.windowslatest.com/2026/12/24/windows-11-to-get-a-free-ssd-speed-boost-with-a-native-nvme-driver-that-made-reads-34-faster-in-microsofts-windows-server-tests/"
+          },
+          {
+            "label": "Tom's Hardware — новость",
+            "url": "https://www.tomshardware.com/pc-components/ssds/microsoft-to-bring-native-nvme-driver-to-windows-11-dramatically-improving-ssd-performance-and-reducing-cpu-usage-new-driver-ships-alongside-improvements-for-slc-drives-to-windows-insiders"
+          }
+        ],
+        "tag": "Windows · NVMe",
+        "description": "Microsoft готовит нативный NVMe-драйвер для Windows 11 без трансляции SCSI-команд. В тесте на сервере случайные чтения выросли на 34%."
+      },
+      "en": {
+        "title": "Windows 11 is getting a native NVMe driver",
+        "lead": "Microsoft is bringing Native NVMe support from Windows Server 2025 to Windows 11: the nvmedisk.sys driver removes SCSI command translation and gives drives direct command queues. No client release date has been announced.",
+        "text": "Microsoft is bringing Native NVMe support from Windows Server 2025 to Windows 11: a new nvmedisk.sys driver and StorMQ queueing in Storport remove SCSI command translation, letting NVMe drives use up to 64,000 queues. In Microsoft's Windows Server 2025 test, random reads rose from 10 to 13.4 million per second (+34%) and average read time fell from 0.203 to 0.152 ms. These are Microsoft's numbers from a server with 128 GB of RAM and four Solidigm enterprise SSDs, not a regular PC; there is no Windows 11 release date, and Windows Latest expects a gradual rollout in early 2027.",
+        "sources": [
+          {
+            "label": "Windows Latest — analysis",
+            "url": "https://www.windowslatest.com/2026/12/24/windows-11-to-get-a-free-ssd-speed-boost-with-a-native-nvme-driver-that-made-reads-34-faster-in-microsofts-windows-server-tests/"
+          },
+          {
+            "label": "Tom's Hardware — report",
+            "url": "https://www.tomshardware.com/pc-components/ssds/microsoft-to-bring-native-nvme-driver-to-windows-11-dramatically-improving-ssd-performance-and-reducing-cpu-usage-new-driver-ships-alongside-improvements-for-slc-drives-to-windows-insiders"
+          }
+        ],
+        "tag": "Windows · NVMe",
+        "description": "Microsoft is preparing a native NVMe driver for Windows 11 without SCSI translation. In a server test, random reads rose by 34%."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "slug": "2026-12-26-hyperbox-rust-email-client",
+      "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "ru": {
+        "title": "Hyperbox 0.1.80: почтовый клиент на Rust",
+        "lead": "Hyperbox 0.1.80 — открытый почтовый клиент на Rust для Linux, macOS и Windows, который рисует письма без встроенного браузера. Проект под GPL-3.0 и пока находится в ранней версии.",
+        "text": "Вышел Hyperbox 0.1.80 — открытый почтовый клиент на Rust (Qt 6/QML) для Linux, macOS и Windows, который раскладывает письма через litehtml и рисует их на GPU без встроенного браузера. Проект под GPL-3.0 заявляет 17 мс от клика до открытого письма по собственному замеру на Linux и к 26 декабря собрал около 2,1 тыс. звёзд на GitHub. Ограничения обозначены честно: Windows-сборка не подписана, macOS-версия подписана, но не нотаризована, а вход через Google пока ограничен 100 пользователями до завершения аудита CASA — предлагается пароль приложения.",
+        "sources": [
+          {
+            "label": "Hyperbox — GitHub",
+            "url": "https://github.com/daedlock/hyperbox"
+          },
+          {
+            "label": "Hyperbox v0.1.80 — релиз",
+            "url": "https://github.com/daedlock/hyperbox/releases/tag/v0.1.80"
+          },
+          {
+            "label": "Hyperbox — сайт",
+            "url": "https://hyperbox.email/"
+          },
+          {
+            "label": "Hacker News — обсуждение",
+            "url": "https://news.ycombinator.com/item?id=51053511"
+          }
+        ],
+        "tag": "Почта · Rust",
+        "description": "Hyperbox 0.1.80 — открытый почтовый клиент на Rust без встроенного браузера. Заявляет 17 мс до открытия письма и 2,1 тыс. звёзд на GitHub."
+      },
+      "en": {
+        "title": "Hyperbox 0.1.80: an email client in Rust",
+        "lead": "Hyperbox 0.1.80 is an open-source Rust email client for Linux, macOS and Windows that renders mail without an embedded browser. The project is GPL-3.0-licensed and still at an early version.",
+        "text": "Hyperbox 0.1.80 is out: an open-source Rust email client (Qt 6/QML) for Linux, macOS and Windows that lays out mail with litehtml and draws it on the GPU, without an embedded browser. The GPL-3.0 project claims 17 ms from a click to an open message based on its own Linux benchmark, and had about 2,100 GitHub stars as of December 26. Its limits are stated plainly: the Windows build is unsigned, the macOS build is signed but not notarized, and Google sign-in is limited to 100 users until a CASA audit finishes, so an app password is the workaround.",
+        "sources": [
+          {
+            "label": "Hyperbox — GitHub",
+            "url": "https://github.com/daedlock/hyperbox"
+          },
+          {
+            "label": "Hyperbox v0.1.80 — release",
+            "url": "https://github.com/daedlock/hyperbox/releases/tag/v0.1.80"
+          },
+          {
+            "label": "Hyperbox — website",
+            "url": "https://hyperbox.email/"
+          },
+          {
+            "label": "Hacker News — discussion",
+            "url": "https://news.ycombinator.com/item?id=51053511"
+          }
+        ],
+        "tag": "Email · Rust",
+        "description": "Hyperbox 0.1.80 is an open-source Rust email client without an embedded browser. It claims 17 ms to open a message and 2,100 GitHub stars."
+      }
+    },
     {
       "date": "2026-12-25",
       "slug": "2026-12-25-aida64-sensors-smart-stress",
@@ -238,6 +371,23 @@
     }
   ],
   "issues": [
+    {
+      "date": "2026-12-26",
+      "slug": "2026-12-26-smooth-nvme-hyperbox",
+      "articles": [
+        "2026-12-26-smooth-windows-shell-rust",
+        "2026-12-26-windows-11-native-nvme",
+        "2026-12-26-hyperbox-rust-email-client"
+      ],
+      "ru": {
+        "title": "Smooth, Native NVMe и Hyperbox: оболочка Windows на Rust, быстрый SSD и почта без браузера",
+        "lead": "Сегодня — новая Rust-оболочка Windows 11, нативный NVMe-драйвер для Windows и открытый почтовый клиент на Rust."
+      },
+      "en": {
+        "title": "Smooth, Native NVMe and Hyperbox: a Rust Windows shell, faster SSDs and mail without a browser",
+        "lead": "Today: a new Rust shell for Windows 11, a native NVMe driver for Windows, and an open-source Rust email client."
+      }
+    },
     {
       "date": "2026-12-25",
       "slug": "2026-12-25-diagnorium-vs-aida64",

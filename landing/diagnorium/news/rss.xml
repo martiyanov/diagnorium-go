@@ -6,7 +6,31 @@
     <atom:link href="https://diagnorium.ru/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Отдельные новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.</description>
     <language>ru-RU</language>
-    <lastBuildDate>Fri, 25 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Smooth 0.5: панель задач и «Пуск» на Rust</title>
+      <link>https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · Rust</category>
+      <description>Smooth 0.5.0 — новая оболочка Windows 11 на Rust: панель задач, «Пуск», Alt+Tab и быстрые настройки в одном exe под GPL-3.0.</description>
+    </item>
+    <item>
+      <title>Windows 11 получит нативный драйвер NVMe</title>
+      <link>https://diagnorium.ru/news/2026-12-26-windows-11-native-nvme/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-26-windows-11-native-nvme/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · NVMe</category>
+      <description>Microsoft готовит нативный NVMe-драйвер для Windows 11 без трансляции SCSI-команд. В тесте на сервере случайные чтения выросли на 34%.</description>
+    </item>
+    <item>
+      <title>Hyperbox 0.1.80: почтовый клиент на Rust</title>
+      <link>https://diagnorium.ru/news/2026-12-26-hyperbox-rust-email-client/</link>
+      <guid isPermaLink="true">https://diagnorium.ru/news/2026-12-26-hyperbox-rust-email-client/</guid>
+      <pubDate>Sat, 26 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Почта · Rust</category>
+      <description>Hyperbox 0.1.80 — открытый почтовый клиент на Rust без встроенного браузера. Заявляет 17 мс до открытия письма и 2,1 тыс. звёзд на GitHub.</description>
+    </item>
     <item>
       <title>AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки</title>
       <link>https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/</link>
