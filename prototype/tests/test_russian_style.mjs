@@ -104,7 +104,7 @@ const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || ["
 assert.match(footer, /1\.5\.4/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
-assert.match(footer, /links\.martiyanov\.com/, "all-projects link must remain in the footer");
+assert.match(footer, /href="https:\/\/martiyanov\.com\/"/, "all-projects link must remain in the footer");
 const beyond = read("beyond-windows/index.html");
 assert.match(beyond, /Может быть, сначала попробовать Omarchy\?/);
 assert.doesNotMatch(beyond, /Купить память или попробовать Omarchy/);

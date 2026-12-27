@@ -87,7 +87,7 @@ for (const [base] of locales) {
   assert.match(footer, /1\.5\.4/, `${base}: version must be in the footer`);
   const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
   assert.doesNotMatch(nav, /links\.martiyanov\.com/, `${base}: all-projects link must be out of the top nav`);
-  assert.match(footer, /links\.martiyanov\.com/, `${base}: all-projects link must remain in the footer`);
+  assert.match(footer, /href="https:\/\/martiyanov\.com\/"/, `${base}: all-projects link must remain in the footer`);
   assert.doesNotMatch(s, /install\.ps1|powershell|data-copy-install|id="install-command"|copy-command\.js/i, `${base}: installer UI is back`);
   assert.doesNotMatch(s, /START-HERE|START_HERE/i, `${base}: obsolete launcher is referenced`);
   assert.doesNotMatch(s, /\bPATH\b|PATH-/, `${base}: the PATH variable must not appear in public copy`);
