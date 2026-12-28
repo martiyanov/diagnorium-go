@@ -1,8 +1,18 @@
-Diagnorium 1.5.4 — Windows 10 / 11 x64
+Diagnorium 1.6.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.5.4
---------------------
+What is new in 1.6.0 — “Diagnostics at a glance”
+------------------------------------------------
+• The Computer result in the app: a six-tile dashboard — CPU load during the check (chart, average and maximum; labelled “includes Diagnorium”), memory, system drive, startup, stability and check completeness. The verdict is in the headline.
+• Startup: “Open startup apps” (Task Manager, Startup apps tab) and “How to disable” (official Microsoft instructions). Diagnorium never disables anything by itself.
+• Internet check: the connection chain and live readings during the test, then a compact dashboard — download, upload, latency, loss and latency under load. The browser no longer opens by itself after the test; the report opens with a button.
+• Full report: the first screen is the key signal and six tiles; the device passport and technical details are in collapsible sections. The balance wheel is removed, the “Confidence” row is gone; “Network: not measured in this check” and the startup instructions are present. The user-facing text is about half as long.
+• “Capture a slowdown” (formerly Watch): three steps, a large “It’s slow now” button, and after the recording a short in-app summary with four deltas and a button to the detailed report. The report shows “Before the mark / Around the mark / After”, charts for CPU, memory, commit, page swapping, disk latency and disk queue; when there is no notable change it honestly says “No notable changes found” and what to check next.
+• “How it works” and “Example report” links in the app; a demo episode on the website.
+• The report schema remains 0.2; old reports still open. UI and reports are available in Russian and English. Quick Scan does not touch the network; the internet test starts only by a button.
+
+What was in 1.5.4
+-----------------
 • Russian homepage rewritten by an editor: “Three diagnostic modes”, clearer hero, slides, cards, steps and FAQ.
 
 What was in 1.5.3

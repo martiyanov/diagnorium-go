@@ -1,8 +1,12 @@
 # Diagnorium
 
-> **Public release 1.5.4 — published 25.12.2026** at
+> **Public release 1.6.0 — published 28.12.2026** at
 > https://diagnorium.com/en/ and https://diagnorium.ru/. A WebView2 +
-> native-fallback GUI, short reports, security check and Useful tab. The build
+> native-fallback GUI, short reports, security check and Useful tab. **1.6.0
+> “Diagnostics at a glance”** adds a six-tile computer result with a CPU series,
+> a live internet dashboard, a visual first screen in the full report, and
+> “Capture a slowdown” (Watch) with an in-app summary and a Before/Around/After
+> report. The report schema stays 0.2. The build
 > is unsigned (SmartScreen warns) and the built-in fallback does not expose
 > screen-reader names; both limitations are stated on the download pages.
 > Store was deferred; the SignPath Foundation application (submitted 25.12.2026)
@@ -24,7 +28,7 @@ Example report: **https://diagnorium.com/en/report/?demo=1**
 Long-lived product, editorial and brand decisions for humans and AI agents are in
 [AGENTS.md](AGENTS.md) (in Russian).
 
-Status: **public release 1.5.4**, published 25.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
+Status: **public release 1.6.0**, published 28.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
 
 ## Contents
 
@@ -54,11 +58,11 @@ Status: **public release 1.5.4**, published 25.12.2026 at https://diagnorium.com
 
 Windows 10/11 x64 is required. No installation is needed.
 
-1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.5.4-win-x64.zip`).
-2. Run it. The tab-free home screen has Computer, Observation (English: Watch) and Internet actions, a live Watch panel, and links to Extended diagnostics and About. The interface and local report are currently in Russian. Click Check computer; it usually takes under a minute.
+1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.6.0-win-x64.zip`; SHA-256 EXE `6460e06281dab0a014b20ad782b6f62a7389171a859b6b9ee806c740d6287e9d`, ZIP `6c9cf745899680fc6e4306aa0a3714203ce3bb5832459ee276715ead09a3d86c`).
+2. Run it. The tab-free home screen has Computer, Internet and a wide “Capture a slowdown” (Watch) panel, plus links to Extended diagnostics and About. Click Check computer; it usually takes under a minute.
 3. The report is saved locally and opens from the app; the result window offers "Save as…" to any folder (the dialog starts in Downloads). It lists only problems and what to do, then "Everything else is OK" and "What was not checked".
 
-If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 25.12.2026 Defender scanned the current EXE on Windows 11 and Windows 10 — no threats detected. VirusTotal: 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean; report: https://www.virustotal.com/gui/file/f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
+If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 28.12.2026 Defender scanned the 1.6.0 EXE on Windows 11 and Windows 10 — no threats detected. The 1.6.0 file was not uploaded to VirusTotal; the previous 1.5.4 build had 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
 
 The main UI is a WebView2 window. If WebView2 is absent, the built-in native UI opens immediately; the Useful tab and all checks work there too. An optional button on Diagnostics opens the official Microsoft WebView2 page; Diagnorium does not download or execute installers itself.
 

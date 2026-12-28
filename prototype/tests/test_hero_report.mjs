@@ -113,14 +113,14 @@ for (const rel of ["index.html", "en/index.html"]) {
   const caps = (s.match(/<section class="capabilities"[\s\S]*?<\/section>/) || [""])[0];
   assert.equal(count(caps, /<article class="cap">/g), 2, `${rel}: expected two equal one-off cards`);
   assert.equal(count(caps, /<article class="cap cap-watch">/g), 1, `${rel}: expected one wide Watch card`);
-  assert.doesNotMatch(s, /temperature|SMART|датчик|температур|антивирус|лечит|cleanup|чистк/i, `${rel}: feature promises must not mention SMART, temperature, cleanup or antivirus`);
+  assert.doesNotMatch(s, /\bSMART\b|temperature|датчик|температур|антивирус|лечит|cleanup|чистк/i, `${rel}: feature promises must not mention SMART, temperature, cleanup or antivirus`);
 }
 const ruHome = read("index.html");
 for (const phrase of ["Сейчас тормозит", "за минуту до и после", "Что делать дальше", "AIDA64", "на русском и английском", "Компьютер → Роутер → Внешняя сеть → DNS", "Наблюдение"]) {
   assert.ok(ruHome.includes(phrase), `RU homepage: missing current feature wording: ${phrase}`);
 }
 const enHome = read("en/index.html");
-for (const phrase of ["It’s slow now", "in the minute before and after", "What to do next", "Terms in plain words", "Russian and English", "Computer → Router → External network → DNS", "Watch"]) {
+for (const phrase of ["It’s slow now", "Before / Around / After", "What to do next", "Terms in plain words", "Russian and English", "Computer → Router → External network → DNS", "Capture a slowdown"]) {
   assert.ok(enHome.includes(phrase), `EN homepage: missing current feature wording: ${phrase}`);
 }
 assert.doesNotMatch(enHome, /Observation/, "EN homepage: the feature is called Watch, not Observation");

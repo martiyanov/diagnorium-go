@@ -71,7 +71,7 @@ export function hasEditorialCover(post) {
 
 export function coverAlt(post, lang) {
   const en = lang === "en";
-  const fallback = en ? "Diagnorium News — Windows, Linux and Rust, version 1.5.4" : "Новости Diagnorium — Windows, Linux и Rust, версия 1.5.4";
+  const fallback = en ? "Diagnorium News — Windows, Linux and Rust, version 1.6.0" : "Новости Diagnorium — Windows, Linux и Rust, версия 1.6.0";
   if (!post) return fallback;
   if (post.og_image?.alt?.[lang]) return post.og_image.alt[lang];
   if (post.cover?.alt?.[lang]) return post.cover.alt[lang];

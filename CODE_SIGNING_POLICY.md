@@ -4,7 +4,7 @@ Diagnorium is a free, local, open-source diagnostic tool for Windows 10/11. This
 
 ## Current status
 
-**There is currently no active code-signing certificate.** The current release **1.5.4 (25 December 2026)** is **not signed**. Windows SmartScreen warnings about an unknown publisher are expected.
+**There is currently no active code-signing certificate.** The current release **1.6.0 (28 December 2026)** is **not signed**. Windows SmartScreen warnings about an unknown publisher are expected.
 
 On 25 December 2026 the maintainer applied to the [SignPath Foundation](https://signpath.org/) for a free open-source code-signing certificate (the certificate is issued to SignPath Foundation, not to the individual maintainer). On 26 December 2026 SignPath declined the application: the Foundation program requires a higher level of public visibility and adoption (community adoption, external references and sustained engagement) than the project currently has. SignPath invited the project to reapply once it has gained broader recognition, and noted that a paid SignPath subscription is available in the meantime.
 
@@ -28,7 +28,7 @@ No other maintainers, signing approvers, or proprietary components are currently
 - The maintainer approves each signing request only after verifying that: the commit is the intended release tag; the build used the public source and the documented workflow; tests pass; and the artifact hashes match the published values.
 - Signed artifacts must not be modified after signing; if a file is changed, it must be rebuilt and signed again.
 
-The current 1.5.4 release was built before this signing policy and before the CI workflow existed; it is therefore published unsigned. It remains available for verification and comparison only.
+The current 1.6.0 release is published unsigned as well: no certificate is active, and the release was built locally from the public source. The earlier 1.5.4 release was built before this signing policy and before the CI workflow existed; it remains available for verification and comparison only.
 
 ## Security and privacy
 

@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/download/">
   <link rel="alternate" hreflang="en" href="https://diagnorium.com/en/download/">
   <link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/download/">
-  <link rel="stylesheet" href="../style.css?v=931a7477fafe">
+  <link rel="stylesheet" href="../style.css?v=7f0123aeab10">
 </head>
 <body>
   <div class="wrap">
@@ -20,26 +20,26 @@
     <main class="privacy-page wrap">
       <p class="eyebrow"><a href="../">Diagnorium</a></p>
       <h1>Проверка скачанного файла</h1>
-      <p class="lead">Скачайте Diagnorium только с официального сайта или из GitHub Releases, сверьте SHA-256 и прочитайте, что означает предупреждение Windows. Сборка <strong>1.5.4</strong> пока не подписана.</p>
+      <p class="lead">Скачайте Diagnorium только с официального сайта или из GitHub Releases, сверьте SHA-256 и прочитайте, что означает предупреждение Windows. Сборка <strong>1.6.0</strong> от 28.12.2026 пока не подписана.</p>
 
-      <div class="disclaimer"><strong>Статус подписи.</strong> 1.5.4 (25.12.2026) не подписана. 25.12.2026 мы подали заявку в SignPath Foundation, но 26.12.2026 получили отказ: программа рассчитана на проекты с уже заметной публичной известностью, а у Diagnorium пока мало внешних сигналов. Нам предложили вернуться после роста проекта или использовать платную подписку SignPath. Сертификат не куплен; мы не называем неподписанный файл проверенным издателем.</div>
+      <div class="disclaimer"><strong>Статус подписи.</strong> 1.6.0 (28.12.2026) не подписана. 25.12.2026 мы подали заявку в SignPath Foundation, но 26.12.2026 получили отказ: программа рассчитана на проекты с уже заметной публичной известностью, а у Diagnorium пока мало внешних сигналов. Нам предложили вернуться после роста проекта или использовать платную подписку SignPath. Сертификат не куплен; мы не называем неподписанный файл проверенным издателем.</div>
 
-      <h2>Файлы релиза 1.5.4</h2>
+      <h2>Файлы релиза 1.6.0</h2>
       <ul>
-        <li><a href="Diagnorium.exe" download>Diagnorium.exe</a> — <code>f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020</code></li>
-        <li><a href="Diagnorium-1.5.4-win-x64.zip" download>Diagnorium-1.5.4-win-x64.zip</a> — <code>1111e752765bb7d3135b643f6be991cdf57e13ea5b6b494d09f80f4a00ff6d89</code></li>
-        <li>CLI <code>diagnorium-cli-1.5.4-win-x64.exe</code> — <code>0eb465c93b9c533eb94f8e986564b893aac318b69d3631f3568416ec38a9a3a7</code>; файл и полный список — в <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.5.4">GitHub Release v1.5.4</a>.</li>
+        <li><a href="Diagnorium.exe" download>Diagnorium.exe</a> — <code>6460e06281dab0a014b20ad782b6f62a7389171a859b6b9ee806c740d6287e9d</code></li>
+        <li><a href="Diagnorium-1.6.0-win-x64.zip" download>Diagnorium-1.6.0-win-x64.zip</a> — <code>6c9cf745899680fc6e4306aa0a3714203ce3bb5832459ee276715ead09a3d86c</code></li>
+        <li>CLI <code>diagnorium-cli-1.6.0-win-x64.exe</code> — <code>60b7a2bb947027b18141acad3ff86424e589fce3a3e9bb05d596feca7e7903c2</code>; файл и полный список — в <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.6.0">GitHub Release v1.6.0</a>.</li>
       </ul>
       <p>Все хэши также лежат в <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>. Исходный код — в <a href="https://github.com/martiyanov/diagnorium-go">martiyanov/diagnorium-go</a> (Apache-2.0).</p>
 
 
       <h2>Проверка VirusTotal</h2>
-      <p>Отчёт по SHA-256 EXE: <a href="https://www.virustotal.com/gui/file/f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020">virustotal.com/gui/file/f790…</a>. На 25.12.2026: <strong>1 / 69</strong> — Trapmine (эвристика Malicious.high.ml.score); остальные 68 движков — без замечаний. Это единственное эвристическое срабатывание; мы открыто показываем результат и не скрываем его. ZIP и CLI в VirusTotal не загружались — для них сверяйте SHA-256 и смотрите исходники.</p>
+      <p>Файл 1.6.0 нами на VirusTotal не загружался, поэтому публичного отчёта по его SHA-256 пока нет. Для прошлой сборки 1.5.4 отчёт показывал <strong>1 / 69</strong> — Trapmine (эвристика Malicious.high.ml.score), остальные 68 движков без замечаний; это срабатывание относилось только к тому файлу. Для 1.6.0 сверяйте SHA-256 и смотрите исходники; ZIP и CLI в VirusTotal не загружались.</p>
 
       <h2>Как проверить хэш</h2>
       <p><strong>Windows PowerShell:</strong></p>
       <p><code>Get-FileHash .\Diagnorium.exe -Algorithm SHA256</code></p>
-      <p>Сравните значение в столбце <code>Hash</code> с SHA-256 выше. Без пробелов и других символов; совпадать должны все 64 знака. Для ZIP проверьте так же <code>Diagnorium-1.5.4-win-x64.zip</code>.</p>
+      <p>Сравните значение в столбце <code>Hash</code> с SHA-256 выше. Без пробелов и других символов; совпадать должны все 64 знака. Для ZIP проверьте так же <code>Diagnorium-1.6.0-win-x64.zip</code>.</p>
       <p><strong>macOS / Linux:</strong> <code>shasum -a 256 Diagnorium.exe</code>.</p>
       <p>Хэш подтверждает, что файл совпадает с опубликованным. Он не доказывает, что программа безопасна; для этого читайте исходники и проверяйте, откуда скачан файл.</p>
 
