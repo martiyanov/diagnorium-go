@@ -291,7 +291,7 @@
   </url>
   <url>
     <loc>https://diagnorium.com/en/news/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/"/>
@@ -299,6 +299,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/"/>
   </url>
   <!-- news:articles:start -->
+  <url>
+    <loc>https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-28-asahi-linux-7-4/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-28-m4-max-linux-battery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/"/>
+  </url>
   <url>
     <loc>https://diagnorium.com/en/news/2026-12-27-winrust-0-9-0/</loc>
     <lastmod>2026-12-27</lastmod>
@@ -388,6 +406,15 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-28-asahi-aurora-linux/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/"/>
   </url>
   <url>
     <loc>https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/</loc>

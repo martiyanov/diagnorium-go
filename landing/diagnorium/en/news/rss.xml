@@ -6,7 +6,23 @@
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
     <language>en-US</language>
-    <lastBuildDate>Sun, 27 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Asahi Linux 7.4: hardware video, trackpad and KVM on M3</title>
+      <link>https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/</guid>
+      <pubDate>Mon, 28 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Linux · Asahi</category>
+      <description>Asahi Linux 7.4: an MSR video driver, better palm rejection and KVM on M3. M5 currently boots only to a framebuffer.</description>
+    </item>
+    <item>
+      <title>M4 Max on Linux: up to 2.8× longer battery life after 18 fixes</title>
+      <link>https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/</guid>
+      <pubDate>Mon, 28 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Linux · Battery</category>
+      <description>M4 Max on Linux: 18 fixes cut power draw by 32–64%, and windowed video runs 2.8× longer. Measured on one laptop with a very dim screen.</description>
+    </item>
     <item>
       <title>WinRust 0.9.0: a Rust Windows shell gets more than 700 commits</title>
       <link>https://diagnorium.com/en/news/2026-12-27-winrust-0-9-0/</link>

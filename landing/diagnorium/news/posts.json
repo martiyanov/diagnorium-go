@@ -1,6 +1,84 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "posts": [
+    {
+      "date": "2026-12-28",
+      "slug": "2026-12-28-asahi-linux-7-4",
+      "issue": "2026-12-28-asahi-aurora-linux",
+      "ru": {
+        "title": "Asahi Linux 7.4: аппаратное видео, трекпад и KVM на M3",
+        "lead": "Отчёт Asahi Linux за Linux 7.4: конвейер аппаратного декодирования видео через MSR, улучшенный трекпад и патчи KVM для M3. Многие изменения пока живут в downstream-ядре.",
+        "text": "Вышел отчёт Asahi Linux о работе над ядром Linux 7.4 (27 декабря). В нём — драйвер MSR для V4L2 и VAAPI: он масштабирует и конвертирует видео на отдельном блоке, пока GPU занимается другим; для M1 и M2 включены динамики на 96 кГц и разъём на 192 кГц. Улучшенное распознавание ладони на трекпаде уже отправлено в hid-magicmouse, драйвер Taptic Engine тоже готов, но Force Touch заработает после поддержки в libinput. Авторы заявляют о 120 Гц, аппаратном декодировании и патчах KVM для серии M3: часть кода ещё в downstream-ядре или на рассмотрении в списках рассылки, а для M5 отправлены только DeviceTree с загрузкой до фреймбуфера.",
+        "sources": [
+          {
+            "label": "Asahi Linux — отчёт",
+            "url": "https://asahilinux.org/2026/12/progress-report-7-4/"
+          },
+          {
+            "label": "Asahi Linux — GitHub",
+            "url": "https://github.com/AsahiLinux"
+          }
+        ],
+        "tag": "Linux · Asahi",
+        "description": "Asahi Linux 7.4: MSR-драйвер для видео, улучшенный трекпад и KVM на M3. M5 пока только грузится до фреймбуфера."
+      },
+      "en": {
+        "title": "Asahi Linux 7.4: hardware video, trackpad and KVM on M3",
+        "lead": "Asahi Linux's progress report for Linux 7.4 covers an MSR-backed hardware video pipeline, better trackpad handling and KVM patches for M3. Many changes still live in the downstream kernel.",
+        "text": "Asahi Linux published its progress report for Linux 7.4 on December 27. It includes an MSR driver for V4L2 and VAAPI that scales and converts video on a separate fixed-function block while the GPU does other work; M1 and M2 systems get 96 kHz speaker playback and a 192 kHz headset jack. Better palm rejection in hid-magicmouse is already submitted, and the Taptic Engine HID driver is ready, though Force Touch needs libinput support first. The authors claim 120 Hz, hardware video decoding and KVM patches for the M3 family: some code is still in the downstream kernel or under review on the mailing lists, and M5 currently has only DeviceTrees that boot to a framebuffer.",
+        "sources": [
+          {
+            "label": "Asahi Linux — report",
+            "url": "https://asahilinux.org/2026/12/progress-report-7-4/"
+          },
+          {
+            "label": "Asahi Linux — GitHub",
+            "url": "https://github.com/AsahiLinux"
+          }
+        ],
+        "tag": "Linux · Asahi",
+        "description": "Asahi Linux 7.4: an MSR video driver, better palm rejection and KVM on M3. M5 currently boots only to a framebuffer."
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "slug": "2026-12-28-m4-max-linux-battery",
+      "issue": "2026-12-28-asahi-aurora-linux",
+      "ru": {
+        "title": "M4 Max на Linux: до 2,8× дольше от батареи после 18 исправлений",
+        "lead": "Отчёт Aurora Silicon: на одном 16-дюймовом MacBook Pro с M4 Max 18 исправлений снизили энергопотребление в Linux на 32–64%, а видео в окне стало в 2,8 раза экономнее.",
+        "text": "Aurora Silicon опубликовала отчёт о 18 исправлениях энергопотребления для Linux на 16-дюймовом MacBook Pro с M4 Max. Авторы заявляют, что в простое ноутбук потребляет 2,38 Вт против 4,78 Вт в macOS при одинаковой яркости, а видео 1080p в окне — 3,16 Вт вместо 8,83 Вт, то есть до 2,8 раза дольше от батареи. Экономия идёт не только от GPU-драйвера: дисплей сам повторяет статичные кадры, mini-LED не пересчитывает подсветку по мелочам, неиспользуемые блоки чипа и HDMI-порт отключаются, а Hyprland перестал рисовать каждый кадр девять раз. Ограничения важные: это один ноутбук, экран выставлен на 30 из 1000, часы работы вычислены из ватт, а часть исправлений ещё в открытых PR; пиковая 3D-производительность, по замерам, не изменилась.",
+        "sources": [
+          {
+            "label": "Aurora Silicon — отчёт",
+            "url": "https://axxzywastaken.github.io/aurora-feed/"
+          },
+          {
+            "label": "aurora-silicon/linux — PR #7426",
+            "url": "https://github.com/aurora-silicon/linux/pull/7426"
+          }
+        ],
+        "tag": "Linux · Батарея",
+        "description": "M4 Max на Linux: 18 исправлений снизили энергопотребление на 32–64%, видео в окне — в 2,8 раза. Замеры на одном ноутбуке с тусклым экраном."
+      },
+      "en": {
+        "title": "M4 Max on Linux: up to 2.8× longer battery life after 18 fixes",
+        "lead": "Aurora Silicon's report: on one 16-inch MacBook Pro with an M4 Max, 18 fixes cut Linux power draw by 32–64%, and windowed video became 2.8× more efficient.",
+        "text": "Aurora Silicon published a report on 18 power fixes for Linux on a 16-inch MacBook Pro with an M4 Max. The authors claim 2.38 W at idle versus 4.78 W on macOS at matched brightness, and 3.16 W instead of 8.83 W for 1080p video in a window, or up to 2.8× longer on battery. The savings come from more than the GPU driver: the display repeats static frames on its own, the mini-LED backlight stops re-settling over tiny changes, unused chip blocks and the HDMI port are switched off, and Hyprland no longer draws every frame nine times. The limits matter: this is one laptop, the screen is set to 30 out of 1000, battery hours are calculated from watts, and some fixes are still open PRs; peak 3D performance is unchanged in the same tests.",
+        "sources": [
+          {
+            "label": "Aurora Silicon — report",
+            "url": "https://axxzywastaken.github.io/aurora-feed/"
+          },
+          {
+            "label": "aurora-silicon/linux — PR #7426",
+            "url": "https://github.com/aurora-silicon/linux/pull/7426"
+          }
+        ],
+        "tag": "Linux · Battery",
+        "description": "M4 Max on Linux: 18 fixes cut power draw by 32–64%, and windowed video runs 2.8× longer. Measured on one laptop with a very dim screen."
+      }
+    },
     {
       "date": "2026-12-27",
       "slug": "2026-12-27-winrust-0-9-0",
@@ -449,6 +527,22 @@
     }
   ],
   "issues": [
+    {
+      "date": "2026-12-28",
+      "slug": "2026-12-28-asahi-aurora-linux",
+      "articles": [
+        "2026-12-28-asahi-linux-7-4",
+        "2026-12-28-m4-max-linux-battery"
+      ],
+      "ru": {
+        "title": "Asahi Linux 7.4 и M4 Max на Linux: видео, трекпад и до 2,8× батареи",
+        "lead": "Сегодня: отчёт Asahi Linux о Linux 7.4 с аппаратным видео и KVM для M3, а также 18 исправлений энергопотребления для M4 Max на Linux."
+      },
+      "en": {
+        "title": "Asahi Linux 7.4 and M4 Max on Linux: video, trackpad and up to 2.8× battery life",
+        "lead": "Today: Asahi Linux's Linux 7.4 report with hardware video and KVM for M3, plus 18 power fixes for the M4 Max on Linux."
+      }
+    },
     {
       "date": "2026-12-27",
       "slug": "2026-12-27-winrust-omarchy-snapdragon",
