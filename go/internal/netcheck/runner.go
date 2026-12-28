@@ -45,6 +45,11 @@ func Run(ctx context.Context, cfg Config) Result {
 			cfg.OnProgress(Progress{Stage: stage, Label: netStageLabel(stage), Detail: detail, Done: done, Total: netTotal, Chain: chain})
 		}
 	}
+	progressWithMetrics := func(done int, stage, detail string, m *ProgressMetrics) {
+		if cfg.OnProgress != nil {
+			cfg.OnProgress(Progress{Stage: stage, Label: netStageLabel(stage), Detail: detail, Done: done, Total: netTotal, Metrics: m})
+		}
+	}
 	addCancelProblem := func() {
 		res.Problems = append(res.Problems, tr("Проверка прервана или превысила общий тайм-аут; часть результатов недоступна.", "The check was interrupted or exceeded the overall timeout; some results are unavailable."))
 	}
@@ -128,14 +133,14 @@ func Run(ctx context.Context, cfg Config) Result {
 		}
 		res.Ping = append(res.Ping, measurePing(ctx, cfg, host))
 	}
-	progress(1, "dns", pingDetail(res.Ping))
+	progressWithMetrics(1, "dns", pingDetail(res.Ping), pingMetrics(res.Ping))
 	for _, host := range cfg.DNSTargets {
 		if ctx.Err() != nil {
 			break
 		}
 		res.DNS = append(res.DNS, measureDNS(ctx, cfg, host))
 	}
-	progress(2, "tcp", dnsDetail(res.DNS))
+	progressWithMetrics(2, "tcp", dnsDetail(res.DNS), pingMetrics(res.Ping))
 	for _, target := range cfg.TCPTargets {
 		if ctx.Err() != nil {
 			break
@@ -445,7 +450,7 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 	bq.Idle = snapshotProbes(idleVals)
 
 	if cfg.OnProgress != nil {
-		cfg.OnProgress(Progress{Stage: "download", Label: netStageLabel("download"), Detail: tr("Задержка без нагрузки: ", "Latency without load: ") + fmtN(bq.Idle.MedianMs, 1) + tr(" мс", " ms"), Done: 4, Total: 6})
+		cfg.OnProgress(Progress{Stage: "download", Label: netStageLabel("download"), Detail: tr("Задержка без нагрузки: ", "Latency without load: ") + fmtN(bq.Idle.MedianMs, 1) + tr(" мс", " ms"), Done: 4, Total: 6, Metrics: speedProgressMetrics(sr, bq)})
 	}
 	// ---- download phase ----
 	stopDown := probeDuring(ctx, probe, cfg.ProbeTarget, cfg.ProbeInterval, cfg.ProbeTimeout)
@@ -471,7 +476,7 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 		if sr.DownloadError != "" {
 			dl = tr("Скачивание не измерилось: ", "Download not measured: ") + shortNetError(sr.DownloadError)
 		}
-		cfg.OnProgress(Progress{Stage: "upload", Label: netStageLabel("upload"), Detail: dl, Done: 5, Total: 6})
+		cfg.OnProgress(Progress{Stage: "upload", Label: netStageLabel("upload"), Detail: dl, Done: 5, Total: 6, Metrics: speedProgressMetrics(sr, bq)})
 	}
 	// ---- upload phase ----
 	stopUp := probeDuring(ctx, probe, cfg.ProbeTarget, cfg.ProbeInterval, cfg.ProbeTimeout)
@@ -498,6 +503,15 @@ func measureSpeed(ctx context.Context, cfg Config) (SpeedResult, Bufferbloat) {
 	bq.Sufficient = bq.Idle.Count >= 3 && bq.DuringDownload.Count >= 3 && bq.DuringUpload.Count >= 3
 	if !bq.Sufficient {
 		bq.Note = tr("Недостаточно данных для оценки bufferbloat: нужно не менее 3 валидных проб в каждой фазе.", "Not enough data to assess bufferbloat: at least 3 valid probes are needed in each phase.")
+	}
+	// One more live update after the upload phase so the UI can show the
+	// measured upload speed even though the final "done" event follows.
+	if cfg.OnProgress != nil {
+		up := tr("Отдача: ", "Upload: ") + fmtN(sr.UploadMbps, 1) + tr(" Мбит/с", " Mbit/s")
+		if sr.UploadError != "" {
+			up = tr("Отдача не измерилась: ", "Upload not measured: ") + shortNetError(sr.UploadError)
+		}
+		cfg.OnProgress(Progress{Stage: "upload", Label: netStageLabel("upload"), Detail: up, Done: 5, Total: 6, Metrics: speedProgressMetrics(sr, bq)})
 	}
 	return sr, bq
 }

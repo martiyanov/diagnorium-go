@@ -506,7 +506,7 @@ export function analyze(data) {
     if (whea.length) evidence.push(`Также найдены события WHEA: ${whea.length}.`);
     findings.push(label({
       id: "bugchecks", severity: "high",
-      title: "В журнале есть аварийные завершения Windows (bugcheck)",
+      title: "В журнале есть аварийные завершения Windows",
       summary: "Windows зафиксировала критическую ошибку. Код помогает сузить класс проблемы, но не доказывает конкретный драйвер.",
       evidence,
       recommendation: "Сохраните код и дату. Проверьте драйверы и обновления для точной модели на сайте производителя. Если ошибка повторится — нужен разбор дампа или помощник.",

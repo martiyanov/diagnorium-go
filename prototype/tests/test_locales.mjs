@@ -186,13 +186,13 @@ for (const locale of locales) {
 const newsData = JSON.parse(read("news/posts.json"));
 const newsPosts = newsData.posts;
 const newsIssues = newsData.issues || [];
-// 20 base URLs (incl. /en/watch/ and the two EN Guides URLs) + one permanent page
+// 21 base URLs (incl. /en/watch/ and the three EN Guides URLs) + one permanent page
 // per separate story and per archived old daily digest in the EN sitemap.
-assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 20 + newsPosts.length + newsIssues.length);
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 21 + newsPosts.length + newsIssues.length);
 assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
 assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
-// 6 base URLs (incl. the two RU Guides URLs) + news stories and archive issues.
-assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 6 + newsPosts.length + newsIssues.length);
+// 7 base URLs (incl. the three RU Guides URLs) + news stories and archive issues.
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 7 + newsPosts.length + newsIssues.length);
 assert.ok(read("sitemap-en.xml").includes("<loc>https://diagnorium.com/en/watch/</loc>"), "sitemap: EN Watch guide");
 assert.ok(read("sitemap.xml").includes("<loc>https://diagnorium.ru/watch/</loc>"), "sitemap: RU Watch guide");
 

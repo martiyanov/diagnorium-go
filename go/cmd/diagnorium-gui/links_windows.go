@@ -2,6 +2,8 @@
 
 package main
 
+import "github.com/martiyanov/diagnorium-go/internal/applang"
+
 // Official external pages opened from the "Полезное" tab. The WebView2 bridge
 // accepts only these IDs; the page never navigates to arbitrary URLs.
 var externalURLs = map[string]string{
@@ -22,6 +24,20 @@ var externalURLs = map[string]string{
 }
 
 func externalURL(id string) (string, bool) {
+	// Watch guide and the deterministic demo report follow the interface
+	// language: RU → diagnorium.ru, EN → diagnorium.com/en.
+	switch id {
+	case "watchGuide":
+		if applang.IsEN() {
+			return "https://diagnorium.com/en/watch/", true
+		}
+		return "https://diagnorium.ru/watch/", true
+	case "watchExample":
+		if applang.IsEN() {
+			return "https://diagnorium.com/en/watch/example/", true
+		}
+		return "https://diagnorium.ru/watch/example/", true
+	}
 	u, ok := externalURLs[id]
 	return u, ok
 }

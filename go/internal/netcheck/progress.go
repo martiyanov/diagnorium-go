@@ -81,3 +81,69 @@ func shortNetError(s string) string {
 	}
 	return s
 }
+
+func f64ptr(v float64) *float64 { return &v }
+
+// pingMetrics summarizes the ping targets for the live UI. A target that did
+// not answer contributes loss only; absence of valid replies leaves latency nil.
+func pingMetrics(rows []PingTarget) *ProgressMetrics {
+	if len(rows) == 0 {
+		return nil
+	}
+	var sum float64
+	var n int
+	var maxLoss float64
+	var haveLoss bool
+	for _, p := range rows {
+		if p.Received > 0 {
+			sum += p.AvgMs
+			n++
+		}
+		if p.Sent > 0 {
+			haveLoss = true
+			if p.LossPercent > maxLoss {
+				maxLoss = p.LossPercent
+			}
+		}
+	}
+	m := &ProgressMetrics{}
+	if n > 0 {
+		m.LatencyMs = f64ptr(sum / float64(n))
+	}
+	if haveLoss {
+		m.LossPercent = f64ptr(maxLoss)
+	}
+	if m.LatencyMs == nil && m.LossPercent == nil {
+		return nil
+	}
+	return m
+}
+
+// latencyOf returns the latest available median latency: upload phase first,
+// then download, then idle. Absent phases are skipped rather than reported as 0.
+func latencyOf(stats ...LatencyStats) *float64 {
+	for i := len(stats) - 1; i >= 0; i-- {
+		if stats[i].Count > 0 {
+			return f64ptr(stats[i].MedianMs)
+		}
+	}
+	return nil
+}
+
+// speedProgressMetrics builds the live values sent with download/upload stage
+// updates. Only measured values are included: a failed or skipped speed stays
+// nil so the UI can keep showing "—" instead of 0 Mbit/s.
+func speedProgressMetrics(sr SpeedResult, bq Bufferbloat) *ProgressMetrics {
+	m := &ProgressMetrics{}
+	if sr.DownloadMbps > 0 && sr.DownloadError == "" {
+		m.DownloadMbps = f64ptr(sr.DownloadMbps)
+	}
+	if sr.UploadMbps > 0 && sr.UploadError == "" {
+		m.UploadMbps = f64ptr(sr.UploadMbps)
+	}
+	m.LatencyMs = latencyOf(bq.DuringUpload, bq.DuringDownload, bq.Idle)
+	if m.DownloadMbps == nil && m.UploadMbps == nil && m.LatencyMs == nil {
+		return nil
+	}
+	return m
+}

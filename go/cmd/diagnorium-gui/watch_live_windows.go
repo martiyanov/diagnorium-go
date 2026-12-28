@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,24 +17,26 @@ import (
 // the main window. It deliberately contains only a small live summary: the
 // detailed episode remains in the local HTML/JSON report.
 type watchLiveStatus struct {
-	UpdatedAt            string   `json:"updated_at"`
-	Running              bool     `json:"running"`
-	State                string   `json:"state"` // off, warming, ready, paused, capturing, error
-	StatusText           string   `json:"status_text"`
-	Samples              int      `json:"samples"`
-	SpanSeconds          float64  `json:"span_seconds"`
-	PreSeconds           int      `json:"pre_seconds"`
-	Progress             int      `json:"progress"`
-	CaptureRemainingSecs int      `json:"capture_remaining_seconds"`
-	CPUPercent           *float64 `json:"cpu_percent"`
-	MemoryLoadPercent    *float64 `json:"memory_load_percent"`
-	DiskLatencyMs        *float64 `json:"disk_latency_ms"`
-	TopProcess           string   `json:"top_process"`
-	TopProcessCPU        *float64 `json:"top_process_cpu"`
-	Episodes             int      `json:"episodes"`
-	LastReport           string   `json:"last_report"`
-	LastReportAt         string   `json:"last_report_at"`
-	LastError            string   `json:"last_error,omitempty"`
+	UpdatedAt            string        `json:"updated_at"`
+	Running              bool          `json:"running"`
+	State                string        `json:"state"` // off, warming, ready, paused, capturing, error
+	StatusText           string        `json:"status_text"`
+	Samples              int           `json:"samples"`
+	SpanSeconds          float64       `json:"span_seconds"`
+	PreSeconds           int           `json:"pre_seconds"`
+	Progress             int           `json:"progress"`
+	CaptureRemainingSecs int           `json:"capture_remaining_seconds"`
+	CPUPercent           *float64      `json:"cpu_percent"`
+	MemoryLoadPercent    *float64      `json:"memory_load_percent"`
+	DiskLatencyMs        *float64      `json:"disk_latency_ms"`
+	TopProcess           string        `json:"top_process"`
+	TopProcessCPU        *float64      `json:"top_process_cpu"`
+	Episodes             int           `json:"episodes"`
+	LastReport           string        `json:"last_report"`
+	LastReportAt         string        `json:"last_report_at"`
+	LastDigest           *watch.Digest `json:"last_digest,omitempty"`
+	LastMarkError        string        `json:"last_mark_error,omitempty"`
+	LastError            string        `json:"last_error,omitempty"`
 }
 
 func watchStatusPath() string {
@@ -74,20 +77,44 @@ func latestEpisodeInfo() (int, string, string) {
 	return n, report, at
 }
 
+// latestEpisodeDigest loads the newest saved watch-*.json in Go and computes
+// the same Digest the HTML report uses. The in-app summary never parses JSON
+// in JavaScript; it receives this field through the bridge.
+func latestEpisodeDigest() *watch.Digest {
+	ep, _, err := watch.LatestEpisode(watch.DefaultDir())
+	if err != nil {
+		return nil
+	}
+	d := watch.SummarizeDigest(ep)
+	return &d
+}
+
 // readWatchStatus returns the latest live snapshot. A missing or stale status
 // file means Watch is not running; the last report remains available.
 func readWatchStatus() watchLiveStatus {
 	out := watchLiveStatus{
-		State: "off", StatusText: applang.T("Наблюдение не запущено", "Watch is not running"),
+		State: "off", StatusText: applang.T("Поймать торможение не запущено", "Capture a slowdown is not running"),
 		PreSeconds: 60, Running: false,
 	}
 	out.Episodes, out.LastReport, out.LastReportAt = latestEpisodeInfo()
+	out.LastDigest = latestEpisodeDigest()
 	if b, err := os.ReadFile(watchStatusPath()); err == nil {
 		var f watchLiveStatus
 		if json.Unmarshal(b, &f) == nil {
 			t, terr := time.Parse(time.RFC3339, f.UpdatedAt)
 			if terr == nil && time.Since(t) < 12*time.Second {
 				f.Running = true
+				// Always compute the saved-episode summary in this process too:
+				// it works after an app restart and with a Watch process that
+				// predates the digest field.
+				f.LastDigest = out.LastDigest
+				if f.Episodes == 0 {
+					f.Episodes = out.Episodes
+				}
+				if f.LastReport == "" {
+					f.LastReport = out.LastReport
+					f.LastReportAt = out.LastReportAt
+				}
 				out = f
 				return out
 			}
@@ -103,11 +130,26 @@ func watchStatusMap() map[string]any {
 	return m
 }
 
-func openLatestWatchReport() {
-	if p := watch.LatestReport(watch.DefaultDir()); p != "" {
-		_ = openPath(p)
+// openWatchReport opens the newest saved watch-*.html. The path is computed
+// in Go (never passed from JavaScript), so the bridge cannot open arbitrary
+// files; the in-app summary uses this instead of a local path.
+func openWatchReport() error {
+	p := watch.LatestReport(watch.DefaultDir())
+	if p == "" {
+		return errors.New(applang.T("Отчётов пока нет. Нажмите «Сейчас тормозит» во время замедления.",
+			"No reports yet. Choose “It’s slow now” when the PC slows down."))
 	}
+	if err := openPath(p); err != nil {
+		return errors.New(applang.T("Не удалось открыть отчёт: ", "Could not open the report: ") + err.Error())
+	}
+	return nil
 }
+
+func (g *gui) openWatchReport() error { return openWatchReport() }
+
+// openLatestWatchReport is the native-fallback entry point (it has no JS
+// bridge).
+func openLatestWatchReport() { _ = openWatchReport() }
 
 // writeLiveStatus atomically publishes a one-second snapshot for the main UI.
 func (c *watchController) writeLiveStatus() {
@@ -180,6 +222,10 @@ func (c *watchController) writeLiveStatus() {
 		}
 	}
 	out.Episodes, out.LastReport, out.LastReportAt = latestEpisodeInfo()
+	out.LastDigest = latestEpisodeDigest()
+	c.mu.Lock()
+	out.LastMarkError = c.lastMarkErr
+	c.mu.Unlock()
 	path := watchStatusPath()
 	_ = os.MkdirAll(filepath.Dir(path), 0o700)
 	if b, err := json.Marshal(out); err == nil {

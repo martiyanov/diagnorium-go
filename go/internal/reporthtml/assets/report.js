@@ -67,6 +67,22 @@ const moduleState = (m) => {
   return m.ok === true ? "ok" : "error";
 };
 const moduleWord = (m) => ({ ok: "выполнена", partial: "выполнена частично", error: "ошибка", timeout: "не уложилась в лимит", skipped: "пропущена", invalid: "некорректный статус" }[moduleState(m)] || moduleState(m));
+const plural = (n, one, few, many) => {
+  const mod100 = Math.abs(n) % 100;
+  const mod10 = mod100 % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+};
+const moduleOk = (modules, id) => modules.some((m) => m.id === id && m.ok === true && moduleState(m) === "ok");
+const findFinding = (items, id) => (Array.isArray(items) ? items.find((f) => f && f.id === id) : null) || null;
+const dateDay = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit" });
+};
 
 function metricsHtml(data) {
   const out = [];
@@ -89,9 +105,19 @@ function metricsHtml(data) {
 }
 
 const SAFETY_FINDING_IDS = new Set(["disk_health", "bugchecks", "whea", "unexpected_shutdowns"]);
-const FREE_UPGRADE_IDS = new Set(["manual_disk_cleanup", "manual_driver_check"]);
 const HYPOTHESIS_FINDING_IDS = new Set(["memory_pressure", "pagefile_on_hdd", "many_startup"]);
 const OBSERVATION_FINDING_IDS = new Set(["old_gpu_drivers", "old_bios"]);
+// Same reading order in RU and EN, independent of the localised title sort in
+// the analyzer: severity first, then this priority list.
+const FINDING_ORDER = [
+  "disk_health", "low_disk_space", "bugchecks", "whea", "unexpected_shutdowns",
+  "update_failures", "memory_pressure", "app_hangs", "pagefile_on_hdd",
+  "many_startup", "livekernel_dumps", "old_gpu_drivers", "old_bios",
+];
+const findingRank = (id) => {
+  const i = FINDING_ORDER.indexOf(String(id || ""));
+  return i < 0 ? FINDING_ORDER.length : i;
+};
 
 function claimLabel(f) {
   if (HYPOTHESIS_FINDING_IDS.has(f.id)) return "Предположение";
@@ -99,10 +125,30 @@ function claimLabel(f) {
   return "Подтверждённый факт";
 }
 
+// One finding — one explanation, one action, one way to check it. Technical
+// evidence moves into a <details> block so the quick layer stays readable.
+const FINDING_CHECKS = {
+  disk_health: "Сначала сделайте резервную копию важных файлов; затем проверьте накопитель в «Управлении дисками» Windows или отдельной утилитой.",
+  memory_pressure: "Диспетчер задач → «Производительность» → «Память»; повторите проверку под нагрузкой.",
+  pagefile_on_hdd: "Параметры → Система → О системе → «Дополнительные параметры системы» → «Виртуальная память».",
+  low_disk_space: "Проводник → «Этот компьютер»: посмотрите, какие папки занимают место на системном диске.",
+  bugchecks: "Просмотр событий → «Система»: проверьте, повторяется ли код после обновления драйверов.",
+  whea: "Просмотр событий → «Система» → WHEA-Logger: проверьте код и дату; повторяются ли события после обновлений.",
+  unexpected_shutdowns: "Просмотр событий → «Система» → EventLog 6008 и Kernel-Power 41: проверьте даты и питание.",
+  app_hangs: "Просмотр событий → «Журналы приложений» → Application Hang 1002: какая программа зависает.",
+  update_failures: "Параметры → Центр обновления Windows → «Проверить наличие обновлений».",
+  old_gpu_drivers: "Сайт производителя: сравните версию драйвера видеокарты с установленной.",
+  old_bios: "Сайт производителя: точная модель и список исправлений BIOS.",
+  many_startup: "Диспетчер задач → «Автозагрузка»: отключите понятные ненужные программы; инструкция выше.",
+  livekernel_dumps: "Проводник → C:\\Windows\\LiveKernelReports: размер и дата файлов.",
+};
+const CHECK_FALLBACK = "Повторите проверку и сравните результат с этим отчётом.";
+
 function findingHtml(f, i) {
   const sev = esc(f.severity || "info");
   const evidence = list(f.evidence).length ? list(f.evidence).map((e) => `<li>${esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("") : "<li>—</li>";
   const priority = esc(String(f.severity_label || "").replace(/\s+(?:приоритет|priority)$/i, ""));
+  const check = FINDING_CHECKS[f.id] || CHECK_FALLBACK;
   return `<article class="finding ${sev}" id="finding-${esc(f.id)}">
     <div class="f-head"><span class="f-num">Находка ${String(i + 1).padStart(2, "0")}</span></div>
     <h3>${esc(f.title)}</h3>
@@ -110,19 +156,20 @@ function findingHtml(f, i) {
       <div class="f-priority"><dt>Приоритет:</dt><dd>${priority}</dd></div>
       <div><dt>Вид вывода:</dt><dd>${esc(claimLabel(f))}</dd></div>
     </dl>
-    <p>${esc(f.summary)}</p>
-    <div class="evidence-box"><b>Что это подтверждает</b><ul>${evidence}</ul></div>
+    <p class="f-explain">${esc(f.summary)}</p>
+    <div class="f-action"><b>Что сделать:</b> ${esc(f.recommendation)}</div>
+    <p class="f-check"><b>Как проверить:</b> ${esc(check)}</p>
+    <details class="evidence-box"><summary>Что это подтверждает</summary><ul>${evidence}</ul></details>
   </article>`;
 }
 
 function upgradeHtml(u) {
-  return `<article class="upgrade">
-    <div class="prio">${esc(u.priority || "Проверить вручную")}</div>
-    <h3>${esc(u.title || "")}</h3>
-    <p>${esc(u.action || "")}</p>
+  return `<details class="upgrade">
+    <summary><span class="prio">${esc(u.priority || "Проверить вручную")}</span><span class="upgrade-title">${esc(u.title || "")}</span></summary>
+    <p class="upgrade-action">${esc(u.action || "")}</p>
     <p class="why">${esc(u.why || "")}</p>
     <p class="price">${esc(u.price_hint || "")}</p>
-  </article>`;
+  </details>`;
 }
 
 function findingsHtml(items, emptyText) {
@@ -165,10 +212,14 @@ function passportHtml(data, result, modules, okCount, date, dur) {
     ["Права доступа", typeof data.elevated === "boolean" ? (data.elevated ? "администратор" : "без администратора") : "—"],
     ["Версия правил", result.rules_version || "—"],
   ];
-  return `<section class="passport" id="passport" aria-labelledby="passport-title">
-    <div class="passport-head"><h3 id="passport-title">Паспорт устройства</h3><span class="passport-note">снимок на момент проверки</span></div>
-    <dl class="passport-grid">${fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-  </section>`;
+  const compact = [os.caption || "—", `${okCount} из ${modules.length}`, String(date).split(",")[0]].join(" · ");
+  return `<details class="passport-details" id="passport-details">
+    <summary class="passport-summary"><span class="passport-summary-title">Паспорт устройства</span><span class="passport-summary-meta">${esc(compact)}</span></summary>
+    <section class="passport" id="passport" aria-labelledby="passport-title">
+      <div class="passport-head"><h3 id="passport-title">Паспорт устройства</h3><span class="passport-note">снимок на момент проверки</span></div>
+      <dl class="passport-grid">${fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    </section>
+  </details>`;
 }
 
 function omarchyFirstHtml(data) {
@@ -206,158 +257,452 @@ function omarchyFirstHtml(data) {
   </section>`;
 }
 
-const BALANCE_STATE_LABELS = {
-  alert: "Узкое место",
-  warn: "Повод проверить",
-  ok: "Сильная сторона",
-  unknown: "Нет данных",
-};
-
-const BALANCE_GROUPS = [
-  { key: "alert", title: "Узкие места", note: "сначала снять ограничение", mark: "!" },
-  { key: "warn", title: "Повод проверить", note: "следующий приоритет", mark: "!" },
-  { key: "ok", title: "Сильные стороны", note: "не трогать — запаса достаточно", mark: "✓" },
-  { key: "unknown", title: "Нет данных", note: "измерение не удалось", mark: "?" },
-];
-
-function balanceMark(status) {
-  return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
+function barSvg(fillPercent) {
+  const p = Math.max(0, Math.min(100, Number(fillPercent) || 0));
+  return `<svg class="tile-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="0" width="100" height="6" rx="1.5"></rect><rect class="bar-fill" x="0" y="0" width="${p.toFixed(1)}" height="6" rx="1.5"></rect></svg>`;
 }
 
-function balanceLevel(item) {
-  const n = Number(item && item.level);
-  if (Number.isFinite(n)) return Math.max(0, Math.min(4, n));
-  if (!item || item.status === "unknown") return 0;
-  if (item.status === "ok") return 1;
-  if (item.status === "alert") return 4;
-  return 2;
-}
-
-// The visual volume is strength ("margin"), the inverse of attention priority:
-// 4 = strong side (longest green), 3 = some margin, 2 = thin, 1 = constraint
-// (shortest red), 0 = no data (short dashed placeholder).
-function balanceStrength(item) {
-  const lvl = balanceLevel(item);
-  if (!lvl) return 0;
-  return Math.max(1, Math.min(4, 5 - lvl));
-}
-
-function balancePoint(radius, degrees) {
-  const a = (degrees * Math.PI) / 180;
-  return [120 + radius * Math.sin(a), 120 - radius * Math.cos(a)];
-}
-
-// A radial column: inner radius 72, four 10-unit steps to 112. The height is
-// the priority of attention (1 = strong side, 4 = constraint), never a score.
-function balanceWedgePath(index, level) {
-  const pad = 3.2;
-  const start = index * 60 - 30 + pad;
-  const end = index * 60 + 30 - pad;
-  const r0 = 72;
-  const r1 = 72 + Math.max(1, Math.min(4, level || 0)) * 10;
-  const [x1, y1] = balancePoint(r1, start);
-  const [x2, y2] = balancePoint(r1, end);
-  const [x3, y3] = balancePoint(r0, end);
-  const [x4, y4] = balancePoint(r0, start);
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${r0} ${r0} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
-}
-
-function balanceArrowPath(index) {
-  const mid = index * 60;
-  const [bx1, by1] = balancePoint(119, mid - 4.5);
-  const [bx2, by2] = balancePoint(119, mid + 4.5);
-  const [tx, ty] = balancePoint(112.2, mid);
-  return `M ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} Z`;
-}
-
-function balanceHtml(balance) {
-  if (!balance || !Array.isArray(balance.items) || !balance.items.length) return "";
-  const items = balance.items;
-  const top = items.find((item) => item.id === balance.top) || null;
-  const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
-  items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
-  const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
-  const guides = [82, 92, 102, 112].map((r) => `<circle class="balance-guide" cx="120" cy="120" r="${r}"></circle>`).join("");
-  const wedges = items.map((item, index) => {
-    const lvl = balanceStrength(item);
-    const [ix, iy] = balancePoint(72 + Math.max(1, lvl) * 5, index * 60);
-    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index, lvl)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+function segmentsSvg(ok, failed, skipped, partial, expected) {
+  const total = Math.max(1, expected || ok + failed + skipped + partial || 1);
+  let x = 0;
+  const rects = [["ok", ok], ["err", failed], ["skip", skipped], ["part", partial]].map(([cls, n]) => {
+    const w = Math.max(0, Math.min(100 - x, ((Number(n) || 0) / total) * 100));
+    if (w <= 0) return "";
+    const r = `<rect class="seg is-${cls}" x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="6" rx="1"></rect>`;
+    x += w;
+    return r;
   }).join("");
-  const topOverlay = topIndex >= 0
-    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceStrength(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
-    : "";
-  const palette = [
-    ["alert", "!", "узкое место"],
-    ["warn", "!", "проверить"],
-    ["ok", "✓", "сильная"],
-    ["unknown", "?", "нет данных"],
-  ];
-  const legend = palette.map(([status, mark, label]) => `<span class="balance-legend-item is-${status}"><i class="balance-chip" aria-hidden="true">${mark}</i>${label}</span>`).join("");
-  const groups = BALANCE_GROUPS.map((group) => {
-    const gi = items.filter((item) => item.status === group.key);
-    if (!gi.length) return "";
-    const groupRows = gi.map((item) => {
-      const lvl = balanceStrength(item);
-      const pips = [1, 2, 3, 4].map((n) => `<i class="${n <= lvl ? "on" : ""}"></i>`).join("");
-      return `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
-        <span class="balance-dot" aria-hidden="true"></span>
-        <div class="balance-copy">
-          <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
-          <span class="balance-hint">${esc(item.hint)}</span>
-          ${item.findingId ? `<a class="balance-more" href="#finding-${esc(item.findingId)}">Подробнее →</a>` : ""}
-        </div>
-        <span class="balance-state"><span class="balance-level" aria-hidden="true">${pips}</span>${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
-      </li>`;
-    }).join("");
-    return `<div class="balance-group is-${group.key}">
-      <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
-      <ul class="balance-list">${groupRows}</ul>
-    </div>`;
-  }).join("");
-  const topLvl = top ? balanceLevel(top) : 0;
-  const topStrength = top ? balanceStrength(top) : 0;
-  const centerKicker = top ? (topLvl >= 4 ? "Узкое место" : "Главный сигнал") : (counts.unknown ? "Картина неполная" : "Узких мест нет");
-  const centerTitle = top ? top.label : (counts.unknown ? "Мало данных" : "Сильные стороны");
-  const centerSub = top ? `запас ${topStrength} из 4` : (counts.ok ? `сильных: ${counts.ok}` : "—");
-  let focusHtml;
-  if (top && topLvl >= 4) {
-    focusHtml = `<p class="balance-focus"><b>Сначала — узкое место.</b> Пока ограничение не снято, остальные сектора не требуют работы. Это приоритет по данным снимка, а не доказанная причина.</p>`;
-  } else if (top) {
-    focusHtml = `<p class="balance-focus is-soft"><b>Главный сигнал — ${esc(top.label)}.</b> Начните с него; сильные стороны пока не трогайте. Это приоритет по данным снимка.</p>`;
-  } else if (counts.unknown) {
-    focusHtml = `<p class="balance-focus is-soft"><b>Картина неполная.</b> Сначала соберите недостающие данные; выводов об узких местах нет.</p>`;
-  } else {
-    focusHtml = `<p class="balance-focus is-soft"><b>Узких мест не видно.</b> Сильные стороны можно не трогать.</p>`;
+  return `<svg class="tile-bar tile-seg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="0" width="100" height="6" rx="1.5"></rect>${rects}</svg>`;
+}
+
+// Dates of bugchecks, hardware errors and hangs on one 14-day strip. A missing
+// event is not a health verdict; this only shows what the event log reported.
+function timelineSvg(events, data) {
+  const days = num(events.window_days);
+  const ref = new Date(data.collected_at_utc || "");
+  if (!days || days <= 0 || Number.isNaN(ref.getTime())) return "";
+  const end = ref.getTime();
+  const start = end - days * 86400000;
+  const marks = [];
+  const collect = (items, kind) => rows(items).forEach((ev) => {
+    const d = new Date(ev.time_utc || "");
+    if (!Number.isNaN(d.getTime()) && d.getTime() >= start && d.getTime() <= end) marks.push({ x: (d.getTime() - start) / (end - start), kind });
+  });
+  collect(events.bugchecks, "bug");
+  collect(events.whea, "whea");
+  collect(events.app_hangs, "hang");
+  if (!marks.length) return "";
+  const W = 320, H = 24;
+  const lanes = { bug: 12, whea: 5, hang: 19 };
+  const ticks = [];
+  for (let i = 0; i <= days; i++) {
+    const x = (i / days) * W;
+    const edge = i === 0 || i === days;
+    ticks.push(`<line class="tl-tick" x1="${x.toFixed(1)}" y1="${edge ? 4 : 8}" x2="${x.toFixed(1)}" y2="${edge ? 20 : 16}"></line>`);
   }
-  return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
-    <div class="balance-head">
-      <div>
-        <div class="balance-kicker">Коротко о главном</div>
-        <h3 id="report-balance-title">Колесо баланса</h3>
-      </div>
-      <p class="balance-lead">Длина столбика — запас устойчивости: 4 — сильная сторона, 3 — запас есть, 2 — тонко, 1 — узкое место. Чем короче, тем раньше разбирать. Это приоритет внимания, не оценка мощности.</p>
-    </div>
-    ${focusHtml}
-    <div class="balance-body">
-      <div class="balance-visual" aria-hidden="true">
-        <svg class="balance-wheel" viewBox="0 0 240 240" focusable="false">
-          ${guides}
-          ${wedges}
-          ${topOverlay}
-        </svg>
-        <div class="balance-center">
-          <span class="balance-center-kicker">${esc(centerKicker)}</span>
-          <strong>${esc(centerTitle)}</strong>
-          <span class="balance-center-sub">${esc(centerSub)}</span>
-        </div>
-      </div>
-      <div class="balance-side">
-        <div class="balance-legend" aria-hidden="true">${legend}</div>
-        ${groups}
-      </div>
-    </div>
-    <p class="balance-note"><b>Как читать:</b> высота столбика — запас устойчивости по доступным данным (0–4), а не балл мощности и не доказанная причина. Сначала снимите ограничение; «Сильные стороны» не трогайте, пока оно не снято. Колесо не оценивает процессор и видеокарту, скорость в играх и температуру под нагрузкой; HDD/SSD — тип носителя, а не замер скорости.</p>
+  const dots = marks.map((m) => {
+    const x = Math.max(2, Math.min(W - 2, m.x * W));
+    const y = lanes[m.kind] ?? 12;
+    if (m.kind === "bug") return `<circle class="tl-mark is-bug" cx="${x.toFixed(1)}" cy="${y}" r="3.1"></circle>`;
+    if (m.kind === "whea") return `<rect class="tl-mark is-whea" x="${(x - 2.4).toFixed(1)}" y="${(y - 2.4).toFixed(1)}" width="4.8" height="4.8" transform="rotate(45 ${x.toFixed(1)} ${y})"></rect>`;
+    return `<circle class="tl-mark is-hang" cx="${x.toFixed(1)}" cy="${y}" r="1.9"></circle>`;
+  }).join("");
+  const bugs = marks.filter((m) => m.kind === "bug").length;
+  const whea = marks.filter((m) => m.kind === "whea").length;
+  const hangs = marks.filter((m) => m.kind === "hang").length;
+  return `<svg class="timeline" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`События за ${fmt(days)} дн.: аварийные завершения ${bugs}, ошибки оборудования ${whea}, зависания ${hangs}.`)}"><line class="tl-axis" x1="0" y1="12" x2="${W}" y2="12"></line>${ticks.join("")}${dots}</svg>`;
+}
+
+function startupHelpHtml() {
+  return `<section class="startup-help" id="startup-disable" aria-labelledby="startup-help-title">
+    <h3 id="startup-help-title"><a href="https://support.microsoft.com/ru-ru/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener">Как отключить программы в автозагрузке — официальная инструкция Microsoft ↗</a></h3>
+    <p>Нажмите <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> → вкладка «Автозагрузка» (в Windows 11 22H2 и новее — «Автозагрузка приложений») → выберите программу → «Отключить» → перезагрузитесь и проверьте.</p>
+    <p class="startup-help-note">Не удаляйте программу; службы, защиту и драйверы не отключайте; неизвестные записи не трогайте. Вернуть программу можно там же.</p>
   </section>`;
+}
+
+function networkNoteHtml() {
+  return `<section class="net-note" id="report-network" aria-labelledby="report-network-title">
+    <div class="net-note-head"><span class="net-note-mark" aria-hidden="true">⇄</span><h3 id="report-network-title">Сеть: в этой проверке не измерялась</h3></div>
+    <p>Проверка компьютера не обращается к сети. Скорость, задержку и потери измеряет отдельная проверка «Интернет» в приложении Diagnorium — только по нажатию, около 40 МБ трафика.</p>
+    <a class="net-note-link" href="../#how">Как проверить интернет в приложении →</a>
+  </section>`;
+}
+
+function tilesHtml(data, result, modules, findings, upgrades) {
+  const out = [];
+  const cpu = obj(data.cpu), mem = obj(data.memory), os = obj(data.os), startup = obj(data.startup), events = obj(data.events);
+  const vols = rows(data.volumes);
+  const cov = obj(result.coverage);
+
+  // CPU: JSON 0.2 has a single snapshot, not a time series — so no fake sparkline.
+  {
+    const load = num(cpu.load_percent);
+    const ok = moduleOk(modules, "cpu.summary");
+    if (!ok || load === null) {
+      out.push(`<article class="tile is-unknown" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Процессор</span><span class="tile-chip">Нет данных</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Загрузка процессора не измерена.</p>
+        <p class="tile-link"><a href="#report-next">Что не проверено →</a></p>
+      </article>`);
+    } else if (load >= 90) {
+      out.push(`<article class="tile is-warn" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Процессор</span><span class="tile-chip">Повод проверить</span></div>
+        <div class="tile-value"><b>${fmt(load)}%</b><span>один снимок</span></div>
+        <p class="tile-sub">В момент проверки; нагрузка включает работу Diagnorium. Мощность процессора не измерялась.</p>
+        <p class="tile-action">Посмотрите, какие программы загружают процессор: Диспетчер задач (Ctrl+Shift+Esc) → «Производительность».</p>
+      </article>`);
+    } else {
+      out.push(`<article class="tile is-neutral" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Процессор</span><span class="tile-chip">Один снимок</span></div>
+        <div class="tile-value"><b>${fmt(load)}%</b></div>
+        <p class="tile-sub">В момент проверки; включает работу Diagnorium. Мощность процессора не измерялась.</p>
+      </article>`);
+    }
+  }
+
+  // Memory
+  {
+    const total = num(mem.total_mb), avail = num(mem.available_mb);
+    let load = num(mem.load_percent);
+    if (load === null && total !== null && total > 0 && avail !== null) load = Math.round((1 - avail / total) * 1000) / 10;
+    const ok = moduleOk(modules, "memory.usage");
+    const f = findFinding(findings, "memory_pressure");
+    if (!ok || total === null || total <= 0 || avail === null || avail < 0 || avail > total || load === null || load < 0 || load > 100) {
+      out.push(`<article class="tile is-unknown" id="tile-memory" role="listitem">
+        <div class="tile-head"><span class="tile-label">Память</span><span class="tile-chip">Нет данных</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Загрузка памяти не измерена.</p>
+        <p class="tile-link"><a href="#report-next">Что не проверено →</a></p>
+      </article>`);
+    } else {
+      const alert = f && f.severity === "high";
+      const status = f ? (alert ? "is-alert" : "is-warn") : "is-ok";
+      const chip = f ? (alert ? "Есть находка" : "Повод проверить") : "Измерено";
+      const used = Math.max(0, total - avail);
+      out.push(`<article class="tile ${status}" id="tile-memory" role="listitem">
+        <div class="tile-head"><span class="tile-label">Память</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(load, 1)}%</b><span>занято</span></div>
+        ${barSvg(load)}
+        <p class="tile-sub">Занято ${fmt(used / 1024, 1)} из ${fmt(total / 1024, 1)} ГБ · свободно ${fmt(avail)} МБ.</p>
+        ${f ? `<p class="tile-link"><a href="#finding-memory_pressure">Подробнее →</a></p>` : ""}
+      </article>`);
+    }
+  }
+
+  // System drive: free space and media type are separate facts. The page file
+  // on an HDD is its own finding and never turns "system SSD" into a warning.
+  {
+    const sysDrive = normDrive(os.system_drive) || "C:";
+    const sysVol = vols.find((v) => normDrive(v.drive_letter) === sysDrive) || null;
+    const freeGb = sysVol ? num(sysVol.free_gb) : null;
+    const sizeGb = sysVol ? num(sysVol.size_gb) : null;
+    let freePct = sysVol ? num(sysVol.free_percent) : null;
+    if (freePct === null && freeGb !== null && sizeGb !== null && sizeGb > 0) freePct = Math.round((freeGb / sizeGb) * 1000) / 10;
+    const media = sysVol ? text(sysVol.media_type) : "";
+    const volsOk = moduleOk(modules, "volumes.summary");
+    const storageOk = moduleOk(modules, "storage.health");
+    const health = findFinding(findings, "disk_health");
+    const low = findFinding(findings, "low_disk_space");
+    const pagefile = findFinding(findings, "pagefile_on_hdd");
+    if (!volsOk || !sysVol || freeGb === null || freePct === null) {
+      out.push(`<article class="tile is-unknown" id="tile-disk" role="listitem">
+        <div class="tile-head"><span class="tile-label">Системный диск</span><span class="tile-chip">Нет данных</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Свободное место на системном диске не измерено.</p>
+        <p class="tile-link"><a href="#report-next">Что не проверено →</a></p>
+      </article>`);
+    } else {
+      let status = "is-ok", chip = "Измерено", linkHtml = "";
+      if (health) { status = "is-alert"; chip = "Есть находка"; linkHtml = `<a href="#finding-disk_health">Подробнее →</a>`; }
+      else if (low) { status = "is-alert"; chip = "Есть находка"; linkHtml = `<a href="#finding-low_disk_space">Подробнее →</a>`; }
+      else if (freePct < 25) { status = "is-warn"; chip = "Повод проверить"; }
+      else if (!storageOk) { status = "is-unknown"; chip = "Здоровье не проверено"; linkHtml = `<a href="#report-next">Что не проверено →</a>`; }
+      const cleanup = upgrades.some((u) => u.id === "manual_disk_cleanup");
+      const actionHtml = status === "is-warn" && !health && !low
+        ? `<p class="tile-action">Свободно меньше 25% — освободите место штатными средствами Windows.${cleanup ? ` <a href="#report-upgrades">Что можно сделать →</a>` : ""}</p>`
+        : "";
+      const pagefileHtml = pagefile ? `<p class="tile-note">Файл подкачки — на HDD. <a href="#finding-pagefile_on_hdd">См. находку →</a></p>` : "";
+      const hddHtml = /hdd|hard/i.test(media) && !health ? `<p class="tile-note">HDD медленнее SSD; скорость не замерялась. <a href="#report-limits">Ограничения →</a></p>` : "";
+      out.push(`<article class="tile ${status}" id="tile-disk" role="listitem">
+        <div class="tile-head"><span class="tile-label">Системный диск</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(freeGb, 1)}</b><span>ГБ свободно</span></div>
+        ${barSvg(freePct)}
+        <p class="tile-sub">${esc(sysDrive)} · свободно ${fmt(freePct, 1)}%${media ? ` · ${esc(media)}` : ""}.</p>
+        ${actionHtml}${linkHtml ? `<p class="tile-link">${linkHtml}</p>` : ""}${pagefileHtml}${hddHtml}
+      </article>`);
+    }
+  }
+
+  // Startup
+  {
+    const count = num(startup.count);
+    const ok = moduleOk(modules, "startup.inventory");
+    const many = findFinding(findings, "many_startup");
+    const help = `<p class="tile-link"><a href="#startup-disable">Как отключить программы в автозагрузке →</a></p>`;
+    if (!ok || count === null) {
+      out.push(`<article class="tile is-unknown" id="tile-startup" role="listitem">
+        <div class="tile-head"><span class="tile-label">Автозагрузка</span><span class="tile-chip">Нет данных</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Автозагрузка не проверена.</p>
+        <p class="tile-link"><a href="#report-next">Что не проверено →</a></p>
+        ${help}
+      </article>`);
+    } else {
+      const status = many ? "is-warn" : "is-neutral";
+      const chip = many ? "Повод проверить" : "Измерено";
+      out.push(`<article class="tile ${status}" id="tile-startup" role="listitem">
+        <div class="tile-head"><span class="tile-label">Автозагрузка</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(count)}</b><span>${plural(count, "запись", "записи", "записей")}</span></div>
+        <p class="tile-sub">задачи и службы не входят — список неполный.</p>
+        ${many ? `<p class="tile-link"><a href="#finding-many_startup">Подробнее →</a></p>` : ""}
+        ${help}
+      </article>`);
+    }
+  }
+
+  // Stability: event counters and dates from the event log. No events is not
+  // "healthy"; it is "no signals visible in the available data".
+  {
+    const ok = moduleOk(modules, "events.summary");
+    const days = num(events.window_days) ?? 14;
+    const bugRows = rows(events.bugchecks), wheaRows = rows(events.whea), hangRows = rows(events.app_hangs);
+    const bugN = bugRows.length, wheaN = wheaRows.length, hangsN = hangRows.length;
+    const unexpN = num(events.unexpected_shutdown_count);
+    if (!ok) {
+      out.push(`<article class="tile is-unknown" id="tile-stability" role="listitem">
+        <div class="tile-head"><span class="tile-label">Стабильность</span><span class="tile-chip">Нет данных</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Журнал событий не проверен.</p>
+        <p class="tile-link"><a href="#report-next">Что не проверено →</a></p>
+      </article>`);
+    } else {
+      let findingId = null, status = "is-ok", chip = "Сигналов не видно";
+      if (bugN) { findingId = "bugchecks"; status = "is-alert"; chip = "Есть находка"; }
+      else if (wheaN) { findingId = "whea"; status = "is-warn"; chip = "Повод проверить"; }
+      else if (unexpN !== null && unexpN >= 2) { findingId = "unexpected_shutdowns"; status = "is-warn"; chip = "Повод проверить"; }
+      else if (hangsN >= 2) { findingId = "app_hangs"; status = "is-warn"; chip = "Повод проверить"; }
+      const bits = [];
+      if (bugN) bits.push(`Аварийные завершения: ${bugRows.map((b) => dateDay(b.time_utc)).filter((d) => d !== "—").join(", ") || "есть"}`);
+      if (wheaN) bits.push(`Ошибки оборудования: ${wheaRows.map((w) => dateDay(w.time_utc)).filter((d) => d !== "—").join(", ") || "есть"}`);
+      if (hangsN) bits.push(`Зависания: ${fmt(hangsN)}`);
+      if (unexpN !== null) bits.push(`Перезагрузки без завершения: ${fmt(unexpN)}`);
+      const noSignal = !bugN && !wheaN && !hangsN && !(unexpN !== null && unexpN > 0);
+      const sub = noSignal ? `Сигналов не видно по доступным данным за ${fmt(days)} дн.` : bits.join(" · ");
+      out.push(`<article class="tile ${status}" id="tile-stability" role="listitem">
+        <div class="tile-head"><span class="tile-label">Стабильность</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(bugN)}</b><span>аварийных завершений за ${fmt(days)} дн.</span></div>
+        ${timelineSvg(events, data)}
+        <p class="tile-sub">${esc(sub)}</p>
+        ${findingId ? `<p class="tile-link"><a href="#finding-${esc(findingId)}">Подробнее →</a></p>` : ""}
+      </article>`);
+    }
+  }
+
+  // Completeness: metadata about the check itself, not a health score.
+  {
+    const level = cov.level || "insufficient";
+    const okN = num(cov.ok) ?? modules.filter((m) => m.ok === true && moduleState(m) === "ok").length;
+    const failedN = num(cov.failed) ?? 0;
+    const skippedN = num(cov.skipped) ?? 0;
+    const partialN = num(cov.partial) ?? 0;
+    const expected = num(cov.expected) ?? modules.length ?? EXPECTED_MODULE_IDS.length;
+    let status = "is-ok", chip = "Выполнено", link = "";
+    if (level === "insufficient") { status = "is-warn"; chip = "Мало данных"; link = `<p class="tile-link"><a href="#report-next">Что не проверено →</a></p>`; }
+    else if (level === "partial" || level === "good_with_gaps") { status = "is-warn"; chip = "Есть пробелы"; link = `<p class="tile-link"><a href="#report-next">Что не проверено →</a></p>`; }
+    out.push(`<article class="tile ${status}" id="tile-completeness" role="listitem">
+      <div class="tile-head"><span class="tile-label">Полнота проверки</span><span class="tile-chip">${chip}</span></div>
+      <div class="tile-value"><b>${fmt(okN)} из ${fmt(expected)}</b></div>
+      ${segmentsSvg(okN, failedN, skippedN, partialN, expected)}
+      <p class="tile-sub">ошибок ${fmt(failedN)} · пропущено ${fmt(skippedN)} · не оценка здоровья ПК.</p>
+      ${link}
+    </article>`);
+  }
+  return out.join("");
+}
+
+function summaryHtml(data, result, modules, findings, upgrades) {
+  const cov = obj(result.coverage);
+  const high = findings.filter((f) => f.severity === "high");
+  const incomplete = cov.level === "insufficient" || cov.level === "partial";
+  let tag;
+  if (incomplete) tag = { cls: "is-warn", mark: "!", text: "Проверка неполная" };
+  else if (high.length) tag = { cls: "is-alert", mark: "!", text: "Есть что проверить" };
+  else if (findings.length) tag = { cls: "is-warn", mark: "!", text: "Есть поводы присмотреться" };
+  else tag = { cls: "is-ok", mark: "✓", text: "Сигналов не видно по доступным данным" };
+  const positives = list(result.positives);
+  return `<section class="summary" id="report-summary" aria-labelledby="report-summary-title">
+    <h2 id="report-summary-title">1. Краткое заключение</h2>
+    <div class="summary-verdict ${tag.cls}">
+      <div class="summary-verdict-head">
+        <span class="summary-kicker">Главный сигнал</span>
+        <span class="summary-tag ${tag.cls}"><i aria-hidden="true">${tag.mark}</i>${esc(tag.text)}</span>
+      </div>
+      <p class="summary-verdict-text">${esc(result.verdict || "")}</p>
+      <p class="summary-counts">Находок: ${findings.length}${high.length ? ` · высокий приоритет: ${high.length}` : ""}</p>
+    </div>
+    <div class="dash" role="list" aria-label="Ключевые измерения">${tilesHtml(data, result, modules, findings, upgrades)}</div>
+    ${result.omarchyOffer ? omarchyFirstHtml(data) : ""}
+    ${startupHelpHtml()}
+    ${networkNoteHtml()}
+    <h3 class="summary-subtitle">Что выглядит нормально</h3>
+    <div class="positives"><ul>${positives.length ? positives.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("") : "<li>—</li>"}</ul></div>
+    <details class="reading-help"><summary>Как читать отчёт</summary><p class="section-note">Как читать: <b>подтверждённый факт</b> опирается на измерения или события; <b>предположение</b> — вероятная причина, которую нужно проверить; <b>наблюдение</b> — повод присмотреться, а не диагноз.</p></details>
+  </section>`;
+}
+
+function priorityPlanHtml(findings) {
+  if (!findings.length) return `<div class="limits plan-list"><p class="section-note">Автоматических действий по этим данным нет. Ручные шаги без покупок — в разделе 5.</p></div>`;
+  const numOf = (f) => String(findings.indexOf(f) + 1).padStart(2, "0");
+  const link = (f) => `<a href="#finding-${esc(f.id)}">${numOf(f)}</a>`;
+  const high = findings.filter((f) => f.severity === "high");
+  const next = findings.filter((f) => f.severity === "medium" || f.severity === "low");
+  const info = findings.filter((f) => f.severity === "info");
+  const items = [];
+  if (high.length) {
+    items.push(`<li>${high.map((f) => `<a href="#finding-${esc(f.id)}">${esc(f.title)}</a>`).join("; ")} — начните с этой находки.</li>`);
+  }
+  if (next.length) {
+    items.push(`<li>${next.length === 1 ? `Находка ${link(next[0])}` : `Находки ${next.map(link).join(", ")}`} — ${high.length ? "следующий приоритет" : "начните с них"}.</li>`);
+  }
+  if (info.length) {
+    items.push(`<li>${info.length === 1 ? `Наблюдение ${link(info[0])}` : `Наблюдения ${info.map(link).join(", ")}`} — к сведению.</li>`);
+  }
+  return `<div class="limits plan-list"><ol>${items.join("")}</ol></div>`;
+}
+
+// --- Technical details: everything a specialist may want, collapsed by default ---
+function techBlock(title, body) {
+  return `<div class="tech-block"><h3>${esc(title)}</h3>${body}</div>`;
+}
+
+function processesTechHtml(data) {
+  const p = obj(data.processes);
+  const topCpu = rows(p.top_cpu), topMem = rows(p.top_memory);
+  const total = num(p.count), threads = num(p.thread_count);
+  const parts = [];
+  if (total !== null || threads !== null) parts.push(`<p class="tech-note">Всего процессов: ${fmt(total)}${threads !== null ? ` · потоков: ${fmt(threads)}` : ""}.</p>`);
+  if (topCpu.length) {
+    parts.push(`<h4>Больше всего процессора</h4><ul class="tech-list">${topCpu.slice(0, 8).map((x) => {
+      const raw = num(x.cpu_percent_raw), norm = num(x.cpu_percent_normalized);
+      return `<li><b>${esc(text(x.name) || "—")}</b>${x.pid !== undefined ? ` · PID ${esc(String(x.pid))}` : ""} — ${fmt(raw, 1)}%${norm !== null ? ` (нормировано ${fmt(norm, 1)}%)` : ""}</li>`;
+    }).join("")}</ul>`);
+    parts.push(`<p class="tech-note">«Сырой» счётчик — по всем логическим процессорам, нормированный — с учётом их числа. Это снимок на момент проверки, а не среднее за проверку.</p>`);
+  }
+  if (topMem.length) {
+    parts.push(`<h4>Больше всего памяти</h4><ul class="tech-list">${topMem.slice(0, 8).map((x) => `<li><b>${esc(text(x.name) || "—")}</b>${x.pid !== undefined ? ` · PID ${esc(String(x.pid))}` : ""} — ${fmt(x.ws_mb)} МБ${num(x.private_mb) !== null ? ` (частная ${fmt(x.private_mb)} МБ)` : ""}</li>`).join("")}</ul>`);
+  }
+  if (!parts.length) parts.push(`<p class="tech-note">Данных о процессах нет.</p>`);
+  return techBlock("Запущенные процессы", parts.join(""));
+}
+
+function thermalTechHtml(data, modules) {
+  const thermal = obj(data.thermal);
+  const acpi = (Array.isArray(thermal.acpi_zones_c) ? thermal.acpi_zones_c : []).map(num).filter((v) => v !== null);
+  let body;
+  if (!moduleOk(modules, "thermal.acpi") || !acpi.length) {
+    body = `<p class="tech-note">Датчики ACPI недоступны или не ответили — температура не измерялась.</p>`;
+  } else {
+    body = `<ul class="tech-list">${acpi.map((v, i) => `<li>Зона ACPI ${i + 1}: <b>${fmt(v, 1)} °C</b></li>`).join("")}</ul>
+      <p class="tech-note">Это температура зоны ACPI, а не ядра процессора. Под нагрузкой температура не проверялась: стресс-теста в этом отчёте нет.</p>`;
+  }
+  return techBlock("Температура (ACPI)", body);
+}
+
+function storageTechHtml(data) {
+  const disks = rows(data.disks);
+  if (!disks.length) return techBlock("Накопители и SMART", `<p class="tech-note">Данных о накопителях нет.</p>`);
+  const rowsHtml = disks.map((d) => {
+    const bits = [];
+    if (text(d.media_type)) bits.push(esc(text(d.media_type)));
+    if (text(d.bus_type)) bits.push(esc(text(d.bus_type)));
+    if (num(d.size_gb) !== null) bits.push(`${fmt(d.size_gb, 1)} ГБ`);
+    const head = `<b>${esc(text(d.friendly_name) || "диск")}</b>${bits.length ? ` — ${bits.join(" · ")}` : ""}`;
+    const facts = [];
+    if (text(d.health_status)) facts.push(`HealthStatus=${esc(text(d.health_status))}`);
+    if (text(d.operational_status)) facts.push(`OperationalStatus=${esc(text(d.operational_status))}`);
+    if (typeof d.smart_counters_available === "boolean") facts.push(d.smart_counters_available ? "SMART-счётчики доступны" : "SMART-счётчики недоступны");
+    if (num(d.wear) !== null) facts.push(`износ ${fmt(d.wear)}%`);
+    if (num(d.power_on_hours) !== null) facts.push(`наработка ${fmt(d.power_on_hours)} ч`);
+    if (num(d.temperature_c) !== null) facts.push(`температура ${fmt(d.temperature_c)} °C`);
+    if (num(d.read_errors_uncorrected) !== null) facts.push(`неисправленных ошибок чтения: ${fmt(d.read_errors_uncorrected)}`);
+    if (num(d.write_errors_uncorrected) !== null) facts.push(`неисправленных ошибок записи: ${fmt(d.write_errors_uncorrected)}`);
+    if (num(d.read_errors_total) !== null) facts.push(`всего ошибок чтения: ${fmt(d.read_errors_total)}`);
+    if (num(d.write_errors_total) !== null) facts.push(`всего ошибок записи: ${fmt(d.write_errors_total)}`);
+    return `<li>${head}. ${facts.length ? facts.join("; ") + "." : "Дополнительных счётчиков нет."}</li>`;
+  }).join("");
+  return techBlock("Накопители и SMART", `<ul class="tech-list">${rowsHtml}</ul>
+    <p class="tech-note">HealthStatus — административный статус Windows Storage, а не пройденный SMART-тест. Износ, наработка и температура — по данным Windows, если доступны. Скорость диска не замерялась; износ не является приговором.</p>`);
+}
+
+function startupTechHtml(data) {
+  const startup = obj(data.startup);
+  const entries = rows(startup.entries);
+  const scopeLabel = (scope) => (text(scope) === "common" ? "для всех пользователей" : "текущего пользователя");
+  const list = entries.length
+    ? `<ul class="tech-list">${entries.map((e) => `<li><b>${esc(text(e.name) || "—")}</b>${text(e.scope) ? ` — ${esc(scopeLabel(e.scope))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">Записей автозагрузки нет или список не собран.</p>`;
+  return techBlock("Автозагрузка", `${list}
+    <p class="tech-note">Win32_StartupCommand — неполный список: задачи, службы и приложения из Store в него не входят. Порядок отключения — в разделе <a href="#startup-disable">«Как отключить программы в автозагрузке»</a>.</p>`);
+}
+
+function driversTechHtml(data) {
+  const drivers = rows(data.drivers), antivirus = rows(data.antivirus);
+  const driverList = drivers.length
+    ? `<ul class="tech-list">${drivers.map((d) => `<li><b>${esc(text(d.name) || "—")}</b>${text(d.category) ? ` — ${esc(text(d.category))}` : ""}${text(d.version) ? ` · версия ${esc(text(d.version))}` : ""}${text(d.date) ? ` · ${esc(text(d.date))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">Список драйверов пуст.</p>`;
+  const avList = antivirus.length
+    ? `<ul class="tech-list">${antivirus.map((a) => `<li><b>${esc(text(a.name) || "—")}</b>${text(a.registration_source) ? ` — ${esc(text(a.registration_source))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">Зарегистрированных средств защиты не найдено.</p>`;
+  return techBlock("Драйверы и защита", `${driverList}
+    <h4>Зарегистрированные средства защиты</h4>${avList}
+    <p class="tech-note">Список средств, зарегистрированных в Security Center2. Это не проверка защиты и не оценка антивируса; отсутствие записи не означает отсутствие защиты.</p>`);
+}
+
+function cleanupTechHtml(data, modules) {
+  const cleanup = rows(data.cleanup);
+  const skipped = modules.some((m) => m.id === "cleanup.sizes" && moduleState(m) === "skipped");
+  if (!cleanup.length) {
+    return techBlock("Очистка", `<p class="tech-note">${skipped ? "Размеры временных папок не собирались — это необязательный расширенный режим." : "Данных о временных файлах нет."}</p>`);
+  }
+  const labels = { user_temp: "Временные файлы пользователя", livekernel_dumps: "Дампы LiveKernelReports" };
+  const items = cleanup.map((c) => {
+    const id = text(c.id);
+    const label = labels[id] || text(c.label) || id || "—";
+    const bits = [];
+    if (num(c.size_mb) !== null) bits.push(`${fmt(c.size_mb, 1)} МБ`);
+    if (num(c.file_count) !== null) bits.push(`файлов: ${fmt(c.file_count)}`);
+    if (c.truncated === true) bits.push("обход ограничен");
+    return `<li><b>${esc(label)}</b> — ${bits.length ? bits.join(" · ") : "размер не указан"}</li>`;
+  }).join("");
+  return techBlock("Очистка", `<ul class="tech-list">${items}</ul>
+    <p class="tech-note">Размеры логические: это не обещание безопасно освободить столько же места. Автоматической очистки в отчёте нет.</p>`);
+}
+
+function techDetailsHtml(data, result, modules) {
+  return `<details class="tech-details">
+    <summary>Показать технические измерения и состояние проверок</summary>
+    <div class="metrics">${metricsHtml(data)}</div>
+    ${processesTechHtml(data)}
+    ${thermalTechHtml(data, modules)}
+    ${storageTechHtml(data)}
+    ${startupTechHtml(data)}
+    ${driversTechHtml(data)}
+    ${cleanupTechHtml(data, modules)}
+    <h3>Состояние проверок</h3>
+    <ul class="modules">${modules.map((m) => `<li><span class="${m.ok === true && moduleState(m) === "ok" ? "ok" : "bad"}">${m.ok === true && moduleState(m) === "ok" ? "✓" : "!"}</span> ${esc(moduleLabel(m.id))} <small>${esc(moduleWord(m))}${num(m.duration_ms) !== null ? ` · ${fmt(m.duration_ms)} мс` : ""}</small></li>`).join("")}</ul>
+  </details>`;
+}
+
+function limitsSectionHtml(result) {
+  const limits = list(result.limits);
+  return `<p class="section-note">Это снимок на момент проверки, а не постоянное наблюдение. Отчёт не заменяет осмотр и не гарантирует точный диагноз; выводы сформированы автоматически по правилам.</p>
+    <details class="limits-more">
+      <summary>Все ограничения и примечания (${limits.length})</summary>
+      <div class="limits"><ul>${limits.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("")}</ul></div>
+      <p class="disclaimer">Это снимок на момент проверки. Отчёт не заменяет осмотр и не гарантирует точный диагноз. Скрипт не запрашивает документы, пароли и историю браузера; технические поля могут содержать имена приложений, устройств и путей — проверяйте текст перед отправкой.</p>
+    </details>`;
 }
 
 function render(data, result, isDemo) {
@@ -383,34 +728,17 @@ function render(data, result, isDemo) {
 
   const findings = rows(result.findings);
   const SEVERITY_RANK = { high: 0, medium: 1, low: 2, info: 3 };
-  const orderedFindings = [...findings].sort((a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9));
-  const positives = list(result.positives);
+  const orderedFindings = [...findings].sort((a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9) || findingRank(a.id) - findingRank(b.id) || String(a.id).localeCompare(String(b.id)));
   const upgrades = rows(result.upgrades);
-  const limits = list(result.limits);
   const stillToCheck = modules.filter((m) => moduleState(m) !== "ok");
-  const checklist = Array.from(new Set(findings.map((f) => f.recommendation).filter((x) => typeof x === "string" && x.trim())));
-  const freeUpgrades = upgrades.filter((u) => FREE_UPGRADE_IDS.has(u.id));
-  const valuableUpgrades = upgrades.filter((u) => !FREE_UPGRADE_IDS.has(u.id));
-  const coverageText = cov.level === "good" ? "ключевые проверки выполнены" : cov.level === "good_with_gaps" ? "есть непроверенные или частичные пункты" : cov.level === "partial" ? "часть ключевых проверок неполная" : "недостаточно данных для общей оценки";
-  const missing = list(cov.missing_expected).map(esc).join(", ");
 
   report.innerHTML = `<div class="report-layout">
     ${reportTocHtml()}
     <div class="report-doc">
-    <h2 id="report-summary">1. Краткое заключение</h2>
-    <div class="verdict">${esc(result.verdict || "")}</div>
-    <div class="coverage"><b>Сколько удалось проверить:</b> ${esc(coverageText)}.
-      ${missing ? `Нет модулей: ${missing}.` : ""}
-      ${cov.level && cov.level !== "good" ? "Отрицательный вывод об исправности не делается." : ""}
-    </div>
-    ${result.omarchyOffer ? omarchyFirstHtml(data) : ""}
-    ${balanceHtml(result.balance)}
-    <p class="section-note">Как читать: <b>подтверждённый факт</b> опирается на измерения или события; <b>вероятная причина</b> может влиять на скорость, но её связь с симптомом ещё нужно проверить; <b>наблюдение</b> — повод присмотреться, а не диагноз.</p>
-    <h3>Что выглядит нормально</h3>
-    <div class="positives"><ul>${positives.length ? positives.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("") : "<li>—</li>"}</ul></div>
+    ${summaryHtml(data, result, modules, orderedFindings, upgrades)}
 
     <h2 id="report-free">2. Что делать в первую очередь</h2>
-    ${orderedFindings.length || freeUpgrades.length ? `<div class="limits plan-list"><ol>${orderedFindings.map((f) => `<li><a href="#finding-${esc(f.id)}">${esc(f.title)}</a> — ${esc(f.recommendation)}</li>`).join("")}</ol></div>${freeUpgrades.map(upgradeHtml).join("")}` : `<p class="section-note">Автоматических действий по этим данным нет.</p>`}
+    ${priorityPlanHtml(orderedFindings)}
 
     <h2 id="report-causes">3. Обнаруженные проблемы и наблюдения</h2>
     ${findingsHtml(orderedFindings, "Явных проблем по доступным измерениям не найдено. Это не гарантия: смотрите раздел ограничений.")}
@@ -420,7 +748,7 @@ function render(data, result, isDemo) {
     ${list(cov.missing_critical).length ? `<p class="section-note">Ключевые проверки не завершены: ${list(cov.missing_critical).map((id) => esc(moduleLabel(id))).join(", ")}.</p>` : ""}
 
     <h2 id="report-upgrades">5. Что имеет смысл обновить</h2>
-    ${valuableUpgrades.length ? valuableUpgrades.map(upgradeHtml).join("") : `<p class="section-note">Автоматических рекомендаций по апгрейду по этим данным нет. Сначала устраните бесплатные причины и подтвердите узкое место.</p>`}
+    ${upgrades.length ? upgrades.map(upgradeHtml).join("") : `<p class="section-note">Автоматических рекомендаций по обновлению по этим данным нет. Сначала устраните бесплатные причины и подтвердите узкое место.</p>`}
 
     <h2 id="report-purchases">6. Что покупать не стоит</h2>
     <div class="limits"><ul>
@@ -429,13 +757,10 @@ function render(data, result, isDemo) {
     </ul></div>
 
     <h2 id="report-metrics">7. Подробные технические измерения</h2>
-    <div class="metrics">${metricsHtml(data)}</div>
-    <h3>Состояние проверок</h3>
-    <ul class="modules">${modules.map((m) => `<li><span class="${m.ok === true && moduleState(m) === "ok" ? "ok" : "bad"}">${m.ok === true && moduleState(m) === "ok" ? "✓" : "!"}</span> ${esc(moduleLabel(m.id))} <small>${esc(moduleWord(m))}${num(m.duration_ms) !== null ? ` · ${fmt(m.duration_ms)} мс` : ""}</small></li>`).join("")}</ul>
+    ${techDetailsHtml(data, result, modules)}
 
     <h2 id="report-limits">8. Ограничения и непроверенные гипотезы</h2>
-    <div class="limits"><ul>${limits.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("")}</ul></div>
-    <p class="disclaimer">Это снимок на момент проверки. Отчёт не заменяет осмотр и не гарантирует точный диагноз. Скрипт не запрашивает документы, пароли и историю браузера; технические поля могут содержать имена приложений, устройств и путей — проверяйте текст перед отправкой.</p>
+    ${limitsSectionHtml(result)}
     </div>
   </div>`;
   loader.hidden = true;
@@ -524,7 +849,8 @@ function standaloneReportHtml() {
     const serialized = JSON.stringify(currentData).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     const title = (root.querySelector(".report-head h2") || {}).textContent || "Diagnorium";
     const screenCss = css.replace(/@import\s+[^;]+;\s*/g, "") + `\n.share-tech{margin:34px 0 0;padding-top:13px;border-top:1px solid var(--line)}\n.share-tech>summary{cursor:pointer;font-size:22px;font-weight:650}\n.share-tech-body{margin-top:14px}\n.share-raw>summary{cursor:pointer;margin-top:20px;font-weight:650}\n.share-raw pre{max-height:55vh;overflow:auto;padding:12px;border:1px solid var(--line);background:var(--card2);font-family:var(--mono);font-size:11px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}\n@media print{details.share-tech>summary{display:none}.share-tech-body{display:block!important}}\n`;
-    return '<!doctype html>\n<html lang="' + esc(document.documentElement.lang || "ru") + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="data:,">\n<title>' + esc(title) + ' — Diagnorium</title>\n<base href="' + esc(new URL("./", location.href).href) + '">\n<style>' + screenCss + '</style>\n</head>\n<body>\n<div class="wrap">\n' + root.outerHTML + '\n<footer class="footer"><span>Diagnorium</span><span>' + esc(copy.footer) + '</span></footer>\n</div>\n<script type="application/json" id="diagnorium-data">' + serialized + '</script>\n</body>\n</html>\n';
+    const detailsScript = '<script>(function(){function openTarget(id){var el=document.getElementById(id);if(!el)return;var n=el;while(n){if(n.tagName==="DETAILS")n.open=true;n=n.parentElement;}var next=el.nextElementSibling;if(next&&next.tagName==="DETAILS")next.open=true;}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(\'a[href^="#"]\'):null;if(a)openTarget((a.getAttribute("href")||"").slice(1));});addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true;});});})();</script>';
+    return '<!doctype html>\n<html lang="' + esc(document.documentElement.lang || "ru") + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="data:,">\n<title>' + esc(title) + ' — Diagnorium</title>\n<base href="' + esc(new URL("./", location.href).href) + '">\n<style>' + screenCss + '</style>\n</head>\n<body>\n<div class="wrap">\n' + root.outerHTML + '\n<footer class="footer"><span>Diagnorium</span><span>' + esc(copy.footer) + '</span></footer>\n</div>\n<script type="application/json" id="diagnorium-data">' + serialized + '</script>\n' + detailsScript + '\n</body>\n</html>\n';
   });
 }
 
@@ -842,13 +1168,45 @@ drop.addEventListener("drop", (e) => {
 });
 
 $("again").addEventListener("click", reset);
-$("print").addEventListener("click", () => window.print());
+function openDetailsForTarget(id) {
+  if (!id || typeof document !== "object" || typeof document.getElementById !== "function") return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  let node = el;
+  while (node) {
+    if (node.tagName === "DETAILS" && "open" in node) node.open = true;
+    node = node.parentElement;
+  }
+  // Links to section headings open the matching technical/limits block.
+  const next = el.nextElementSibling;
+  if (next && next.tagName === "DETAILS") next.open = true;
+}
+function openAllReportDetails() {
+  if (typeof document !== "object" || typeof document.querySelectorAll !== "function") return;
+  document.querySelectorAll("details").forEach((d) => { d.open = true; });
+}
+$("print").addEventListener("click", () => { openAllReportDetails(); window.print(); });
 $("download-html").addEventListener("click", downloadStandaloneReport);
 $("share-result").addEventListener("click", openSharePanel);
 $("share-close").addEventListener("click", closeSharePanel);
 $("share-copy").addEventListener("click", copyShareText);
 $("share-native").addEventListener("click", nativeShareResult);
 $("share-card").addEventListener("click", downloadShareCard);
+
+// Open <details> when a TOC or inline link points inside them (passport,
+// technical measurements, limits) and before printing the report.
+if (typeof document === "object" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    openDetailsForTarget((a.getAttribute("href") || "").slice(1));
+  });
+}
+if (typeof window === "object" && typeof window.addEventListener === "function") {
+  window.addEventListener("beforeprint", openAllReportDetails);
+  window.addEventListener("hashchange", () => openDetailsForTarget((location.hash || "").slice(1)));
+  if (location.hash) openDetailsForTarget(location.hash.slice(1));
+}
 
 async function loadDemo() {
   const seq = ++loadSequence;

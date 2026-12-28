@@ -249,3 +249,89 @@ func LatestReport(dir string) string {
 	}
 	return newest
 }
+
+// LoadEpisode reads one saved watch-*.json episode from dir and returns it
+// together with its path. It never modifies the file; the JSON schema is the
+// same Episode that Monitor saved.
+func LoadEpisode(dir, id string) (Episode, string, error) {
+	var ep Episode
+	episodeFileMu.Lock()
+	defer episodeFileMu.Unlock()
+	if dir == "" {
+		dir = DefaultDir()
+	}
+	id = strings.TrimSpace(id)
+	if id == "" || strings.ContainsAny(id, `/\`) || id == "." || id == ".." {
+		return ep, "", fmt.Errorf("watch: invalid episode id")
+	}
+	path := filepath.Join(dir, id+".json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ep, path, err
+	}
+	if err := json.Unmarshal(data, &ep); err != nil {
+		return Episode{}, path, err
+	}
+	if ep.ID == "" {
+		ep.ID = id
+	}
+	return ep, path, nil
+}
+
+// LatestEpisode returns the newest readable watch-*.json in dir and its path.
+// Corrupt or unreadable files are skipped so a damaged episode cannot hide a
+// valid one; when none exists the error is os.ErrNotExist-like.
+func LatestEpisode(dir string) (Episode, string, error) {
+	episodeFileMu.Lock()
+	defer episodeFileMu.Unlock()
+	if dir == "" {
+		dir = DefaultDir()
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return Episode{}, "", err
+	}
+	type candidate struct {
+		id   string
+		when time.Time
+	}
+	var list []candidate
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasPrefix(e.Name(), "watch-") || filepath.Ext(e.Name()) != ".json" {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		list = append(list, candidate{id: strings.TrimSuffix(e.Name(), ".json"), when: info.ModTime()})
+	}
+	sort.Slice(list, func(i, j int) bool {
+		if !list[i].when.Equal(list[j].when) {
+			return list[i].when.After(list[j].when)
+		}
+		return list[i].id > list[j].id
+	})
+	var lastErr error
+	for _, c := range list {
+		path := filepath.Join(dir, c.id+".json")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		var ep Episode
+		if err := json.Unmarshal(data, &ep); err != nil {
+			lastErr = err
+			continue
+		}
+		if ep.ID == "" {
+			ep.ID = c.id
+		}
+		return ep, path, nil
+	}
+	if lastErr != nil {
+		return Episode{}, "", lastErr
+	}
+	return Episode{}, "", os.ErrNotExist
+}

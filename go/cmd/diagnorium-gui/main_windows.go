@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -27,6 +28,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/quickrun"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 	"github.com/martiyanov/diagnorium-go/internal/securityscan"
+	"github.com/martiyanov/diagnorium-go/internal/sysload"
 	"golang.org/x/sys/windows"
 )
 
@@ -34,21 +36,28 @@ import (
 var guiAssets embed.FS
 
 type netProgressEvent struct {
-	Done   int                  `json:"done"`
-	Total  int                  `json:"total"`
-	Stage  string               `json:"stage,omitempty"`
-	Label  string               `json:"label,omitempty"`
-	Detail string               `json:"detail,omitempty"`
-	Chain  []netcheck.ChainLink `json:"chain,omitempty"`
+	Done    int                       `json:"done"`
+	Total   int                       `json:"total"`
+	Stage   string                    `json:"stage,omitempty"`
+	Label   string                    `json:"label,omitempty"`
+	Detail  string                    `json:"detail,omitempty"`
+	Chain   []netcheck.ChainLink      `json:"chain,omitempty"`
+	Metrics *netcheck.ProgressMetrics `json:"metrics,omitempty"`
 }
 
 type netDoneEvent struct {
-	OK         bool                `json:"ok"`
-	Error      string              `json:"error,omitempty"`
-	Path       string              `json:"path,omitempty"`
-	Summary    string              `json:"summary,omitempty"`
-	OpenError  string              `json:"openError,omitempty"`
-	Connection netcheck.Connection `json:"connection,omitempty"`
+	OK              bool                  `json:"ok"`
+	Error           string                `json:"error,omitempty"`
+	Path            string                `json:"path,omitempty"`
+	Summary         string                `json:"summary,omitempty"`
+	OpenError       string                `json:"openError,omitempty"`
+	Connection      netcheck.Connection   `json:"connection,omitempty"`
+	Ping            []netcheck.PingTarget `json:"ping,omitempty"`
+	DNS             []netcheck.DNSCheck   `json:"dns,omitempty"`
+	TCP             []netcheck.TCPCheck   `json:"tcp,omitempty"`
+	Speed           netcheck.SpeedResult  `json:"speed,omitempty"`
+	Bufferbloat     netcheck.Bufferbloat  `json:"bufferbloat,omitempty"`
+	DurationSeconds float64               `json:"duration_seconds,omitempty"`
 }
 
 type progressEvent struct {
@@ -68,6 +77,10 @@ type doneEvent struct {
 	Total      int                       `json:"total"`
 	Summary    []concisehtml.SummaryItem `json:"summary,omitempty"`
 	NextSteps  []concisehtml.NextStep    `json:"next_steps,omitempty"`
+	Headline   string                    `json:"headline,omitempty"`
+	Lead       string                    `json:"lead,omitempty"`
+	Overview   *concisehtml.Overview     `json:"overview,omitempty"`
+	CPU        *sysload.Summary          `json:"cpu,omitempty"`
 }
 
 type gui struct {
@@ -191,9 +204,12 @@ func runWebViewUI() int {
 		"saveReportAs":        g.saveReportAs,
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
+		"openStartupManager":  g.openStartupManager,
+		"openStartupHelp":     g.openStartupHelp,
 		"startWatch":          startWatchFromGUI,
 		"requestWatchMark":    requestWatchMark,
 		"watchStatus":         watchStatusMap,
+		"openWatchReport":     g.openWatchReport,
 		"startNetcheck":       g.startNetcheck,
 		"cancelNetcheck":      g.cancelNetcheck,
 		"openNetcheckReport":  g.openNetcheckReport,
@@ -287,7 +303,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 		Version: netcheckVersion,
 		OnProgress: func(p netcheck.Progress) {
 			g.emitNetFor(gen, "window.__netProgress", netProgressEvent{
-				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail, Chain: p.Chain,
+				Done: p.Done, Total: p.Total, Stage: p.Stage, Label: p.Label, Detail: p.Detail, Chain: p.Chain, Metrics: p.Metrics,
 			})
 		},
 	})
@@ -303,9 +319,13 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт о сети: ", "Could not save the network report: ") + saveErr.Error()})
 		return
 	}
-	done := netDoneEvent{OK: true, Path: path, Summary: netcheck.Summary(res), Connection: res.Connection}
-	if err := openPath(path); err != nil {
-		done.OpenError = err.Error()
+	// The result screen is now self-contained in the app; the browser report
+	// opens only when the user presses the button. This matches the Computer
+	// check and keeps the first result in the program.
+	done := netDoneEvent{
+		OK: true, Path: path, Summary: netcheck.Summary(res), Connection: res.Connection,
+		Ping: res.Ping, DNS: res.DNS, TCP: res.TCP, Speed: res.Speed, Bufferbloat: res.Bufferbloat,
+		DurationSeconds: res.DurationSeconds,
 	}
 	g.emitNetFor(gen, "window.__netDone", done)
 }
@@ -346,6 +366,9 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 			timeout = time.Duration(ms) * time.Millisecond
 		}
 	}
+	// A light CPU series for the in-app result. It is a presentation model and
+	// never enters the diagnostic JSON schema 0.2 or the saved report.
+	sampler := sysload.StartSampler(time.Duration(sysload.SampleIntervalMS) * time.Millisecond)
 	report, err := quickrun.RunQuick(ctx, quickrun.Options{
 		Workers: 4,
 		Timeout: timeout,
@@ -356,6 +379,7 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 			g.emitFor(gen, "window.__diagProgress", progressEvent{Done: p.Done, Total: p.Total, Title: p.Title, Phase: "done"})
 		},
 	})
+	samples, window := sampler.Stop()
 	if err != nil {
 		g.finishScan(gen, "")
 		if errors.Is(err, context.Canceled) {
@@ -380,9 +404,12 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 	}
 	okCount, errorCount, total := summarize(report)
 	summary := concisehtml.SummaryFor(report)
+	headline, lead := concisehtml.VerdictFor(report)
+	overview := concisehtml.OverviewFor(report)
+	cpu := sysload.Summarize(samples, sysload.SampleIntervalMS, window.Seconds())
 	g.finishScan(gen, path)
 	logGUI("runScan: emitting done path=%q summary=%d", path, len(summary))
-	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary, NextSteps: concisehtml.NextStepsFor(report)})
+	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary, NextSteps: concisehtml.NextStepsFor(report), Headline: headline, Lead: lead, Overview: &overview, CPU: &cpu})
 }
 
 // finishScan stores the ready report path (or clears it on failure) and
@@ -591,6 +618,29 @@ func (g *gui) openExternal(id string) error {
 		return errors.New(applang.T("неизвестный инструмент", "unknown tool"))
 	}
 	return openPath(target)
+}
+
+// openStartupManager opens Windows Task Manager on its Startup tab. The
+// /0 /startup switch is widely used but not formally documented, so a failure
+// falls back to the Settings startup-apps page instead of silently doing
+// nothing. It only opens a Windows tool; Diagnorium never disables anything.
+func (g *gui) openStartupManager() error {
+	cmd := exec.Command("taskmgr.exe", "/0", "/startup")
+	if err := cmd.Start(); err == nil {
+		go func() { _ = cmd.Wait() }()
+		return nil
+	}
+	return openPath("ms-settings:startupapps")
+}
+
+// openStartupHelp opens Microsoft's official startup-apps instructions in the
+// current interface language. The in-app text remains the primary short guide;
+// this is the detailed external fallback.
+func (g *gui) openStartupHelp() error {
+	if applang.IsEN() {
+		return openPath("https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows")
+	}
+	return openPath("https://support.microsoft.com/ru-ru/windows/experience/startup-boot/configure-startup-applications-in-windows")
 }
 
 // languageInfo is returned to the WebView2 language block. Setting is the

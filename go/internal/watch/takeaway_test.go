@@ -44,7 +44,7 @@ func TestReportTakeawayNoChanges(t *testing.T) {
 	if !strings.Contains(h, "Главное:") {
 		t.Fatal("calm report must still have a takeaway")
 	}
-	if !strings.Contains(h, "Ничего менять не нужно") && !strings.Contains(h, "не найдено") {
+	if !strings.Contains(h, "Заметных изменений не обнаружено") && !strings.Contains(h, "существенно не изменились") {
 		t.Fatalf("calm takeaway should be honest")
 	}
 }

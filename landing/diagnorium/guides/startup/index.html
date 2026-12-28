@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows долго запускается: как отключить автозагрузку — Diagnorium</title>
+<meta name="description" content="Windows долго запускается? Как отключить программы в автозагрузке через Диспетчер задач или Параметры, что можно выключить, а что оставить, и как вернуть всё обратно.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Степан Мартьянов">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.ru/guides/startup/">
+<meta property="og:title" content="Windows долго запускается: как отключить автозагрузку — Diagnorium">
+<meta property="og:description" content="Windows долго запускается? Как отключить программы в автозагрузке через Диспетчер задач или Параметры, что можно выключить, а что оставить, и как вернуть всё обратно.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.ru/guides/startup/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows долго запускается: как отключить автозагрузку — Diagnorium">
+<meta property="article:published_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:modified_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:section" content="Статьи">
+<meta property="article:tag" content="Windows · Автозагрузка">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows долго запускается: как отключить автозагрузку — Diagnorium">
+<meta name="twitter:description" content="Windows долго запускается? Как отключить программы в автозагрузке через Диспетчер задач или Параметры, что можно выключить, а что оставить, и как вернуть всё обратно.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:image:alt" content="Windows долго запускается: как отключить автозагрузку — Diagnorium">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/startup/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/startup/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/startup/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=931a7477fafe">
+<script src="/assets/metrica.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://diagnorium.ru/guides/startup/#article",
+      "url": "https://diagnorium.ru/guides/startup/",
+      "headline": "Windows долго запускается: как отключить программы в автозагрузке",
+      "description": "Windows долго запускается? Как отключить программы в автозагрузке через Диспетчер задач или Параметры, что можно выключить, а что оставить, и как вернуть всё обратно.",
+      "inLanguage": "ru-RU",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "articleSection": "Статьи",
+      "keywords": "windows долго запускается, как отключить автозагрузку, автозагрузка windows 11, автозагрузка windows 10, Диспетчер задач, автозагрузка приложений, влияние на запуск",
+      "author": {
+        "@type": "Person",
+        "name": "Степан Мартьянов",
+        "url": "https://martiyanov.com/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.ru/og-image-ru.png",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntityOfPage": {
+        "@id": "https://diagnorium.ru/guides/startup/#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://diagnorium.ru/guides/startup/#webpage"
+      },
+      "citation": [
+        "https://support.microsoft.com/ru-ru/windows/experience/startup-boot/configure-startup-applications-in-windows",
+        "https://support.microsoft.com/ru-ru/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+        "https://learn.microsoft.com/ru-ru/windows/apps/develop/launch/launch-settings",
+        "https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://diagnorium.ru/guides/startup/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://diagnorium.ru/" },
+        { "@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://diagnorium.ru/guides/" },
+        { "@type": "ListItem", "position": 3, "name": "Windows долго запускается", "item": "https://diagnorium.ru/guides/startup/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.ru/guides/startup/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Безопасно ли отключать программы в автозагрузке?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да, это обратимая настройка: программа остаётся установленной, её не нужно удалять, а вернуть её в автозагрузку можно там же кнопкой «Включить». Отключайте только приложения, в которых уверены. Службы, драйверы, защиту и неизвестные записи лучше не трогать."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Почему Windows всё равно долго запускается после отключения автозагрузки?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Автозагрузка — только одна из причин. Долгий вход бывает из-за медленного или заполненного накопителя, нехватки памяти, обновлений, драйверов и ошибок в журналах. Проверьте свободное место, состояние накопителя и журнал событий. Diagnorium показывает общую картину и журналы, но не называет виновника автоматически."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как вернуть программу в автозагрузку?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Откройте Диспетчер задач → «Автозагрузка» (в Windows 11 22H2 и новее — «Автозагрузка приложений»), выберите программу и нажмите «Включить». В «Параметрах» → «Приложения» → «Автозагрузка» верните переключатель в положение «Вкл.». Изменение вступит в силу после перезагрузки. Названия пунктов в Windows 10 и Windows 11 немного отличаются, но список тот же."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Почему в столбце «Влияние на запуск» стоит «Не измерено»?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windows собирает статистику запуска не сразу, поэтому у новых или редко запускаемых записей влияния может не быть. «Не измерено» ничего не говорит о пользе или безопасности программы. Смотрите на назначение и издателя; если не уверены — оставьте запись включённой."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Насколько быстрее заработает компьютер после отключения автозагрузки?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Заранее пообещать нельзя: всё зависит от числа программ и скорости накопителя. Время входа и часть памяти освободятся, но если компьютер тормозит из-за диска, нехватки памяти или ошибок, отключение автозагрузки этого не исправит. Diagnorium не обещает ускорения и не отключает записи за вас."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Что делать, если не знаю, что за программа в автозагрузке?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Оставьте запись включённой. Посмотрите издателя в столбце «Издатель», поищите название на сайте производителя и проверьте цифровую подпись в свойствах файла. Если назначение всё равно неясно, не отключайте запись: одна непонятная программа редко объясняет долгий запуск. Службы, драйверы и защиту тоже не трогайте."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.ru/guides/startup/#webpage",
+      "url": "https://diagnorium.ru/guides/startup/",
+      "name": "Windows долго запускается: как отключить автозагрузку — Diagnorium",
+      "description": "Windows долго запускается? Как отключить программы в автозагрузке через Диспетчер задач или Параметры, что можно выключить, а что оставить, и как вернуть всё обратно.",
+      "inLanguage": "ru-RU",
+      "isPartOf": {
+        "@id": "https://diagnorium.ru/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://diagnorium.ru/guides/startup/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://diagnorium.ru/guides/startup/#article"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.ru/og-image-ru.png",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://diagnorium.ru/#website",
+      "url": "https://diagnorium.ru/",
+      "name": "Diagnorium",
+      "inLanguage": "ru-RU",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/">Главная</a>
+      <a href="/download/">Загрузка</a>
+      <a href="/news/">Новости</a>
+      <a href="/guides/" aria-current="page">Статьи</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/guides/startup/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/guides/startup/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="watch-crumbs guide-crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span aria-hidden="true">/</span><a href="/guides/">Статьи</a><span aria-hidden="true">/</span><span>Windows долго запускается</span>
+    </nav>
+
+    <article class="guide-article" aria-labelledby="guide-title">
+      <header class="guide-head">
+        <div class="pill"><span class="dot"></span> Статьи · Diagnorium</div>
+        <h1 id="guide-title">Windows долго запускается: как отключить программы в автозагрузке</h1>
+        <p class="lead">Чтобы отключить программу из автозагрузки, нажмите <code>Ctrl+Shift+Esc</code>, откройте вкладку «Автозагрузка» (в Windows 11 22H2 и новее — «Автозагрузка приложений»), выберите программу и нажмите «Отключить». После перезагрузки проверьте, изменилось ли время входа в систему. Тот же список есть в «Параметрах»: «Приложения» → «Автозагрузка».</p>
+        <p class="guide-meta"><time datetime="2026-12-28">28 декабря 2026</time> <span>7 минут чтения</span> <span>Степан Мартьянов</span></p>
+      </header>
+
+      <nav class="guide-toc" aria-labelledby="toc-title">
+        <p class="guide-toc-title" id="toc-title">Содержание</p>
+        <ol>
+          <li><a href="#why">Почему Windows долго запускается</a></li>
+          <li><a href="#types">Приложения, службы, задачи и драйверы</a></li>
+          <li><a href="#how">Как отключить программы: пошагово</a></li>
+          <li><a href="#impact">Как найти виновника: «Влияние на запуск»</a></li>
+          <li><a href="#safe">Что отключать, а что оставить</a></li>
+          <li><a href="#diagnorium">Что покажет Diagnorium</a></li>
+          <li><a href="#not-help">Когда это не поможет</a></li>
+          <li><a href="#restore">Как вернуть всё обратно</a></li>
+          <li><a href="#avoid">Чего не делать</a></li>
+          <li><a href="#checklist">Короткий чек-лист</a></li>
+        </ol>
+      </nav>
+
+      <div class="guide-body">
+        <section id="why">
+          <h2>Почему Windows долго запускается и при чём тут автозагрузка</h2>
+          <p><strong>Автозагрузка</strong> — это программы, которые Windows сама открывает при входе в вашу учётную запись: мессенджеры, облачные диски, браузеры, игровые лаунчеры и утилиты обновлений. Если их десяток и все стартуют одновременно, они конкурируют за процессор, память и накопитель — и вход затягивается.</p>
+          <p>Чем длиннее список и чем медленнее накопитель, тем заметнее разница. На старом жёстком диске или при нехватке памяти каждая лишняя программа добавляет секунды; на быстром диске с запасом памяти тот же список может почти не ощущаться.</p>
+          <p>Но автозагрузка — только одна из причин: долгий запуск бывает из-за обновлений, нехватки места, ошибок накопителя, драйверов и фоновой проверки защиты. Отключение лишних программ — первый и безопасный шаг, но не универсальное лечение; если тормозит не только запуск, смотрите диск, память и журналы.</p>
+        </section>
+
+        <section id="types">
+          <h2>Приложения, службы, задачи и драйверы: что трогать не стоит</h2>
+          <p>Кроме приложений при запуске работают службы, задачи планировщика и драйверы — их лучше не трогать вручную.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Чем отличаются приложения, службы, задачи, драйверы и защита" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">Что это</th><th scope="col">Примеры</th><th scope="col">Стоит ли трогать</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Что это">Приложения в автозагрузке</td><td data-label="Примеры">Мессенджеры, браузеры, лаунчеры, облачные диски, утилиты обновлений</td><td data-label="Стоит ли трогать">Можно отключать по одной, если не нужны при входе. Это безопасно и обратимо.</td></tr>
+                <tr><td data-label="Что это">Службы</td><td data-label="Примеры">Фоновые компоненты Windows и программ: обновления, печать, сеть</td><td data-label="Стоит ли трогать">Не отключать вручную: могут быть нужны системе или защите, эффект непредсказуем.</td></tr>
+                <tr><td data-label="Что это">Задачи планировщика</td><td data-label="Примеры">Обслуживание, обновления, резервные копии, проверки по расписанию</td><td data-label="Стоит ли трогать">Не трогать без понимания: это запланированные действия, а не «лишние программы».</td></tr>
+                <tr><td data-label="Что это">Драйверы</td><td data-label="Примеры">Звук, сеть, видеокарта, накопители, устройства ввода</td><td data-label="Стоит ли трогать">Не отключать: оборудование может перестать работать.</td></tr>
+                <tr><td data-label="Что это">Защита</td><td data-label="Примеры">Антивирус, брандмауэр, компоненты безопасности Windows</td><td data-label="Стоит ли трогать">Оставлять включённой: экономия секунд не стоит потери защиты.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Короткая версия: отключайте только приложения, назначение которых понимаете. Службы, задачи, драйверы и защиту не трогайте — риск выше пользы; неизвестные записи тоже оставьте как есть.</p>
+          <p>Чтобы убрать программу из автозагрузки, её не нужно удалять: удаление — отдельное необратимое решение. Программа остаётся на компьютере, просто перестаёт открываться сама.</p>
+        </section>
+
+        <section id="how">
+          <h2>Как отключить программы в автозагрузке: пошагово</h2>
+          <p>Порядок одинаков для Windows 10 и Windows 11; в Windows 10 вкладка называется «Автозагрузка», в Windows 11 22H2 и новее — «Автозагрузка приложений».</p>
+          <ol class="guide-checklist">
+            <li><b>Откройте Диспетчер задач.</b> Нажмите <code>Ctrl+Shift+Esc</code> или щёлкните правой кнопкой по «Пуску» → «Диспетчер задач». Если окно компактное, нажмите «Подробнее».</li>
+            <li><b>Перейдите на вкладку «Автозагрузка».</b> В Windows 11 22H2 и новее она называется «Автозагрузка приложений». Если не находите её, откройте тот же список в «Параметрах» → «Приложения» → «Автозагрузка».</li>
+            <li><b>Выберите программу и нажмите «Отключить».</b> Подойдут мессенджер, браузер, игровой лаунчер или утилита обновлений, которые не нужны сразу после входа. Статус станет «Отключено».</li>
+            <li><b>Проверьте ещё одну-две записи.</b> Начните с тех, у которых «Влияние на запуск» высокое или среднее. Не отключайте всё подряд, защиту, драйверы и неизвестные пункты.</li>
+            <li><b>Перезагрузите компьютер и проверьте результат.</b> Посмотрите, быстрее ли открывается рабочий стол и работают ли звук, сеть, облачный диск и защита. Если отключили лишнее — верните.</li>
+          </ol>
+          <div class="guide-note">
+            <span class="guide-note-label">Альтернатива</span>
+            <p>Тот же список открывается в «Параметрах» → «Приложения» → «Автозагрузка»: у каждой программы есть переключатель. Открыть его сразу можно командой <code>ms-settings:startupapps</code> в окне «Выполнить» (<code>Win+R</code>).</p>
+          </div>
+          <h3>Что проверить после перезагрузки</h3>
+          <ul>
+            <li><strong>Время входа.</strong> Сравните два-три запуска: в первый раз Windows может что-то дообновлять.</li>
+            <li><strong>Статус записей.</strong> Отключённые программы остаются в списке с пометкой «Отключено» — это нормально.</li>
+            <li><strong>Нужные программы.</strong> Звук, сеть, облачные диски, антивирус. Если что-то перестало работать, верните запись.</li>
+          </ul>
+        </section>
+
+        <section id="impact">
+          <h2>Как найти виновника: «Влияние на запуск»</h2>
+          <p>В Диспетчере задач у каждой записи есть столбец «Влияние на запуск»: сколько процессорного времени и чтения с диска программа потратила при старте по данным Windows. Это ориентир, а не приговор.</p>
+          <p>Значения: «Высокое», «Среднее», «Низкое», «Не измерено» и «Нет». Отключайте в первую очередь «Высокое» и «Среднее», если программа не нужна при входе. «Низкое» не значит «безобидное»: такая программа может весь день занимать память или сеть. «Не измерено» — Windows ещё не собрала статистику. «Нет» — запись уже отключена.</p>
+          <p>В части сборок можно включить дополнительные столбцы, например «Время запуска» или «Последнее влияние на запуск»; если их нет, смотрите на «Влияние на запуск».</p>
+          <p>Отсортируйте список по влиянию: непонятную запись оставьте и переходите к следующей.</p>
+        </section>
+
+        <section id="safe">
+          <h2>Что отключать, а что оставить</h2>
+          <p>Не всё в списке одинаково полезно отключать.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Какие программы в автозагрузке можно отключать, а какие лучше оставить" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">Категория</th><th scope="col">Примеры</th><th scope="col">Что делать</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Категория">Мессенджеры, почта, соцсети</td><td data-label="Примеры">Telegram, WhatsApp, Slack, почта</td><td data-label="Что делать">Можно отключить, если не нужны уведомления сразу после входа.</td></tr>
+                <tr><td data-label="Категория">Браузеры и игровые лаунчеры</td><td data-label="Примеры">Chrome, Edge, Steam, Epic Games</td><td data-label="Что делать">Обычно можно: браузер и игры открываются двойным щелчком.</td></tr>
+                <tr><td data-label="Категория">Утилиты обновлений</td><td data-label="Примеры">Помощники обновления, панели производителей, «ускорители»</td><td data-label="Что делать">Чаще всего лишние при входе; обновления проверяйте вручную.</td></tr>
+                <tr><td data-label="Категория">Облачные диски и синхронизация</td><td data-label="Примеры">OneDrive, Google Диск, Яндекс.Диск, Dropbox</td><td data-label="Что делать">Осторожно: синхронизация не начнётся сама. Оставляйте, если файлы нужны сразу.</td></tr>
+                <tr><td data-label="Категория">Звук, сеть, видеокарта, ввод, защита</td><td data-label="Примеры">Драйверы звука, сети, видеокарты, тачпада, клавиатуры; антивирус, брандмауэр, безопасность Windows</td><td data-label="Что делать">Не отключать: это оборудование и защита, а не «лишние программы».</td></tr>
+                <tr><td data-label="Категория">Непонятные записи</td><td data-label="Примеры">Название, которое ничего не говорит</td><td data-label="Что делать">Не трогать, пока не выясните, что это и кто издатель.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Если не уверены, что это за программа</h3>
+          <p>Оставьте запись включённой. Посмотрите на столбец «Издатель»: у системных и известных программ там указан производитель. Если название непонятное, поищите его на сайте производителя и проверьте цифровую подпись в свойствах файла. Подпись — не гарантия безопасности, но помогает отличить компонент известного производителя от случайной утилиты.</p>
+          <p>Если назначение всё равно неясно, не отключайте запись: одна непонятная программа редко объясняет долгий запуск, а ошибка может лишить звука, сети или доступа к диску. Надёжнее проверить накопитель, память и журналы.</p>
+        </section>
+
+        <section id="diagnorium">
+          <h2>Что покажет Diagnorium — и чего он не делает</h2>
+          <p>Diagnorium — бесплатная портативная программа для Windows 10/11. В проверке «Компьютер» она показывает автозагрузку: сколько записей найдено и какие программы в них указаны. Много записей — повод посмотреть список, а не доказанная причина.</p>
+          <p>Список автозагрузки в отчёте неполный — часть фоновых механизмов Windows и программ в него не попадает. Diagnorium не отключает и не удаляет записи и не меняет настройки. Он показывает найденное и помогает открыть Диспетчер задач или официальную инструкцию Microsoft; решение остаётся за вами.</p>
+          <p>Если тормозит не только запуск, включите «Наблюдение» заранее и нажмите «Сейчас тормозит» в момент замедления: отчёт покажет, что было за минуту до и после отметки. А проверка «Компьютер» показывает ещё накопители, память, процессор и журналы ошибок.</p>
+          <p>Скачать программу и проверить контрольную сумму можно на странице <a href="/download/">«Загрузка»</a>, пример отчёта — в <a href="/report/?demo=1">демонстрационном отчёте</a>, о записи эпизодов — на странице <a href="/watch/">«Наблюдение»</a>.</p>
+        </section>
+
+        <section id="not-help">
+          <h2>Когда это не поможет</h2>
+          <p>Отключение автозагрузки не даёт обещанного «ускорения в разы» и не заменяет проверку диска, памяти и журналов событий. Оно помогает, когда вход тормозят именно лишние программы. Если ничего не изменилось, причина в другом:</p>
+          <ul>
+            <li><strong>Накопитель.</strong> Заполненный или медленный диск, ошибки, нехватка места. Подробнее — в статье <a href="/guides/disk-100/">«Диск загружен на 100%: что это значит и что проверить»</a>.</li>
+            <li><strong>Память.</strong> Когда её не хватает, Windows активнее использует файл подкачки, и программы запускаются дольше.</li>
+            <li><strong>Обновления Windows.</strong> Сразу после обновления система может дольше запускаться и выполнять фоновые задачи. Дайте ей 10–15 минут и перезагрузитесь.</li>
+            <li><strong>Драйверы и оборудование.</strong> Ошибки в журнале событий, проблемы с накопителем или памятью требуют отдельной диагностики.</li>
+          </ul>
+          <p>Если тормозит не только при запуске, смотрите другие материалы раздела <a href="/guides/">«Статьи»</a>: Diagnorium покажет общую картину, но не поставит диагноз.</p>
+        </section>
+
+        <section id="restore">
+          <h2>Как вернуть всё обратно</h2>
+          <p>Всё возвращается там же, где отключалось:</p>
+          <ol>
+            <li>Откройте Диспетчер задач → «Автозагрузка» (или «Автозагрузка приложений»).</li>
+            <li>Найдите программу со статусом «Отключено».</li>
+            <li>Нажмите «Включить» и перезагрузитесь.</li>
+          </ol>
+          <p>В «Параметрах» → «Приложения» → «Автозагрузка» верните переключатель в положение «Вкл.». Переустанавливать программу не нужно. Названия пунктов в Windows 10 и Windows 11 немного отличаются, но список тот же.</p>
+        </section>
+
+        <section id="avoid">
+          <h2>Чего не делать</h2>
+          <ul>
+            <li><strong>Отключать всё подряд «на всякий случай».</strong> Пустая автозагрузка — не цель: звук, сеть, облако и защита могут быть нужны при входе.</li>
+            <li><strong>Отключать службы, задачи планировщика, драйверы и защиту.</strong> Это не тот рычаг, а риск реальный.</li>
+            <li><strong>Удалять программу, чтобы убрать её из автозагрузки.</strong> Достаточно «Отключить»; удаление — отдельное решение.</li>
+            <li><strong>Запускать «оптимизаторы» и чистильщики реестра.</strong> Они обещают ускорение, но не объясняют, что тормозит, а навредить могут.</li>
+            <li><strong>Удалять папки программ вручную.</strong> Это ломает программу и не убирает запись аккуратно.</li>
+            <li><strong>Трогать неизвестные записи</strong> с названиями вроде «Service» или «Helper» без проверки.</li>
+            <li><strong>Отключать обновления Windows и защиту</strong> ради секунд при запуске.</li>
+          </ul>
+          <p>Безопаснее отключить одну понятную программу, чем двадцать незнакомых.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>Короткий чек-лист</h2>
+          <ol class="guide-checklist">
+            <li><b>Откройте автозагрузку.</b> <code>Ctrl+Shift+Esc</code> → «Автозагрузка» или «Автозагрузка приложений»; альтернатива — «Параметры» → «Приложения» → «Автозагрузка».</li>
+            <li><b>Посмотрите на «Влияние на запуск».</b> Начните с высокого и среднего; «Не измерено» не значит «безопасно».</li>
+            <li><b>Отключите только понятные лишние программы:</b> мессенджер, браузер, лаунчер, утилиту обновлений. Защиту, драйверы, службы и неизвестные записи не трогайте.</li>
+            <li><b>Не удаляйте программы.</b> «Отключить» достаточно; вернуть можно кнопкой «Включить».</li>
+            <li><b>Перезагрузите компьютер и проверьте:</b> время входа, звук, сеть, облако, защиту. Если стало не лучше — ищите причину в диске, памяти и журналах.</li>
+            <li><b>Не пользуйтесь «оптимизаторами».</b> Автозагрузка — настройка Windows, а не повод чистить реестр и удалять папки.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="guide-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Частые вопросы</h2>
+        <details>
+          <summary>Безопасно ли отключать программы в автозагрузке?</summary>
+          <p>Да, это обратимая настройка: программа остаётся установленной, её не нужно удалять, а вернуть её в автозагрузку можно там же кнопкой «Включить». Отключайте только приложения, в которых уверены. Службы, драйверы, защиту и неизвестные записи лучше не трогать.</p>
+        </details>
+        <details>
+          <summary>Почему Windows всё равно долго запускается после отключения автозагрузки?</summary>
+          <p>Автозагрузка — только одна из причин. Долгий вход бывает из-за медленного или заполненного накопителя, нехватки памяти, обновлений, драйверов и ошибок в журналах. Проверьте свободное место, состояние накопителя и журнал событий. Diagnorium показывает общую картину и журналы, но не называет виновника автоматически.</p>
+        </details>
+        <details>
+          <summary>Как вернуть программу в автозагрузку?</summary>
+          <p>Откройте Диспетчер задач → «Автозагрузка» (в Windows 11 22H2 и новее — «Автозагрузка приложений»), выберите программу и нажмите «Включить». В «Параметрах» → «Приложения» → «Автозагрузка» верните переключатель в положение «Вкл.». Изменение вступит в силу после перезагрузки. Названия пунктов в Windows 10 и Windows 11 немного отличаются, но список тот же.</p>
+        </details>
+        <details>
+          <summary>Почему в столбце «Влияние на запуск» стоит «Не измерено»?</summary>
+          <p>Windows собирает статистику запуска не сразу, поэтому у новых или редко запускаемых записей влияния может не быть. «Не измерено» ничего не говорит о пользе или безопасности программы. Смотрите на назначение и издателя; если не уверены — оставьте запись включённой.</p>
+        </details>
+        <details>
+          <summary>Насколько быстрее заработает компьютер после отключения автозагрузки?</summary>
+          <p>Заранее пообещать нельзя: всё зависит от числа программ и скорости накопителя. Время входа и часть памяти освободятся, но если компьютер тормозит из-за диска, нехватки памяти или ошибок, отключение автозагрузки этого не исправит. Diagnorium не обещает ускорения и не отключает записи за вас.</p>
+        </details>
+        <details>
+          <summary>Что делать, если не знаю, что за программа в автозагрузке?</summary>
+          <p>Оставьте запись включённой. Посмотрите издателя в столбце «Издатель», поищите название на сайте производителя и проверьте цифровую подпись в свойствах файла. Если назначение всё равно неясно, не отключайте запись: одна непонятная программа редко объясняет долгий запуск. Службы, драйверы и защиту тоже не трогайте.</p>
+        </details>
+      </section>
+
+      <section class="guide-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Источники и материалы</h2>
+        <ol>
+          <li><a href="https://support.microsoft.com/ru-ru/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener">Microsoft Support. Настройка автозагрузки приложений в Windows</a></li>
+          <li><a href="https://support.microsoft.com/ru-ru/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows" target="_blank" rel="noopener">Microsoft Support. Советы по повышению производительности компьютера в Windows</a></li>
+          <li><a href="https://learn.microsoft.com/ru-ru/windows/apps/develop/launch/launch-settings" target="_blank" rel="noopener">Microsoft Learn. Запуск параметров Windows: ms-settings:startupapps</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10" target="_blank" rel="noopener">Microsoft Q&A. Startup impact «Not measured» in Windows 10</a></li>
+          <li><a href="/report/?demo=1">Diagnorium. Пример отчёта</a></li>
+          <li><a href="/watch/">Diagnorium. Как устроено «Наблюдение»</a></li>
+        </ol>
+      </section>
+
+      <div class="watch-cta guide-cta">
+        <div>
+          <h2>Проверить компьютер можно сразу</h2>
+          <p>Diagnorium бесплатно проверит диски, память, процессор, автозагрузку и журналы ошибок. Отчёт сохраняется на компьютере; устанавливать программу не нужно.</p>
+        </div>
+        <div class="watch-cta-actions">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Скачать Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/report/?demo=1">Посмотреть пример отчёта</a>
+        </div>
+        <p class="tiny">Программа пока не имеет цифровой подписи: SmartScreen может предупредить. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Исходный код открыт</a>.</p>
+      </div>
+
+      <footer class="guide-related">
+        <h2>Что почитать дальше</h2>
+        <ul>
+          <li><a href="/guides/">Все статьи раздела</a></li>
+          <li><a href="/guides/disk-100/">Диск загружен на 100%: что это значит и что проверить</a></li>
+          <li><a href="/news/">Новости Diagnorium</a></li>
+          <li><a href="/watch/">Как «Наблюдение» записывает эпизод торможения</a></li>
+          <li><a href="/download/">Загрузка и проверка файла</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · 1.5.4</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="/news/">Новости</a>
+        <a href="/guides/">Статьи</a>
+        <a href="/download/">Проверка файла</a>
+        <a href="/watch/">Наблюдение</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="https://martiyanov.com/">Все проекты</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Сатира</span> · Windows must die? Сначала выясним, что с ним не так. Потом решим — чинить или менять.</p>
+    <p class="footer-note">Diagnorium — независимый проект. Не связан с Microsoft или Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

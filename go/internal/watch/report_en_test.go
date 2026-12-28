@@ -38,14 +38,16 @@ func TestWatchReportEnglish(t *testing.T) {
 	}
 	h := string(out)
 	for _, want := range []string{
-		`<html lang="en">`, "<title>Diagnorium Watch — episode watch-compare</title>",
-		"What was happening when it started to slow down", "Summary", "Processor", "Memory",
-		"Disk", "Commit / page file", "System drive", "CPU load, %",
-		"What changed around the mark", "Earlier", "Around the mark", "Later",
+		`<html lang="en">`, "<title>Diagnorium Capture a slowdown — episode watch-compare</title>",
+		"What was happening when it started to slow down", "Before the mark · Around the mark · After",
+		"Processor", "Memory", "Commit", "Disk latency", "Disk queue",
+		"How the values changed", "CPU load", "Physical memory in use", "Page swapping",
+		"What changed around the mark", "Before the mark", "Around the mark", "After",
 		"higher by 70 p.p.", "n=8", "The causes of the slowdown are not established",
 		"Processes with the highest average CPU load", "chrome.exe", "Measurements",
 		"Disk, ms", "Top process", "Limitations", "This is a record of measurements, not a diagnosis",
 		"Recording complete", "local file, no network", "The recording was interrupted",
+		"Capture a slowdown · episode recording", "Capture a slowdown · local file",
 	} {
 		if !strings.Contains(h, want) {
 			t.Errorf("EN watch report missing %q", want)
@@ -66,7 +68,7 @@ func TestWatchReportEnglishShortEpisode(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(out)
-	for _, want := range []string{"Comparison not built.", "Insufficient window coverage for comparison", "earlier", "around the mark", "later"} {
+	for _, want := range []string{"Comparison not built.", "Insufficient window coverage for comparison", "before the mark", "around the mark", "after the mark", "Not enough data to compare"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("EN short watch report missing %q", want)
 		}

@@ -64,6 +64,14 @@ const moduleState = (m) => {
   return m.ok === true ? "ok" : "error";
 };
 const moduleWord = (m) => ({ ok: "complete", partial: "partial", error: "error", timeout: "timeout", skipped: "not run", invalid: "invalid status" }[moduleState(m)] || moduleState(m));
+const moduleOk = (modules, id) => modules.some((m) => m.id === id && m.ok === true && moduleState(m) === "ok");
+const findFinding = (items, id) => (Array.isArray(items) ? items.find((f) => f && f.id === id) : null) || null;
+const dateDay = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString("en-GB", { timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit" });
+};
 
 function metricsHtml(data) {
   const out = [];
@@ -86,42 +94,71 @@ function metricsHtml(data) {
 }
 
 const SAFETY_FINDING_IDS = new Set(["disk_health", "bugchecks", "whea", "unexpected_shutdowns"]);
-const FREE_UPGRADE_IDS = new Set(["manual_disk_cleanup", "manual_driver_check"]);
 const HYPOTHESIS_FINDING_IDS = new Set(["memory_pressure", "pagefile_on_hdd", "many_startup"]);
 const OBSERVATION_FINDING_IDS = new Set(["old_gpu_drivers", "old_bios"]);
+// Same reading order in RU and EN, independent of the localised title sort in
+// the analyzer: severity first, then this priority list.
+const FINDING_ORDER = [
+  "disk_health", "low_disk_space", "bugchecks", "whea", "unexpected_shutdowns",
+  "update_failures", "memory_pressure", "app_hangs", "pagefile_on_hdd",
+  "many_startup", "livekernel_dumps", "old_gpu_drivers", "old_bios",
+];
+const findingRank = (id) => {
+  const i = FINDING_ORDER.indexOf(String(id || ""));
+  return i < 0 ? FINDING_ORDER.length : i;
+};
 
 function claimLabel(f) {
-  if (HYPOTHESIS_FINDING_IDS.has(f.id)) return "Likely cause";
+  if (HYPOTHESIS_FINDING_IDS.has(f.id)) return "Assumption";
   if (OBSERVATION_FINDING_IDS.has(f.id)) return "Observation";
   return "Confirmed fact";
 }
+
+// One finding — one explanation, one action, one way to check it. Technical
+// evidence moves into a <details> block so the quick layer stays readable.
+const FINDING_CHECKS = {
+  disk_health: "Back up files first; then check the drive in Disk Management.",
+  memory_pressure: "Task Manager → Performance → Memory; repeat the check under load.",
+  pagefile_on_hdd: "Settings → System → About → Advanced system settings → Virtual memory.",
+  low_disk_space: "File Explorer → This PC: what takes up space on the system drive.",
+  bugchecks: "Event Viewer → System: does the code repeat after driver updates.",
+  whea: "Event Viewer → System → WHEA-Logger: code and date; repeats after updates.",
+  unexpected_shutdowns: "Event Viewer → System → EventLog 6008 and Kernel-Power 41: dates and power.",
+  app_hangs: "Event Viewer → Application → Application Hang 1002: which app hangs.",
+  update_failures: "Settings → Windows Update → Check for updates.",
+  old_gpu_drivers: "Manufacturer’s site: compare driver version with the installed one.",
+  old_bios: "Manufacturer’s site: exact model and BIOS fixes list.",
+  many_startup: "Task Manager → Startup: disable apps you understand; guide above.",
+  livekernel_dumps: "File Explorer → C:\\Windows\\LiveKernelReports: size and dates.",
+};
+const CHECK_FALLBACK = "Repeat the check and compare the result with this report.";
 
 function findingHtml(f, i) {
   const sev = esc(f.severity || "info");
   const evidence = list(f.evidence).length ? list(f.evidence).map((e) => `<li>${esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("") : "<li>—</li>";
   const priority = esc(String(f.severity_label || "").replace(/\s+priority$/i, ""));
-  const confidence = esc(f.confidence || "—");
+  const check = FINDING_CHECKS[f.id] || CHECK_FALLBACK;
   return `<article class="finding ${sev}" id="finding-${esc(f.id)}">
     <div class="f-head"><span class="f-num">Finding ${String(i + 1).padStart(2, "0")}</span></div>
     <h3>${esc(f.title)}</h3>
     <dl class="f-meta">
       <div class="f-priority"><dt>Priority:</dt><dd>${priority}</dd></div>
       <div><dt>Type of finding:</dt><dd>${esc(claimLabel(f))}</dd></div>
-      <div class="f-confidence"><dt>Confidence:</dt><dd>${confidence}</dd></div>
     </dl>
-    <p>${esc(f.summary)}</p>
-    <div class="evidence-box"><b>What supports this</b><ul>${evidence}</ul></div>
+    <p class="f-explain">${esc(f.summary)}</p>
+    <div class="f-action"><b>What to do:</b> ${esc(f.recommendation)}</div>
+    <p class="f-check"><b>How to check:</b> ${esc(check)}</p>
+    <details class="evidence-box"><summary>What supports this</summary><ul>${evidence}</ul></details>
   </article>`;
 }
 
 function upgradeHtml(u) {
-  return `<article class="upgrade">
-    <div class="prio">${esc(u.priority || "Check manually")}</div>
-    <h3>${esc(u.title || "")}</h3>
-    <p>${esc(u.action || "")}</p>
+  return `<details class="upgrade">
+    <summary><span class="prio">${esc(u.priority || "Check manually")}</span><span class="upgrade-title">${esc(u.title || "")}</span></summary>
+    <p class="upgrade-action">${esc(u.action || "")}</p>
     <p class="why">${esc(u.why || "")}</p>
     <p class="price">${esc(u.price_hint || "")}</p>
-  </article>`;
+  </details>`;
 }
 
 function findingsHtml(items, emptyText) {
@@ -164,10 +201,14 @@ function passportHtml(data, result, modules, okCount, date, dur) {
     ["Rights", typeof data.elevated === "boolean" ? (data.elevated ? "administrator" : "non-administrator") : "—"],
     ["Rules version", result.rules_version || "—"],
   ];
-  return `<section class="passport" id="passport" aria-labelledby="passport-title">
-    <div class="passport-head"><h3 id="passport-title">Device passport</h3><span class="passport-note">snapshot at the time of the check</span></div>
-    <dl class="passport-grid">${fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-  </section>`;
+  const compact = [os.caption || "—", `${okCount} of ${modules.length}`, String(date).split(",")[0]].join(" · ");
+  return `<details class="passport-details" id="passport-details">
+    <summary class="passport-summary"><span class="passport-summary-title">Device passport</span><span class="passport-summary-meta">${esc(compact)}</span></summary>
+    <section class="passport" id="passport" aria-labelledby="passport-title">
+      <div class="passport-head"><h3 id="passport-title">Device passport</h3><span class="passport-note">snapshot at the time of the check</span></div>
+      <dl class="passport-grid">${fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    </section>
+  </details>`;
 }
 
 function omarchyFirstHtml(data) {
@@ -205,158 +246,452 @@ function omarchyFirstHtml(data) {
   </section>`;
 }
 
-const BALANCE_STATE_LABELS = {
-  alert: "Constraint",
-  warn: "Worth checking",
-  ok: "Strong side",
-  unknown: "No data",
-};
-
-const BALANCE_GROUPS = [
-  { key: "alert", title: "Constraints", note: "remove this first", mark: "!" },
-  { key: "warn", title: "Worth checking", note: "next priority", mark: "!" },
-  { key: "ok", title: "Strong sides", note: "leave alone while the constraint stands", mark: "✓" },
-  { key: "unknown", title: "No data", note: "measurement did not complete", mark: "?" },
-];
-
-function balanceMark(status) {
-  return status === "ok" ? "✓" : status === "unknown" ? "?" : "!";
+function barSvg(fillPercent) {
+  const p = Math.max(0, Math.min(100, Number(fillPercent) || 0));
+  return `<svg class="tile-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="0" width="100" height="6" rx="1.5"></rect><rect class="bar-fill" x="0" y="0" width="${p.toFixed(1)}" height="6" rx="1.5"></rect></svg>`;
 }
 
-function balanceLevel(item) {
-  const n = Number(item && item.level);
-  if (Number.isFinite(n)) return Math.max(0, Math.min(4, n));
-  if (!item || item.status === "unknown") return 0;
-  if (item.status === "ok") return 1;
-  if (item.status === "alert") return 4;
-  return 2;
-}
-
-// The visual volume is strength ("margin"), the inverse of attention priority:
-// 4 = strong side (longest green), 3 = some margin, 2 = thin, 1 = constraint
-// (shortest red), 0 = no data (short dashed placeholder).
-function balanceStrength(item) {
-  const lvl = balanceLevel(item);
-  if (!lvl) return 0;
-  return Math.max(1, Math.min(4, 5 - lvl));
-}
-
-function balancePoint(radius, degrees) {
-  const a = (degrees * Math.PI) / 180;
-  return [120 + radius * Math.sin(a), 120 - radius * Math.cos(a)];
-}
-
-// A radial column: inner radius 72, four 10-unit steps to 112. The height is
-// the priority of attention (1 = strong side, 4 = constraint), never a score.
-function balanceWedgePath(index, level) {
-  const pad = 3.2;
-  const start = index * 60 - 30 + pad;
-  const end = index * 60 + 30 - pad;
-  const r0 = 72;
-  const r1 = 72 + Math.max(1, Math.min(4, level || 0)) * 10;
-  const [x1, y1] = balancePoint(r1, start);
-  const [x2, y2] = balancePoint(r1, end);
-  const [x3, y3] = balancePoint(r0, end);
-  const [x4, y4] = balancePoint(r0, start);
-  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${r0} ${r0} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
-}
-
-function balanceArrowPath(index) {
-  const mid = index * 60;
-  const [bx1, by1] = balancePoint(119, mid - 4.5);
-  const [bx2, by2] = balancePoint(119, mid + 4.5);
-  const [tx, ty] = balancePoint(112.2, mid);
-  return `M ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} Z`;
-}
-
-function balanceHtml(balance) {
-  if (!balance || !Array.isArray(balance.items) || !balance.items.length) return "";
-  const items = balance.items;
-  const top = items.find((item) => item.id === balance.top) || null;
-  const counts = { alert: 0, warn: 0, ok: 0, unknown: 0 };
-  items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1; });
-  const topIndex = top ? items.findIndex((item) => item.id === top.id) : -1;
-  const guides = [82, 92, 102, 112].map((r) => `<circle class="balance-guide" cx="120" cy="120" r="${r}"></circle>`).join("");
-  const wedges = items.map((item, index) => {
-    const lvl = balanceStrength(item);
-    const [ix, iy] = balancePoint(72 + Math.max(1, lvl) * 5, index * 60);
-    return `<path class="balance-wedge is-${esc(item.status)}" d="${balanceWedgePath(index, lvl)}"></path><text class="balance-wedge-icon is-${esc(item.status)}" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" aria-hidden="true">${balanceMark(item.status)}</text>`;
+function segmentsSvg(ok, failed, skipped, partial, expected) {
+  const total = Math.max(1, expected || ok + failed + skipped + partial || 1);
+  let x = 0;
+  const rects = [["ok", ok], ["err", failed], ["skip", skipped], ["part", partial]].map(([cls, n]) => {
+    const w = Math.max(0, Math.min(100 - x, ((Number(n) || 0) / total) * 100));
+    if (w <= 0) return "";
+    const r = `<rect class="seg is-${cls}" x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="6" rx="1"></rect>`;
+    x += w;
+    return r;
   }).join("");
-  const topOverlay = topIndex >= 0
-    ? `<path class="balance-top-outline" d="${balanceWedgePath(topIndex, balanceStrength(top))}"></path><path class="balance-top-pointer" d="${balanceArrowPath(topIndex)}"></path>`
-    : "";
-  const palette = [
-    ["alert", "!", "constraint"],
-    ["warn", "!", "check"],
-    ["ok", "✓", "strong"],
-    ["unknown", "?", "no data"],
-  ];
-  const legend = palette.map(([status, mark, label]) => `<span class="balance-legend-item is-${status}"><i class="balance-chip" aria-hidden="true">${mark}</i>${label}</span>`).join("");
-  const groups = BALANCE_GROUPS.map((group) => {
-    const gi = items.filter((item) => item.status === group.key);
-    if (!gi.length) return "";
-    const groupRows = gi.map((item) => {
-      const lvl = balanceStrength(item);
-      const pips = [1, 2, 3, 4].map((n) => `<i class="${n <= lvl ? "on" : ""}"></i>`).join("");
-      return `<li class="balance-item is-${esc(item.status)}${top && item.id === top.id ? " is-top" : ""}">
-        <span class="balance-dot" aria-hidden="true"></span>
-        <div class="balance-copy">
-          <span class="balance-label">${esc(item.label)}</span><span class="balance-value">${esc(item.value)}</span>
-          <span class="balance-hint">${esc(item.hint)}</span>
-          ${item.findingId ? `<a class="balance-more" href="#finding-${esc(item.findingId)}">Details →</a>` : ""}
-        </div>
-        <span class="balance-state"><span class="balance-level" aria-hidden="true">${pips}</span>${esc(BALANCE_STATE_LABELS[item.status] || BALANCE_STATE_LABELS.unknown)}</span>
-      </li>`;
-    }).join("");
-    return `<div class="balance-group is-${group.key}">
-      <div class="balance-group-head"><span class="balance-group-mark" aria-hidden="true">${group.mark}</span><h4>${group.title}</h4><span class="balance-group-count">${gi.length}</span><span class="balance-group-note">${group.note}</span></div>
-      <ul class="balance-list">${groupRows}</ul>
-    </div>`;
-  }).join("");
-  const topLvl = top ? balanceLevel(top) : 0;
-  const topStrength = top ? balanceStrength(top) : 0;
-  const centerKicker = top ? (topLvl >= 4 ? "Constraint" : "Main signal") : (counts.unknown ? "Incomplete picture" : "No constraints seen");
-  const centerTitle = top ? top.label : (counts.unknown ? "Not enough data" : "Strong sides");
-  const centerSub = top ? `margin ${topStrength} of 4` : (counts.ok ? `strong: ${counts.ok}` : "—");
-  let focusHtml;
-  if (top && topLvl >= 4) {
-    focusHtml = `<p class="balance-focus"><b>Start with the constraint.</b> While it stands, the other sectors do not need work. This is a priority from the available snapshot, not a proven root cause.</p>`;
-  } else if (top) {
-    focusHtml = `<p class="balance-focus is-soft"><b>Main signal: ${esc(top.label)}.</b> Start there; leave the strong sides alone for now. This is a priority from the snapshot.</p>`;
-  } else if (counts.unknown) {
-    focusHtml = `<p class="balance-focus is-soft"><b>The picture is incomplete.</b> Collect the missing data first; no conclusion about constraints yet.</p>`;
-  } else {
-    focusHtml = `<p class="balance-focus is-soft"><b>No constraints seen.</b> You can leave the strong sides alone.</p>`;
+  return `<svg class="tile-bar tile-seg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="0" width="100" height="6" rx="1.5"></rect>${rects}</svg>`;
+}
+
+// Dates of crash events, hardware errors and hangs on one 14-day strip. A
+// missing event is not a health verdict; it only shows what the log reported.
+function timelineSvg(events, data) {
+  const days = num(events.window_days);
+  const ref = new Date(data.collected_at_utc || "");
+  if (!days || days <= 0 || Number.isNaN(ref.getTime())) return "";
+  const end = ref.getTime();
+  const start = end - days * 86400000;
+  const marks = [];
+  const collect = (items, kind) => rows(items).forEach((ev) => {
+    const d = new Date(ev.time_utc || "");
+    if (!Number.isNaN(d.getTime()) && d.getTime() >= start && d.getTime() <= end) marks.push({ x: (d.getTime() - start) / (end - start), kind });
+  });
+  collect(events.bugchecks, "bug");
+  collect(events.whea, "whea");
+  collect(events.app_hangs, "hang");
+  if (!marks.length) return "";
+  const W = 320, H = 24;
+  const lanes = { bug: 12, whea: 5, hang: 19 };
+  const ticks = [];
+  for (let i = 0; i <= days; i++) {
+    const x = (i / days) * W;
+    const edge = i === 0 || i === days;
+    ticks.push(`<line class="tl-tick" x1="${x.toFixed(1)}" y1="${edge ? 4 : 8}" x2="${x.toFixed(1)}" y2="${edge ? 20 : 16}"></line>`);
   }
-  return `<section class="balance" id="report-balance" aria-labelledby="report-balance-title">
-    <div class="balance-head">
-      <div>
-        <div class="balance-kicker">At a glance</div>
-        <h3 id="report-balance-title">Balance wheel</h3>
-      </div>
-      <p class="balance-lead">Column height is the margin of stability: 4 — strong side, 3 — some margin, 2 — thin, 1 — constraint. The shorter the column, the earlier to address it. This is priority of attention, not a power score.</p>
-    </div>
-    ${focusHtml}
-    <div class="balance-body">
-      <div class="balance-visual" aria-hidden="true">
-        <svg class="balance-wheel" viewBox="0 0 240 240" focusable="false">
-          ${guides}
-          ${wedges}
-          ${topOverlay}
-        </svg>
-        <div class="balance-center">
-          <span class="balance-center-kicker">${esc(centerKicker)}</span>
-          <strong>${esc(centerTitle)}</strong>
-          <span class="balance-center-sub">${esc(centerSub)}</span>
-        </div>
-      </div>
-      <div class="balance-side">
-        <div class="balance-legend" aria-hidden="true">${legend}</div>
-        ${groups}
-      </div>
-    </div>
-    <p class="balance-note"><b>How to read it:</b> column height is the margin of stability from the available data (0–4), not a power score and not a proven cause. Remove the constraint first; leave “Strong sides” alone while it stands. The wheel does not benchmark CPU/GPU, in-game speed or temperature under load; HDD/SSD is media type, not a speed test.</p>
+  const dots = marks.map((m) => {
+    const x = Math.max(2, Math.min(W - 2, m.x * W));
+    const y = lanes[m.kind] ?? 12;
+    if (m.kind === "bug") return `<circle class="tl-mark is-bug" cx="${x.toFixed(1)}" cy="${y}" r="3.1"></circle>`;
+    if (m.kind === "whea") return `<rect class="tl-mark is-whea" x="${(x - 2.4).toFixed(1)}" y="${(y - 2.4).toFixed(1)}" width="4.8" height="4.8" transform="rotate(45 ${x.toFixed(1)} ${y})"></rect>`;
+    return `<circle class="tl-mark is-hang" cx="${x.toFixed(1)}" cy="${y}" r="1.9"></circle>`;
+  }).join("");
+  const bugs = marks.filter((m) => m.kind === "bug").length;
+  const whea = marks.filter((m) => m.kind === "whea").length;
+  const hangs = marks.filter((m) => m.kind === "hang").length;
+  return `<svg class="timeline" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Events over ${fmt(days)} days: crash events ${bugs}, hardware errors ${whea}, hangs ${hangs}.`)}"><line class="tl-axis" x1="0" y1="12" x2="${W}" y2="12"></line>${ticks.join("")}${dots}</svg>`;
+}
+
+function startupHelpHtml() {
+  return `<section class="startup-help" id="startup-disable" aria-labelledby="startup-help-title">
+    <h3 id="startup-help-title"><a href="https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener">How to disable startup apps — official Microsoft guide ↗</a></h3>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> → Startup tab (Windows 11 22H2+ — “Startup apps”) → choose a program → “Disable” → restart and check.</p>
+    <p class="startup-help-note">Do not uninstall it; do not disable services, security or drivers; leave unknown entries alone. Re-enable it in the same place.</p>
   </section>`;
+}
+
+function networkNoteHtml() {
+  return `<section class="net-note" id="report-network" aria-labelledby="report-network-title">
+    <div class="net-note-head"><span class="net-note-mark" aria-hidden="true">⇄</span><h3 id="report-network-title">Network: not measured in this check</h3></div>
+    <p>The computer check does not use the network. Speed, latency and loss are measured by the separate Internet check in the Diagnorium app — only on demand, about 40 MB.</p>
+    <a class="net-note-link" href="../#how">Run the Internet check in the app →</a>
+  </section>`;
+}
+
+function tilesHtml(data, result, modules, findings, upgrades) {
+  const out = [];
+  const cpu = obj(data.cpu), mem = obj(data.memory), os = obj(data.os), startup = obj(data.startup), events = obj(data.events);
+  const vols = rows(data.volumes);
+  const cov = obj(result.coverage);
+
+  // CPU: JSON 0.2 has a single snapshot, not a time series — so no fake sparkline.
+  {
+    const load = num(cpu.load_percent);
+    const ok = moduleOk(modules, "cpu.summary");
+    if (!ok || load === null) {
+      out.push(`<article class="tile is-unknown" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Processor</span><span class="tile-chip">No data</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">CPU load was not measured.</p>
+        <p class="tile-link"><a href="#report-next">What was not checked →</a></p>
+      </article>`);
+    } else if (load >= 90) {
+      out.push(`<article class="tile is-warn" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Processor</span><span class="tile-chip">Worth checking</span></div>
+        <div class="tile-value"><b>${fmt(load)}%</b><span>single snapshot</span></div>
+        <p class="tile-sub">At check time; the load includes Diagnorium’s own work. CPU power was not measured.</p>
+        <p class="tile-action">Look at which programs load the CPU: Task Manager (Ctrl+Shift+Esc) → Performance.</p>
+      </article>`);
+    } else {
+      out.push(`<article class="tile is-neutral" id="tile-cpu" role="listitem">
+        <div class="tile-head"><span class="tile-label">Processor</span><span class="tile-chip">Single snapshot</span></div>
+        <div class="tile-value"><b>${fmt(load)}%</b></div>
+        <p class="tile-sub">At check time; includes Diagnorium’s own work. CPU power not measured.</p>
+      </article>`);
+    }
+  }
+
+  // Memory
+  {
+    const total = num(mem.total_mb), avail = num(mem.available_mb);
+    let load = num(mem.load_percent);
+    if (load === null && total !== null && total > 0 && avail !== null) load = Math.round((1 - avail / total) * 1000) / 10;
+    const ok = moduleOk(modules, "memory.usage");
+    const f = findFinding(findings, "memory_pressure");
+    if (!ok || total === null || total <= 0 || avail === null || avail < 0 || avail > total || load === null || load < 0 || load > 100) {
+      out.push(`<article class="tile is-unknown" id="tile-memory" role="listitem">
+        <div class="tile-head"><span class="tile-label">Memory</span><span class="tile-chip">No data</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Memory load was not measured.</p>
+        <p class="tile-link"><a href="#report-next">What was not checked →</a></p>
+      </article>`);
+    } else {
+      const alert = f && f.severity === "high";
+      const status = f ? (alert ? "is-alert" : "is-warn") : "is-ok";
+      const chip = f ? (alert ? "Finding" : "Worth checking") : "Measured";
+      const used = Math.max(0, total - avail);
+      out.push(`<article class="tile ${status}" id="tile-memory" role="listitem">
+        <div class="tile-head"><span class="tile-label">Memory</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(load, 1)}%</b><span>used</span></div>
+        ${barSvg(load)}
+        <p class="tile-sub">${fmt(used / 1024, 1)} of ${fmt(total / 1024, 1)} GB used · ${fmt(avail)} MB free.</p>
+        ${f ? `<p class="tile-link"><a href="#finding-memory_pressure">Details →</a></p>` : ""}
+      </article>`);
+    }
+  }
+
+  // System drive: free space and media type are separate facts. The page file
+  // on an HDD is its own finding and never turns "system SSD" into a warning.
+  {
+    const sysDrive = normDrive(os.system_drive) || "C:";
+    const sysVol = vols.find((v) => normDrive(v.drive_letter) === sysDrive) || null;
+    const freeGb = sysVol ? num(sysVol.free_gb) : null;
+    const sizeGb = sysVol ? num(sysVol.size_gb) : null;
+    let freePct = sysVol ? num(sysVol.free_percent) : null;
+    if (freePct === null && freeGb !== null && sizeGb !== null && sizeGb > 0) freePct = Math.round((freeGb / sizeGb) * 1000) / 10;
+    const media = sysVol ? text(sysVol.media_type) : "";
+    const volsOk = moduleOk(modules, "volumes.summary");
+    const storageOk = moduleOk(modules, "storage.health");
+    const health = findFinding(findings, "disk_health");
+    const low = findFinding(findings, "low_disk_space");
+    const pagefile = findFinding(findings, "pagefile_on_hdd");
+    if (!volsOk || !sysVol || freeGb === null || freePct === null) {
+      out.push(`<article class="tile is-unknown" id="tile-disk" role="listitem">
+        <div class="tile-head"><span class="tile-label">System drive</span><span class="tile-chip">No data</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Free space on the system drive was not measured.</p>
+        <p class="tile-link"><a href="#report-next">What was not checked →</a></p>
+      </article>`);
+    } else {
+      let status = "is-ok", chip = "Measured", linkHtml = "";
+      if (health) { status = "is-alert"; chip = "Finding"; linkHtml = `<a href="#finding-disk_health">Details →</a>`; }
+      else if (low) { status = "is-alert"; chip = "Finding"; linkHtml = `<a href="#finding-low_disk_space">Details →</a>`; }
+      else if (freePct < 25) { status = "is-warn"; chip = "Worth checking"; }
+      else if (!storageOk) { status = "is-unknown"; chip = "Health not checked"; linkHtml = `<a href="#report-next">What was not checked →</a>`; }
+      const cleanup = upgrades.some((u) => u.id === "manual_disk_cleanup");
+      const actionHtml = status === "is-warn" && !health && !low
+        ? `<p class="tile-action">Free up space with Windows tools.${cleanup ? ` <a href="#report-upgrades">Options →</a>` : ""}</p>`
+        : "";
+      const pagefileHtml = pagefile ? `<p class="tile-note">Page file on an HDD. <a href="#finding-pagefile_on_hdd">See finding →</a></p>` : "";
+      const hddHtml = /hdd|hard/i.test(media) && !health ? `<p class="tile-note">HDD is slower than SSD; speed was not measured. <a href="#report-limits">Limitations →</a></p>` : "";
+      out.push(`<article class="tile ${status}" id="tile-disk" role="listitem">
+        <div class="tile-head"><span class="tile-label">System drive</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(freeGb, 1)}</b><span>GB free</span></div>
+        ${barSvg(freePct)}
+        <p class="tile-sub">${esc(sysDrive)} · ${fmt(freePct, 1)}% free${media ? ` · ${esc(media)}` : ""}.</p>
+        ${actionHtml}${linkHtml ? `<p class="tile-link">${linkHtml}</p>` : ""}${pagefileHtml}${hddHtml}
+      </article>`);
+    }
+  }
+
+  // Startup
+  {
+    const count = num(startup.count);
+    const ok = moduleOk(modules, "startup.inventory");
+    const many = findFinding(findings, "many_startup");
+    const help = `<p class="tile-link"><a href="#startup-disable">How to disable startup apps →</a></p>`;
+    if (!ok || count === null) {
+      out.push(`<article class="tile is-unknown" id="tile-startup" role="listitem">
+        <div class="tile-head"><span class="tile-label">Startup</span><span class="tile-chip">No data</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">Startup was not checked.</p>
+        <p class="tile-link"><a href="#report-next">What was not checked →</a></p>
+        ${help}
+      </article>`);
+    } else {
+      const status = many ? "is-warn" : "is-neutral";
+      const chip = many ? "Worth checking" : "Measured";
+      out.push(`<article class="tile ${status}" id="tile-startup" role="listitem">
+        <div class="tile-head"><span class="tile-label">Startup</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(count)}</b><span>${count === 1 ? "entry" : "entries"}</span></div>
+        <p class="tile-sub">tasks and services not included — partial list.</p>
+        ${many ? `<p class="tile-link"><a href="#finding-many_startup">Details →</a></p>` : ""}
+        ${help}
+      </article>`);
+    }
+  }
+
+  // Stability: event counters and dates from the event log. No events is not
+  // "healthy"; it is "no signals seen in the available data".
+  {
+    const ok = moduleOk(modules, "events.summary");
+    const days = num(events.window_days) ?? 14;
+    const bugRows = rows(events.bugchecks), wheaRows = rows(events.whea), hangRows = rows(events.app_hangs);
+    const bugN = bugRows.length, wheaN = wheaRows.length, hangsN = hangRows.length;
+    const unexpN = num(events.unexpected_shutdown_count);
+    if (!ok) {
+      out.push(`<article class="tile is-unknown" id="tile-stability" role="listitem">
+        <div class="tile-head"><span class="tile-label">Stability</span><span class="tile-chip">No data</span></div>
+        <div class="tile-value"><b>—</b></div>
+        <p class="tile-sub">The event log was not checked.</p>
+        <p class="tile-link"><a href="#report-next">What was not checked →</a></p>
+      </article>`);
+    } else {
+      let findingId = null, status = "is-ok", chip = "No signals seen";
+      if (bugN) { findingId = "bugchecks"; status = "is-alert"; chip = "Finding"; }
+      else if (wheaN) { findingId = "whea"; status = "is-warn"; chip = "Worth checking"; }
+      else if (unexpN !== null && unexpN >= 2) { findingId = "unexpected_shutdowns"; status = "is-warn"; chip = "Worth checking"; }
+      else if (hangsN >= 2) { findingId = "app_hangs"; status = "is-warn"; chip = "Worth checking"; }
+      const bits = [];
+      if (bugN) bits.push(`Crash events: ${bugRows.map((b) => dateDay(b.time_utc)).filter((d) => d !== "—").join(", ") || "yes"}`);
+      if (wheaN) bits.push(`Hardware errors: ${wheaRows.map((w) => dateDay(w.time_utc)).filter((d) => d !== "—").join(", ") || "yes"}`);
+      if (hangsN) bits.push(`Hangs: ${fmt(hangsN)}`);
+      if (unexpN !== null) bits.push(`Unexpected restarts: ${fmt(unexpN)}`);
+      const noSignal = !bugN && !wheaN && !hangsN && !(unexpN !== null && unexpN > 0);
+      const sub = noSignal ? `No signals seen in the available data for ${fmt(days)} days.` : bits.join(" · ");
+      out.push(`<article class="tile ${status}" id="tile-stability" role="listitem">
+        <div class="tile-head"><span class="tile-label">Stability</span><span class="tile-chip">${chip}</span></div>
+        <div class="tile-value"><b>${fmt(bugN)}</b><span>crash events in ${fmt(days)} days</span></div>
+        ${timelineSvg(events, data)}
+        <p class="tile-sub">${esc(sub)}</p>
+        ${findingId ? `<p class="tile-link"><a href="#finding-${esc(findingId)}">Details →</a></p>` : ""}
+      </article>`);
+    }
+  }
+
+  // Completeness: metadata about the check itself, not a health score.
+  {
+    const level = cov.level || "insufficient";
+    const okN = num(cov.ok) ?? modules.filter((m) => m.ok === true && moduleState(m) === "ok").length;
+    const failedN = num(cov.failed) ?? 0;
+    const skippedN = num(cov.skipped) ?? 0;
+    const partialN = num(cov.partial) ?? 0;
+    const expected = num(cov.expected) ?? modules.length ?? EXPECTED_MODULE_IDS.length;
+    let status = "is-ok", chip = "Complete", link = "";
+    if (level === "insufficient") { status = "is-warn"; chip = "Not enough data"; link = `<p class="tile-link"><a href="#report-next">What was not checked →</a></p>`; }
+    else if (level === "partial" || level === "good_with_gaps") { status = "is-warn"; chip = "Gaps"; link = `<p class="tile-link"><a href="#report-next">What was not checked →</a></p>`; }
+    out.push(`<article class="tile ${status}" id="tile-completeness" role="listitem">
+      <div class="tile-head"><span class="tile-label">Check completeness</span><span class="tile-chip">${chip}</span></div>
+      <div class="tile-value"><b>${fmt(okN)} of ${fmt(expected)}</b></div>
+      ${segmentsSvg(okN, failedN, skippedN, partialN, expected)}
+      <p class="tile-sub">errors ${fmt(failedN)} · skipped ${fmt(skippedN)} · not a health score.</p>
+      ${link}
+    </article>`);
+  }
+  return out.join("");
+}
+
+function summaryHtml(data, result, modules, findings, upgrades) {
+  const cov = obj(result.coverage);
+  const high = findings.filter((f) => f.severity === "high");
+  const incomplete = cov.level === "insufficient" || cov.level === "partial";
+  let tag;
+  if (incomplete) tag = { cls: "is-warn", mark: "!", text: "The check is incomplete" };
+  else if (high.length) tag = { cls: "is-alert", mark: "!", text: "There is something to check" };
+  else if (findings.length) tag = { cls: "is-warn", mark: "!", text: "Worth a closer look" };
+  else tag = { cls: "is-ok", mark: "✓", text: "No signals seen in the available data" };
+  const positives = list(result.positives);
+  return `<section class="summary" id="report-summary" aria-labelledby="report-summary-title">
+    <h2 id="report-summary-title">1. Short summary</h2>
+    <div class="summary-verdict ${tag.cls}">
+      <div class="summary-verdict-head">
+        <span class="summary-kicker">Main signal</span>
+        <span class="summary-tag ${tag.cls}"><i aria-hidden="true">${tag.mark}</i>${esc(tag.text)}</span>
+      </div>
+      <p class="summary-verdict-text">${esc(result.verdict || "")}</p>
+      <p class="summary-counts">Findings: ${findings.length}${high.length ? ` · high priority: ${high.length}` : ""}</p>
+    </div>
+    <div class="dash" role="list" aria-label="Key measurements">${tilesHtml(data, result, modules, findings, upgrades)}</div>
+    ${result.omarchyOffer ? omarchyFirstHtml(data) : ""}
+    ${startupHelpHtml()}
+    ${networkNoteHtml()}
+    <h3 class="summary-subtitle">What looks normal</h3>
+    <div class="positives"><ul>${positives.length ? positives.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("") : "<li>—</li>"}</ul></div>
+    <details class="reading-help"><summary>How to read this</summary><p class="section-note">How to read this: a <b>confirmed fact</b> rests on measurements or events; an <b>assumption</b> is a probable reason to check; an <b>observation</b> is a reason to look closer, not a diagnosis.</p></details>
+  </section>`;
+}
+
+function priorityPlanHtml(findings) {
+  if (!findings.length) return `<div class="limits plan-list"><p class="section-note">No automatic actions were found for this data. Manual steps without purchases are in section 5.</p></div>`;
+  const numOf = (f) => String(findings.indexOf(f) + 1).padStart(2, "0");
+  const link = (f) => `<a href="#finding-${esc(f.id)}">${numOf(f)}</a>`;
+  const high = findings.filter((f) => f.severity === "high");
+  const next = findings.filter((f) => f.severity === "medium" || f.severity === "low");
+  const info = findings.filter((f) => f.severity === "info");
+  const items = [];
+  if (high.length) {
+    items.push(`<li>${high.map((f) => `<a href="#finding-${esc(f.id)}">${esc(f.title)}</a>`).join("; ")} — ${high.length > 1 ? "start with these findings" : "start with this finding"}.</li>`);
+  }
+  if (next.length) {
+    items.push(`<li>${next.length === 1 ? `Finding ${link(next[0])}` : `Findings ${next.map(link).join(", ")}`} — ${high.length ? "next priority" : (next.length > 1 ? "start with them" : "start with it")}.</li>`);
+  }
+  if (info.length) {
+    items.push(`<li>${info.length === 1 ? `Observation ${link(info[0])}` : `Observations ${info.map(link).join(", ")}`} — for information.</li>`);
+  }
+  return `<div class="limits plan-list"><ol>${items.join("")}</ol></div>`;
+}
+
+// --- Technical details: everything a specialist may want, collapsed by default ---
+function techBlock(title, body) {
+  return `<div class="tech-block"><h3>${esc(title)}</h3>${body}</div>`;
+}
+
+function processesTechHtml(data) {
+  const p = obj(data.processes);
+  const topCpu = rows(p.top_cpu), topMem = rows(p.top_memory);
+  const total = num(p.count), threads = num(p.thread_count);
+  const parts = [];
+  if (total !== null || threads !== null) parts.push(`<p class="tech-note">Total processes: ${fmt(total)}${threads !== null ? ` · threads: ${fmt(threads)}` : ""}.</p>`);
+  if (topCpu.length) {
+    parts.push(`<h4>Most CPU</h4><ul class="tech-list">${topCpu.slice(0, 8).map((x) => {
+      const raw = num(x.cpu_percent_raw), norm = num(x.cpu_percent_normalized);
+      return `<li><b>${esc(text(x.name) || "—")}</b>${x.pid !== undefined ? ` · PID ${esc(String(x.pid))}` : ""} — ${fmt(raw, 1)}%${norm !== null ? ` (normalised ${fmt(norm, 1)}%)` : ""}</li>`;
+    }).join("")}</ul>`);
+    parts.push(`<p class="tech-note">The raw counter covers all logical processors; the normalised one divides by their count. This is a snapshot at check time, not an average over the check.</p>`);
+  }
+  if (topMem.length) {
+    parts.push(`<h4>Most memory</h4><ul class="tech-list">${topMem.slice(0, 8).map((x) => `<li><b>${esc(text(x.name) || "—")}</b>${x.pid !== undefined ? ` · PID ${esc(String(x.pid))}` : ""} — ${fmt(x.ws_mb)} MB${num(x.private_mb) !== null ? ` (private ${fmt(x.private_mb)} MB)` : ""}</li>`).join("")}</ul>`);
+  }
+  if (!parts.length) parts.push(`<p class="tech-note">No process data.</p>`);
+  return techBlock("Running processes", parts.join(""));
+}
+
+function thermalTechHtml(data, modules) {
+  const thermal = obj(data.thermal);
+  const acpi = (Array.isArray(thermal.acpi_zones_c) ? thermal.acpi_zones_c : []).map(num).filter((v) => v !== null);
+  let body;
+  if (!moduleOk(modules, "thermal.acpi") || !acpi.length) {
+    body = `<p class="tech-note">ACPI sensors are unavailable or did not respond — temperature was not measured.</p>`;
+  } else {
+    body = `<ul class="tech-list">${acpi.map((v, i) => `<li>ACPI zone ${i + 1}: <b>${fmt(v, 1)} °C</b></li>`).join("")}</ul>
+      <p class="tech-note">This is the ACPI zone temperature, not the CPU core. Temperature under load was not tested: there is no stress test in this report.</p>`;
+  }
+  return techBlock("Temperature (ACPI)", body);
+}
+
+function storageTechHtml(data) {
+  const disks = rows(data.disks);
+  if (!disks.length) return techBlock("Drives and SMART", `<p class="tech-note">No drive data.</p>`);
+  const rowsHtml = disks.map((d) => {
+    const bits = [];
+    if (text(d.media_type)) bits.push(esc(text(d.media_type)));
+    if (text(d.bus_type)) bits.push(esc(text(d.bus_type)));
+    if (num(d.size_gb) !== null) bits.push(`${fmt(d.size_gb, 1)} GB`);
+    const head = `<b>${esc(text(d.friendly_name) || "drive")}</b>${bits.length ? ` — ${bits.join(" · ")}` : ""}`;
+    const facts = [];
+    if (text(d.health_status)) facts.push(`HealthStatus=${esc(text(d.health_status))}`);
+    if (text(d.operational_status)) facts.push(`OperationalStatus=${esc(text(d.operational_status))}`);
+    if (typeof d.smart_counters_available === "boolean") facts.push(d.smart_counters_available ? "SMART counters available" : "SMART counters unavailable");
+    if (num(d.wear) !== null) facts.push(`wear ${fmt(d.wear)}%`);
+    if (num(d.power_on_hours) !== null) facts.push(`power-on ${fmt(d.power_on_hours)} h`);
+    if (num(d.temperature_c) !== null) facts.push(`temperature ${fmt(d.temperature_c)} °C`);
+    if (num(d.read_errors_uncorrected) !== null) facts.push(`uncorrected read errors: ${fmt(d.read_errors_uncorrected)}`);
+    if (num(d.write_errors_uncorrected) !== null) facts.push(`uncorrected write errors: ${fmt(d.write_errors_uncorrected)}`);
+    if (num(d.read_errors_total) !== null) facts.push(`total read errors: ${fmt(d.read_errors_total)}`);
+    if (num(d.write_errors_total) !== null) facts.push(`total write errors: ${fmt(d.write_errors_total)}`);
+    return `<li>${head}. ${facts.length ? facts.join("; ") + "." : "No additional counters."}</li>`;
+  }).join("");
+  return techBlock("Drives and SMART", `<ul class="tech-list">${rowsHtml}</ul>
+    <p class="tech-note">HealthStatus is an administrative Windows Storage status, not a passed SMART test. Wear, power-on hours and temperature come from Windows when available. Drive speed was not measured; wear is not a verdict.</p>`);
+}
+
+function startupTechHtml(data) {
+  const startup = obj(data.startup);
+  const entries = rows(startup.entries);
+  const scopeLabel = (scope) => (text(scope) === "common" ? "all users" : "current user");
+  const list = entries.length
+    ? `<ul class="tech-list">${entries.map((e) => `<li><b>${esc(text(e.name) || "—")}</b>${text(e.scope) ? ` — ${esc(scopeLabel(e.scope))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">No startup entries or the list was not collected.</p>`;
+  return techBlock("Startup", `${list}
+    <p class="tech-note">Win32_StartupCommand is a partial list: scheduled tasks, services and Store apps are not included. How to disable entries is in the <a href="#startup-disable">“How to disable startup apps”</a> block.</p>`);
+}
+
+function driversTechHtml(data) {
+  const drivers = rows(data.drivers), antivirus = rows(data.antivirus);
+  const driverList = drivers.length
+    ? `<ul class="tech-list">${drivers.map((d) => `<li><b>${esc(text(d.name) || "—")}</b>${text(d.category) ? ` — ${esc(text(d.category))}` : ""}${text(d.version) ? ` · version ${esc(text(d.version))}` : ""}${text(d.date) ? ` · ${esc(text(d.date))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">The driver list is empty.</p>`;
+  const avList = antivirus.length
+    ? `<ul class="tech-list">${antivirus.map((a) => `<li><b>${esc(text(a.name) || "—")}</b>${text(a.registration_source) ? ` — ${esc(text(a.registration_source))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="tech-note">No registered security products were found.</p>`;
+  return techBlock("Drivers and security", `${driverList}
+    <h4>Registered security products</h4>${avList}
+    <p class="tech-note">A list of products registered in Security Center2. This is not a security check and not an antivirus rating; a missing record does not mean there is no protection.</p>`);
+}
+
+function cleanupTechHtml(data, modules) {
+  const cleanup = rows(data.cleanup);
+  const skipped = modules.some((m) => m.id === "cleanup.sizes" && moduleState(m) === "skipped");
+  if (!cleanup.length) {
+    return techBlock("Cleanup", `<p class="tech-note">${skipped ? "Temporary-folder sizes were not collected — this is an optional extended mode." : "No temporary-file data."}</p>`);
+  }
+  const labels = { user_temp: "User temporary files", livekernel_dumps: "LiveKernelReports dumps" };
+  const items = cleanup.map((c) => {
+    const id = text(c.id);
+    const label = labels[id] || text(c.label) || id || "—";
+    const bits = [];
+    if (num(c.size_mb) !== null) bits.push(`${fmt(c.size_mb, 1)} MB`);
+    if (num(c.file_count) !== null) bits.push(`files: ${fmt(c.file_count)}`);
+    if (c.truncated === true) bits.push("scan capped");
+    return `<li><b>${esc(label)}</b> — ${bits.length ? bits.join(" · ") : "size not reported"}</li>`;
+  }).join("");
+  return techBlock("Cleanup", `<ul class="tech-list">${items}</ul>
+    <p class="tech-note">Sizes are logical: this is not a promise that the same amount can be safely freed. The report does not clean anything automatically.</p>`);
+}
+
+function techDetailsHtml(data, result, modules) {
+  return `<details class="tech-details">
+    <summary>Show technical measurements and check status</summary>
+    <div class="metrics">${metricsHtml(data)}</div>
+    ${processesTechHtml(data)}
+    ${thermalTechHtml(data, modules)}
+    ${storageTechHtml(data)}
+    ${startupTechHtml(data)}
+    ${driversTechHtml(data)}
+    ${cleanupTechHtml(data, modules)}
+    <h3>Check status</h3>
+    <ul class="modules">${modules.map((m) => `<li><span class="${m.ok === true && moduleState(m) === "ok" ? "ok" : "bad"}">${m.ok === true && moduleState(m) === "ok" ? "✓" : "!"}</span> ${esc(moduleLabel(m.id))} <small>${esc(moduleWord(m))}${num(m.duration_ms) !== null ? ` · ${fmt(m.duration_ms)} ms` : ""}</small></li>`).join("")}</ul>
+  </details>`;
+}
+
+function limitsSectionHtml(result) {
+  const limits = list(result.limits);
+  return `<p class="section-note">This is a snapshot at check time, not continuous monitoring. It does not replace a hands-on inspection or guarantee a diagnosis; conclusions follow fixed rules.</p>
+    <details class="limits-more">
+      <summary>All limitations and notes (${limits.length})</summary>
+      <div class="limits"><ul>${limits.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("")}</ul></div>
+      <p class="disclaimer">This is a snapshot taken during the check. The report does not replace a hands-on inspection and does not guarantee an accurate diagnosis. The collector does not request documents, passwords or browser history; technical fields may contain app names, device names and paths — review the text before sharing it.</p>
+    </details>`;
 }
 
 function render(data, result, isDemo) {
@@ -382,59 +717,39 @@ function render(data, result, isDemo) {
 
   const findings = rows(result.findings);
   const SEVERITY_RANK = { high: 0, medium: 1, low: 2, info: 3 };
-  const orderedFindings = [...findings].sort((a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9));
-  const positives = list(result.positives);
+  const orderedFindings = [...findings].sort((a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9) || findingRank(a.id) - findingRank(b.id) || String(a.id).localeCompare(String(b.id)));
   const upgrades = rows(result.upgrades);
-  const limits = list(result.limits);
   const stillToCheck = modules.filter((m) => moduleState(m) !== "ok");
-  const checklist = Array.from(new Set(findings.map((f) => f.recommendation).filter((x) => typeof x === "string" && x.trim())));
-  const freeUpgrades = upgrades.filter((u) => FREE_UPGRADE_IDS.has(u.id));
-  const valuableUpgrades = upgrades.filter((u) => !FREE_UPGRADE_IDS.has(u.id));
-  const coverageText = cov.level === "good" ? "all key checks completed" : cov.level === "good_with_gaps" ? "some items were not checked or only partly checked" : cov.level === "partial" ? "some key checks are incomplete" : "not enough data for an overall assessment";
-  const missing = list(cov.missing_expected).map(esc).join(", ");
 
   report.innerHTML = `<div class="report-layout">
     ${reportTocHtml()}
     <div class="report-doc">
-    <h2 id="report-summary">1. Short summary</h2>
-    <div class="verdict">${esc(result.verdict || "")}</div>
-    <div class="coverage"><b>How much could be checked:</b> ${esc(coverageText)}.
-      ${missing ? `Missing modules: ${missing}.` : ""}
-      ${cov.level && cov.level !== "good" ? "No clean bill of health is given." : ""}
-    </div>
-    ${result.omarchyOffer ? omarchyFirstHtml(data) : ""}
-    ${balanceHtml(result.balance)}
-    <p class="section-note">How to read this: a <b>confirmed fact</b> rests on measurements or events; a <b>likely cause</b> may affect speed, but its link to your symptom still needs checking; an <b>observation</b> is a reason to look closer, not a diagnosis.</p>
-    <h3>What looks normal</h3>
-    <div class="positives"><ul>${positives.length ? positives.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("") : "<li>—</li>"}</ul></div>
+    ${summaryHtml(data, result, modules, orderedFindings, upgrades)}
 
     <h2 id="report-free">2. What to do first</h2>
-    ${orderedFindings.length || freeUpgrades.length ? `<div class="limits plan-list"><ol>${orderedFindings.map((f) => `<li><a href="#finding-${esc(f.id)}">${esc(f.title)}</a> — ${esc(f.recommendation)}</li>`).join("")}</ol></div>${freeUpgrades.map(upgradeHtml).join("")}` : `<p class="section-note">No automatic actions were found for this data.</p>`}
+    ${priorityPlanHtml(orderedFindings)}
 
     <h2 id="report-causes">3. Findings and observations</h2>
     ${findingsHtml(orderedFindings, "No clear problems were found in the available measurements. This is not a guarantee: see the limitations below.")}
 
     <h2 id="report-next">4. What to check next</h2>
-    ${stillToCheck.length ? `<div class="limits"><ul>${stillToCheck.map((m) => `<li>${esc(moduleLabel(m.id))} — ${esc(moduleWord(m))}${m.notes && m.notes.length ? `: ${esc(m.notes.join(", "))}` : ""}</li>`).join("")}</ul></div>` : `<p class="section-note">All planned modules completed. Repeat the check under your usual workload for more precise conclusions.</p>`}
+    ${stillToCheck.length ? `<div class="limits"><ul>${stillToCheck.map((m) => `<li>${esc(moduleLabel(m.id))} — ${esc(moduleWord(m))}${m.notes && m.notes.length ? `: ${esc(m.notes.join(", "))}` : ""}</li>`).join("")}</ul></div>` : `<p class="section-note">All checks completed. Repeat the check under your usual workload for more precise conclusions.</p>`}
     ${list(cov.missing_critical).length ? `<p class="section-note">Key checks are incomplete: ${list(cov.missing_critical).map((id) => esc(moduleLabel(id))).join(", ")}.</p>` : ""}
 
     <h2 id="report-upgrades">5. Upgrades that make sense</h2>
-    ${valuableUpgrades.length ? valuableUpgrades.map(upgradeHtml).join("") : `<p class="section-note">There are no automatic upgrade recommendations from these data. Fix free issues first and confirm the bottleneck.</p>`}
+    ${upgrades.length ? upgrades.map(upgradeHtml).join("") : `<p class="section-note">There are no automatic upgrade recommendations from these data. Fix free issues first and confirm the bottleneck.</p>`}
 
     <h2 id="report-purchases">6. Purchases that are not justified</h2>
     <div class="limits"><ul>
-      <li>No specific RAM, storage or graphics card is selected without a confirmed bottleneck and a compatibility check.</li>
-      <li>If there is no item under “Upgrades that make sense”, buying hardware from this snapshot alone is not justified.</li>
+      <li>No RAM, storage or graphics card is picked without a confirmed bottleneck and compatibility check.</li>
+      <li>Without an item under “Upgrades that make sense”, do not buy hardware from this snapshot alone.</li>
     </ul></div>
 
     <h2 id="report-metrics">7. Detailed technical measurements</h2>
-    <div class="metrics">${metricsHtml(data)}</div>
-    <h3>Which checks ran</h3>
-    <ul class="modules">${modules.map((m) => `<li><span class="${m.ok === true && moduleState(m) === "ok" ? "ok" : "bad"}">${m.ok === true && moduleState(m) === "ok" ? "✓" : "!"}</span> ${esc(moduleLabel(m.id))} <small>${esc(moduleWord(m))}${num(m.duration_ms) !== null ? ` · ${fmt(m.duration_ms)} ms` : ""}</small></li>`).join("")}</ul>
+    ${techDetailsHtml(data, result, modules)}
 
     <h2 id="report-limits">8. Limitations and unverified hypotheses</h2>
-    <div class="limits"><ul>${limits.map((p) => `<li>${esc(typeof p === "string" ? p : JSON.stringify(p))}</li>`).join("")}</ul></div>
-    <p class="disclaimer">This is a snapshot taken during the check. The report does not replace a hands-on inspection and does not guarantee an accurate diagnosis. The collector does not request documents, passwords or browser history; technical fields may contain app names, device names and paths — review the text before sharing it.</p>
+    ${limitsSectionHtml(result)}
     </div>
   </div>`;
   loader.hidden = true;
@@ -523,7 +838,8 @@ function standaloneReportHtml() {
     const serialized = JSON.stringify(currentData).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     const title = (root.querySelector(".report-head h2") || {}).textContent || "Diagnorium";
     const screenCss = css.replace(/@import\s+[^;]+;\s*/g, "") + `\n.share-tech{margin:34px 0 0;padding-top:13px;border-top:1px solid var(--line)}\n.share-tech>summary{cursor:pointer;font-size:22px;font-weight:650}\n.share-tech-body{margin-top:14px}\n.share-raw>summary{cursor:pointer;margin-top:20px;font-weight:650}\n.share-raw pre{max-height:55vh;overflow:auto;padding:12px;border:1px solid var(--line);background:var(--card2);font-family:var(--mono);font-size:11px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}\n@media print{details.share-tech>summary{display:none}.share-tech-body{display:block!important}}\n`;
-    return '<!doctype html>\n<html lang="' + esc(document.documentElement.lang || "ru") + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="data:,">\n<title>' + esc(title) + ' — Diagnorium</title>\n<base href="' + esc(new URL("./", location.href).href) + '">\n<style>' + screenCss + '</style>\n</head>\n<body>\n<div class="wrap">\n' + root.outerHTML + '\n<footer class="footer"><span>Diagnorium</span><span>' + esc(copy.footer) + '</span></footer>\n</div>\n<script type="application/json" id="diagnorium-data">' + serialized + '</script>\n</body>\n</html>\n';
+    const detailsScript = '<script>(function(){function openTarget(id){var el=document.getElementById(id);if(!el)return;var n=el;while(n){if(n.tagName==="DETAILS")n.open=true;n=n.parentElement;}var next=el.nextElementSibling;if(next&&next.tagName==="DETAILS")next.open=true;}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(\'a[href^="#"]\'):null;if(a)openTarget((a.getAttribute("href")||"").slice(1));});addEventListener("beforeprint",function(){document.querySelectorAll("details").forEach(function(d){d.open=true;});});})();</script>';
+    return '<!doctype html>\n<html lang="' + esc(document.documentElement.lang || "ru") + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="data:,">\n<title>' + esc(title) + ' — Diagnorium</title>\n<base href="' + esc(new URL("./", location.href).href) + '">\n<style>' + screenCss + '</style>\n</head>\n<body>\n<div class="wrap">\n' + root.outerHTML + '\n<footer class="footer"><span>Diagnorium</span><span>' + esc(copy.footer) + '</span></footer>\n</div>\n<script type="application/json" id="diagnorium-data">' + serialized + '</script>\n' + detailsScript + '\n</body>\n</html>\n';
   });
 }
 
@@ -835,13 +1151,45 @@ drop.addEventListener("drop", (e) => {
 });
 
 $("again").addEventListener("click", reset);
-$("print").addEventListener("click", () => window.print());
+function openDetailsForTarget(id) {
+  if (!id || typeof document !== "object" || typeof document.getElementById !== "function") return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  let node = el;
+  while (node) {
+    if (node.tagName === "DETAILS" && "open" in node) node.open = true;
+    node = node.parentElement;
+  }
+  // Links to section headings open the matching technical/limits block.
+  const next = el.nextElementSibling;
+  if (next && next.tagName === "DETAILS") next.open = true;
+}
+function openAllReportDetails() {
+  if (typeof document !== "object" || typeof document.querySelectorAll !== "function") return;
+  document.querySelectorAll("details").forEach((d) => { d.open = true; });
+}
+$("print").addEventListener("click", () => { openAllReportDetails(); window.print(); });
 $("download-html").addEventListener("click", downloadStandaloneReport);
 $("share-result").addEventListener("click", openSharePanel);
 $("share-close").addEventListener("click", closeSharePanel);
 $("share-copy").addEventListener("click", copyShareText);
 $("share-native").addEventListener("click", nativeShareResult);
 $("share-card").addEventListener("click", downloadShareCard);
+
+// Open <details> when a TOC or inline link points inside them (passport,
+// technical measurements, limits) and before printing the report.
+if (typeof document === "object" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    openDetailsForTarget((a.getAttribute("href") || "").slice(1));
+  });
+}
+if (typeof window === "object" && typeof window.addEventListener === "function") {
+  window.addEventListener("beforeprint", openAllReportDetails);
+  window.addEventListener("hashchange", () => openDetailsForTarget((location.hash || "").slice(1)));
+  if (location.hash) openDetailsForTarget(location.hash.slice(1));
+}
 
 async function loadDemo() {
   const seq = ++loadSequence;

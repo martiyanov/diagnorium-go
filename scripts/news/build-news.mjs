@@ -12,6 +12,16 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { formatDate, escapeXml } from "./news-format.mjs";
+import {
+  CLAIM_LABELS,
+  coverAlt,
+  hasEditorialCover,
+  publishedAt,
+  updatedAt,
+  validatePostExtras,
+} from "./news-schema.mjs";
+import { generateNewsOg, ogPathFor, ogUrlFor, renderCoverSvg } from "./news-covers.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, "..", "..");
@@ -24,8 +34,6 @@ const shareVersion = fs.existsSync(shareFile)
   ? crypto.createHash("sha256").update(fs.readFileSync(shareFile)).digest("hex").slice(0, 12)
   : "";
 
-const RU_MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function escapeHtml(value) {
@@ -35,22 +43,6 @@ export function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-}
-
-function escapeXml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-function formatDate(date, lang) {
-  const [y, m, d] = date.split("-").map(Number);
-  if (!y || !m || !d) return date;
-  if (lang === "en") return `${EN_MONTHS[m - 1]} ${d}, ${y}`;
-  return `${d} ${RU_MONTHS[m - 1]} ${y}`;
 }
 
 export function loadPosts() {
@@ -132,6 +124,14 @@ export function loadNews() {
   const issues = Array.isArray(raw.issues) ? raw.issues : [];
   const seen = new Set();
   for (const post of posts) validatePost(post, seen);
+  const seenIds = new Set();
+  for (const post of posts) {
+    // Optional B106 fields: validated only when present, so pre-B106 posts pass.
+    validatePostExtras(post);
+    const id = post.id || post.slug;
+    if (seenIds.has(id)) throw new Error(`news/posts.json: duplicate post id ${id}`);
+    seenIds.add(id);
+  }
   const postBySlug = new Map(posts.map((p) => [p.slug, p]));
   for (const issue of issues) validateIssue(issue, postBySlug, seen);
   posts.sort((a, b) => b.date.localeCompare(a.date));
@@ -159,7 +159,26 @@ export function issueUrl(lang, issue) {
 }
 
 function ogImage(lang) {
-  return lang === "en" ? "https://diagnorium.com/og-image-en.png" : "https://diagnorium.ru/og-image-ru.png";
+  // Stored inside news/ and en/news/ (owned by openclaw on the VDS and rsynced by publish-vds.sh);
+  // /assets is root-owned there, so news assets must not live there.
+  return lang === "en" ? "https://diagnorium.com/en/news/news-og-en.png" : "https://diagnorium.ru/news/news-og-ru.png";
+}
+
+function ogImageAlt(lang) {
+  return lang === "en"
+    ? "Diagnorium News — Windows, Linux and Rust, version 1.5.4"
+    : "Новости Diagnorium — Windows, Linux и Rust, версия 1.5.4";
+}
+
+// Per-story OG: a generated 1200×630 PNG under /news/<slug>/og.png (or the EN
+// mirror) when the story has a cover/visual spec. Pre-B106 posts keep the
+// language news card. If a generated file is missing, the generic card is used
+// so no page ever points at a 404 image.
+export function ogForPost(post, lang) {
+  if (hasEditorialCover(post) && fs.existsSync(ogPathFor(lang, post))) {
+    return { image: ogUrlFor(lang, post), alt: coverAlt(post, lang) };
+  }
+  return { image: ogImage(lang), alt: ogImageAlt(lang) };
 }
 
 function clipText(value, max) {
@@ -196,16 +215,40 @@ const newsStyles = `  .news-hero{padding:44px 0 24px;max-width:840px}
   .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
   .news-hero .lead{font-size:18px;max-width:720px}
   .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
-  .news-feed{display:flex;flex-direction:column;gap:38px;margin-top:22px}
-  .news-day{display:flex;flex-direction:column;gap:26px;scroll-margin-top:24px}
+  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
+  .news-day{display:flex;flex-direction:column;gap:14px;scroll-margin-top:24px}
+  .news-day-head{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:baseline;border-top:2px solid var(--text);padding-top:10px}
+  .news-day-archive{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;white-space:nowrap}
+  .news-day-archive:hover,.news-day-archive:focus-visible{border-bottom-width:2px}
+  .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:stretch}
   .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px;scroll-margin-top:24px}
+  .news-grid .news-post{max-width:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:13px 15px 12px;display:flex;flex-direction:column}
+  .news-grid .news-featured{grid-column:1/-1;border-top:2px solid var(--text);padding:18px 20px 14px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,0.98fr);gap:4px 24px;align-items:center}
+  .news-card-cover{margin:0 0 12px;overflow:hidden;border-radius:var(--radius);background:var(--bg)}
+  .news-card-cover .news-cover-art{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  .news-grid .news-post:not(.news-featured) .news-card-cover{margin:-13px -15px 12px;border-radius:var(--radius) var(--radius) 0 0}
+  .news-grid .news-featured .news-card-cover{grid-column:2;grid-row:1;margin:0;border-radius:var(--radius)}
+  .news-grid .news-featured .news-card-body{grid-column:1;grid-row:1}
+  .news-card-body{display:flex;flex-direction:column;flex:1;min-width:0}
+  .news-archive .news-card-cover{max-width:560px}
+  .news-featured-label{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);margin:0 0 6px}
   .news-post-head{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:baseline}
   .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-grid .news-post h2{font-size:clamp(20px,1.9vw,25px);line-height:1.16;margin:6px 0 7px}
+  .news-grid .news-featured h2{font-size:clamp(26px,3.1vw,38px);line-height:1.1;margin:8px 0 10px}
   .news-post h2 a{color:inherit;text-decoration:none}
   .news-post h2 a:hover,.news-post h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
   .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
-  .news-card-foot{margin:14px 0 0}
+  .news-grid .news-post-lead{font-size:14.5px;line-height:1.5}
+  .news-grid .news-featured .news-post-lead{font-size:16px;line-height:1.55;max-width:820px}
+  .news-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+  .news-grid .news-card-foot{margin-top:auto;padding-top:12px}
+  .news-card-facts{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11px;line-height:1.45;color:var(--muted)}
+  .news-card-facts li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:11px;position:relative}
+  .news-card-facts li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--accent);border-radius:50%}
+  .news-claim{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--signal);border:1px solid currentColor;border-radius:2px;padding:1px 6px;white-space:nowrap}
+  .news-reading-time{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;white-space:nowrap}
   .news-read:hover,.news-read:focus-visible{border-bottom-width:2px}
   .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
@@ -220,11 +263,36 @@ const newsStyles = `  .news-hero{padding:44px 0 24px;max-width:840px}
   .news-article .lead{font-size:19px;max-width:760px}
   .news-article-meta{display:flex;gap:10px 14px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
   .news-article-meta .news-meta{margin:0}
+  .news-cover-figure{margin:24px 0 0;max-width:880px}
+  .news-cover-frame{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg)}
+  .news-cover-frame .news-cover-art{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  .news-cover-caption{margin:10px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--muted)}
+  .news-claim-note{margin:16px 0 0;max-width:820px;font-size:13px;line-height:1.55;color:var(--muted);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .news-claim-note .news-claim{flex:none}
+  .news-facts{margin:26px 0 0;max-width:880px;border-top:2px solid var(--text);padding-top:14px}
+  .news-facts h2{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .news-facts ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+  .news-facts li{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:9px;font-size:15.5px;line-height:1.45;color:var(--ink-soft)}
+  .news-fact-num{font-family:var(--mono);font-size:11px;color:var(--accent);flex:none}
+  .news-blocks{margin:26px 0 0;max-width:880px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+  .news-block{border-top:2px solid var(--text);padding-top:12px}
+  .news-block h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 7px}
+  .news-block p{font-size:14.5px;line-height:1.55;margin:0;color:var(--ink-soft)}
   .news-story{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);max-width:820px}
   .news-story p{font-size:17px;line-height:1.65;margin:0 0 12px}
   .news-story .news-sources{font-size:11.5px;line-height:1.7;margin:15px 0 0}
   .news-archive-note{border-left:3px solid var(--accent);padding:8px 0 8px 14px;margin:20px 0 0;max-width:760px;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
   .news-archive .news-feed{margin-top:26px}
+  .news-archives{border-top:2px solid var(--text);margin-top:38px;padding-top:16px;max-width:880px}
+  .news-archives h2{font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+  .news-archives-lead{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .news-archive-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  .news-archive-item{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+  .news-archive-title{font-size:16px;line-height:1.3;letter-spacing:-.01em;margin:0;font-weight:650}
+  .news-archive-title a{color:inherit;text-decoration:none}
+  .news-archive-title a:hover,.news-archive-title a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+  .news-archive-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .news-archive-count{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
   .news-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
   .news-share-label{text-transform:uppercase;letter-spacing:.06em}
   .news-share a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
@@ -240,7 +308,7 @@ const newsStyles = `  .news-hero{padding:44px 0 24px;max-width:840px}
   .news-materials li{border-top:1px solid var(--line);padding-top:10px}
   .news-materials a{font-weight:650}
   .news-materials p{font-size:13.5px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
-  @media(max-width:700px){.news-hero{padding-top:30px}.news-post h2{font-size:26px}.news-story p{font-size:16px}.news-materials ul{grid-template-columns:1fr}}`;
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-post h2{font-size:26px}.news-grid .news-post h2{font-size:20px}.news-grid .news-featured h2{font-size:27px}.news-grid{grid-template-columns:1fr}.news-grid .news-featured{grid-template-columns:1fr;gap:14px}.news-grid .news-featured .news-card-cover{grid-column:1;grid-row:1;margin:0}.news-grid .news-featured .news-card-body{grid-column:1;grid-row:2}.news-archive .news-card-cover{max-width:none}.news-facts ol,.news-blocks{grid-template-columns:1fr}.news-archive-list{grid-template-columns:1fr}.news-story p{font-size:16px}.news-materials ul{grid-template-columns:1fr}}`;
 
 function indexLd(lang, posts) {
   const en = lang === "en";
@@ -258,7 +326,7 @@ function indexLd(lang, posts) {
       "@type": "NewsArticle",
       headline: p[lang].title,
       url: postUrl(lang, p),
-      datePublished: `${p.date}T10:00:00+03:00`,
+      datePublished: publishedAt(p),
     })),
   };
 }
@@ -278,9 +346,9 @@ function articleLd(lang, post) {
         url,
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         inLanguage: en ? "en-US" : "ru-RU",
-        datePublished: `${post.date}T10:00:00+03:00`,
-        dateModified: `${post.date}T10:00:00+03:00`,
-        image: [ogImage(lang)],
+        datePublished: publishedAt(post),
+        dateModified: updatedAt(post),
+        image: [ogForPost(post, lang).image],
         articleSection: post[lang].tag || (en ? "News" : "Новости"),
         author: { "@type": "Organization", name: "Diagnorium", url: home },
         publisher: {
@@ -323,7 +391,7 @@ function archiveLd(lang, issue, articles) {
           "@type": "NewsArticle",
           headline: post[lang].title,
           url: postUrl(lang, post),
-          datePublished: `${post.date}T10:00:00+03:00`,
+          datePublished: publishedAt(post),
         })),
       },
       {
@@ -345,6 +413,7 @@ function pageHead(lang, posts) {
   const title = indexTitle(lang);
   const description = indexDescription(lang);
   const image = ogImage(lang);
+  const imageAlt = ogImageAlt(lang);
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
@@ -363,10 +432,12 @@ function pageHead(lang, posts) {
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
@@ -391,7 +462,8 @@ function articleHead(lang, post) {
   const enUrl = postUrl("en", post);
   const title = `${post[lang].title} — Diagnorium`;
   const description = metaDescription(post, lang);
-  const image = ogImage(lang);
+  const { image, alt: imageAlt } = ogForPost(post, lang);
+  const modifiedMeta = post.updated_at ? `\n<meta property="article:modified_time" content="${escapeHtml(updatedAt(post))}">` : "";
   const tagMeta = post[lang].tag ? `\n<meta property="article:tag" content="${escapeHtml(post[lang].tag)}">` : "";
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -411,12 +483,14 @@ function articleHead(lang, post) {
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="article:published_time" content="${post.date}T10:00:00+03:00">
+<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">
+<meta property="article:published_time" content="${escapeHtml(publishedAt(post))}">${modifiedMeta}
 <meta property="article:section" content="${en ? "News" : "Новости"}">${tagMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
@@ -442,6 +516,7 @@ function archiveHead(lang, issue, articles) {
   const title = `${issue[lang].title} — ${en ? "archive" : "архив"} — Diagnorium`;
   const description = clipText(issue[lang].lead, 158);
   const image = ogImage(lang);
+  const imageAlt = ogImageAlt(lang);
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
@@ -460,10 +535,12 @@ function archiveHead(lang, issue, articles) {
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
@@ -542,20 +619,121 @@ function renderStory(post, lang) {
       </div>`;
 }
 
-function renderCard(post, lang) {
+function readingMinutes(post, lang) {
+  const v = post[lang];
+  const words = `${v.title || ""} ${v.lead || ""} ${v.text || ""}`.trim().split(/\s+/u).filter(Boolean).length;
+  const wordsPerMinute = lang === "en" ? 200 : 160;
+  return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
+function claimBadge(post, lang) {
+  if (!post.claim_status) return "";
+  const label = CLAIM_LABELS[post.claim_status]?.[lang];
+  return label ? `<span class="news-claim">${escapeHtml(label)}</span>` : "";
+}
+
+function coverFigure(post, lang) {
+  if (!hasEditorialCover(post)) return "";
+  const en = lang === "en";
+  const visual = post.visual || {};
+  const caption = post.cover?.caption?.[lang] || "";
+  const attribution = visual.attribution?.[lang] || post.claim_note?.[lang] || "";
+  const captionText = caption || attribution || (en ? "Infographic for the story" : "Инфографика к новости");
+  return `<figure class="news-cover-figure">
+        <div class="news-cover-frame">${renderCoverSvg(post, lang)}</div>
+        <figcaption class="news-cover-caption">${escapeHtml(captionText)}</figcaption>
+      </figure>`;
+}
+
+function claimNoteHtml(post, lang) {
+  if (!post.claim_note) return "";
+  return `<p class="news-claim-note">${claimBadge(post, lang)}<span>${escapeHtml(post.claim_note[lang])}</span></p>`;
+}
+
+function factsBlock(post, lang) {
+  const facts = post[lang].key_facts;
+  if (!Array.isArray(facts) || !facts.length) return "";
+  const en = lang === "en";
+  const titleId = `news-facts-title-${post.slug}-${lang}`;
+  return `<section class="news-facts" aria-labelledby="${escapeHtml(titleId)}">
+        <h2 id="${escapeHtml(titleId)}">${en ? "Key facts" : "Ключевые факты"}</h2>
+        <ol>
+          ${facts.map((fact, i) => `<li><span class="news-fact-num">${String(i + 1).padStart(2, "0")}</span><span>${escapeHtml(fact)}</span></li>`).join("\n          ")}
+        </ol>
+      </section>`;
+}
+
+function storyBlocks(post, lang) {
+  const en = lang === "en";
+  const v = post[lang];
+  const blocks = [
+    ["what", en ? "What happened" : "Что случилось", v.summary],
+    ["why", en ? "Why it matters" : "Почему важно", v.why_it_matters],
+    ["todo", en ? "What to do" : "Что делать", v.what_to_do],
+  ].filter(([, , text]) => typeof text === "string" && text.trim());
+  if (!blocks.length) return "";
+  return `<section class="news-blocks" aria-label="${en ? "What happened, why it matters, what to do" : "Что случилось, почему важно, что делать"}">
+        ${blocks.map(([key, title, text]) => `<div class="news-block news-block-${key}"><h2>${title}</h2><p>${escapeHtml(text.trim())}</p></div>`).join("\n        ")}
+      </section>`;
+}
+
+function renderCard(post, lang, { featured = false } = {}) {
   const en = lang === "en";
   const v = post[lang];
   const href = postPath(lang, post);
   const tag = v.tag ? `<span class="news-tag news-card-tag">${escapeHtml(v.tag)}</span>` : "";
-  return `<article class="news-post news-post-card" id="post-${post.slug}" aria-labelledby="post-${post.slug}-title">
-        <div class="news-post-head">
+  const readMinutes = readingMinutes(post, lang);
+  const readingTime = en ? `${readMinutes} min read` : `${readMinutes} мин чтения`;
+  const featuredLabel = featured ? `<p class="news-featured-label">${en ? "Top story" : "Главное"}</p>` : "";
+  const cover = hasEditorialCover(post) ? `<div class="news-card-cover">${renderCoverSvg(post, lang)}</div>` : "";
+  const facts = Array.isArray(v.key_facts) && v.key_facts.length
+    ? `<ul class="news-card-facts">${v.key_facts.slice(0, featured ? 3 : 2).map((fact) => `<li>${escapeHtml(fact)}</li>`).join("")}</ul>`
+    : "";
+  return `<article class="news-post news-post-card${featured ? " news-featured" : ""}" id="post-${post.slug}" aria-labelledby="post-${post.slug}-title"${featured ? ' data-featured="true"' : ""}>
+        ${cover}<div class="news-card-body">
+        ${featuredLabel}<div class="news-post-head">
           <time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>
-          ${tag}
+          ${tag}${claimBadge(post, lang)}
         </div>
         <h2 id="post-${post.slug}-title"><a href="${href}">${escapeHtml(v.title)}</a></h2>
         <p class="news-post-lead">${escapeHtml(v.lead || "")}</p>
-        <p class="news-card-foot"><a class="news-read" href="${href}">${en ? "Read" : "Читать"} <span aria-hidden="true">→</span></a></p>
+        ${facts}
+        <p class="news-card-foot"><span class="news-reading-time">${readingTime}</span><a class="news-read" href="${href}">${en ? "Read" : "Читать"} <span aria-hidden="true">→</span></a></p>
+        </div>
       </article>`;
+}
+
+function storyCountLabel(count, lang) {
+  if (lang === "en") return `${count} ${count === 1 ? "story" : "stories"}`;
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  const word = mod10 === 1 && mod100 !== 11
+    ? "история"
+    : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+      ? "истории"
+      : "историй";
+  return `${count} ${word}`;
+}
+
+function archiveBlock(lang, issues) {
+  if (!issues.length) return "";
+  const en = lang === "en";
+  const sortedIssues = [...issues].sort((a, b) => b.date.localeCompare(a.date));
+  const items = sortedIssues.map((issue) => {
+    const href = issuePath(lang, issue);
+    return `<li class="news-archive-item">
+        <time class="news-date" datetime="${issue.date}">${formatDate(issue.date, lang)}</time>
+        <h3 class="news-archive-title"><a href="${href}">${escapeHtml(issue[lang].title)}</a></h3>
+        <p class="news-archive-meta"><span class="news-archive-count">${storyCountLabel(issue.articles.length, lang)}</span><a class="news-read" href="${href}">${en ? "Open issue" : "Открыть выпуск"} <span aria-hidden="true">→</span></a></p>
+      </li>`;
+  }).join("\n      ");
+  return `<section class="news-archives" id="news-archive" aria-labelledby="news-archive-title">
+      <h2 id="news-archive-title">${en ? "Issue archive" : "Архив выпусков"}</h2>
+      <p class="news-archives-lead">${en ? "Every daily issue keeps its own page and links to the stories it was split into." : "У каждого ежедневного выпуска осталась своя страница со ссылками на новости, на которые он разделён."}</p>
+      <ol class="news-archive-list">
+      ${items}
+      </ol>
+    </section>`;
 }
 
 function shareLinks(lang, post) {
@@ -624,10 +802,25 @@ function materials(lang, posts, issues) {
 export function renderPage(lang, posts, issues = []) {
   const en = lang === "en";
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+  const issueByDate = new Map(issues.map((issue) => [issue.date, issue]));
+  const newestSlug = sorted[0]?.slug;
   const feed = sorted.length
-    ? dateGroups(sorted).map((group) => `<section class="news-day" id="post-${group.date}" aria-label="${en ? "News for" : "Новости за"} ${formatDate(group.date, lang)}">
-    ${group.posts.map((p) => renderCard(p, lang)).join("\n    ")}
-    </section>`).join("\n    ")
+    ? dateGroups(sorted).map((group) => {
+      const issue = issueByDate.get(group.date);
+      const archiveLink = issue
+        ? `<a class="news-day-archive" href="${issuePath(lang, issue)}">${en ? "Issue archive" : "Выпуск-архив"} <span aria-hidden="true">→</span></a>`
+        : "";
+      const cards = group.posts.map((p) => renderCard(p, lang, { featured: p.slug === newestSlug })).join("\n      ");
+      return `<section class="news-day" id="post-${group.date}" aria-label="${en ? "News for" : "Новости за"} ${formatDate(group.date, lang)}">
+      <div class="news-day-head">
+        <time class="news-date" datetime="${group.date}">${formatDate(group.date, lang)}</time>
+        ${archiveLink}
+      </div>
+      <div class="news-grid">
+      ${cards}
+      </div>
+    </section>`;
+    }).join("\n    ")
     : `<p class="news-empty">${en ? "The first news story is coming soon." : "Первая новость скоро появится."}</p>`;
   const hero = en
     ? { kicker: "News · Diagnorium", title: "News", lead: "Separate news stories about what is happening around Windows: how people speed it up, who moves to Linux and which paid programs are being rewritten in Rust. Every story has its own URL, date and primary sources.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
@@ -650,6 +843,7 @@ ${pageHead(lang, sorted)}
     <section class="news-feed" aria-label="${en ? "News" : "Новости"}">
     ${feed}
     </section>
+    ${archiveBlock(lang, issues)}
     ${materials(lang, sorted, issues)}
     <p class="news-note">${editorialNote(lang)}</p>
   </main>
@@ -692,18 +886,22 @@ ${articleHead(lang, post)}
       <p class="news-back"><a href="${newsPath(lang)}">← ${en ? "All news" : "Все новости"}</a></p>
       <header>
         <div class="pill"><span class="dot"></span> ${en ? "News · Diagnorium" : "Новости · Diagnorium"}</div>
-        <p class="news-article-meta"><time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>${tag}</p>
+        <p class="news-article-meta"><time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>${tag}${claimBadge(post, lang)}</p>
         <h1 id="article-title">${escapeHtml(v.title)}</h1>
         <p class="lead">${escapeHtml(v.lead || "")}</p>
-        <div class="news-share" aria-label="${en ? "Share this story" : "Поделиться новостью"}">
-          <span class="news-share-label">${en ? "Share" : "Поделиться"}:</span>
-          <a href="${escapeHtml(share.tg)}" target="_blank" rel="noopener">Telegram</a>
-          <a href="${escapeHtml(share.social.href)}" target="_blank" rel="noopener">${escapeHtml(share.social.label)}</a>
-          <button type="button" data-share-copy data-share-url="${escapeHtml(postUrl(lang, post))}" data-copied="${en ? "Link copied" : "Ссылка скопирована"}" data-failed="${en ? "Could not copy — select the address in the browser bar" : "Не удалось скопировать — скопируйте адрес из строки браузера"}">${en ? "Copy link" : "Скопировать ссылку"}</button>
-          <span class="news-share-status" role="status" aria-live="polite"></span>
-        </div>
       </header>
+      ${coverFigure(post, lang)}
+      ${claimNoteHtml(post, lang)}
+      ${factsBlock(post, lang)}
+      ${storyBlocks(post, lang)}
       ${renderStory(post, lang)}
+      <div class="news-share" aria-label="${en ? "Share this story" : "Поделиться новостью"}">
+        <span class="news-share-label">${en ? "Share" : "Поделиться"}:</span>
+        <a href="${escapeHtml(share.tg)}" target="_blank" rel="noopener">Telegram</a>
+        <a href="${escapeHtml(share.social.href)}" target="_blank" rel="noopener">${escapeHtml(share.social.label)}</a>
+        <button type="button" data-share-copy data-share-url="${escapeHtml(postUrl(lang, post))}" data-copied="${en ? "Link copied" : "Ссылка скопирована"}" data-failed="${en ? "Could not copy — select the address in the browser bar" : "Не удалось скопировать — скопируйте адрес из строки браузера"}">${en ? "Copy link" : "Скопировать ссылку"}</button>
+        <span class="news-share-status" role="status" aria-live="polite"></span>
+      </div>
       <footer class="news-article-foot">
         <p class="news-note">${editorialNote(lang)}</p>
         <nav class="news-related" aria-label="${en ? "Other news" : "Другие новости"}">
@@ -870,6 +1068,17 @@ export function buildNews() {
   const updated = posts[0]?.date || issues[0]?.date || raw.updated || "";
   fs.mkdirSync(path.join(site, "news"), { recursive: true });
   fs.mkdirSync(path.join(site, "en", "news"), { recursive: true });
+  // Remove per-story OG files from stories that no longer have a cover/visual
+  // spec; generate the deterministic OG PNGs before writing HTML so ogForPost()
+  // sees the files and every story page points at an existing 1200×630 image.
+  for (const post of posts) {
+    if (hasEditorialCover(post)) continue;
+    for (const lang of ["ru", "en"]) {
+      const stale = ogPathFor(lang, post);
+      if (fs.existsSync(stale)) fs.rmSync(stale, { force: true });
+    }
+  }
+  const og = generateNewsOg(posts);
   for (const post of posts) {
     for (const lang of ["ru", "en"]) {
       const dir = path.join(site, lang === "en" ? "en/news" : "news", post.slug);
@@ -897,10 +1106,15 @@ export function buildNews() {
   ];
   updateSitemap("sitemap.xml", "ru", posts, updated, issues);
   updateSitemap("sitemap-en.xml", "en", posts, updated, issues);
-  return { posts: posts.length, issues: issues.length, updated, pruned };
+  return { posts: posts.length, issues: issues.length, updated, pruned, og };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = buildNews();
-  console.log(`News built: ${out.posts} article(s), ${out.issues} archive issue(s), updated ${out.updated}${out.pruned.length ? `, pruned ${out.pruned.join(", ")}` : ""}`);
+  const ogInfo = out.og.rendered.length
+    ? `, OG ${out.og.rendered.length} rendered`
+    : out.og.fallback.length || out.og.failed.length
+      ? `, OG fallback ${out.og.fallback.length}, failed ${out.og.failed.length}`
+      : "";
+  console.log(`News built: ${out.posts} article(s), ${out.issues} archive issue(s), updated ${out.updated}${out.pruned.length ? `, pruned ${out.pruned.join(", ")}` : ""}${ogInfo}`);
 }

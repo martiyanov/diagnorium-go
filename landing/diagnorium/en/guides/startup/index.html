@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows takes long to start: how to disable startup apps — Diagnorium</title>
+<meta name="description" content="Windows taking long to start? How to disable startup apps in Task Manager or Settings, which entries are safe to turn off, and how to turn them back on.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/guides/startup/">
+<meta property="og:title" content="Windows takes long to start: how to disable startup apps — Diagnorium">
+<meta property="og:description" content="Windows taking long to start? How to disable startup apps in Task Manager or Settings, which entries are safe to turn off, and how to turn them back on.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.com/en/guides/startup/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows takes long to start: how to disable startup apps — Diagnorium">
+<meta property="article:published_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:modified_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="Windows · Startup">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows takes long to start: how to disable startup apps — Diagnorium">
+<meta name="twitter:description" content="Windows taking long to start? How to disable startup apps in Task Manager or Settings, which entries are safe to turn off, and how to turn them back on.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="Windows takes long to start: how to disable startup apps — Diagnorium">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/startup/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/startup/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/startup/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=931a7477fafe">
+<script src="/assets/metrica.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://diagnorium.com/en/guides/startup/#article",
+      "url": "https://diagnorium.com/en/guides/startup/",
+      "headline": "Windows takes long to start: how to disable startup apps",
+      "description": "Windows taking long to start? How to disable startup apps in Task Manager or Settings, which entries are safe to turn off, and how to turn them back on.",
+      "inLanguage": "en-US",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "articleSection": "Guides",
+      "keywords": "windows takes long to start, how to disable startup apps, startup apps windows 11, startup apps windows 10, Task Manager, startup impact",
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://martiyanov.com/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntityOfPage": {
+        "@id": "https://diagnorium.com/en/guides/startup/#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/guides/startup/#webpage"
+      },
+      "citation": [
+        "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows",
+        "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+        "https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings",
+        "https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://diagnorium.com/en/guides/startup/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://diagnorium.com/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://diagnorium.com/en/guides/" },
+        { "@type": "ListItem", "position": 3, "name": "Windows takes long to start", "item": "https://diagnorium.com/en/guides/startup/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/en/guides/startup/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is it safe to disable startup apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It is reversible: the app stays installed, you do not need to uninstall it, and you can turn it back on in the same place with Enable. Disable only apps you are sure about. Leave services, drivers, security and unknown entries alone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Windows still take long to start after disabling startup apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Startup apps are only one cause. A slow or full drive, low memory, updates, drivers and errors in the event logs can all delay sign-in. Check free space, drive health and the event log. Diagnorium shows the overall picture and logs, but it does not name the culprit automatically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn an app back on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Task Manager → Startup (Startup apps in Windows 11 22H2 and later), select the app and choose Enable. In Settings → Apps → Startup, set the toggle back to On. The change takes effect after a restart. The names differ slightly between Windows 10 and Windows 11, but the list is the same."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Startup impact say Not measured?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windows does not collect startup statistics immediately, so new or rarely started entries may have no impact value yet. Not measured says nothing about whether the app is useful or safe. Look at what the app does and who publishes it; if you are unsure, leave it enabled."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much faster will the PC start after disabling startup apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no honest promise: it depends on how many apps were starting and how fast the drive is. Sign-in time and some memory will be freed, but if the PC is slow because of the drive, low memory or errors, disabling startup apps will not fix that. Diagnorium does not promise a speed-up and does not disable entries for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I do not know what an app in startup is?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Leave it enabled. Check the Publisher column, look the name up on the vendor's website and check the digital signature in the file properties. If it is still unclear, do not disable it: one unknown app rarely explains a long startup. Leave services, drivers and security alone too."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/en/guides/startup/#webpage",
+      "url": "https://diagnorium.com/en/guides/startup/",
+      "name": "Windows takes long to start: how to disable startup apps — Diagnorium",
+      "description": "Windows taking long to start? How to disable startup apps in Task Manager or Settings, which entries are safe to turn off, and how to turn them back on.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://diagnorium.com/en/guides/startup/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://diagnorium.com/en/guides/startup/#article"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://diagnorium.com/en/#website",
+      "url": "https://diagnorium.com/en/",
+      "name": "Diagnorium",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/">Home</a>
+      <a href="/en/download/">Download</a>
+      <a href="/en/news/">News</a>
+      <a href="/en/guides/" aria-current="page">Guides</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/guides/startup/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/guides/startup/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="watch-crumbs guide-crumbs" aria-label="Breadcrumbs">
+      <a href="/en/">Home</a><span aria-hidden="true">/</span><a href="/en/guides/">Guides</a><span aria-hidden="true">/</span><span>Windows takes long to start</span>
+    </nav>
+
+    <article class="guide-article" aria-labelledby="guide-title">
+      <header class="guide-head">
+        <div class="pill"><span class="dot"></span> Guides · Diagnorium</div>
+        <h1 id="guide-title">Windows takes long to start: how to disable startup apps</h1>
+        <p class="lead">To disable a startup app, press <code>Ctrl+Shift+Esc</code>, open the Startup tab (Startup apps in Windows 11 22H2 and later), select the app and choose Disable. Restart, then check whether signing in feels faster. The same list is in Settings: Apps → Startup.</p>
+        <p class="guide-meta"><time datetime="2026-12-28">28 December 2026</time> <span>7 min read</span> <span>Stepan Martyanov</span></p>
+      </header>
+
+      <nav class="guide-toc" aria-labelledby="toc-title">
+        <p class="guide-toc-title" id="toc-title">Contents</p>
+        <ol>
+          <li><a href="#why">Why Windows takes long to start</a></li>
+          <li><a href="#types">Apps, services, tasks and drivers</a></li>
+          <li><a href="#how">How to disable startup apps: step by step</a></li>
+          <li><a href="#impact">How to find the culprit: Startup impact</a></li>
+          <li><a href="#safe">What to turn off and what to leave</a></li>
+          <li><a href="#diagnorium">What Diagnorium shows</a></li>
+          <li><a href="#not-help">When this will not help</a></li>
+          <li><a href="#restore">How to turn an app back on</a></li>
+          <li><a href="#avoid">What not to do</a></li>
+          <li><a href="#checklist">Quick checklist</a></li>
+        </ol>
+      </nav>
+
+      <div class="guide-body">
+        <section id="why">
+          <h2>Why Windows takes long to start and what startup apps have to do with it</h2>
+          <p><strong>Startup apps</strong> are the programs Windows opens by itself when you sign in: messengers, cloud drives, browsers, game launchers and updaters. One app is harmless; a dozen launching at once compete for CPU, memory and the drive, and sign-in drags on.</p>
+          <p>The longer the list and the slower the drive, the bigger the difference. On an old hard drive or with too little memory, every extra app adds seconds; on a fast drive with enough memory the same list may hardly be noticeable.</p>
+          <p>But startup apps are only one cause: long boots also come from updates, low free space, drive errors, drivers and background scans. Turning off extra apps is a safe first step, not a cure; if the PC is slow at other times too, check the drive, memory and logs.</p>
+        </section>
+
+        <section id="types">
+          <h2>Apps, services, scheduled tasks and drivers: what not to touch</h2>
+          <p>Besides apps, services, scheduled tasks and drivers also run at startup — leave them alone by hand.</p>
+          <div class="guide-table-wrap" role="region" aria-label="How startup apps, services, scheduled tasks, drivers and security differ" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">What it is</th><th scope="col">Examples</th><th scope="col">Should you touch it?</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="What it is">Startup apps</td><td data-label="Examples">Messengers, browsers, launchers, cloud drives, updaters</td><td data-label="Should you touch it?">Turn off individual apps you do not need at sign-in: it is safe and reversible.</td></tr>
+                <tr><td data-label="What it is">Services</td><td data-label="Examples">Background components: updates, printing, networking</td><td data-label="Should you touch it?">Do not disable by hand: Windows or security may need them, and the effect is unpredictable.</td></tr>
+                <tr><td data-label="What it is">Scheduled tasks</td><td data-label="Examples">Maintenance, updates, backups, scheduled checks</td><td data-label="Should you touch it?">Do not touch without understanding: these are scheduled actions, not extra apps.</td></tr>
+                <tr><td data-label="What it is">Drivers</td><td data-label="Examples">Sound, network, graphics, drives, input devices</td><td data-label="Should you touch it?">Do not disable: hardware may stop working.</td></tr>
+                <tr><td data-label="What it is">Security</td><td data-label="Examples">Antivirus, firewall, Windows security components</td><td data-label="Should you touch it?">Leave it on: a few seconds are not worth losing protection.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Short version: turn off only apps you understand. Leave services, tasks, drivers, security and unknown entries as they are — the risk outweighs the benefit.</p>
+          <p>To remove an app from startup, you do not need to uninstall it: uninstalling is a separate decision. The app stays on the PC and stops opening by itself.</p>
+        </section>
+
+        <section id="how">
+          <h2>How to disable startup apps: step by step</h2>
+          <p>The steps are the same in Windows 10 and 11; the tab is called Startup in Windows 10 and Startup apps in Windows 11 22H2 and later.</p>
+          <ol class="guide-checklist">
+            <li><b>Open Task Manager.</b> Press <code>Ctrl+Shift+Esc</code> or right-click Start → Task Manager. If the window is compact, choose More details.</li>
+            <li><b>Open the Startup tab.</b> In Windows 11 22H2 and later it is called Startup apps. If you cannot find it, open the same list in Settings → Apps → Startup.</li>
+            <li><b>Select an app and choose Disable.</b> Good candidates: a messenger, browser, game launcher or updater you do not need right after signing in. The status becomes Disabled.</li>
+            <li><b>Check one or two more entries.</b> Start with High or Medium startup impact. Do not turn everything off, and leave security, drivers and unknown entries alone.</li>
+            <li><b>Restart and check the result.</b> Does the desktop appear sooner, and do sound, network, cloud drive and security still work? If you disabled something you need, turn it back on.</li>
+          </ol>
+          <div class="guide-note">
+            <span class="guide-note-label">Alternative</span>
+            <p>To open the list directly, run <code>ms-settings:startupapps</code> in the Run dialog (<code>Win+R</code>).</p>
+          </div>
+          <h3>What to check after a restart</h3>
+          <ul>
+            <li><strong>Sign-in time.</strong> Compare two or three starts: Windows may still be finishing other work the first time.</li>
+            <li><strong>The apps you need.</strong> Sound, network, cloud drives, antivirus. If something stopped working, turn the entry back on.</li>
+          </ul>
+        </section>
+
+        <section id="impact">
+          <h2>How to find the culprit: Startup impact</h2>
+          <p>Each entry in Task Manager has a Startup impact column: how much CPU time and disk read Windows measured for the app during startup. It is a guide, not a verdict.</p>
+          <p>Values are High, Medium, Low, Not measured and None. Turn off High and Medium first if you do not need the app at sign-in. Low does not mean harmless: a low-impact app can still use memory or network all day. Not measured means Windows has no statistics yet. None means the entry is already disabled.</p>
+          <p>Some builds let you add extra columns in the same tab, such as Startup time or Last impact; if they are not there, use Startup impact.</p>
+          <p>Sort by impact and work from the top; leave entries you do not recognise.</p>
+        </section>
+
+        <section id="safe">
+          <h2>What to turn off and what to leave alone</h2>
+          <div class="guide-table-wrap" role="region" aria-label="Which startup entries can be disabled and which are better left alone" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">Category</th><th scope="col">Examples</th><th scope="col">What to do</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Category">Messengers, mail, social apps</td><td data-label="Examples">Telegram, WhatsApp, Slack, mail</td><td data-label="What to do">Can be disabled if you do not need notifications right after sign-in.</td></tr>
+                <tr><td data-label="Category">Browsers, game launchers, updaters</td><td data-label="Examples">Chrome, Edge, Steam, Epic Games, updater helpers</td><td data-label="What to do">Usually fine: open the app with a double-click; check updates yourself.</td></tr>
+                <tr><td data-label="Category">Cloud drives and sync</td><td data-label="Examples">OneDrive, Google Drive, Dropbox</td><td data-label="What to do">Be careful: sync will not start on its own. Keep it on if you need files right away.</td></tr>
+                <tr><td data-label="Category">Sound, network, graphics, input, security</td><td data-label="Examples">Drivers for audio, network, graphics, touchpad, keyboard; antivirus, firewall, Windows security</td><td data-label="What to do">Do not disable: this is hardware and protection, not extra apps.</td></tr>
+                <tr><td data-label="Category">Unknown entries</td><td data-label="Examples">A name that means nothing to you</td><td data-label="What to do">Leave it until you know what it is and who publishes it.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>If you are not sure what an app is</h3>
+          <p>Leave it enabled. Check the Publisher column: system components and known apps show their maker. If the name is unfamiliar, look it up on the vendor's website and check the digital signature in the file properties. A signature is not a guarantee of safety, but it helps tell a known component from a random utility.</p>
+          <p>If it is still unclear, do not disable it: one unknown app rarely explains a long startup, while a mistake can cost you sound, network or access to the drive.</p>
+        </section>
+
+        <section id="diagnorium">
+          <h2>What Diagnorium shows — and what it does not do</h2>
+          <p>Diagnorium is a free portable tool for Windows 10/11. Its Computer check shows startup: how many entries were found and which apps they name. Many entries mean it is worth a look, not a proven cause.</p>
+          <p>The startup list in the report is partial: some background mechanisms do not appear in it. Diagnorium does not disable or delete entries and does not change settings. It shows what it found and helps open Task Manager or Microsoft's official instructions; the decision remains yours.</p>
+          <p>If the PC slows down at other times too, start Watch beforehand and press “It’s slow now” when it happens: the report shows what was going on in the minute before and after the mark.</p>
+          <p>Download the app on the <a href="/en/download/">Download</a> page, see the <a href="/en/report/?demo=1">demo report</a>, and read how episodes are recorded on the <a href="/en/watch/">Watch</a> page.</p>
+        </section>
+
+        <section id="not-help">
+          <h2>When this will not help</h2>
+          <p>Disabling startup apps will not magically speed up Windows and does not replace checking the drive, memory and event logs. It helps when extra apps slow sign-in. If nothing changed, the cause is elsewhere:</p>
+          <ul>
+            <li><strong>The drive.</strong> A full or slow drive, errors, low free space. See the guide <a href="/en/guides/disk-100/">“Disk at 100%: what it means and what to check”</a>.</li>
+            <li><strong>Memory.</strong> With too little memory, Windows leans on the page file and apps take longer to start.</li>
+            <li><strong>Windows updates.</strong> Right after an update, startup and background work can take longer. Give it 10–15 minutes and restart.</li>
+            <li><strong>Drivers and hardware.</strong> Errors in the event log, drive or memory problems need separate diagnostics.</li>
+          </ul>
+          <p>If the PC is slow at other times too, see the other <a href="/en/guides/">guides</a>.</p>
+        </section>
+
+        <section id="restore">
+          <h2>How to turn an app back on</h2>
+          <p>Everything goes back the same way:</p>
+          <ol>
+            <li>Open Task Manager → Startup (or Startup apps).</li>
+            <li>Find the app marked Disabled.</li>
+            <li>Choose Enable and restart.</li>
+          </ol>
+          <p>In Settings → Apps → Startup, set the toggle back to On. You do not need to reinstall the app.</p>
+        </section>
+
+        <section id="avoid">
+          <h2>What not to do</h2>
+          <ul>
+            <li><strong>Turning everything off “just in case”.</strong> An empty startup list is not the goal: sound, network and security may be needed at sign-in.</li>
+            <li><strong>Disabling services, scheduled tasks, drivers or security.</strong> It is not the right lever and the risk is real.</li>
+            <li><strong>Uninstalling an app to remove it from startup.</strong> Disable is enough; uninstalling is a separate decision.</li>
+            <li><strong>Running “optimizers” and registry cleaners.</strong> They promise speed without explaining what is slow.</li>
+            <li><strong>Deleting program folders by hand.</strong> It breaks the app.</li>
+            <li><strong>Touching unknown entries</strong> with names like “Service” or “Helper” without checking.</li>
+            <li><strong>Turning off Windows updates or security</strong> for a few seconds at startup.</li>
+          </ul>
+          <p>Disabling one app you understand is safer than disabling twenty you do not.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>Quick checklist</h2>
+          <ol class="guide-checklist">
+            <li><b>Open startup.</b> <code>Ctrl+Shift+Esc</code> → Startup or Startup apps; alternative: Settings → Apps → Startup.</li>
+            <li><b>Read Startup impact.</b> Start with High and Medium; Not measured does not mean safe.</li>
+            <li><b>Disable only clear extras:</b> messenger, browser, launcher, updater. Leave security, drivers, services and unknown entries alone.</li>
+            <li><b>Do not uninstall apps.</b> Disable is enough; Enable puts them back.</li>
+            <li><b>Restart and check:</b> sign-in time, sound, network, cloud, security. If nothing improved, look at the drive, memory and logs.</li>
+            <li><b>Skip “optimizers”.</b> Startup is a Windows setting, not a reason to clean the registry or delete folders.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="guide-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details>
+          <summary>Is it safe to disable startup apps?</summary>
+          <p>Yes. It is reversible: the app stays installed, you do not need to uninstall it, and you can turn it back on in the same place with Enable. Disable only apps you are sure about. Leave services, drivers, security and unknown entries alone.</p>
+        </details>
+        <details>
+          <summary>Why does Windows still take long to start after disabling startup apps?</summary>
+          <p>Startup apps are only one cause. A slow or full drive, low memory, updates, drivers and errors in the event logs can all delay sign-in. Check free space, drive health and the event log. Diagnorium shows the overall picture and logs, but it does not name the culprit automatically.</p>
+        </details>
+        <details>
+          <summary>How do I turn an app back on?</summary>
+          <p>Open Task Manager → Startup (Startup apps in Windows 11 22H2 and later), select the app and choose Enable. In Settings → Apps → Startup, set the toggle back to On. The change takes effect after a restart. The names differ slightly between Windows 10 and Windows 11, but the list is the same.</p>
+        </details>
+        <details>
+          <summary>Why does Startup impact say Not measured?</summary>
+          <p>Windows does not collect startup statistics immediately, so new or rarely started entries may have no impact value yet. Not measured says nothing about whether the app is useful or safe. Look at what the app does and who publishes it; if you are unsure, leave it enabled.</p>
+        </details>
+        <details>
+          <summary>How much faster will the PC start after disabling startup apps?</summary>
+          <p>There is no honest promise: it depends on how many apps were starting and how fast the drive is. Sign-in time and some memory will be freed, but if the PC is slow because of the drive, low memory or errors, disabling startup apps will not fix that. Diagnorium does not promise a speed-up and does not disable entries for you.</p>
+        </details>
+        <details>
+          <summary>What if I do not know what an app in startup is?</summary>
+          <p>Leave it enabled. Check the Publisher column, look the name up on the vendor's website and check the digital signature in the file properties. If it is still unclear, do not disable it: one unknown app rarely explains a long startup. Leave services, drivers and security alone too.</p>
+        </details>
+      </section>
+
+      <section class="guide-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources and further reading</h2>
+        <ol>
+          <li><a href="https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener">Microsoft Support. Configure startup applications in Windows</a></li>
+          <li><a href="https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows" target="_blank" rel="noopener">Microsoft Support. Tips to improve PC performance in Windows</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings" target="_blank" rel="noopener">Microsoft Learn. Launch Windows Settings: ms-settings:startupapps</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10" target="_blank" rel="noopener">Microsoft Q&amp;A. Startup impact “Not measured” in Windows 10</a></li>
+          <li><a href="/en/report/?demo=1">Diagnorium. Example report</a></li>
+          <li><a href="/en/watch/">Diagnorium. How Watch works</a></li>
+        </ol>
+      </section>
+
+      <div class="watch-cta guide-cta">
+        <div>
+          <h2>Check your computer now</h2>
+          <p>Diagnorium checks disks, memory, CPU, startup items and error logs for free. The report stays on your computer; there is nothing to install.</p>
+        </div>
+        <div class="watch-cta-actions">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/en/report/?demo=1">See an example report</a>
+        </div>
+        <p class="tiny">The build is not digitally signed yet: SmartScreen may warn you. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">The source code is open</a>.</p>
+      </div>
+
+      <footer class="guide-related">
+        <h2>Read next</h2>
+        <ul>
+          <li><a href="/en/guides/">All guides</a></li>
+          <li><a href="/en/guides/disk-100/">Disk at 100%: what it means and what to check</a></li>
+          <li><a href="/en/news/">Diagnorium news</a></li>
+          <li><a href="/en/watch/">How Watch records a slowdown episode</a></li>
+          <li><a href="/en/download/">Download and verify the file</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · 1.5.4</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/news/">News</a>
+        <a href="/en/guides/">Guides</a>
+        <a href="/en/download/">Verify download</a>
+        <a href="/en/watch/">Watch</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://martiyanov.com/">All projects</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

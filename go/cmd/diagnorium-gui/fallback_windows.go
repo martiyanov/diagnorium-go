@@ -283,7 +283,7 @@ func fbFocusLabel(id string) string {
 		"link.winsec":      applang.T("Открыть Безопасность Windows", "Open Windows Security"),
 		"link.repo":        applang.T("Открыть исходный код Diagnorium на GitHub", "Open Diagnorium source code on GitHub"),
 		"link.feedback":    applang.T("Оставить отзыв о Diagnorium", "Send feedback about Diagnorium"),
-		"watch.start":      applang.T("Начать наблюдение — запись эпизодов", "Start Watch — record episodes"),
+		"watch.start":      applang.T("Начать запись — поймать торможение", "Start recording — capture a slowdown"),
 		"netcheck.start": applang.T("Проверить интернет — пинг, скорость, bufferbloat",
 			"Test internet — ping, speed, bufferbloat"),
 		"runtime.install": applang.T("Открыть страницу WebView2 на сайте Microsoft",
@@ -632,28 +632,41 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	}
 	wy := y + 152
 	wh := 176
+	showSummary := st.LastDigest != nil && st.LastMarkError == "" && st.State != "warming" && st.State != "capturing"
+	if showSummary {
+		wh = 236
+	}
 	panel := walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh}
-	title := applang.T("Наблюдение выключено", "Watch is off")
-	detail := applang.T("Включите наблюдение. При торможении — «Сейчас тормозит» в трее. Получите отчёт: что менялось за минуту до и после.",
-		"Turn Watch on. When the PC slows down, choose “It’s slow now” in the tray. You’ll get a report of what changed in the minute before and after.")
-	if st.Running {
+	title := applang.T("Поймать торможение выключено", "Capture a slowdown is off")
+	detail := applang.T("Включите запись заранее. При торможении — «Сейчас тормозит» в трее. Получите сводку и подробный отчёт: что менялось до, около и после отметки.",
+		"Start recording in advance. When the PC slows down, choose “It’s slow now” in the tray. You’ll get a summary and a detailed report of what changed before, around and after the mark.")
+	if st.LastMarkError != "" {
+		title = applang.T("Не удалось сохранить эпизод", "Could not save the episode")
+		detail = st.LastMarkError
+	}
+	if showSummary {
+		// A saved episode has a compact "what changed" summary; during
+		// warming/capturing showSummary is false and the live instrument panel
+		// below is shown instead.
+		v.drawWatchSummary(c, x0, x1, wy, wh, st)
+	} else if st.Running {
 		// Active Watch is the single dark instrument panel in Protocol: light
 		// ink, muted green labels, coral signal dot/progress and a dark button.
 		v.fill(c, "dark", panel)
 		v.border(c, "darkLine", panel)
-		v.kickerDark(c, applang.T("НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", "WATCH · EPISODE RECORDING"), x0+16, wy+12, true)
+		v.kickerDark(c, applang.T("ПОЙМАТЬ ТОРМОЖЕНИЕ · ЗАПИСЬ ЭПИЗОДА", "CAPTURE A SLOWDOWN · EPISODE RECORDING"), x0+16, wy+12, true)
 		stateColor := "darkText"
 		switch st.State {
 		case "paused":
 			title = applang.T("На паузе", "Paused")
-			detail = applang.T("Наблюдение приостановлено в меню трея.", "Watch is paused from the tray menu.")
+			detail = applang.T("Запись приостановлена в меню трея.", "Recording is paused from the tray menu.")
 			stateColor = "signal"
 		case "capturing":
 			title = applang.T("Записываю эпизод", "Recording an episode")
-			detail = fmt.Sprintf(applang.T("Осталось %d с. Не закрывайте наблюдение до конца записи.",
-				"%d s left. Keep Watch running until recording finishes."), st.CaptureRemainingSecs)
+			detail = fmt.Sprintf(applang.T("Осталось %d с. Дождитесь сводки — она появится в окне или откроется в браузере.",
+				"%d s left. Wait for the summary — it will appear in the window or open in your browser."), st.CaptureRemainingSecs)
 		case "ready":
-			title = applang.T("Наблюдение активно", "Watch is active")
+			title = applang.T("Поймать торможение включено", "Capture a slowdown is on")
 			detail = applang.T("Готов к записи. Отметьте «Сейчас тормозит» в меню трея.",
 				"Ready to record. Choose “It’s slow now” in the tray menu.")
 		default:
@@ -709,7 +722,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 		// point, as in the Protocol home screen.
 		v.fill(c, "card", panel)
 		v.border(c, "line", panel)
-		v.kicker(c, applang.T("НАБЛЮДЕНИЕ · ЗАПИСЬ ЭПИЗОДА", "WATCH · EPISODE RECORDING"), x0+16, wy+12)
+		v.kicker(c, applang.T("ПОЙМАТЬ ТОРМОЖЕНИЕ · ЗАПИСЬ ЭПИЗОДА", "CAPTURE A SLOWDOWN · EPISODE RECORDING"), x0+16, wy+12)
 		v.text(c, "bold", "ink", title, walk.Rectangle{X: x0 + 16, Y: wy + 32, Width: 320, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.text(c, "small", "muted", detail, walk.Rectangle{X: x0 + 16, Y: wy + 58, Width: x1 - x0 - 250, Height: 44}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 		v.button(c, "home.watch", applang.T("Начать наблюдение  →", "Start Watch  →"), "primary", x1-206, wy+wh-46, 190, 34, true)
@@ -721,6 +734,96 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	ly := wy + wh + 10
 	v.button(c, "home.extended", applang.T("Службы, драйверы и подключения", "Services, drivers and connections"), "ghost", x0-10, ly, 400, 30, true)
 	v.button(c, "home.about", applang.T("О программе", "About"), "ghost", x1-180, ly, 180, 30, true)
+}
+
+// drawWatchSummary draws the compact in-app Watch summary in the native
+// fallback: the Digest title, four stable metrics (processor, disk latency,
+// memory, disk queue), one priority action, completeness, and the buttons to
+// open the detailed report or record another episode. When Watch is running
+// the panel stays dark, like the active instrument panel.
+func (v *fbView) drawWatchSummary(c *walk.Canvas, x0, x1, wy, wh int, st watchLiveStatus) {
+	d := st.LastDigest
+	if d == nil {
+		return
+	}
+	panel := walk.Rectangle{X: x0, Y: wy, Width: x1 - x0, Height: wh}
+	dark := st.Running
+	ink, muted := "ink", "muted"
+	if dark {
+		v.fill(c, "dark", panel)
+		v.border(c, "darkLine", panel)
+		ink, muted = "darkText", "darkMuted"
+		v.kickerDark(c, applang.T("ПОЙМАТЬ ТОРМОЖЕНИЕ · СВОДКА", "CAPTURE A SLOWDOWN · SUMMARY"), x0+16, wy+12, true)
+	} else {
+		v.fill(c, "card", panel)
+		v.border(c, "line", panel)
+		v.kicker(c, applang.T("ПОЙМАТЬ ТОРМОЖЕНИЕ · СВОДКА", "CAPTURE A SLOWDOWN · SUMMARY"), x0+16, wy+12)
+	}
+	v.text(c, "bold", ink, d.Title, walk.Rectangle{X: x0 + 16, Y: wy + 28, Width: x1 - x0 - 32, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	status := applang.T("Запись выключена", "Recording is off")
+	if st.Running {
+		if st.State == "paused" {
+			status = applang.T("Запись на паузе", "Recording is paused")
+		} else {
+			status = applang.T("Запись идёт · готово к записи", "Recording is on · ready to record")
+		}
+	}
+	if d.Complete {
+		status += " · " + applang.T("запись полная", "recording complete")
+	} else {
+		status += " · " + applang.T("запись неполная", "recording incomplete")
+	}
+	v.text(c, "small", muted, status, walk.Rectangle{X: x0 + 16, Y: wy + 53, Width: x1 - x0 - 32, Height: 14}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	if d.Summary != "" {
+		v.text(c, "small", muted, d.Summary, walk.Rectangle{X: x0 + 16, Y: wy + 67, Width: x1 - x0 - 32, Height: 30}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	}
+	metrics := d.Metrics
+	const cols = 4
+	const gap = 10
+	colW := (x1 - x0 - 32 - gap*(cols-1)) / cols
+	my := wy + 100
+	for i, m := range metrics {
+		if i >= cols {
+			break
+		}
+		x := x0 + 16 + i*(colW+gap)
+		v.text(c, "mono", muted, strings.ToUpper(m.Label), walk.Rectangle{X: x, Y: my, Width: colW, Height: 14}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		arrow := "—"
+		switch m.Trend {
+		case "up":
+			arrow = "↑"
+		case "down":
+			arrow = "↓"
+		case "flat":
+			arrow = "→"
+		}
+		delta := arrow + " " + m.Delta
+		if m.Trend == "missing" || m.Delta == "" {
+			delta = "—"
+		}
+		v.text(c, "bold", ink, delta, walk.Rectangle{X: x, Y: my + 14, Width: colW, Height: 22}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+		v.text(c, "small", muted, m.Change, walk.Rectangle{X: x, Y: my + 37, Width: colW, Height: 14}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	}
+	v.text(c, "small", ink, applang.T("Что делать: ", "What to do: ")+d.Action, walk.Rectangle{X: x0 + 16, Y: wy + 155, Width: x1 - x0 - 32, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	by := wy + wh - 42
+	openKind, againKind := "primary", "secondary"
+	if dark {
+		openKind, againKind = "dark", "dark"
+	}
+	if st.LastReport != "" {
+		v.button(c, "home.watchreport", applang.T("Открыть подробный отчёт  →", "Open the detailed report  →"), openKind, x1-266, by, 250, 34, true)
+	}
+	if st.Running {
+		label := applang.T("Сейчас тормозит", "It’s slow now")
+		enabled := st.State == "ready"
+		if st.State == "paused" {
+			label = applang.T("Пауза — продолжить в трее", "Paused — resume in the tray")
+			enabled = false
+		}
+		v.button(c, "home.watchmark", label, againKind, x1-266-200, by, 190, 34, enabled)
+	} else {
+		v.button(c, "home.watch", applang.T("Записать ещё эпизод  →", "Record another episode  →"), againKind, x1-266-210, by, 200, 34, true)
+	}
 }
 
 func (v *fbView) kicker(c *walk.Canvas, s string, x, y int) {
@@ -992,14 +1095,14 @@ func (v *fbView) drawSecurity(c *walk.Canvas, x0, x1, top, footerY int) {
 func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.kicker(c, applang.T("ДОПОЛНИТЕЛЬНО", "MORE"), x0, top)
 	v.text(c, "h2", "ink", applang.T("Ещё", "More"), walk.Rectangle{X: x0, Y: top + 24, Width: 700, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "body", "muted", applang.T("Наблюдение, проверка сети, исходный код и обратная связь.", "Watch, internet check, source code and feedback."), walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "body", "muted", applang.T("Поймать торможение, проверка сети, исходный код и обратная связь.", "Capture a slowdown, internet check, source code and feedback."), walk.Rectangle{X: x0, Y: top + 62, Width: x1 - x0 - 10, Height: 24}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	y := top + 108
 	v.text(c, "bold", "ink", applang.T("Запись эпизода и проверка сети", "Episode recording and internet check"), walk.Rectangle{X: x0, Y: y, Width: 500, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 	by := y + 26
-	v.button(c, "watch.start", applang.T("Наблюдение: запись эпизода", "Watch: record an episode"), "primary", x0, by, 240, 40, true)
+	v.button(c, "watch.start", applang.T("Поймать торможение: запись эпизода", "Capture a slowdown: record an episode"), "primary", x0, by, 240, 40, true)
 	v.button(c, "netcheck.start", applang.T("Проверить интернет", "Test internet"), "secondary", x0+252, by, 220, 40, true)
-	v.text(c, "small", "dim", applang.T("Наблюдение — эпизод замедления ±60 с. Сетевой тест — только по кнопке, до ~40 МБ трафика.",
-		"Watch records a ±60 s slowdown episode. The network test runs only on click, up to ~40 MB of traffic."), walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "small", "dim", applang.T("Поймать торможение — эпизод замедления ±60 с. Сетевой тест — только по кнопке, до ~40 МБ трафика.",
+		"Capture a slowdown records a ±60 s slowdown episode. The network test runs only on click, up to ~40 MB of traffic."), walk.Rectangle{X: x0, Y: by + 46, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 
 	y2 := y + 100
 	v.text(c, "bold", "ink", applang.T("Открытый код и проверка", "Open source and verification"), walk.Rectangle{X: x0, Y: y2, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
@@ -1026,10 +1129,15 @@ func (v *fbView) dispatch(id string) {
 		}
 	case "home.watchreport":
 		openLatestWatchReport()
+	case "home.watchmark":
+		if err := requestWatchMark(); err != nil {
+			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
+				applang.T("Не удалось поставить отметку: ", "Could not place the mark: ")+err.Error(), walk.MsgBoxIconWarning)
+		}
 	case "home.watch":
 		if err := startWatchFromGUI(); err != nil {
-			walk.MsgBox(v.mw, applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
-				applang.T("Не удалось запустить наблюдение: ", "Could not start Watch: ")+err.Error(), walk.MsgBoxIconWarning)
+			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
+				applang.T("Не удалось запустить запись: ", "Could not start recording: ")+err.Error(), walk.MsgBoxIconWarning)
 		}
 	case "home.netcheck":
 		if err := startNetcheckFromGUI(); err != nil {
@@ -1073,8 +1181,8 @@ func (v *fbView) dispatch(id string) {
 		}
 	case "watch.start":
 		if err := startWatchFromGUI(); err != nil {
-			walk.MsgBox(v.mw, applang.T("Diagnorium Наблюдение", "Diagnorium Watch"),
-				applang.T("Не удалось запустить наблюдение: ", "Could not start Watch: ")+err.Error(), walk.MsgBoxIconWarning)
+			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
+				applang.T("Не удалось запустить запись: ", "Could not start recording: ")+err.Error(), walk.MsgBoxIconWarning)
 		}
 	case "netcheck.start":
 		if err := startNetcheckFromGUI(); err != nil {

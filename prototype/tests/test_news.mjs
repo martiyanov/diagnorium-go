@@ -22,6 +22,47 @@ assert.ok(Array.isArray(data.posts) && data.posts.length >= 5, "news/posts.json 
 assert.ok(Array.isArray(data.issues) && data.issues.length >= 2, "news/posts.json has no archived daily issues");
 assert.match(data.updated, /^\d{4}-\d{2}-\d{2}$/);
 
+const newsOg = {
+  ru: "https://diagnorium.ru/news/news-og-ru.png",
+  en: "https://diagnorium.com/en/news/news-og-en.png",
+};
+const oldOg = {
+  ru: "https://diagnorium.ru/og-image-ru.png",
+  en: "https://diagnorium.com/og-image-en.png",
+};
+const newsOgAlt = {
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.5.4",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.5.4",
+};
+const claimAltLabels = {
+  claim: { ru: "Заявленные данные", en: "Claimed figures" },
+  measured: { ru: "Измерено Diagnorium", en: "Measured by Diagnorium" },
+  official: { ru: "Официальные данные", en: "Official data" },
+  reported: { ru: "По данным издания", en: "Reported by media" },
+};
+const hasCustomOg = (post) => Boolean(post.cover || post.visual || post.og_image);
+function expectedOg(post, lang) {
+  if (!hasCustomOg(post)) return { image: newsOg[lang], alt: newsOgAlt[lang] };
+  const image = lang === "en"
+    ? `https://diagnorium.com/en/news/${post.slug}/og.png`
+    : `https://diagnorium.ru/news/${post.slug}/og.png`;
+  const alt = post.og_image?.alt?.[lang]
+    || post.cover?.alt?.[lang]
+    || `${post[lang].title} — ${post.claim_status ? claimAltLabels[post.claim_status][lang] : (lang === "en" ? "Diagnorium News" : "Новости Diagnorium")}`;
+  return { image, alt };
+}
+function storyCountLabel(count, lang) {
+  if (lang === "en") return `${count} ${count === 1 ? "story" : "stories"}`;
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  const word = mod10 === 1 && mod100 !== 11
+    ? "история"
+    : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+      ? "истории"
+      : "историй";
+  return `${count} ${word}`;
+}
+
 const newsPage = readSite("news/index.html");
 const newsPageEn = readSite("en/news/index.html");
 const rssRu = readSite("news/rss.xml");
@@ -87,6 +128,8 @@ for (const post of data.posts) {
     assert.ok(card.includes(esc(post[lang].lead)), `${rel}: card ${post.slug} misses lead`);
     assert.ok(card.includes(lang === "en" ? "Read" : "Читать"), `${rel}: card ${post.slug} misses read link`);
     assert.ok(card.includes('aria-hidden="true">→</span>'), `${rel}: card ${post.slug} misses arrow`);
+    assert.ok(card.includes('class="news-reading-time"'), `${rel}: card ${post.slug} misses reading time`);
+    assert.ok(card.includes(lang === "en" ? "min read" : "мин чтения"), `${rel}: card ${post.slug} misses reading time label`);
   }
 }
 
@@ -159,16 +202,28 @@ for (const post of sorted) {
     assert.ok(s.includes(`<meta property="og:url" content="${canonical}">`), `${rel}: og:url`);
     assert.ok(s.includes(`<meta property="og:title" content="${esc(v.title)} — Diagnorium">`), `${rel}: og:title`);
     assert.ok(s.includes(`<meta property="og:description" content="${esc(v.description)}">`), `${rel}: og:description`);
-    assert.ok(s.includes(`<meta property="og:image" content="https://diagnorium.${en ? "com" : "ru"}/og-image-${en ? "en" : "ru"}.png">`), `${rel}: og:image`);
+    const og = expectedOg(post, lang);
+    assert.ok(s.includes(`<meta property="og:image" content="${og.image}">`), `${rel}: og:image must be the story/news card`);
+    assert.ok(s.includes(`<meta property="og:image:alt" content="${esc(og.alt)}">`), `${rel}: og:image:alt`);
     assert.ok(s.includes(`<meta property="og:image:width" content="1200">`), `${rel}: og:image:width`);
     assert.ok(s.includes(`<meta property="og:image:height" content="630">`), `${rel}: og:image:height`);
+    assert.ok(!s.includes(oldOg[lang]), `${rel}: old general OG image is back`);
+    if (hasCustomOg(post)) {
+      assert.ok(s.includes(`<meta name="twitter:image" content="${og.image}">`), `${rel}: twitter:image must be the story OG`);
+      assert.ok(s.includes(`<meta name="twitter:image:alt" content="${esc(og.alt)}">`), `${rel}: twitter:image:alt`);
+      const ogFile = en ? `en/news/${post.slug}/og.png` : `news/${post.slug}/og.png`;
+      assert.ok(fs.existsSync(path.join(site, ogFile)), `${rel}: per-story OG PNG missing (${ogFile})`);
+    }
     assert.ok(s.includes(`<meta property="article:published_time" content="${post.date}T10:00:00+03:00">`), `${rel}: published time`);
     assert.ok(s.includes(`<meta property="article:section" content="${en ? "News" : "Новости"}">`), `${rel}: article section`);
     assert.ok(s.includes(`<meta property="article:tag" content="${esc(v.tag)}">`), `${rel}: article tag`);
     assert.ok(s.includes(`<meta name="twitter:card" content="summary_large_image">`), `${rel}: twitter card`);
     assert.ok(s.includes(`<meta name="twitter:title" content="${esc(v.title)} — Diagnorium">`), `${rel}: twitter:title`);
     assert.ok(s.includes(`<meta name="twitter:description" content="${esc(v.description)}">`), `${rel}: twitter:description`);
-    assert.ok(s.includes(`<meta name="twitter:image" content="https://diagnorium.${en ? "com" : "ru"}/og-image-${en ? "en" : "ru"}.png">`), `${rel}: twitter:image`);
+    if (!hasCustomOg(post)) {
+      assert.ok(s.includes(`<meta name="twitter:image" content="${newsOg[lang]}">`), `${rel}: twitter:image must be the news card`);
+      assert.ok(s.includes(`<meta name="twitter:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: twitter:image:alt`);
+    }
 
     // Hreflang, RSS and local assets.
     assert.ok(s.includes(`hreflang="ru" href="${ruUrl}"`), `${rel}: ru hreflang`);
@@ -206,6 +261,7 @@ for (const post of sorted) {
     assert.equal(article.datePublished, `${post.date}T10:00:00+03:00`);
     assert.equal(article.mainEntityOfPage["@id"], canonical);
     assert.equal(article.articleSection, v.tag);
+    assert.deepEqual(article.image, [expectedOg(post, lang).image], `${rel}: NewsArticle.image must be the story/news card`);
     assert.ok(article.publisher && article.publisher.logo, `${rel}: publisher/logo missing`);
     assert.ok(ld["@graph"].some((x) => x["@type"] === "BreadcrumbList"), `${rel}: BreadcrumbList missing`);
 
@@ -236,6 +292,13 @@ for (const issue of data.issues) {
     assert.ok(s.includes(`<meta property="og:type" content="website">`), `${rel}: og:type website`);
     assert.ok(s.includes(`<meta property="og:url" content="${canonical}">`), `${rel}: og:url`);
     assert.ok(s.includes(`<meta name="twitter:card" content="summary_large_image">`), `${rel}: twitter card`);
+    assert.ok(s.includes(`<meta property="og:image" content="${newsOg[lang]}">`), `${rel}: og:image must be the news card`);
+    assert.ok(s.includes(`<meta property="og:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: og:image:alt`);
+    assert.ok(s.includes(`<meta property="og:image:width" content="1200">`), `${rel}: og:image:width`);
+    assert.ok(s.includes(`<meta property="og:image:height" content="630">`), `${rel}: og:image:height`);
+    assert.ok(s.includes(`<meta name="twitter:image" content="${newsOg[lang]}">`), `${rel}: twitter:image must be the news card`);
+    assert.ok(s.includes(`<meta name="twitter:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: twitter:image:alt`);
+    assert.ok(!s.includes(oldOg[lang]), `${rel}: old general OG image is back`);
     assert.ok(s.includes(`<link rel="alternate" type="application/rss+xml"`), `${rel}: RSS link`);
     assert.match(s, /href="\/style\.css\?v=[0-9a-f]{12}"/, `${rel}: versioned style.css missing`);
     assert.ok(!/fetch\(|XMLHttpRequest/.test(s), `${rel}: unexpected data loading`);
@@ -287,6 +350,9 @@ for (const [rel, canonical, heading, readLabel] of [
   ["en/news/index.html", "https://diagnorium.com/en/news/", "<h1>News</h1>", "Read"],
 ]) {
   const s = readSite(rel);
+  const en = rel.startsWith("en/");
+  const lang = en ? "en" : "ru";
+  const prefix = en ? "/en/news/" : "/news/";
   assert.ok(s.includes(heading), `${rel}: understandable heading missing`);
   assert.ok(s.includes(`<link rel="canonical" href="${canonical}">`), `${rel}: canonical`);
   assert.ok(s.includes('hreflang="ru" href="https://diagnorium.ru/news/"'), `${rel}: ru hreflang`);
@@ -297,13 +363,53 @@ for (const [rel, canonical, heading, readLabel] of [
   assert.ok(s.includes("https://t.me/diagnorium"), `${rel}: Telegram link missing`);
   assert.match(s, /href="\/style\.css\?v=[0-9a-f]{12}"/, `${rel}: versioned style.css missing`);
   assert.ok(!/fetch\(|XMLHttpRequest/.test(s), `${rel}: unexpected data loading`);
+  // News-specific OG card instead of the old general banner.
+  assert.ok(s.includes(`<meta property="og:image" content="${newsOg[lang]}">`), `${rel}: og:image must be the news card`);
+  assert.ok(s.includes(`<meta property="og:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: og:image:alt`);
+  assert.ok(s.includes(`<meta property="og:image:width" content="1200">`), `${rel}: og:image:width`);
+  assert.ok(s.includes(`<meta property="og:image:height" content="630">`), `${rel}: og:image:height`);
+  assert.ok(s.includes(`<meta name="twitter:image" content="${newsOg[lang]}">`), `${rel}: twitter:image must be the news card`);
+  assert.ok(s.includes(`<meta name="twitter:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: twitter:image:alt`);
+  assert.ok(!s.includes(oldOg[lang]), `${rel}: old general OG image is back`);
   assert.ok(s.includes('class="news-materials" id="news-materials"'), `${rel}: materials block missing`);
   assert.ok(s.includes('id="news-materials-title"'), `${rel}: materials heading missing`);
   assert.ok(!s.includes("Читать выпуск") && !s.includes("Read the issue"), `${rel}: old digest read label is back`);
   assert.ok(!/news-day[\s\S]*?новостей/.test(s), `${rel}: item-count label is back`);
-  // Cards are separate articles, not one digest card per date.
-  assert.equal((s.match(/<article class="news-post news-post-card"/g) || []).length, data.posts.length, `${rel}: card count must match separate stories`);
+  // Cards are separate articles, not one digest card per date: one featured story + a 2/1-column grid.
+  const cardTags = s.match(/<article class="news-post news-post-card(?:\s+news-featured)?"/g) || [];
+  assert.equal(cardTags.length, data.posts.length, `${rel}: card count must match separate stories`);
+  const featuredIds = [...s.matchAll(/<article class="news-post news-post-card news-featured" id="post-([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(featuredIds, [sorted[0].slug], `${rel}: exactly the newest story must be the full-width featured card`);
+  assert.ok(s.includes('data-featured="true"'), `${rel}: featured marker missing`);
   assert.equal((s.match(new RegExp(`>${readLabel} <span aria-hidden="true">→</span>`, "g")) || []).length, data.posts.length, `${rel}: read links must match separate stories`);
+  const dates = [...new Set(data.posts.map((p) => p.date))].sort((a, b) => b.localeCompare(a));
+  const dayIds = [...s.matchAll(/<section class="news-day" id="post-(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
+  assert.deepEqual(dayIds, dates, `${rel}: day groups changed`);
+  assert.equal((s.match(/<div class="news-grid">/g) || []).length, dates.length, `${rel}: every day needs a card grid`);
+  assert.match(s, /\.news-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, `${rel}: two-column feed grid missing`);
+  const mobileCss = s.slice(s.indexOf("@media(max-width:700px){"));
+  assert.ok(s.includes("@media(max-width:700px){") && mobileCss.includes(".news-grid{grid-template-columns:1fr}"), `${rel}: one-column mobile grid missing`);
+  // Each day heading links to its archive issue.
+  const issueByDate = new Map(data.issues.map((i) => [i.date, i]));
+  for (const date of dates) {
+    const issue = issueByDate.get(date);
+    if (!issue) continue;
+    assert.ok(
+      s.includes(`<a class="news-day-archive" href="${prefix}${issue.slug}/">${en ? "Issue archive" : "Выпуск-архив"} `),
+      `${rel}: day ${date} misses the archive link to ${issue.slug}`,
+    );
+  }
+  // Explicit archive block: every daily issue with date, title, story count and archive URL.
+  const archiveStart = s.indexOf('class="news-archives" id="news-archive"');
+  assert.ok(archiveStart >= 0, `${rel}: issue archive block missing`);
+  const archive = s.slice(archiveStart, s.indexOf("</section>", archiveStart));
+  assert.ok(archive.includes(`<h2 id="news-archive-title">${en ? "Issue archive" : "Архив выпусков"}</h2>`), `${rel}: archive block heading missing`);
+  for (const issue of data.issues) {
+    assert.ok(archive.includes(`href="${prefix}${issue.slug}/"`), `${rel}: archive block misses the link to ${issue.slug}`);
+    assert.ok(archive.includes(`datetime="${issue.date}"`), `${rel}: archive block misses the date for ${issue.slug}`);
+    assert.ok(archive.includes(esc(issue[lang].title)), `${rel}: archive block misses the title for ${issue.slug}`);
+    assert.ok(archive.includes(storyCountLabel(issue.articles.length, lang)), `${rel}: archive block misses the story count for ${issue.slug}`);
+  }
   for (const post of data.posts) {
     const href = rel.startsWith("en/") ? `/en/news/${post.slug}/` : `/news/${post.slug}/`;
     assert.ok(s.includes(`href="${href}"`), `${rel}: missing story link ${href}`);
@@ -422,6 +528,20 @@ assert.doesNotMatch(homeShare, /data-share-copy/, "copy-link widget is news-only
 // --- Internal link check for every generated news page (and old anchors)
 const newsFiles = generated.map((f) => path.relative(site, f).replaceAll(path.sep, "/"));
 const pages = new Map(newsFiles.map((rel) => [rel, readSite(rel)]));
+
+// --- News OG cards: local 1200×630 PNGs, never the old general banner
+for (const rel of ["news/news-og-ru.png", "en/news/news-og-en.png"]) {
+  const buf = fs.readFileSync(path.join(site, rel));
+  assert.equal(buf.readUInt32BE(16), 1200, `${rel}: OG width must be 1200`);
+  assert.equal(buf.readUInt32BE(20), 630, `${rel}: OG height must be 630`);
+  assert.ok(buf.length > 10000, `${rel}: OG card looks empty`);
+}
+for (const rel of newsFiles) {
+  const s = pages.get(rel);
+  assert.ok(!s.includes(oldOg.ru) && !s.includes(oldOg.en), `${rel}: old general OG image is back`);
+  assert.ok(!s.includes("GO 0.3.0 PREVIEW"), `${rel}: old preview wording is back`);
+}
+
 function resolveInternal(href, fromRel) {
   let raw = href.replaceAll("&amp;", "&");
   const url = new URL(raw, `https://diagnorium.ru/${fromRel}`);

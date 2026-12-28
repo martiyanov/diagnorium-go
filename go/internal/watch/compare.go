@@ -66,9 +66,9 @@ type comparisonMetric struct {
 
 func comparisonMetrics() []comparisonMetric {
 	return []comparisonMetric{
-		{"cpu", "CPU", "%", 1, func(s Sample) *float64 { return s.CPUPercent }},
-		{"memory_load", tr("Занято RAM", "RAM in use"), "%", 1, func(s Sample) *float64 { return s.MemoryLoadPercent }},
-		{"commit", "Commit", "%", 1, func(s Sample) *float64 { return s.CommitPercent }},
+		{"cpu", "CPU", "%", 0, func(s Sample) *float64 { return s.CPUPercent }},
+		{"memory_load", tr("Занято RAM", "RAM in use"), "%", 0, func(s Sample) *float64 { return s.MemoryLoadPercent }},
+		{"commit", "Commit", "%", 0, func(s Sample) *float64 { return s.CommitPercent }},
 		{"disk_latency", tr("Диск: задержка", "Disk: latency"), tr("мс", "ms"), 1, func(s Sample) *float64 { return s.DiskLatencyMs }},
 		{"disk_queue", tr("Диск: очередь", "Disk: queue"), "", 2, func(s Sample) *float64 { return s.DiskQueue }},
 		{"pages", tr("Обмен страниц", "Page swapping"), tr("стр/с", "pages/s"), 0, func(s Sample) *float64 { return s.PagesInputPerSec }},
@@ -82,9 +82,9 @@ type comparisonWindow struct {
 }
 
 var comparisonWindows = []comparisonWindow{
-	{tr("Ранее", "Earlier"), -60 * time.Second, -15 * time.Second},
+	{tr("До отметки", "Before the mark"), -60 * time.Second, -15 * time.Second},
 	{tr("Около отметки", "Around the mark"), -15 * time.Second, 15 * time.Second},
-	{tr("Позже", "Later"), 15 * time.Second, 60 * time.Second},
+	{tr("После", "After the mark"), 15 * time.Second, 60 * time.Second},
 }
 
 // SummarizeEpisode is a pure function over the saved Episode: it does not
@@ -117,8 +117,8 @@ func SummarizeEpisode(ep Episode) EpisodeComparison {
 	}
 	if covers[0] < 0.8 || covers[1] < 0.8 || covers[2] < 0.8 {
 		out.Reason = tr("Недостаточное покрытие окон для сравнения (нужно ≥80% в каждом): ", "Insufficient window coverage for comparison (≥80% needed in each): ") +
-			tr("ранее ", "earlier ") + fmtPercent(covers[0]) + tr(", около отметки ", ", around the mark ") + fmtPercent(covers[1]) +
-			tr(", позже ", ", later ") + fmtPercent(covers[2]) + tr(". Сравнительный вывод не строится.", ". No comparison conclusion is drawn.")
+			tr("до отметки ", "before the mark ") + fmtPercent(covers[0]) + tr(", около отметки ", ", around the mark ") + fmtPercent(covers[1]) +
+			tr(", после ", ", after the mark ") + fmtPercent(covers[2]) + tr(". Сравнительный вывод не строится.", ". No comparison conclusion is drawn.")
 		return out
 	}
 

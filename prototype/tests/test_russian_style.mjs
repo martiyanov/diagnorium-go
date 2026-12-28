@@ -12,7 +12,7 @@ const ruFiles = [
   "index.html", "watch/index.html", "beyond-windows/index.html", "report/index.html", "report/report.js",
   "assets/analyzer.js", "privacy/index.html", "404.html",
   "download/README.txt", "download/README.en.txt", "llms.txt",
-  "guides/index.html", "guides/disk-100/index.html",
+  "guides/index.html", "guides/disk-100/index.html", "guides/startup/index.html",
 ];
 const informal = /(?<![А-Яа-яЁёA-Za-z])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твою|твоего|твоей|твоём|твоем|давай|попробуй|скачай|нажми|выбери|открой|запусти|проверь|напиши|посмотри|расскажи|сохрани|возьми|выполни|запиши|остановись|загрузись|устанавливай|перезагрузись|дождись|выключи)(?![А-Яа-яЁёA-Za-z])/i;
 const banned = [
@@ -101,6 +101,22 @@ assert.match(ruIndex, /Windows опять тормозит и глючит\.<br>
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
 assert.doesNotMatch(pill, /1\.5\.4/, "version should not be in the hero pill");
+// The startup guide keeps the same plain-language rule: no bare tech acronyms
+// or drive paths in visible copy.
+const startupRu = read("guides/startup/index.html")
+  .replace(/<script[\s\S]*?<\/script>/g, " ")
+  .replace(/<[^>]+>/g, " ");
+for (const [re, label] of [
+  [/\bPATH\b/, "переменная PATH"],
+  [/\bJSON\b/, "JSON"],
+  [/\bHTML\b/, "HTML"],
+  [/\bACPI\b|\bWHEA\b|bugcheck/i, "ACPI/WHEA/bugcheck"],
+  [/\bEXE\b|\bZIP\b/, "EXE/ZIP"],
+  [/\bSSD\b|\bHDD\b/, "SSD/HDD"],
+  [/[A-Z]:\\|>C:/, "путь или буква диска"],
+]) {
+  assert.doesNotMatch(startupRu, re, `startup guide: ${label} must be explained or avoided in public copy`);
+}
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
 assert.match(footer, /1\.5\.4/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];

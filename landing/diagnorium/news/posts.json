@@ -83,6 +83,45 @@
       "date": "2026-12-27",
       "slug": "2026-12-27-winrust-0-9-0",
       "issue": "2026-12-27-winrust-omarchy-snapdragon",
+      "category": "windows",
+      "project": "WinRust",
+      "claim_status": "claim",
+      "claim_note": {
+        "ru": "Цифры и размеры — из релиза и заявлений авторов WinRust; независимой проверки нет.",
+        "en": "Figures and sizes come from the WinRust release and the authors' claims; no independent verification."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "Коммиты с версии 0.8.9",
+          "en": "Commits since 0.8.9"
+        },
+        "value": 700,
+        "suffix": "+",
+        "unit": {
+          "ru": "коммитов",
+          "en": "commits"
+        },
+        "label": {
+          "ru": "с версии 0.8.9 — заявляют авторы",
+          "en": "since 0.8.9 — the authors claim"
+        },
+        "attribution": {
+          "ru": "Заявляют авторы WinRust",
+          "en": "Claimed by the WinRust authors"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: WinRust 0.9.0 — больше 700 коммитов с версии 0.8.9; заявляют авторы.",
+          "en": "Cover: WinRust 0.9.0 — more than 700 commits since 0.8.9, claimed by the authors."
+        },
+        "caption": {
+          "ru": "WinRust 0.9.0: установщик не подписан, размер вырос до примерно 49 МБ.",
+          "en": "WinRust 0.9.0: the installer is unsigned and grew to about 49 MB."
+        }
+      },
       "ru": {
         "title": "WinRust 0.9.0: оболочка Windows на Rust получила больше 700 коммитов",
         "lead": "WinRust 0.9.0 — замена панели задач, Проводника, поиска и диспетчера задач Windows на Rust. В релизе больше 700 коммитов, но установщик по-прежнему не подписан.",
@@ -98,7 +137,16 @@
           }
         ],
         "tag": "Windows · Rust",
-        "description": "WinRust 0.9.0: оболочка Windows на Rust, больше 700 коммитов и установщик около 49 МБ. По-прежнему без подписи, антивирусы могут ругаться."
+        "description": "WinRust 0.9.0: оболочка Windows на Rust, больше 700 коммитов и установщик около 49 МБ. По-прежнему без подписи, антивирусы могут ругаться.",
+        "summary": "Вышел WinRust 0.9.0 — открытая замена оболочки Windows на Rust: панель задач, Проводник, поиск и диспетчер задач.",
+        "key_facts": [
+          "Больше 700 коммитов с версии 0.8.9 — заявляют авторы.",
+          "Установщик WinRust.exe не подписан: SmartScreen и антивирусы могут предупреждать.",
+          "Размер установщика вырос с 38,6 МБ до примерно 49 МБ.",
+          "Лицензия Apache-2.0; скачивать советуют только с GitHub Releases."
+        ],
+        "why_it_matters": "Замена оболочки Windows на Rust развивается быстро, но неподписанный установщик и зависимость от GitHub Releases остаются главными рисками для пользователя.",
+        "what_to_do": "Скачивать только с GitHub Releases и перед запуском сделать точку восстановления; если не готовы к риску — сначала проверить в виртуальной машине."
       },
       "en": {
         "title": "WinRust 0.9.0: a Rust Windows shell gets more than 700 commits",
@@ -115,13 +163,83 @@
           }
         ],
         "tag": "Windows · Rust",
-        "description": "WinRust 0.9.0: a Rust Windows shell with 700+ commits and a roughly 49 MB installer. Still unsigned, so antivirus tools may flag it."
+        "description": "WinRust 0.9.0: a Rust Windows shell with 700+ commits and a roughly 49 MB installer. Still unsigned, so antivirus tools may flag it.",
+        "summary": "WinRust 0.9.0 is out: an open-source Rust replacement for the Windows shell — taskbar, Explorer, search and Task Manager.",
+        "key_facts": [
+          "More than 700 commits since 0.8.9, the authors claim.",
+          "The WinRust.exe installer is unsigned: SmartScreen and antivirus tools may warn.",
+          "The installer grew from 38.6 MB to about 49 MB.",
+          "Apache-2.0 license; the authors advise downloading only from GitHub Releases."
+        ],
+        "why_it_matters": "A Rust replacement for the Windows shell is moving fast, but an unsigned installer and reliance on GitHub Releases remain the main risks for users.",
+        "what_to_do": "Download only from GitHub Releases and create a restore point first; if you are unsure, try it in a virtual machine first."
       }
     },
     {
       "date": "2026-12-27",
       "slug": "2026-12-27-omarchy-snapdragon-x2",
       "issue": "2026-12-27-winrust-omarchy-snapdragon",
+      "category": "linux",
+      "project": "Omarchy",
+      "claim_status": "reported",
+      "claim_note": {
+        "ru": "По обзору Phoronix на одном ноутбуке; независимого повторения и гарантий стабильности драйверов нет.",
+        "en": "Based on Phoronix's review of one laptop; no independent replication and no guarantee that the driver method stays stable."
+      },
+      "visual": {
+        "type": "schema",
+        "title": {
+          "ru": "Как Omarchy получает драйверы ASUS",
+          "en": "How Omarchy gets ASUS drivers"
+        },
+        "steps": [
+          {
+            "label": {
+              "ru": "Драйверы ASUS для Windows",
+              "en": "ASUS drivers for Windows"
+            },
+            "note": {
+              "ru": "Скачиваются с сайта ASUS",
+              "en": "Downloaded from the ASUS site"
+            }
+          },
+          {
+            "label": {
+              "ru": "Распаковка через 7-Zip",
+              "en": "Extraction with 7-Zip"
+            },
+            "note": {
+              "ru": "Нужные файлы — без раздела Windows",
+              "en": "Needed files — without a Windows partition"
+            }
+          },
+          {
+            "label": {
+              "ru": "Пакет asus-zenbook-a16-firmware",
+              "en": "asus-zenbook-a16-firmware package"
+            },
+            "note": {
+              "ru": "Добавлен в omarchy-pkgs",
+              "en": "Added to omarchy-pkgs"
+            }
+          }
+        ],
+        "attribution": {
+          "ru": "Схема из обзора Phoronix",
+          "en": "Diagram from the Phoronix review"
+        }
+      },
+      "cover": {
+        "theme": "ink",
+        "alt": {
+          "ru": "Обложка: Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2 — схема драйверов ASUS, 7-Zip и omarchy-pkgs.",
+          "en": "Cover: Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2 — the ASUS drivers, 7-Zip and omarchy-pkgs scheme."
+        },
+        "caption": {
+          "ru": "Omarchy 4.6.3: Wi-Fi, графика и звук из коробки без раздела Windows.",
+          "en": "Omarchy 4.6.3: Wi-Fi, graphics and sound out of the box with no Windows partition."
+        }
+      },
       "ru": {
         "title": "Omarchy 4.6.3 поставили на Snapdragon X2 без раздела Windows",
         "lead": "Phoronix проверил Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2 Elite Extreme: Wi-Fi, графика и звук заработали после чистой установки без Windows-раздела.",
@@ -137,7 +255,16 @@
           }
         ],
         "tag": "Linux · Omarchy",
-        "description": "Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2: Wi-Fi, графика и звук из коробки без Windows-раздела. Схема зависит от драйверов ASUS."
+        "description": "Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2: Wi-Fi, графика и звук из коробки без Windows-раздела. Схема зависит от драйверов ASUS.",
+        "summary": "Phoronix установил Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2 Elite Extreme без раздела Windows: Wi-Fi, графика и звук заработали.",
+        "key_facts": [
+          "Omarchy 4.6.3 поставили на ASUS Zenbook A16 со Snapdragon X2 Elite Extreme.",
+          "Wi-Fi, графика и звук заработали после чистой установки без раздела Windows.",
+          "Драйверы ASUS распаковывают через 7-Zip в пакет asus-zenbook-a16-firmware.",
+          "Схема зависит от стабильности ссылок ASUS на драйверы."
+        ],
+        "why_it_matters": "Это пример установки Linux на ARM-ноутбук без раздела Windows, но способ держится на чужих драйверах и ссылках производителя.",
+        "what_to_do": "Проверить, что модель ноутбука и пакет драйверов совпадают; помнить, что способ зависит от ссылок ASUS, и не удалять раздел Windows без бэкапа."
       },
       "en": {
         "title": "Omarchy 4.6.3 installed on Snapdragon X2 without a Windows partition",
@@ -154,13 +281,60 @@
           }
         ],
         "tag": "Linux · Omarchy",
-        "description": "Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2: Wi-Fi, graphics and sound out of the box without a Windows partition, relying on ASUS drivers."
+        "description": "Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2: Wi-Fi, graphics and sound out of the box without a Windows partition, relying on ASUS drivers.",
+        "summary": "Phoronix installed Omarchy 4.6.3 on an ASUS Zenbook A16 with Snapdragon X2 Elite Extreme and no Windows partition: Wi-Fi, graphics and sound worked.",
+        "key_facts": [
+          "Omarchy 4.6.3 was installed on an ASUS Zenbook A16 with Snapdragon X2 Elite Extreme.",
+          "Wi-Fi, graphics and sound worked after a clean install with no Windows partition.",
+          "ASUS drivers are extracted with 7-Zip into the asus-zenbook-a16-firmware package.",
+          "The approach depends on ASUS driver URLs staying stable."
+        ],
+        "why_it_matters": "It is an example of installing Linux on an ARM laptop without a Windows partition, but the method relies on third-party drivers and the vendor's URLs.",
+        "what_to_do": "Check that the laptop model and firmware package match; remember the method depends on ASUS URLs, and do not wipe a Windows partition without a backup."
       }
     },
     {
       "date": "2026-12-26",
       "slug": "2026-12-26-smooth-windows-shell-rust",
       "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "category": "windows",
+      "project": "Smooth",
+      "claim_status": "claim",
+      "claim_note": {
+        "ru": "25 МБ памяти и 3,6 МБ файла — собственные замеры авторов на Ryzen 7 9800X3D и Radeon RX 7900 XTX; независимой проверки нет.",
+        "en": "The 25 MB memory figure and 3.6 MB file are the authors' own measurements on a Ryzen 7 9800X3D and Radeon RX 7900 XTX; no independent test."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "Приватная память по замерам авторов",
+          "en": "Private memory, per the authors' benchmark"
+        },
+        "value": 25,
+        "unit": {
+          "ru": "МБ",
+          "en": "MB"
+        },
+        "label": {
+          "ru": "на одном экране 1080p — собственный замер авторов",
+          "en": "on one 1080p screen — the authors' own measurement"
+        },
+        "attribution": {
+          "ru": "Заявляют авторы Smooth; их замер на Ryzen 7 9800X3D",
+          "en": "Smooth authors claim; their test on a Ryzen 7 9800X3D"
+        }
+      },
+      "cover": {
+        "theme": "signal",
+        "alt": {
+          "ru": "Обложка: Smooth 0.5.0 — 25 МБ приватной памяти на экране 1080p по замерам авторов.",
+          "en": "Cover: Smooth 0.5.0 — 25 MB of private memory on a 1080p screen, per the authors' own benchmark."
+        },
+        "caption": {
+          "ru": "Smooth 0.5.0: оболочка Windows 11 на Rust, один exe под GPL-3.0.",
+          "en": "Smooth 0.5.0: a Rust Windows 11 shell, one GPL-3.0 exe."
+        }
+      },
       "ru": {
         "title": "Smooth 0.5: панель задач и «Пуск» на Rust",
         "lead": "fursonek выпустил Smooth 0.5.0 — оболочку Windows 11 на Rust, которая заменяет панель задач, «Пуск», Alt+Tab и быстрые настройки. Проект ранний, распространяется одним exe и открыт под GPL-3.0.",
@@ -176,7 +350,16 @@
           }
         ],
         "tag": "Windows · Rust",
-        "description": "Smooth 0.5.0 — новая оболочка Windows 11 на Rust: панель задач, «Пуск», Alt+Tab и быстрые настройки в одном exe под GPL-3.0."
+        "description": "Smooth 0.5.0 — новая оболочка Windows 11 на Rust: панель задач, «Пуск», Alt+Tab и быстрые настройки в одном exe под GPL-3.0.",
+        "summary": "fursonek выпустил Smooth 0.5.0 — оболочку Windows 11 на Rust вместо панели задач, «Пуск», Alt+Tab и быстрых настроек.",
+        "key_facts": [
+          "Версия 0.5.0 вышла 25 декабря; проект ранний, под GPL-3.0.",
+          "Заявлено 25 МБ приватной памяти на одном экране 1080p — замер авторов.",
+          "Файл программы — 3,6 МБ; сборка не подписана.",
+          "Запуск smooth.exe --try включает оболочку рядом с обычной панелью задач."
+        ],
+        "why_it_matters": "Ещё одна попытка заменить оболочку Windows на Rust: авторы обещают экономию памяти, но замеры их собственные, а сборка не подписана.",
+        "what_to_do": "Пробовать через smooth.exe --try, чтобы оболочка работала рядом с обычной панелью задач; помнить, что сборка не подписана и SmartScreen может предупреждать."
       },
       "en": {
         "title": "Smooth 0.5: a taskbar and Start menu in Rust",
@@ -193,13 +376,95 @@
           }
         ],
         "tag": "Windows · Rust",
-        "description": "Smooth 0.5.0 is a new Rust shell for Windows 11: taskbar, Start, Alt+Tab and quick settings in one GPL-3.0 exe."
+        "description": "Smooth 0.5.0 is a new Rust shell for Windows 11: taskbar, Start, Alt+Tab and quick settings in one GPL-3.0 exe.",
+        "summary": "fursonek released Smooth 0.5.0, a Rust shell for Windows 11 that replaces the taskbar, Start menu, Alt+Tab and quick settings.",
+        "key_facts": [
+          "Version 0.5.0 shipped on December 25; the project is early and GPL-3.0-licensed.",
+          "The authors claim 25 MB of private memory on one 1080p screen.",
+          "The program file is 3.6 MB; the build is unsigned.",
+          "Running smooth.exe --try starts the shell beside the regular taskbar."
+        ],
+        "why_it_matters": "Another attempt to replace the Windows shell with Rust: the authors promise memory savings, but the measurements are their own and the build is unsigned.",
+        "what_to_do": "Try smooth.exe --try so the shell runs beside the regular taskbar; remember the build is unsigned and SmartScreen may warn."
       }
     },
     {
       "date": "2026-12-26",
       "slug": "2026-12-26-windows-11-native-nvme",
       "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "category": "windows",
+      "project": "Native NVMe",
+      "claim_status": "claim",
+      "claim_note": {
+        "ru": "Замеры Microsoft на Windows Server 2025: сервер со 128 ГБ памяти и четырьмя SSD Solidigm, не обычный ПК; даты выхода для Windows 11 нет.",
+        "en": "Microsoft's tests ran on Windows Server 2025: a server with 128 GB of RAM and four Solidigm SSDs, not a regular PC; there is no Windows 11 release date."
+      },
+      "visual": {
+        "type": "timeline",
+        "title": {
+          "ru": "Путь Native NVMe",
+          "en": "The Native NVMe path"
+        },
+        "items": [
+          {
+            "when": {
+              "ru": "Windows Server 2025",
+              "en": "Windows Server 2025"
+            },
+            "label": {
+              "ru": "Native NVMe уже работает: nvmedisk.sys и StorMQ",
+              "en": "Native NVMe already works: nvmedisk.sys and StorMQ"
+            },
+            "note": {
+              "ru": "До 64 000 очередей",
+              "en": "Up to 64,000 queues"
+            }
+          },
+          {
+            "when": {
+              "ru": "Windows 11",
+              "en": "Windows 11"
+            },
+            "label": {
+              "ru": "Драйвер переносят в клиентскую Windows",
+              "en": "The driver is being moved to client Windows"
+            },
+            "note": {
+              "ru": "Дата выхода не объявлена",
+              "en": "No release date announced"
+            }
+          },
+          {
+            "when": {
+              "ru": "Начало 2027",
+              "en": "Early 2027"
+            },
+            "label": {
+              "ru": "Windows Latest ожидает постепенное развёртывание",
+              "en": "Windows Latest expects a gradual rollout"
+            },
+            "note": {
+              "ru": "Прогноз издания, не дата Microsoft",
+              "en": "The outlet's expectation, not a Microsoft date"
+            }
+          }
+        ],
+        "attribution": {
+          "ru": "По данным Microsoft и Windows Latest",
+          "en": "From Microsoft and Windows Latest"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: путь Native NVMe — Windows Server 2025, Windows 11 без даты выхода и прогноз Windows Latest на начало 2027 года.",
+          "en": "Cover: the Native NVMe path — Windows Server 2025, Windows 11 with no release date, and Windows Latest's early 2027 expectation."
+        },
+        "caption": {
+          "ru": "Native NVMe: до 64 000 очередей и +34% случайных чтений в тесте Microsoft на сервере.",
+          "en": "Native NVMe: up to 64,000 queues and +34% random reads in Microsoft's server test."
+        }
+      },
       "ru": {
         "title": "Windows 11 получит нативный драйвер NVMe",
         "lead": "Microsoft переносит Native NVMe из Windows Server 2025 в Windows 11: драйвер nvmedisk.sys убирает трансляцию SCSI-команд и даёт накопителям прямые очереди команд. Дата выхода для клиентской Windows не объявлена.",
@@ -215,7 +480,16 @@
           }
         ],
         "tag": "Windows · NVMe",
-        "description": "Microsoft готовит нативный NVMe-драйвер для Windows 11 без трансляции SCSI-команд. В тесте на сервере случайные чтения выросли на 34%."
+        "description": "Microsoft готовит нативный NVMe-драйвер для Windows 11 без трансляции SCSI-команд. В тесте на сервере случайные чтения выросли на 34%.",
+        "summary": "Microsoft переносит Native NVMe из Windows Server 2025 в Windows 11: драйвер nvmedisk.sys убирает трансляцию SCSI-команд.",
+        "key_facts": [
+          "Native NVMe переносят из Windows Server 2025 в Windows 11.",
+          "Драйвер nvmedisk.sys убирает трансляцию SCSI-команд; до 64 000 очередей.",
+          "В тесте Microsoft случайные чтения выросли с 10 до 13,4 млн/с (+34%).",
+          "Среднее время чтения упало с 0,203 до 0,152 мс; это сервер со 128 ГБ и четырьмя SSD Solidigm."
+        ],
+        "why_it_matters": "Нативный драйвер обещает убрать лишний слой трансляции для NVMe-накопителей, но цифры получены на серверном железе и не гарантируют ускорения на обычном ПК.",
+        "what_to_do": "Не ждать драйвера как апгрейда: сначала проверить, что именно нагружает диск, а дату выхода следить в официальных каналах Microsoft."
       },
       "en": {
         "title": "Windows 11 is getting a native NVMe driver",
@@ -232,13 +506,60 @@
           }
         ],
         "tag": "Windows · NVMe",
-        "description": "Microsoft is preparing a native NVMe driver for Windows 11 without SCSI translation. In a server test, random reads rose by 34%."
+        "description": "Microsoft is preparing a native NVMe driver for Windows 11 without SCSI translation. In a server test, random reads rose by 34%.",
+        "summary": "Microsoft is moving Native NVMe from Windows Server 2025 to Windows 11: the nvmedisk.sys driver removes SCSI command translation.",
+        "key_facts": [
+          "Native NVMe is moving from Windows Server 2025 to Windows 11.",
+          "The nvmedisk.sys driver removes SCSI command translation; up to 64,000 queues.",
+          "In Microsoft's test, random reads rose from 10 to 13.4 million/s (+34%).",
+          "Average read time fell from 0.203 to 0.152 ms; this was a server with 128 GB and four Solidigm SSDs."
+        ],
+        "why_it_matters": "A native driver promises to remove an extra translation layer for NVMe drives, but the numbers come from server hardware and do not guarantee a speed-up on a regular PC.",
+        "what_to_do": "Do not treat the driver as an upgrade: first check what is actually loading the disk, and watch Microsoft's official channels for a release date."
       }
     },
     {
       "date": "2026-12-26",
       "slug": "2026-12-26-hyperbox-rust-email-client",
       "issue": "2026-12-26-smooth-nvme-hyperbox",
+      "category": "rust",
+      "project": "Hyperbox",
+      "claim_status": "claim",
+      "claim_note": {
+        "ru": "17 мс — собственный замер авторов на Linux; независимой проверки нет. Windows-сборка не подписана, macOS — без нотаризации.",
+        "en": "The 17 ms figure is the authors' own Linux benchmark, not independent testing. The Windows build is unsigned, and the macOS build is not notarized."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "От клика до письма",
+          "en": "From click to message"
+        },
+        "value": 17,
+        "unit": {
+          "ru": "мс",
+          "en": "ms"
+        },
+        "label": {
+          "ru": "собственный замер авторов на Linux",
+          "en": "the authors' own Linux benchmark"
+        },
+        "attribution": {
+          "ru": "Заявляют авторы Hyperbox",
+          "en": "Claimed by the Hyperbox authors"
+        }
+      },
+      "cover": {
+        "theme": "signal",
+        "alt": {
+          "ru": "Обложка: Hyperbox 0.1.80 — 17 мс от клика до открытого письма по собственному замеру авторов.",
+          "en": "Cover: Hyperbox 0.1.80 — 17 ms from click to an open message in the authors' own benchmark."
+        },
+        "caption": {
+          "ru": "Hyperbox 0.1.80: почтовый клиент на Rust без встроенного браузера; Windows-сборка не подписана.",
+          "en": "Hyperbox 0.1.80: a Rust email client without an embedded browser; the Windows build is unsigned."
+        }
+      },
       "ru": {
         "title": "Hyperbox 0.1.80: почтовый клиент на Rust",
         "lead": "Hyperbox 0.1.80 — открытый почтовый клиент на Rust для Linux, macOS и Windows, который рисует письма без встроенного браузера. Проект под GPL-3.0 и пока находится в ранней версии.",
@@ -262,7 +583,16 @@
           }
         ],
         "tag": "Почта · Rust",
-        "description": "Hyperbox 0.1.80 — открытый почтовый клиент на Rust без встроенного браузера. Заявляет 17 мс до открытия письма и 2,1 тыс. звёзд на GitHub."
+        "description": "Hyperbox 0.1.80 — открытый почтовый клиент на Rust без встроенного браузера. Заявляет 17 мс до открытия письма и 2,1 тыс. звёзд на GitHub.",
+        "summary": "Вышел Hyperbox 0.1.80 — открытый почтовый клиент на Rust, который рисует письма без встроенного браузера.",
+        "key_facts": [
+          "Hyperbox 0.1.80 — открытый клиент на Rust (Qt 6/QML) для Linux, macOS и Windows.",
+          "Письма раскладывает litehtml и рисует на GPU, без встроенного браузера.",
+          "Заявлено 17 мс от клика до открытого письма — собственный замер на Linux.",
+          "Google-вход ограничен 100 пользователями до аудита CASA; Windows-сборка не подписана."
+        ],
+        "why_it_matters": "Показывает, что почтовый клиент может обходиться без встроенного браузера, но ограничения входа и подписи пока мешают считать его готовой заменой.",
+        "what_to_do": "Для Google-входа использовать пароль приложения; на Windows помнить о неподписанной сборке, на macOS — об отсутствии нотаризации."
       },
       "en": {
         "title": "Hyperbox 0.1.80: an email client in Rust",
@@ -287,13 +617,61 @@
           }
         ],
         "tag": "Email · Rust",
-        "description": "Hyperbox 0.1.80 is an open-source Rust email client without an embedded browser. It claims 17 ms to open a message and 2,100 GitHub stars."
+        "description": "Hyperbox 0.1.80 is an open-source Rust email client without an embedded browser. It claims 17 ms to open a message and 2,100 GitHub stars.",
+        "summary": "Hyperbox 0.1.80 is out: an open-source Rust email client that renders mail without an embedded browser.",
+        "key_facts": [
+          "Hyperbox 0.1.80 is an open-source Rust (Qt 6/QML) client for Linux, macOS and Windows.",
+          "Mail is laid out with litehtml and drawn on the GPU, without an embedded browser.",
+          "The project claims 17 ms from a click to an open message, based on its own Linux benchmark.",
+          "Google sign-in is limited to 100 users until a CASA audit; the Windows build is unsigned."
+        ],
+        "why_it_matters": "It shows an email client can work without an embedded browser, but sign-in limits and signing issues stand in the way of calling it a ready replacement.",
+        "what_to_do": "Use an app password for Google sign-in; on Windows remember the build is unsigned, and on macOS that it is not notarized."
       }
     },
     {
       "date": "2026-12-25",
       "slug": "2026-12-25-aida64-sensors-smart-stress",
       "issue": "2026-12-25-diagnorium-vs-aida64",
+      "category": "diagnostics",
+      "project": "AIDA64",
+      "claim_status": "official",
+      "claim_note": {
+        "ru": "Возможности и цены — по официальному сайту AIDA64 на 25 декабря 2026; перед покупкой проверяйте условия.",
+        "en": "Features and prices come from the official AIDA64 site as of 25 December 2026; check the terms before buying."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "Глубина диагностики",
+          "en": "Depth of diagnostics"
+        },
+        "value": 250,
+        "suffix": "+",
+        "unit": {
+          "ru": "сенсорных устройств",
+          "en": "sensor devices"
+        },
+        "label": {
+          "ru": "температуры, напряжения, вентиляторы, мощность — по данным AIDA64",
+          "en": "temperatures, voltages, fans and power — per AIDA64"
+        },
+        "attribution": {
+          "ru": "По данным AIDA64",
+          "en": "Per AIDA64"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: AIDA64 8.50.8600 — больше 250 сенсорных устройств для глубокой диагностики железа.",
+          "en": "Cover: AIDA64 8.50.8600 — more than 250 sensor devices for deep hardware diagnostics."
+        },
+        "caption": {
+          "ru": "AIDA64 8.50.8600: сенсоры, SMART, стресс-тесты, бенчмарки и отчёты; trial 30 дней.",
+          "en": "AIDA64 8.50.8600: sensors, SMART, stress tests, benchmarks and reports; 30-day trial."
+        }
+      },
       "ru": {
         "tag": "AIDA64 · где глубже",
         "title": "AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки",
@@ -317,7 +695,16 @@
             "label": "AIDA64 — лицензирование",
             "url": "https://www.aida64.com/licensing"
           }
-        ]
+        ],
+        "summary": "AIDA64 8.50.8600 — платный инструмент глубокой диагностики железа: сенсоры, SMART, стресс-тесты, бенчмарки и отчёты.",
+        "key_facts": [
+          "AIDA64 8.50.8600: больше 250 сенсорных устройств — температуры, напряжения, вентиляторы, мощность.",
+          "Есть SMART, System Stability Test, бенчмарки CPU/FPU, памяти, диска и GPGPU.",
+          "Отчёты HTML/MHTML/XML/CSV/SQL; логи с ротацией 1–72 ч и алерты; база на 250 000 записей.",
+          "Цены: Extreme — $65,95 за 3 ПК; Engineer и Business — $239,90; Network Audit — $142,90 за 10 узлов; trial 30 дней."
+        ],
+        "why_it_matters": "AIDA64 закрывает глубокую диагностику железа — сенсоры, SMART, стресс-тесты и бенчмарки, — но это платный инструмент с отдельными условиями лицензий.",
+        "what_to_do": "Сначала проверить бесплатный 30-дневный trial; для парка машин выбрать редакцию по числу узлов и помнить, что коммерческое использование Extreme запрещено."
       },
       "en": {
         "tag": "AIDA64 · where it goes deeper",
@@ -342,13 +729,61 @@
             "label": "AIDA64 — licensing",
             "url": "https://www.aida64.com/licensing"
           }
-        ]
+        ],
+        "summary": "AIDA64 8.50.8600 is a paid deep hardware diagnostics tool: sensors, SMART, stress tests, benchmarks and reports.",
+        "key_facts": [
+          "AIDA64 8.50.8600: more than 250 sensor devices — temperatures, voltages, fans and power.",
+          "It has SMART, a System Stability Test, and benchmarks for CPU/FPU, memory, disk and GPGPU.",
+          "HTML/MHTML/XML/CSV/SQL reports; logs with 1–72 h rotation and alerts; a database of 250,000 entries.",
+          "Prices: Extreme is $65.95 for 3 PCs; Engineer and Business are $239.90; Network Audit is $142.90 for 10 nodes; the trial lasts 30 days."
+        ],
+        "why_it_matters": "AIDA64 covers deep hardware diagnostics — sensors, SMART, stress tests and benchmarks — but it is a paid tool with separate licence terms.",
+        "what_to_do": "Start with the free 30-day trial; for a fleet choose the edition by node count, and remember that commercial use of Extreme is not allowed."
       }
     },
     {
       "date": "2026-12-25",
       "slug": "2026-12-25-diagnorium-free-report",
       "issue": "2026-12-25-diagnorium-vs-aida64",
+      "category": "diagnostics",
+      "project": "Diagnorium",
+      "claim_status": "measured",
+      "claim_note": {
+        "ru": "Возможности и окно эпизода ±60 секунд — по документации Diagnorium; это собственные данные проекта, независимой проверки нет.",
+        "en": "The features and the ±60-second episode window come from Diagnorium's own documentation; this is the project's own data, with no independent verification."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "Эпизод замедления",
+          "en": "Slowdown episode"
+        },
+        "value": 60,
+        "prefix": "±",
+        "unit": {
+          "ru": "секунд — окно эпизода",
+          "en": "seconds — episode window"
+        },
+        "label": {
+          "ru": "вокруг отметки «Сейчас тормозит»; топ-5 процессов каждые 5 секунд",
+          "en": "around the “It’s slow now” mark; top-5 processes every 5 seconds"
+        },
+        "attribution": {
+          "ru": "Измерено Diagnorium локально",
+          "en": "Measured by Diagnorium locally"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: Diagnorium — эпизод ±60 секунд вокруг отметки «Сейчас тормозит», топ-5 процессов каждые 5 секунд.",
+          "en": "Cover: Diagnorium — a ±60-second episode around the “It’s slow now” mark, top-5 processes every 5 seconds."
+        },
+        "caption": {
+          "ru": "Diagnorium: локальный отчёт без установки и запись эпизода ±60 секунд.",
+          "en": "Diagnorium: a local report with no installation and a ±60-second episode recording."
+        }
+      },
       "ru": {
         "tag": "Diagnorium · другой сценарий",
         "title": "Diagnorium: бесплатный отчёт и эпизод замедления",
@@ -368,7 +803,16 @@
             "label": "Diagnorium — открытый код",
             "url": "https://github.com/martiyanov/diagnorium-go"
           }
-        ]
+        ],
+        "summary": "Diagnorium — бесплатный инструмент с открытым кодом для Windows 10/11: короткий локальный отчёт без установки и запись эпизода по отметке «Сейчас тормозит».",
+        "key_facts": [
+          "Бесплатный открытый инструмент для Windows 10/11: запуск без установки, отчёт остаётся у пользователя.",
+          "Обычный скан и наблюдение работают локально; сетевой тест — только по кнопке.",
+          "Наблюдение по отметке «Сейчас тормозит» сохраняет эпизод ±60 секунд и топ-5 процессов каждые 5 секунд.",
+          "Чего нет: температуры, напряжений, вентиляторов, SMART, стресс-тестов и бенчмарков."
+        ],
+        "why_it_matters": "Показывает, как выглядит локальная диагностика без установки и телеметрии: отчёт и эпизод остаются у пользователя, а сеть включается только по кнопке.",
+        "what_to_do": "Запустить обычный скан; если торможение периодическое — заранее включить наблюдение и нажать «Сейчас тормозит» в момент эпизода, затем разобрать блок «Что изменилось около отметки»."
       },
       "en": {
         "tag": "Diagnorium · another scenario",
@@ -389,13 +833,59 @@
             "label": "Diagnorium — open source",
             "url": "https://github.com/martiyanov/diagnorium-go"
           }
-        ]
+        ],
+        "summary": "Diagnorium is a free, open-source tool for Windows 10/11: a short local report without installation and an episode recording triggered by “It’s slow now”.",
+        "key_facts": [
+          "A free, open-source tool for Windows 10/11: no installation, and the report stays with the user.",
+          "A regular scan and Watch run locally; the network test runs only on an explicit button.",
+          "Watch records a ±60-second episode around the “It’s slow now” mark and the top 5 processes every 5 seconds.",
+          "What it lacks: temperature, voltage and fan monitoring, SMART, stress tests and benchmarks."
+        ],
+        "why_it_matters": "It shows what local diagnostics without installation or telemetry looks like: the report and episode stay with the user, and the network is used only on an explicit button.",
+        "what_to_do": "Run a regular scan; if the slowdown is intermittent, turn on Watch in advance and press “It’s slow now” during the episode, then review the “What changed around the mark” block."
       }
     },
     {
       "date": "2026-12-25",
       "slug": "2026-12-25-aida64-vs-diagnorium",
       "issue": "2026-12-25-diagnorium-vs-aida64",
+      "category": "diagnostics",
+      "project": "Diagnorium",
+      "claim_status": "official",
+      "claim_note": {
+        "ru": "Возможности и цены AIDA64 — по официальному сайту на 25 декабря 2026; сравнение — редакционное.",
+        "en": "AIDA64 features and prices come from its official site as of 25 December 2026; the comparison is editorial."
+      },
+      "visual": {
+        "type": "typography",
+        "kicker": {
+          "ru": "AIDA64 · Diagnorium",
+          "en": "AIDA64 · Diagnorium"
+        },
+        "headline": {
+          "ru": "Не замена, а другой сценарий",
+          "en": "Not a replacement — a different scenario"
+        },
+        "label": {
+          "ru": "AIDA64 измеряет железо; Diagnorium помогает понять, что происходит, когда тормозит",
+          "en": "AIDA64 measures hardware; Diagnorium helps work out what is happening when a PC is slow"
+        },
+        "attribution": {
+          "ru": "Редакционное сравнение Diagnorium",
+          "en": "Diagnorium editorial comparison"
+        }
+      },
+      "cover": {
+        "theme": "ink",
+        "alt": {
+          "ru": "Обложка: AIDA64 или Diagnorium — не замена, а другой сценарий.",
+          "en": "Cover: AIDA64 or Diagnorium — not a replacement, a different scenario."
+        },
+        "caption": {
+          "ru": "AIDA64 измеряет железо; Diagnorium помогает понять, что происходит, когда тормозит.",
+          "en": "AIDA64 measures hardware; Diagnorium helps work out what is happening when a PC is slow."
+        }
+      },
       "ru": {
         "tag": "Вывод",
         "title": "AIDA64 или Diagnorium: не замена, а другой сценарий",
@@ -415,7 +905,16 @@
             "label": "Diagnorium — открытый код",
             "url": "https://github.com/martiyanov/diagnorium-go"
           }
-        ]
+        ],
+        "summary": "Diagnorium не заменяет AIDA64: инструменты отвечают на разные вопросы — «что внутри и насколько быстро» и «что происходит, когда тормозит».",
+        "key_facts": [
+          "AIDA64 — измерить железо, посмотреть температуры и SMART, прогнать стресс-тест, вести логи и алерты.",
+          "Diagnorium — бесплатный локальный отчёт, когда компьютер тормозит и причина неочевидна.",
+          "AIDA64 отвечает на вопрос «что внутри и насколько быстро», Diagnorium — «что происходит, когда тормозит».",
+          "Цены и возможности AIDA64 — срез на 25 декабря 2026; перед покупкой проверяйте официальный сайт."
+        ],
+        "why_it_matters": "Помогает не купить лишнее: AIDA64 и Diagnorium решают разные задачи, и Diagnorium не претендует на замену инструмента для глубокого теста железа.",
+        "what_to_do": "Выбрать по задаче: измерить железо и вести парк — AIDA64; быстро понять, почему тормозит, — начать с бесплатного локального отчёта Diagnorium."
       },
       "en": {
         "tag": "Bottom line",
@@ -436,13 +935,71 @@
             "label": "Diagnorium — open source",
             "url": "https://github.com/martiyanov/diagnorium-go"
           }
-        ]
+        ],
+        "summary": "Diagnorium does not replace AIDA64: the tools answer different questions — “what is inside and how fast is it” and “what is happening when it slows down”.",
+        "key_facts": [
+          "AIDA64 is for measuring hardware, checking temperatures and SMART, running a stress test, and keeping logs and alerts.",
+          "Diagnorium is a free local report for when a computer is slow and the cause is not obvious.",
+          "AIDA64 answers “what is inside and how fast is it”; Diagnorium answers “what is happening when it slows down”.",
+          "AIDA64 prices and features are as of 25 December 2026; check the official site before buying."
+        ],
+        "why_it_matters": "It helps avoid buying the wrong thing: AIDA64 and Diagnorium solve different tasks, and Diagnorium does not claim to replace a deep hardware testing tool.",
+        "what_to_do": "Choose by task: for measuring hardware and managing a fleet, use AIDA64; to quickly work out why a PC is slow, start with Diagnorium's free local report."
       }
     },
     {
       "date": "2026-12-24",
       "slug": "2026-12-24-winrust-windows-rust",
       "issue": "2026-12-24-winrust-wordcraft-rust",
+      "category": "windows",
+      "project": "WinRust",
+      "claim_status": "claim",
+      "claim_note": {
+        "ru": "185-кратное ускорение поиска и 46 МБ против 366 МБ — собственные замеры авторов, не независимая проверка; EXE не подписан.",
+        "en": "The 185× faster search and 46 MB versus 366 MB are the authors' own benchmarks, not an independent test; the EXE is unsigned."
+      },
+      "visual": {
+        "type": "comparison",
+        "title": {
+          "ru": "Память оболочки: замеры авторов",
+          "en": "Shell memory: the authors' own benchmark"
+        },
+        "unit": {
+          "ru": "МБ",
+          "en": "MB"
+        },
+        "bars": [
+          {
+            "value": 46,
+            "label": {
+              "ru": "WinRust",
+              "en": "WinRust"
+            }
+          },
+          {
+            "value": 366,
+            "label": {
+              "ru": "explorer.exe",
+              "en": "explorer.exe"
+            }
+          }
+        ],
+        "attribution": {
+          "ru": "Заявляют авторы WinRust; замеры не независимые",
+          "en": "WinRust authors claim; benchmarks are not independent"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: WinRust — 46 МБ памяти против 366 МБ у explorer.exe по замерам авторов.",
+          "en": "Cover: WinRust — 46 MB of memory versus 366 MB for explorer.exe, per the authors' own benchmark."
+        },
+        "caption": {
+          "ru": "WinRust: 185-кратное ускорение поиска и 46 МБ против 366 МБ — заявления авторов.",
+          "en": "WinRust: 185× faster search and 46 MB versus 366 MB — the authors' claims."
+        }
+      },
       "ru": {
         "tag": "Windows · Rust",
         "title": "WinRust: оболочка Windows на Rust",
@@ -462,7 +1019,16 @@
             "label": "Yahoo Tech — обзор проекта",
             "url": "https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html"
           }
-        ]
+        ],
+        "summary": "HuhDept/WinRust переписывает на Rust панель задач, файловый менеджер, поиск по NTFS и диспетчер задач.",
+        "key_facts": [
+          "Авторы заявляют 185-кратное ускорение поиска и 46 МБ памяти против 366 МБ у explorer.exe.",
+          "Это собственные замеры проекта, а не независимая проверка.",
+          "WinRust отключает Windows Search и может заменить Explorer как оболочку; EXE не подписан.",
+          "Лицензия Apache-2.0; к 24 декабря — около 12,5 тыс. звёзд GitHub."
+        ],
+        "why_it_matters": "Замена оболочки Windows на Rust обещает заметно меньше памяти и быстрый поиск, но заявления пока не проверены независимо, а EXE не подписан.",
+        "what_to_do": "Сначала пробовать в виртуальной машине; помнить, что WinRust отключает Windows Search и может заменить Explorer; скачивать только из официального репозитория."
       },
       "en": {
         "tag": "Windows · Rust",
@@ -483,13 +1049,60 @@
             "label": "Yahoo Tech — project overview",
             "url": "https://tech.yahoo.com/computing/articles/windows-minus-bloat-winrust-promises-145013391.html"
           }
-        ]
+        ],
+        "summary": "HuhDept/WinRust rebuilds the taskbar, file manager, NTFS search and Task Manager in Rust.",
+        "key_facts": [
+          "The authors claim a 185× faster search and 46 MB of memory versus 366 MB for explorer.exe.",
+          "These are the project's own benchmarks, not an independent test.",
+          "WinRust turns off Windows Search and can replace Explorer as the shell; the EXE is unsigned.",
+          "Apache-2.0; about 12.5k GitHub stars as of 24 December."
+        ],
+        "why_it_matters": "A Rust replacement for the Windows shell promises much lower memory use and faster search, but the claims are not independently verified and the EXE is unsigned.",
+        "what_to_do": "Try it in a virtual machine first; remember WinRust turns off Windows Search and can replace Explorer; download only from the official repository."
       }
     },
     {
       "date": "2026-12-24",
       "slug": "2026-12-24-wordcraft-rust",
       "issue": "2026-12-24-winrust-wordcraft-rust",
+      "category": "rust",
+      "project": "WordCraft",
+      "claim_status": "official",
+      "claim_note": {
+        "ru": "Данные проекта WordCraft и GitHub на 24 декабря 2026; проект пока alpha, независимой проверки зрелости нет.",
+        "en": "WordCraft project and GitHub data as of 24 December 2026; the project is still alpha, with no independent maturity review."
+      },
+      "visual": {
+        "type": "number",
+        "title": {
+          "ru": "Интерес к проекту",
+          "en": "Project interest"
+        },
+        "value": 19600,
+        "unit": {
+          "ru": "звёзд на GitHub",
+          "en": "GitHub stars"
+        },
+        "label": {
+          "ru": "к 24 декабря 2026 — данные GitHub",
+          "en": "as of 24 December 2026 — GitHub data"
+        },
+        "attribution": {
+          "ru": "Данные GitHub на 24 декабря 2026",
+          "en": "GitHub data as of 24 December 2026"
+        }
+      },
+      "cover": {
+        "theme": "signal",
+        "alt": {
+          "ru": "Обложка: WordCraft — около 19 600 звёзд GitHub на 24 декабря 2026; открытый текстовый процессор на Rust.",
+          "en": "Cover: WordCraft — about 19,600 GitHub stars as of 24 December 2026; an open-source Rust word processor."
+        },
+        "caption": {
+          "ru": "WordCraft: текстовый процессор на Rust с .docx; проект пока alpha.",
+          "en": "WordCraft: a Rust word processor with .docx support; still alpha."
+        }
+      },
       "ru": {
         "tag": "Office · Rust",
         "title": "WordCraft: открытый текстовый процессор на Rust",
@@ -505,7 +1118,16 @@
             "label": "WordCraft — сайт ArtCraft",
             "url": "https://getartcraft.com/apps/wordcraft"
           }
-        ]
+        ],
+        "summary": "WordCraft от ArtCraft — независимый clean-room текстовый процессор на Rust: лента, стили, таблицы, режим правок и .docx.",
+        "key_facts": [
+          "WordCraft — независимый clean-room текстовый процессор на Rust от команды ArtCraft; это не Microsoft Word.",
+          "Лента, стили, таблицы, режим правок, ссылки и чтение/запись .docx.",
+          "Работает на Windows, macOS, Linux, BSD и в браузере через WebAssembly.",
+          "Лицензия MIT/Apache-2.0; к 24 декабря — около 19,6 тыс. звёзд GitHub; проект пока alpha."
+        ],
+        "why_it_matters": "Открытый конкурент Word на Rust с поддержкой .docx — но статус alpha и отсутствие независимой проверки зрелости пока не позволяют считать его заменой.",
+        "what_to_do": "Пробовать на копии документов и проверять .docx после сохранения; не переносить рабочие файлы, пока проект в alpha."
       },
       "en": {
         "tag": "Office · Rust",
@@ -522,7 +1144,16 @@
             "label": "WordCraft — ArtCraft site",
             "url": "https://getartcraft.com/apps/wordcraft"
           }
-        ]
+        ],
+        "summary": "WordCraft by ArtCraft is an independent clean-room word processor in Rust: ribbon, styles, tables, track changes and .docx.",
+        "key_facts": [
+          "WordCraft is an independent clean-room Rust word processor from the ArtCraft team; it is not Microsoft Word.",
+          "Ribbon, styles, tables, track changes, references and .docx reading/writing.",
+          "It runs on Windows, macOS, Linux, BSD and in the browser via WebAssembly.",
+          "MIT/Apache-2.0 licence; about 19.6k GitHub stars as of 24 December; the project is still alpha."
+        ],
+        "why_it_matters": "An open-source Rust Word competitor with .docx support — but alpha status and no independent maturity review mean it is not a replacement yet.",
+        "what_to_do": "Try it on document copies and verify .docx files after saving; do not move working files while the project is alpha."
       }
     }
   ],

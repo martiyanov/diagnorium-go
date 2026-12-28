@@ -112,6 +112,7 @@ func TestRunProgressStages(t *testing.T) {
 	cfg := localConfig(srv.URL)
 	seen := map[string]bool{}
 	var stages []string
+	var sawLatency, sawDownload, sawUpload bool
 	cfg.OnProgress = func(p Progress) {
 		if p.Total != 6 || p.Done < 0 || p.Done > 6 || p.Label == "" {
 			t.Errorf("bad progress event: %+v", p)
@@ -120,11 +121,28 @@ func TestRunProgressStages(t *testing.T) {
 			seen[p.Stage] = true
 			stages = append(stages, p.Stage)
 		}
+		if p.Metrics != nil {
+			if p.Metrics.LatencyMs != nil {
+				sawLatency = true
+			}
+			if p.Metrics.DownloadMbps != nil {
+				sawDownload = true
+			}
+			if p.Metrics.UploadMbps != nil {
+				sawUpload = true
+			}
+		}
 	}
 	Run(context.Background(), cfg)
 	for _, want := range []string{"ping", "dns", "tcp", "idle", "download", "upload", "done"} {
 		if !seen[want] {
 			t.Errorf("missing progress stage %q (got %v)", want, stages)
 		}
+	}
+	// The UI reads structured live values; none of them may be derived from
+	// display text. Latency comes from the ping/idle phases, and both speeds
+	// from their own measured phases.
+	if !sawLatency || !sawDownload || !sawUpload {
+		t.Errorf("progress metrics missing: latency=%v download=%v upload=%v", sawLatency, sawDownload, sawUpload)
 	}
 }

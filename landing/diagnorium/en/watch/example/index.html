@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnorium Capture a slowdown — episode watch-20261228-120000-a1b2c3</title>
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/assets/watch-demo.css">
+<style>
+:root{--bg:#f2f5ef;--surface:#fff;--ink:#13211c;--text:#22332c;--muted:#52635a;--dim:#5c6c63;--line:#cfd9d2;--line-strong:#9fb0a6;--accent:#125e52;--accent-dark:#0f4e44;--wash:#ddebe3;--highlight:#ddebe3;--signal:#e26038;--signal-ink:#a83c1b;--signal-wash:#fbe7df;--amber:#7a5b00;--amber-wash:#f2e8cc;--red:#be3e2b;--green:#2e7055;--dark:#10241f;--on-accent:#fff;--sans:"Golos Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";display:block;height:4px;background:var(--accent)}
+a{color:var(--accent);text-underline-offset:3px}
+::selection{background:var(--wash);color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main{max-width:980px;margin:0 auto;padding:34px 24px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.kicker{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font-family:var(--sans);font-weight:700;font-size:36px;line-height:1.08;letter-spacing:-.03em;margin:8px 0 10px;color:var(--ink);text-wrap:balance}
+h2{font-family:var(--sans);font-weight:650;font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:34px 0 10px;color:var(--ink)}
+.badge{display:inline-block;background:var(--dark);color:#fff;padding:4px 9px;font-family:var(--mono);font-size:11px;font-weight:500;line-height:1.3;letter-spacing:.06em;text-transform:uppercase}
+.status{display:inline-block;margin-left:8px;font-size:13px;color:var(--muted)}.bad{color:var(--red)}
+.meta{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:13px 14px}
+.card .label{font-family:var(--mono);font-size:10px;font-weight:500;line-height:1.3;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.card .value{font-family:var(--mono);font-size:19px;font-weight:500;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+.card .sub{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.chart{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:10px 12px;margin-top:8px}
+.chart svg{width:100%;height:100px;display:block}
+.chart .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface);margin-top:10px;border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.after td:first-child{border-left:3px solid var(--accent);padding-left:6px;font-weight:600}
+.note{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:12px 14px;margin:16px 0;font-size:14px;color:var(--text)}
+.note.warn,.warn{border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:4px;background:var(--surface);padding:12px 14px;margin:16px 0;font-size:14px;color:var(--text)}
+.summary{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:14px 18px 15px;margin:0 0 18px}
+.summary .label{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.summary p{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.small{font-size:12.5px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;line-height:1.6;color:var(--muted)}
+@media(max-width:640px){main{padding:24px 16px 40px}h1{font-size:30px}h2{font-size:21px}.card .value{font-size:18px}}
+@media print{body{background:#fff}main{max-width:none;padding:0}.card,.chart,table{break-inside:avoid}}
+
+.advice{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0}
+.advice h3{font-family:var(--sans);font-size:16px;line-height:1.3;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.advice p{margin:0 0 6px;font-size:14px}
+.advice p:last-child{margin-bottom:0}
+.advice b{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.advice p.check b{color:var(--muted)}
+.advice-note{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.demo-banner{border:2px solid var(--signal);background:var(--signal-wash);color:var(--ink);padding:11px 14px;margin:0 0 16px;font-size:13px;line-height:1.5}
+.demo-banner b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--signal-ink)}
+.verdict{border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:4px;background:var(--surface);padding:16px 18px 12px;margin:18px 0 0}
+.verdict h2{margin:0 0 6px;font-size:25px}
+.verdict-summary{margin:0 0 8px;font-size:15px;line-height:1.45;color:var(--ink)}
+.verdict-summary b{font-weight:650}
+.demo-note{margin:0 0 8px;color:var(--muted)}
+.verdict .lead{font-size:13px;color:var(--muted);margin:0 0 12px;max-width:780px}
+.metrics{display:flex;flex-direction:column;gap:8px}
+.metric{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--bg)}
+.metric-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.metric-head h3{margin:0;font-size:15px;font-weight:650;color:var(--ink)}
+.delta{font-family:var(--mono);font-size:12px;font-weight:500;padding:2px 7px;border-radius:2px;background:var(--wash);color:var(--accent);white-space:nowrap}
+.delta.trend-up{background:var(--signal-wash);color:var(--signal-ink)}
+.delta.trend-down{background:var(--wash);color:var(--accent)}
+.delta.trend-flat,.delta.trend-missing{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.metric-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{display:flex;flex-direction:column;gap:2px;padding:6px 9px;border-radius:3px}
+.cell-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cell-value{font-family:var(--mono);font-size:28px;font-weight:500;line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
+.cell.is-around{background:var(--wash)}
+.cell.is-around .cell-value{color:var(--accent-dark)}
+.metric-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted)}
+.metric-foot b{font-family:var(--mono);font-weight:500;color:var(--text)}
+.spark-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.spark{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:9px 11px 8px;margin:0}
+.spark figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:2px}
+.spark-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.spark-scale{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.spark svg{display:block;width:100%;height:88px}
+.spark-top{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.spark-base{stroke:var(--line-strong);stroke-width:1}
+.spark-mark{stroke:var(--signal);stroke-width:1.5;stroke-dasharray:3 3}
+.spark-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.spark-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.spark-empty{height:88px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:13px;border:1px dashed var(--line);border-radius:3px;margin:4px 0 0}
+.nochange{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:15px 18px;margin:12px 0}
+.nochange h3{margin:0 0 6px;font-size:20px;line-height:1.25;color:var(--ink)}
+.nochange h4{margin:14px 0 5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.nochange p{margin:0 0 8px;font-size:14px}
+.nc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.nc-grid h4{margin-top:0}
+.nc-grid ul{margin:4px 0 0}
+.nochange ol{margin:5px 0 0;padding-left:22px}
+.nochange li{margin:4px 0;font-size:14px}
+.load-callout{margin:12px 0}
+.next-steps{margin:8px 0 12px;padding-left:22px}
+.next-steps li{margin:5px 0;font-size:14px}
+.facts-line{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.table-wrap{overflow-x:auto;margin-top:10px}
+.table-wrap table{margin-top:0}
+@media(max-width:640px){.spark-grid,.nc-grid{grid-template-columns:1fr}.cell-value{font-size:23px}.metric-cells{gap:4px}.cell{padding:5px 6px}}
+
+</style>
+</head>
+<body><main>
+<div class="demo-banner"><b>DEMO DATA.</b> This is a fictional example for the site and the app: process names are fictional, the episode is not saved to the real recording history and is not data from your PC.</div>
+<header>
+<div class="kicker">Diagnorium Capture a slowdown · episode recording</div>
+<h1>What was happening when it started to slow down</h1>
+<div><span class="badge">EPISODE watch-20261228-120000-a1b2c3</span><span class="status">Recording complete</span></div>
+<div class="meta"><span>Mark: 2026-12-28 15:00:00</span><span>Before: 60 s · around: −15…+15 s · after: 60 s</span><span>samples: 23 · coverage ≈ 110 s · interval 5 s</span></div>
+</header>
+
+<p>A local record of measurements before, around and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Capture a slowdown 1.5.4 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
+<div class="note warn"><b>Key point:</b> The report has 4 observations. Start with “Processor: load around the mark increased”; the rest are below. Each item has a measured basis, possible meaning, action and verification. <span class="small">The report describes measurements, not a diagnosis; verify the result after the action.</span></div>
+<section class="verdict" aria-labelledby="verdict-title">
+<h2 id="verdict-title">Before the mark · Around the mark · After</h2>
+<p class="verdict-summary"><b>Higher load around the mark: processor and disk.</b></p>
+<p class="small demo-note">Conditional visualisation example. The load rise coincided with the mark but does not prove the cause of the slowdown.</p>
+<p class="lead">Averages in three windows relative to your mark. The large number is the average for the window; the maximum around the mark is shown as secondary text. “Around the mark” is the window −15…+15 s: the program does not know the exact duration of the slowdown, the mark is placed when you press the button. The change is the difference between the averages “around the mark” and “before the mark”.</p>
+<div class="metrics">
+<article class="metric">
+  <div class="metric-head"><h3>Processor</h3><span class="delta trend-up">↑ &#43;63 p.p.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">Before the mark</span><b class="cell-value">24%</b></div>
+    <div class="cell is-around"><span class="cell-label">Around the mark</span><b class="cell-value">87%</b></div>
+    <div class="cell"><span class="cell-label">After</span><b class="cell-value">31%</b></div>
+  </div>
+  <div class="metric-foot"><span>change of the average: <b>24% → 87%</b></span><span>maximum around the mark: <b>94%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Memory</h3><span class="delta trend-up">↑ &#43;2 p.p.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">Before the mark</span><b class="cell-value">62%</b></div>
+    <div class="cell is-around"><span class="cell-label">Around the mark</span><b class="cell-value">64%</b></div>
+    <div class="cell"><span class="cell-label">After</span><b class="cell-value">63%</b></div>
+  </div>
+  <div class="metric-foot"><span>change of the average: <b>62% → 64%</b></span><span>maximum around the mark: <b>65%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Commit</h3><span class="delta trend-up">↑ &#43;2 p.p.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">Before the mark</span><b class="cell-value">58%</b></div>
+    <div class="cell is-around"><span class="cell-label">Around the mark</span><b class="cell-value">60%</b></div>
+    <div class="cell"><span class="cell-label">After</span><b class="cell-value">59%</b></div>
+  </div>
+  <div class="metric-foot"><span>change of the average: <b>58% → 60%</b></span><span>maximum around the mark: <b>60%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Disk latency</h3><span class="delta trend-up">↑ &#43;28 ms</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">Before the mark</span><b class="cell-value">3 ms</b></div>
+    <div class="cell is-around"><span class="cell-label">Around the mark</span><b class="cell-value">31 ms</b></div>
+    <div class="cell"><span class="cell-label">After</span><b class="cell-value">4 ms</b></div>
+  </div>
+  <div class="metric-foot"><span>change of the average: <b>3 → 31 ms</b></span><span>maximum around the mark: <b>48 ms</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Disk queue</h3><span class="delta trend-up">↑ &#43;1.4</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">Before the mark</span><b class="cell-value">0.2</b></div>
+    <div class="cell is-around"><span class="cell-label">Around the mark</span><b class="cell-value">1.6</b></div>
+    <div class="cell"><span class="cell-label">After</span><b class="cell-value">0.3</b></div>
+  </div>
+  <div class="metric-foot"><span>change of the average: <b>0.2 → 1.6</b></span><span>maximum around the mark: <b>2.2</b></span></div>
+</article>
+</div>
+<p class="facts-line">Free space on the system drive: minimum 42% on the system drive.</p>
+</section>
+<h2>How the values changed</h2>
+<p class="small">Sampling interval — 5 s. The vertical line is your mark. Gaps are shown as breaks: the line does not connect missing measurements and is not smoothed. Every chart's scale is labelled; values come from the episode's measurements.</p>
+<div class="spark-grid">
+<figure class="spark">
+  <figcaption><span class="spark-label">CPU load</span><span class="spark-scale">scale 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="CPU load over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 64.2 L 55.0 64.2 L 79.5 64.2 L 104.0 64.2 L 128.5 64.2 L 153.0 64.2 L 177.5 64.2 L 202.0 64.2 L 226.5 24.3 L 251.0 19.8 L 275.5 16.9 L 300.0 14.7 L 324.5 12.4 L 349.0 17.6 L 373.5 56.8 L 398.0 58.3 L 422.5 59.1 L 447.0 59.8 L 471.5 60.5 L 496.0 59.8 L 520.5 59.1 L 545.0 58.3 L 569.5 59.8"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 94%</span><span>gaps: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Physical memory in use</span><span class="spark-scale">scale 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Physical memory in use over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 36.1 L 55.0 36.1 L 79.5 36.1 L 104.0 36.1 L 128.5 36.1 L 153.0 36.1 L 177.5 36.1 L 202.0 36.1 L 226.5 35.4 L 251.0 35.4 L 275.5 34.6 L 300.0 34.6 L 324.5 33.9 L 349.0 33.9 L 373.5 35.4 L 398.0 35.4 L 422.5 35.4 L 447.0 35.4 L 471.5 35.4 L 496.0 35.4 L 520.5 35.4 L 545.0 35.4 L 569.5 35.4"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 65%</span><span>gaps: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Commit</span><span class="spark-scale">scale 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Commit over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 39.1 L 55.0 39.1 L 79.5 39.1 L 104.0 39.1 L 128.5 39.1 L 153.0 39.1 L 177.5 39.1 L 202.0 39.1 L 226.5 37.6 L 251.0 37.6 L 275.5 37.6 L 300.0 37.6 L 324.5 37.6 L 349.0 37.6 L 373.5 38.3 L 398.0 38.3 L 422.5 38.3 L 447.0 38.3 L 471.5 38.3 L 496.0 38.3 L 520.5 38.3 L 545.0 38.3 L 569.5 38.3"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 60%</span><span>gaps: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Page swapping</span><span class="spark-scale">scale 0–120 pages/s</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Page swapping over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 74.6 L 55.0 74.6 L 79.5 74.6 L 104.0 74.6 L 128.5 74.6 L 153.0 74.6 L 177.5 74.6 L 202.0 74.6 L 226.5 57.3 L 251.0 45.0 L 275.5 32.7 L 300.0 20.3 L 324.5 8.0 L 349.0 32.7 L 373.5 70.9 L 398.0 70.9 L 422.5 70.9 L 447.0 70.9 L 471.5 70.9 L 496.0 70.9 L 520.5 70.9 L 545.0 70.9 L 569.5 70.9"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 120 pages/s</span><span>gaps: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Disk latency</span><span class="spark-scale">scale 0–50 ms</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Disk latency over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 77.6 L 55.0 77.6 L 79.5 77.6 L 104.0 77.6 L 128.5 77.6 L 153.0 77.6 L 177.5 77.6 L 202.0 77.6 L 226.5 55.4 L 251.0 46.5 L 275.5 40.6 L 300.0 34.6 L 324.5 28.7 L 349.0 11.0 L 373.5 74.6 L 398.0 76.1 L 422.5 76.1 L 447.0 77.6 L 471.5 77.6 L 496.0 76.1 L 520.5 76.1 L 545.0 76.1 L 569.5 74.6"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 48 ms</span><span>gaps: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Disk queue</span><span class="spark-scale">scale 0–2.5 units</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Disk queue over time; the vertical line is the user&#39;s mark; gaps are not connected">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 76.1 L 55.0 76.1 L 79.5 76.1 L 104.0 76.1 L 128.5 76.1 L 153.0 76.1 L 177.5 76.1 L 202.0 76.1 L 226.5 58.3 L 251.0 46.5 L 275.5 37.6 L 300.0 28.7 L 324.5 19.8 L 349.0 16.9 L 373.5 73.1 L 398.0 73.1 L 422.5 73.1 L 447.0 73.1 L 471.5 73.1 L 496.0 73.1 L 520.5 73.1 L 545.0 73.1 L 569.5 73.1"/>
+  </svg>
+  <div class="spark-foot"><span>maximum 2.2 units</span><span>gaps: 0</span></div>
+</figure>
+</div>
+<h2>What changed around the mark</h2>
+
+<p class="small">Averages and maxima in three windows relative to your mark: “before the mark” — from −60 to −15 s, “around the mark” — from −15 to +15 s, “after” — from +15 to +60 s. The user's mark does not necessarily coincide with the start of the slowdown. This describes measurements, not a conclusion about the cause.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Before the mark<br>−60…−15 s</th><th>Around the mark<br>−15…+15 s</th><th>After<br>+15…+60 s</th><th>Change of the average<br>around vs “before”</th></tr></thead><tbody><tr><td>CPU, %</td><td>avg. 24 % · max. 24 % · n=8</td><td>avg. 87 % · max. 94 % · n=6</td><td>avg. 31 % · max. 34 % · n=9</td><td>higher by 63 p.p.</td></tr><tr><td>RAM in use, %</td><td>avg. 62 % · max. 62 % · n=8</td><td>avg. 64 % · max. 65 % · n=6</td><td>avg. 63 % · max. 63 % · n=9</td><td>higher by 2 p.p.</td></tr><tr><td>Commit, %</td><td>avg. 58 % · max. 58 % · n=8</td><td>avg. 60 % · max. 60 % · n=6</td><td>avg. 59 % · max. 59 % · n=9</td><td>higher by 2 p.p.</td></tr><tr><td>Disk: latency, ms</td><td>avg. 3 ms · max. 3 ms · n=8</td><td>avg. 31 ms · max. 48 ms · n=6</td><td>avg. 4 ms · max. 5 ms · n=9</td><td>higher by 28 ms</td></tr><tr><td>Disk: queue</td><td>avg. 0.2 · max. 0.2 · n=8</td><td>avg. 1.6 · max. 2.2 · n=6</td><td>avg. 0.3 · max. 0.3 · n=9</td><td>higher by 1.4 units</td></tr><tr><td>Page swapping, pages/s</td><td>avg. 12 pages/s · max. 12 pages/s · n=8</td><td>avg. 80 pages/s · max. 120 pages/s · n=6</td><td>avg. 18 pages/s · max. 18 pages/s · n=9</td><td>higher by 68 pages/s</td></tr></tbody></table></div>
+<p class="small">“avg.” is the arithmetic mean of valid measurements in the window; “max.” is the maximum; n is the number of valid measurements. The change is the difference of means; the sign “higher/lower” only indicates the direction of the metric. The causes of the slowdown are not established.</p>
+
+<h2>What to do</h2>
+<p class="advice-note">A recommendation appears only when the change in the average around the mark vs “before” reaches a threshold (CPU — 15 p.p., RAM in use — 10 p.p., commit — 15 p.p., disk latency — 10 ms, disk queue — 1, page swapping — 500 pages/s, a process share — 25% of all CPUs) or when the level around the mark is high (CPU ≥80%, RAM ≥90%, commit ≥90%, disk latency ≥20 ms or maximum ≥100 ms, queue ≥2, page swapping ≥1000 pages/s). High load without notable growth is reported as a separate result. These are observations, not a diagnosis.</p>
+
+
+<article class="advice">
+  <h3>Processor: load around the mark increased</h3>
+  <p><b>What is visible</b> CPU around the mark: average 87 % (earlier 24 %; higher by 63 p.p.), maximum 94 %.</p>
+  <p><b>What it may mean</b> Processor load around the mark was higher than earlier. This may be a work task, a background program or an update; the recording does not determine the cause.</p>
+  <p><b>What to do</b> Look at the process table below. If there are unnecessary programs, close them; do not kill system processes blindly. If the load recurs, note what you were doing at that moment.</p>
+  <p class="check"><b>How to check the result</b> Record another episode at a similar moment: the average CPU load around the mark should drop — or it will become clear that a work task is causing it.</p>
+</article>
+
+<article class="advice">
+  <h3>Disk: latency around the mark increased</h3>
+  <p><b>What is visible</b> Disk: latency around the mark: average 31 ms (earlier 3 ms; higher by 28 ms), maximum 48 ms.</p>
+  <p><b>What it may mean</b> The disk responded more slowly than earlier. This may be a background write, an update, an antivirus scan or the drive&#39;s condition; the recording does not determine the cause.</p>
+  <p><b>What to do</b> Check what is writing to the disk: updates, backups, an antivirus scan. Close the extra tasks and repeat the episode. If latency stays high without load, update the storage and chipset driver from the PC manufacturer.</p>
+  <p class="check"><b>How to check the result</b> Record the episode again: disk latency around the mark should drop. If the rise recurs at idle, show the recording to a specialist.</p>
+</article>
+
+<article class="advice">
+  <h3>Disk: queue around the mark increased</h3>
+  <p><b>What is visible</b> Disk: queue around the mark: average 1.6 (earlier 0.2; higher by 1.4 units), maximum 2.2.</p>
+  <p><b>What it may mean</b> More requests were waiting for the disk at the same time. This may follow from background writes or a slow drive; the recording does not determine the cause.</p>
+  <p><b>What to do</b> Close programs that actively write to the disk and repeat the episode. If the queue grows without load, check the drive and its driver.</p>
+  <p class="check"><b>How to check the result</b> Record the episode again: the average disk queue around the mark should decrease.</p>
+</article>
+
+<article class="advice">
+  <h3>Process example-app.exe used a noticeable share of CPU</h3>
+  <p><b>What is visible</b> example-app.exe: average 42.4% of all CPUs over the episode, maximum 78%.</p>
+  <p><b>What it may mean</b> This is an observation about the process, not a diagnosis: a work application, a browser or a background task can behave like this.</p>
+  <p><b>What to do</b> Check what this program is and whether you need it now. If not, close it normally; do not disable services or system processes blindly.</p>
+  <p class="check"><b>How to check the result</b> Record a new episode at a similar moment: the average share of this process should drop.</p>
+</article>
+
+<h2>Processes with the highest average CPU load</h2>
+<div class="table-wrap"><table><thead><tr><th>Process</th><th>Average share of all CPUs</th><th>Maximum</th></tr></thead><tbody><tr><td>example-app.exe</td><td class="num">42.4 %</td><td class="num">78 %</td></tr><tr><td>work-app.exe</td><td class="num">9.8 %</td><td class="num">22 %</td></tr><tr><td>browser.exe</td><td class="num">6.1 %</td><td class="num">14.3 %</td></tr></tbody></table></div><p class="small">Process names are fictional: this is a demonstration example, not data from your PC.</p>
+<h2>Measurements</h2>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Phase</th><th>CPU</th><th>Free RAM</th><th>RAM in use</th><th>Commit</th><th>Disk, ms</th><th>Queue</th><th>Top process</th></tr></thead><tbody><tr class=""><td class="mono">14:59:05</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:10</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:15</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:20</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:25</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:30</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:35</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:40</td><td>before</td><td class="num">24 %</td><td class="num">6226 MB</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0.2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:45</td><td>around the mark</td><td class="num">78 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">60 %</td><td class="num">18</td><td class="num">0.8</td><td>example-app.exe (72 %)</td></tr><tr class=""><td class="mono">14:59:50</td><td>around the mark</td><td class="num">84 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">60 %</td><td class="num">24</td><td class="num">1.2</td><td>example-app.exe (76 %)</td></tr><tr class=""><td class="mono">14:59:55</td><td>around the mark</td><td class="num">88 %</td><td class="num">5898 MB</td><td class="num">64 %</td><td class="num">60 %</td><td class="num">28</td><td class="num">1.5</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:00</td><td>around the mark</td><td class="num">91 %</td><td class="num">5898 MB</td><td class="num">64 %</td><td class="num">60 %</td><td class="num">32</td><td class="num">1.8</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:05</td><td>around the mark</td><td class="num">94 %</td><td class="num">5734 MB</td><td class="num">65 %</td><td class="num">60 %</td><td class="num">36</td><td class="num">2.1</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:10</td><td>around the mark</td><td class="num">87 %</td><td class="num">5734 MB</td><td class="num">65 %</td><td class="num">60 %</td><td class="num">48</td><td class="num">2.2</td><td>example-app.exe (78 %)</td></tr><tr class="after"><td class="mono">15:00:15</td><td>after</td><td class="num">34 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">5</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:20</td><td>after</td><td class="num">32 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:25</td><td>after</td><td class="num">31 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:30</td><td>after</td><td class="num">30 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">3</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:35</td><td>after</td><td class="num">29 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">3</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:40</td><td>after</td><td class="num">30 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:45</td><td>after</td><td class="num">31 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:50</td><td>after</td><td class="num">32 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:55</td><td>after</td><td class="num">30 %</td><td class="num">6062 MB</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">5</td><td class="num">0.3</td><td>example-app.exe (43 %)</td></tr></tbody></table></div>
+<h2>What was measured and what was not</h2>
+<div class="nc-grid">
+  <div><h4>What was measured</h4><ul><li>Processor</li><li>Memory</li><li>Disk</li><li>Page swapping</li></ul></div>
+  <div><h4>What was not measured</h4><p>GPU, FPS, temperature, network and per-process disk activity.</p></div>
+</div>
+<h2>If the slowdown happens again</h2>
+<ol class="next-steps"><li>Record another episode right at the moment of the slowdown.</li><li>If the slowdown is constant, run the computer check.</li><li>If websites are slow, check the internet.</li><li>If one particular program freezes, pay attention to it in the next episode.</li></ol>
+<h2>Limitations</h2>
+<ul><li>This is a record of measurements, not a diagnosis: no bottleneck is determined automatically and there are no upgrade recommendations.</li><li>GPU, FPS, temperature, network and per-process disk activity are not measured; there are no benchmarks. The comparison around the mark is averages and maxima in the windows −60…−15 / −15…&#43;15 / &#43;15…&#43;60 s; this is not proof of a cause. When a window&#39;s coverage is below 80%, the comparison is not built.</li><li>Thresholds are heuristics, not proof of a fault. The report distinguishes four outcomes: notable changes, no notable changes, high load around the mark, and not enough data.</li><li>CPU is the average load of all logical processors (except systems with more than 64 logical CPUs); disk counters are the _Total aggregate, not an individual system drive.</li><li>Unavailable values are shown as “—” and are not zero; some processes are unavailable without administrator rights. Data stays local: Watch does not send it to the network.</li></ul>
+<footer>Diagnorium Capture a slowdown · local file, no network · not a conclusion; check the data before making decisions.</footer>
+</main></body></html>

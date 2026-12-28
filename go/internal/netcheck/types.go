@@ -174,6 +174,15 @@ type Bufferbloat struct {
 // ProbeFunc measures one latency probe and returns its duration.
 type ProbeFunc func(ctx context.Context, host string, timeout time.Duration) (time.Duration, error)
 
+// ProgressMetrics carries structured live values for the network UI. Values
+// are nil until measured: a real zero is kept, an absent measurement stays nil.
+type ProgressMetrics struct {
+	DownloadMbps *float64 `json:"download_mbps,omitempty"`
+	UploadMbps   *float64 `json:"upload_mbps,omitempty"`
+	LatencyMs    *float64 `json:"latency_ms,omitempty"`
+	LossPercent  *float64 `json:"loss_percent,omitempty"`
+}
+
 // Progress is one stage update for the network test UI. Done is the number of
 // fully completed stages out of Total; Detail carries the latest measurement.
 type Progress struct {
@@ -185,6 +194,9 @@ type Progress struct {
 	// Chain is an optional snapshot of the connection chain for live UI
 	// updates. It is sent for the "connection", "idle" and "done" stages.
 	Chain []ChainLink
+	// Metrics are optional structured live values; the UI must not parse Detail
+	// with regular expressions when these are present.
+	Metrics *ProgressMetrics
 }
 
 // Config controls the bounded test. Zero values are filled by withDefaults.

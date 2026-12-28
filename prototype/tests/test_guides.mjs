@@ -48,6 +48,26 @@ const pages = [
     type: "Article",
     title: "Disk at 100%: what it means and what to check — Diagnorium",
   },
+  {
+    rel: "guides/startup/index.html",
+    lang: "ru",
+    inLanguage: "ru-RU",
+    canonical: "https://diagnorium.ru/guides/startup/",
+    ru: "https://diagnorium.ru/guides/startup/",
+    en: "https://diagnorium.com/en/guides/startup/",
+    type: "Article",
+    title: "Windows долго запускается: как отключить автозагрузку — Diagnorium",
+  },
+  {
+    rel: "en/guides/startup/index.html",
+    lang: "en",
+    inLanguage: "en-US",
+    canonical: "https://diagnorium.com/en/guides/startup/",
+    ru: "https://diagnorium.ru/guides/startup/",
+    en: "https://diagnorium.com/en/guides/startup/",
+    type: "Article",
+    title: "Windows takes long to start: how to disable startup apps — Diagnorium",
+  },
 ];
 
 const decode = (s) =>
@@ -134,6 +154,12 @@ for (const p of pages) {
   assert.ok(s.includes(`href="${p.en}" hreflang="en"`), `${rel}: EN language link`);
 
   const graph = jsonLd(s, rel);
+  const expectedTypes = p.type === "Article"
+    ? ["Article", "BreadcrumbList", "FAQPage", "WebPage", "WebSite", "Organization"]
+    : ["CollectionPage", "ItemList", "BreadcrumbList", "WebSite", "Organization"];
+  for (const type of expectedTypes) {
+    assert.ok(graph.some((x) => x["@type"] === type), `${rel}: ${type} JSON-LD is missing`);
+  }
   const page = graph.find((x) => x["@type"] === p.type);
   assert.ok(page, `${rel}: ${p.type} JSON-LD is missing`);
   assert.equal(page.url, p.canonical, `${rel}: JSON-LD page URL`);
@@ -190,8 +216,22 @@ for (const [rel, href] of [
 // The index lists the first article and the article links back to the index.
 assert.ok(read("guides/index.html").includes('href="disk-100/"'), "RU index: first article link is missing");
 assert.ok(read("en/guides/index.html").includes('href="disk-100/"'), "EN index: first article link is missing");
+assert.ok(read("guides/index.html").includes('href="startup/"'), "RU index: startup guide card is missing");
+assert.ok(read("en/guides/index.html").includes('href="startup/"'), "EN index: startup guide card is missing");
 assert.ok(read("guides/index.html").includes("Компьютер зависает"), "RU index: next-article roadmap is missing");
 assert.ok(read("en/guides/index.html").includes("The computer freezes"), "EN index: next-article roadmap is missing");
+
+// The CollectionPage ItemList exposes both published guides in order.
+for (const [rel, expected] of [
+  ["guides/index.html", ["https://diagnorium.ru/guides/disk-100/", "https://diagnorium.ru/guides/startup/"]],
+  ["en/guides/index.html", ["https://diagnorium.com/en/guides/disk-100/", "https://diagnorium.com/en/guides/startup/"]],
+]) {
+  const graph = jsonLd(read(rel), rel);
+  const list = graph.find((x) => x["@type"] === "ItemList");
+  assert.ok(list, `${rel}: ItemList is missing`);
+  assert.deepEqual(list.itemListElement.map((x) => x.url), expected, `${rel}: ItemList URLs`);
+  assert.deepEqual(list.itemListElement.map((x) => x.position), [1, 2], `${rel}: ItemList positions`);
+}
 
 // Article-only checks: structured data, visible FAQ, sources, honest limits.
 const articles = [
@@ -200,6 +240,7 @@ const articles = [
     canonical: "https://diagnorium.ru/guides/disk-100/",
     headline: "Диск загружен на 100%: что это значит и что проверить",
     author: "Степан Мартьянов",
+    date: "2026-12-27",
     indexHref: "/guides/",
     downloadHref: "/download/",
     reportHref: "/report/?demo=1",
@@ -217,6 +258,7 @@ const articles = [
     canonical: "https://diagnorium.com/en/guides/disk-100/",
     headline: "Disk at 100%: what it means and what to check",
     author: "Stepan Martyanov",
+    date: "2026-12-27",
     indexHref: "/en/guides/",
     downloadHref: "/en/download/",
     reportHref: "/en/report/?demo=1",
@@ -228,6 +270,125 @@ const articles = [
     ],
     limits: ["does not name the culprit automatically", "does not read full SMART", "does not run stress tests", "does not repair or tune Windows"],
     honest: ["zero does not prove the drive is healthy", "“Healthy” from Windows Storage is not a passed SMART test", "It is not a final diagnosis"],
+  },
+  {
+    rel: "guides/startup/index.html",
+    canonical: "https://diagnorium.ru/guides/startup/",
+    headline: "Windows долго запускается: как отключить программы в автозагрузке",
+    author: "Степан Мартьянов",
+    date: "2026-12-28",
+    indexHref: "/guides/",
+    downloadHref: "/download/",
+    reportHref: "/report/?demo=1",
+    watchHref: "/watch/",
+    sources: [
+      "https://support.microsoft.com/ru-ru/windows/experience/startup-boot/configure-startup-applications-in-windows",
+      "https://support.microsoft.com/ru-ru/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+      "https://learn.microsoft.com/ru-ru/windows/apps/develop/launch/launch-settings",
+      "https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10",
+    ],
+    limits: [
+      "не отключает и не удаляет записи",
+      "не меняет настройки",
+      "не заменяет проверку диска, памяти и журналов событий",
+      "не даёт обещанного «ускорения в разы»",
+    ],
+    honest: [
+      "Список автозагрузки в отчёте неполный",
+      "Много записей — повод посмотреть список, а не доказанная причина",
+      "«Не измерено» — Windows ещё не собрала статистику",
+      "не называет виновника автоматически",
+    ],
+    // The step-by-step must stay: how to open Task Manager, which tab, Disable,
+    // how to find the culprit, how to return, and what not to disable.
+    required: [
+      "Ctrl+Shift+Esc",
+      "«Автозагрузка»",
+      "«Автозагрузка приложений»",
+      "«Отключить»",
+      "«Включить»",
+      "«Влияние на запуск»",
+      "«Последнее влияние на запуск»",
+      "«Время запуска»",
+      "«Параметры» → «Приложения» → «Автозагрузка»",
+      "ms-settings:startupapps",
+      "не нужно удалять",
+      "Не удаляйте программы",
+      "Не отключайте всё подряд",
+      "службы",
+      "драйверы",
+      "защит",
+      "Не отключать вручную: могут быть нужны системе или защите",
+      "Не отключать: оборудование может перестать работать",
+      "Оставлять включённой: экономия секунд не стоит потери защиты",
+      "неизвестные записи",
+      "Не трогать, пока не выясните, что это и кто издатель",
+      "официальную инструкцию Microsoft",
+      "Перезагрузите компьютер",
+      "Нажмите «Включить» и перезагрузитесь",
+      "«Издатель»",
+      "цифровую подпись",
+      "«оптимизаторы»",
+      "чистильщики реестра",
+    ],
+  },
+  {
+    rel: "en/guides/startup/index.html",
+    canonical: "https://diagnorium.com/en/guides/startup/",
+    headline: "Windows takes long to start: how to disable startup apps",
+    author: "Stepan Martyanov",
+    date: "2026-12-28",
+    indexHref: "/en/guides/",
+    downloadHref: "/en/download/",
+    reportHref: "/en/report/?demo=1",
+    watchHref: "/en/watch/",
+    sources: [
+      "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows",
+      "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+      "https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings",
+      "https://learn.microsoft.com/en-us/answers/questions/4239645/startup-impact-not-measured-in-windows-10",
+    ],
+    limits: [
+      "does not disable or delete entries",
+      "does not change settings",
+      "does not replace checking the drive, memory and event logs",
+      "does not promise a speed-up",
+    ],
+    honest: [
+      "The startup list in the report is partial",
+      "Many entries mean it is worth a look, not a proven cause",
+      "Not measured means Windows has no statistics yet",
+      "does not name the culprit automatically",
+    ],
+    required: [
+      "Ctrl+Shift+Esc",
+      "Startup tab",
+      "Startup apps",
+      "Disable",
+      "Enable",
+      "Startup impact",
+      "Startup time",
+      "Last impact",
+      "Settings → Apps → Startup",
+      "ms-settings:startupapps",
+      "do not need to uninstall",
+      "Do not uninstall apps",
+      "Do not turn everything off",
+      "services",
+      "drivers",
+      "security",
+      "Do not disable by hand",
+      "Do not disable: hardware may stop working",
+      "Leave it on: a few seconds are not worth losing protection",
+      "unknown entries",
+      "Leave it until you know what it is and who publishes it",
+      "Microsoft's official instructions",
+      "Restart and check",
+      "Publisher",
+      "digital signature",
+      "optimizers",
+      "registry cleaners",
+    ],
   },
 ];
 
@@ -241,14 +402,18 @@ for (const a of articles) {
   assert.equal(article.author?.name, a.author, `${a.rel}: Article author`);
   assert.equal(article.publisher?.["@id"], "https://diagnorium.ru/#organization", `${a.rel}: Article publisher`);
   assert.equal(article.mainEntityOfPage?.["@id"], `${a.canonical}#webpage`, `${a.rel}: Article mainEntityOfPage`);
-  assert.equal(article.datePublished, "2026-12-27", `${a.rel}: datePublished`);
-  assert.equal(article.dateModified, "2026-12-27", `${a.rel}: dateModified`);
+  assert.equal(article.datePublished, a.date, `${a.rel}: datePublished`);
+  assert.equal(article.dateModified, a.date, `${a.rel}: dateModified`);
   for (const url of a.sources) assert.ok(article.citation?.includes(url), `${a.rel}: citation ${url} is missing`);
+  assert.ok(a.sources.length >= 3, `${a.rel}: at least three official sources are expected`);
+  for (const url of a.sources) assert.match(url, /^https:\/\//, `${a.rel}: source must be an https URL: ${url}`);
 
   const webPage = graph.find((x) => x["@type"] === "WebPage");
   assert.ok(webPage, `${a.rel}: WebPage JSON-LD is missing`);
   assert.equal(webPage.mainEntity?.["@id"], `${a.canonical}#article`, `${a.rel}: WebPage mainEntity`);
   assert.equal(webPage.breadcrumb?.["@id"], `${a.canonical}#breadcrumb`, `${a.rel}: WebPage breadcrumb`);
+  assert.equal(webPage.datePublished, a.date, `${a.rel}: WebPage datePublished`);
+  assert.equal(webPage.dateModified, a.date, `${a.rel}: WebPage dateModified`);
 
   const faq = graph.find((x) => x["@type"] === "FAQPage");
   assert.ok(faq, `${a.rel}: FAQPage JSON-LD is missing`);
@@ -271,16 +436,18 @@ for (const a of articles) {
     assert.ok(s.includes(`href="${source}"`), `${a.rel}: source link ${source} is missing`);
     assert.ok(s.includes(`href="${source}" target="_blank" rel="noopener"`), `${a.rel}: source link ${source} must open safely`);
   }
-  for (const phrase of [...a.limits, ...a.honest]) {
+  for (const phrase of [...a.limits, ...a.honest, ...(a.required || [])]) {
     assert.ok(s.includes(phrase), `${a.rel}: honest-limits phrase is missing: ${phrase}`);
   }
   assert.doesNotMatch(s, /(?:вылечит|ускорит в два раза|точно определит причину|заменит AIDA64|полностью восстановит данные)/i, `${a.rel}: overpromise`);
   assert.doesNotMatch(s, /(?:will cure|twice as fast|will identify the exact cause|replaces AIDA64|fully recover your data)/i, `${a.rel}: overpromise`);
 
-  // The culprits table must expose labels for its stacked mobile layout.
-  const tbody = (s.match(/<tbody>[\s\S]*?<\/tbody>/) || [""])[0];
-  assert.ok(tbody, `${a.rel}: culprits table body is missing`);
-  assert.equal((tbody.match(/<td\b[^>]*data-label="/g) || []).length, (tbody.match(/<td\b/g) || []).length, `${a.rel}: every table cell needs a data-label`);
+  // Every table must expose labels for its stacked mobile layout.
+  const tbodies = [...s.matchAll(/<tbody>[\s\S]*?<\/tbody>/g)].map((m) => m[0]);
+  assert.ok(tbodies.length >= 1, `${a.rel}: table body is missing`);
+  for (const tbody of tbodies) {
+    assert.equal((tbody.match(/<td\b[^>]*data-label="/g) || []).length, (tbody.match(/<td\b/g) || []).length, `${a.rel}: every table cell needs a data-label`);
+  }
 
   // Table of contents anchors resolve inside the same page.
   const ids = new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
@@ -292,19 +459,29 @@ for (const a of articles) {
 }
 
 // Sitemaps and llms.txt announce both languages of the section.
-for (const [file, urls] of [
-  ["sitemap.xml", ["https://diagnorium.ru/guides/", "https://diagnorium.ru/guides/disk-100/"]],
-  ["sitemap-en.xml", ["https://diagnorium.com/en/guides/", "https://diagnorium.com/en/guides/disk-100/"]],
+for (const [file, entries] of [
+  ["sitemap.xml", [
+    ["https://diagnorium.ru/guides/", "2026-12-28"],
+    ["https://diagnorium.ru/guides/disk-100/", "2026-12-27"],
+    ["https://diagnorium.ru/guides/startup/", "2026-12-28"],
+  ]],
+  ["sitemap-en.xml", [
+    ["https://diagnorium.com/en/guides/", "2026-12-28"],
+    ["https://diagnorium.com/en/guides/disk-100/", "2026-12-27"],
+    ["https://diagnorium.com/en/guides/startup/", "2026-12-28"],
+  ]],
 ]) {
   const s = read(file);
-  for (const url of urls) {
+  const newsStart = s.indexOf("<!-- news:articles:start -->");
+  for (const [url, lastmod] of entries) {
     const at = s.indexOf(`<loc>${url}</loc>`);
     assert.ok(at >= 0, `${file}: ${url} is missing`);
     const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
-    assert.ok(chunk.includes("<lastmod>2026-12-27</lastmod>"), `${file}: lastmod for ${url}`);
+    assert.ok(chunk.includes(`<lastmod>${lastmod}</lastmod>`), `${file}: lastmod for ${url}`);
     assert.ok(chunk.includes(`hreflang="ru" href="https://diagnorium.ru/guides/`), `${file}: RU alternate for ${url}`);
     assert.ok(chunk.includes(`hreflang="en" href="https://diagnorium.com/en/guides/`), `${file}: EN alternate for ${url}`);
     assert.ok(chunk.includes('hreflang="x-default"'), `${file}: x-default for ${url}`);
+    assert.ok(newsStart > at, `${file}: ${url} must stay in the static part outside the news block`);
   }
   assert.ok(s.includes("<!-- news:articles:start -->"), `${file}: news marker is missing`);
 }
@@ -315,8 +492,11 @@ for (const url of [
   "https://diagnorium.com/en/guides/",
   "https://diagnorium.ru/guides/disk-100/",
   "https://diagnorium.com/en/guides/disk-100/",
+  "https://diagnorium.ru/guides/startup/",
+  "https://diagnorium.com/en/guides/startup/",
 ]) {
   assert.ok(llms.includes(url), `llms.txt: ${url} is missing`);
 }
+assert.ok(llms.includes("Windows takes long to start: how to disable startup apps"), "llms.txt: startup guide description is missing");
 
-console.log("Guides regression: OK (4 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");
+console.log("Guides regression: OK (6 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");

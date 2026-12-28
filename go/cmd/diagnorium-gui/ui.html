@@ -226,6 +226,53 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .watch-live.is-running .btn.signal{color:#10241f}
 .watch-live.is-paused{border-color:var(--red)}
 .watch-live.is-running{border-color:var(--ink)}
+.watch-live{padding:16px 20px}
+.watch-live-intro h3{margin:3px 0 0;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.watch-lead{font-size:14.5px;line-height:1.45;color:var(--text);margin:6px 0 0;max-width:560px}
+.watch-status-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin-top:10px}
+.watch-state-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);border:1px solid var(--ink);flex:none;align-self:center}
+.watch-live.is-running .watch-state-dot{background:var(--signal)}
+#watch-state{font-size:13px;font-weight:650;color:var(--ink)}
+.watch-detail{font-size:12px;color:var(--muted)}
+.watch-steps-ui{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;list-style:none;margin:12px 0 0;padding:0}
+.watch-steps-ui li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--text)}
+.watch-step-n{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--ink);border-radius:50%;font-family:var(--mono);font-size:10px;color:var(--ink)}
+.watch-links-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:12px}
+.watch-fork{display:inline-flex;gap:7px;align-items:baseline;color:var(--muted)}
+.watch-mark-error{margin:10px 0 0;padding:8px 11px;border:1px solid #c98a7d;background:#f5e1db;color:#6d2118;font-size:12px;line-height:1.45}
+.watch-live.is-running .watch-lead,.watch-live.is-running .watch-steps-ui li,.watch-live.is-running #watch-state{color:#f2f5ef}
+.watch-live.is-running .watch-detail,.watch-live.is-running .watch-fork{color:#d6e2dc}
+.watch-live.is-running .watch-step-n{border-color:#a8c1b8;color:#f2f5ef}
+.watch-live.is-running .inline-link{color:#f2f5ef;text-decoration-color:#2f5047}
+.watch-live.is-running .watch-result{display:none}
+.watch-live.is-running .watch-local{display:block;color:#d6e2dc}
+.watch-summary{margin-top:14px;padding:18px 22px;border:1px solid var(--ink);border-top:3px solid var(--signal);background:var(--card)}
+.watch-summary-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.watch-summary-head .label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--signal)}
+.watch-summary-head h3{margin:4px 0;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.12;letter-spacing:-.02em;color:var(--ink)}
+.watch-summary-status{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);text-align:right}
+.watch-episode-id{color:var(--dim);word-break:break-all}
+.watch-complete{color:var(--accent);text-transform:uppercase}
+.watch-complete.is-incomplete{color:var(--red)}
+.watch-summary-label{margin:14px 0 6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.watch-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.watch-metric{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.watch-metric-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.watch-metric-label{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.watch-metric-change{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.watch-metric-delta{font-family:var(--mono);font-size:26px;font-weight:500;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.watch-metric-delta.trend-up{color:var(--red)}
+.watch-metric-delta.trend-flat,.watch-metric-delta.trend-missing{color:var(--muted)}
+.watch-metric-max{font-size:11px;color:var(--muted)}
+.watch-summary-action{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--paper);border-radius:0 3px 3px 0}
+.watch-summary-action .label{display:block;margin-bottom:2px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.watch-summary-action p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.watch-summary-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.app-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;max-width:min(640px,calc(100% - 32px));padding:11px 14px;background:var(--ink);color:#f2f5ef;border:1px solid var(--ink);box-shadow:0 6px 24px rgba(19,33,28,.22);font-size:13px;line-height:1.4}
+.app-toast .inline-link{color:#fff;text-decoration-color:#52635a;white-space:nowrap}
+.app-toast .toast-close{font-size:18px;line-height:1;padding:0 2px;text-decoration:none}
+@media(max-width:880px){.watch-summary-grid{grid-template-columns:1fr}.watch-steps-ui{grid-template-columns:1fr}.watch-live-head{flex-direction:column}.watch-summary-head{flex-direction:column}.watch-summary-status{align-items:flex-start;text-align:left}}
+@media(max-width:600px){.watch-live,.watch-summary{padding:14px}.watch-live-actions{width:100%}.watch-live-actions .btn{flex:1 1 auto}}
 @media(max-width:880px){.watch-live-head,.watch-bottom{flex-direction:column;align-items:flex-start}.watch-side{align-items:flex-start;text-align:left}.watch-live-actions{justify-content:flex-start}.home-local{margin-left:0}}
 @media(max-width:880px){:root{--pad:28px}.hero,.result-grid{grid-template-columns:1fr;row-gap:30px}.context{border-top:1px solid var(--ink)}.scope{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scope li:first-child{border-top:1px solid var(--line)}.cards{grid-template-columns:1fr}.tab-note{display:none}main{padding-top:28px}.hero h1{max-width:680px}}
 @media(max-width:600px){.home-actions{grid-template-columns:1fr}:root{--pad:20px}.top-inner{min-height:60px}.meta{display:none}.scope{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.scan-head{display:block}.scan-count{text-align:left;margin-top:14px}.foot .wrap{align-items:flex-start;flex-direction:column;gap:5px}}
@@ -236,7 +283,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .result-head .kicker{margin-bottom:8px}
 .result-head h2{font-family:var(--serif);font-size:32px;line-height:1.05;letter-spacing:-.025em;margin:0 0 4px;color:var(--ink)}
 .result-lead{font-size:14px;line-height:1.4;color:var(--text);margin:0 0 10px;max-width:680px}
-.result-stats{display:flex;gap:42px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:0 0 12px}
+.result-stats{display:flex;gap:42px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0;margin:0 0 10px}
 .result-stats .stat{padding:0;border:0}
 .result-stats .stat+.stat{border-left:1px solid var(--line);padding-left:26px}
 .result-stats b{display:block;font-family:var(--mono);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
@@ -259,6 +306,34 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .result-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
 .result-actions .btn{min-height:44px}
 .result-saved{margin:10px 0 0;color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:.03em}
+.result-dashboard{margin:0 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.rd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rd-tile{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 10px 7px;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.rd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:14px}
+.rd-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rd-chip{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:2px;padding:1px 4px;white-space:nowrap}
+.rd-value{display:flex;align-items:baseline;gap:5px;min-height:25px}
+.rd-value b{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+.rd-value span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rd-sub{margin:0;min-height:15px;font-size:11px;line-height:1.35;color:var(--muted)}
+.rd-bar,.rd-seg{height:6px;margin-top:2px;background:var(--paper);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.rd-bar i,.rd-seg i{display:block;height:100%;width:0}
+.rd-bar i{background:var(--lime)}
+.rd-tile.is-alert .rd-bar i{background:var(--signal)}
+.rd-tile.is-warn .rd-bar i{background:#7a5b00}
+.rd-chart{height:38px;margin-top:2px}
+.rd-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.rd-chart .rd-area{fill:#125e5218;stroke:none}
+.rd-chart .rd-line{fill:none;stroke:var(--lime);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rd-chart .rd-gridline{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.rd-links{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.rd-link{padding:0 0 2px;background:transparent;border:0;border-bottom:1px solid var(--lime);color:var(--lime);font:500 10.5px/1.35 var(--mono);letter-spacing:.01em;text-align:left;cursor:pointer}
+.rd-link:hover,.rd-link:focus-visible{border-bottom-width:2px}
+.rd-seg .ok{background:var(--lime)}
+.rd-seg .err{background:var(--signal)}
+.rd-seg .skip{background:var(--muted)}
+@media(max-width:880px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rd-grid{grid-template-columns:1fr}}
 
 
 /* Protocol internet test — real stages only, live measured values. */
@@ -294,19 +369,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 #netcheck-result h2{font-family:var(--serif);font-size:32px;line-height:1.08;margin:4px 0 6px}
 #netcheck-result .lead{font-size:15px;margin:0 0 8px;max-width:720px}
 #netcheck-result .actions{margin-top:14px}
-.net-chain{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:14px 18px 12px;margin:0 0 18px}
+.net-chain{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px 14px 9px;margin:0 0 12px}
 .net-chain-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 0 6px}
 .net-chain-head .kicker{margin:0}
 .net-chain-route{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .net-chain-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.net-link{display:grid;grid-template-columns:9px 118px 112px minmax(0,1fr);align-items:baseline;column-gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.net-link{display:grid;grid-template-columns:9px 104px 100px minmax(0,1fr);align-items:baseline;column-gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .net-link:last-child{border-bottom:0;padding-bottom:2px}
 .net-link-dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--muted);background:transparent;transform:translateY(-1px)}
-.net-link-title{font-size:14px;font-weight:650;color:var(--ink)}
-.net-link-state{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.net-link-title{font-size:13px;font-weight:650;color:var(--ink)}
+.net-link-state{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .net-link-text{min-width:0}
-.net-link-text b{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink)}
-.net-link-detail{display:block;font-size:11.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.net-link-text b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink)}
+.net-link-detail{display:block;font-size:10.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.net-link[data-state="pending"] .net-link-text{display:none}
 .net-link[data-state="ok"] .net-link-dot{background:var(--lime);border-color:var(--lime)}
 .net-link[data-state="ok"] .net-link-state{color:var(--lime)}
 .net-link[data-state="partial"] .net-link-dot,.net-link[data-state="fail"] .net-link-dot{background:var(--signal);border-color:var(--signal)}
@@ -317,6 +393,25 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .net-outcome-block p{margin:0;font-size:15px;line-height:1.5;color:var(--ink);max-width:720px}
 .net-outcome-block ol,.net-outcome-block ul{margin:0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--text)}
 .net-outcome-block li{margin:0 0 4px}
+.net-dashboard{margin:12px 0 16px}
+.net-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 9px}
+.net-fig{min-width:0;padding:9px 11px 8px;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.net-fig-label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.net-fig-value{display:flex;align-items:baseline;gap:4px;margin-top:3px;min-height:27px}
+.net-fig-value b{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+.net-fig-value span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.net-fig-sub{margin:4px 0 0;min-height:15px;font-size:11px;line-height:1.35;color:var(--muted)}
+.net-bloat{padding:9px 13px 8px;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.net-bloat-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:0 0 5px}
+.net-bloat-head b{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.net-bloat-row{display:grid;grid-template-columns:112px minmax(0,1fr) 72px;align-items:center;gap:10px;padding:4px 0;font-size:12.5px}
+.net-bloat-row span{font-size:11.5px;color:var(--muted)}
+.net-bloat-row b{font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:right;color:var(--ink)}
+.net-bloat-bar{height:8px;background:var(--paper);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.net-bloat-bar i{display:block;height:100%;width:0;background:var(--lime)}
+.net-bloat-row.is-download .net-bloat-bar i{background:#7a5b00}
+.net-bloat-row.is-upload .net-bloat-bar i{background:var(--signal)}
+@media(max-width:880px){.net-figs{grid-template-columns:repeat(2,minmax(0,1fr))}.net-bloat-row{grid-template-columns:96px minmax(0,1fr) 64px}}
 @media(max-width:880px){
   .net-layout{grid-template-columns:1fr;gap:18px}
   .net-link{grid-template-columns:9px minmax(0,1fr);row-gap:1px}
@@ -376,9 +471,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </div>
       <article class="watch-live is-off" id="watch-live" aria-live="polite">
         <div class="watch-live-head">
-          <div>
-            <div class="label" data-i18n="watch.kicker">НАБЛЮДЕНИЕ</div>
-            <h3 id="watch-state" data-i18n="watch.offTitle">Наблюдение выключено</h3>
+          <div class="watch-live-intro">
+            <div class="label" data-i18n="watch.kicker">ЕСЛИ КОМПЬЮТЕР ТОРМОЗИТ ПЕРИОДИЧЕСКИ</div>
+            <h3 data-i18n="watch.title">Поймать торможение</h3>
+            <p class="watch-lead" data-i18n="watch.lead">Запишите, что происходит с компьютером именно в момент замедления.</p>
           </div>
           <div class="watch-live-actions">
             <button class="btn primary" id="watch-start-btn" type="button" data-i18n="watch.start">Начать наблюдение →</button>
@@ -386,10 +482,19 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <button class="btn secondary" id="watch-report-btn" type="button" hidden data-i18n="watch.lastReport">Последний отчёт →</button>
           </div>
         </div>
-        <p class="small watch-detail" id="watch-detail" data-i18n="watch.offDetail">Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.</p>
-        <p class="small watch-result" id="watch-result" data-i18n="watch.resultInfo">Что вы получите: локальный HTML-отчёт с окном −60…+60 с вокруг отметки — графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно открыть, сохранить и показать специалисту. Наблюдение не ускоряет компьютер и не ставит диагноз.</p>
-        <p class="small watch-local" data-i18n="watch.local">Работает в фоне. Данные хранятся локально.</p>
-        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс наблюдения" data-i18n-aria-label="a11y.watchProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
+        <div class="watch-status-row">
+          <span class="watch-state-dot" aria-hidden="true"></span>
+          <strong id="watch-state" data-i18n="watch.offTitle">Наблюдение выключено</strong>
+          <span class="watch-detail" id="watch-detail" data-i18n="watch.offDetail">Включите запись заранее: первые ~60 секунд наполняется буфер. В момент замедления нажмите «Сейчас тормозит».</span>
+        </div>
+        <ol class="watch-steps-ui">
+          <li><span class="watch-step-n" aria-hidden="true">1</span><span data-i18n="watch.step1">Включите запись заранее.</span></li>
+          <li><span class="watch-step-n" aria-hidden="true">2</span><span data-i18n="watch.step2">Нажмите «Сейчас тормозит».</span></li>
+          <li><span class="watch-step-n" aria-hidden="true">3</span><span data-i18n="watch.step3">Подождите ещё минуту.</span></li>
+        </ol>
+        <p class="small watch-result" id="watch-result" data-i18n="watch.resultInfo">В подробном отчёте — До / Около / После, графики, топ процессов и ограничения.</p>
+        <p class="small watch-local" data-i18n="watch.local">Работает в фоне. Данные остаются на компьютере.</p>
+        <div class="watch-progress" id="watch-progress" role="progressbar" aria-label="Прогресс записи" data-i18n-aria-label="a11y.watchProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="watch-progress-fill"></span></div>
         <div class="watch-bottom">
           <div class="watch-metrics">
             <div><span data-i18n="watch.cpu">Процессор</span><b id="watch-cpu">—</b></div>
@@ -400,6 +505,32 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <span><span data-i18n="watch.topLabel">Наибольшая нагрузка CPU:</span> <b id="watch-top">—</b></span>
             <span class="watch-episodes" id="watch-episodes" data-i18n="watch.noEpisodes">Эпизодов пока нет</span>
           </div>
+        </div>
+        <div class="watch-links-row">
+          <button type="button" class="inline-link" id="watch-how-btn" data-i18n="watch.howItWorks">Как это работает</button>
+          <button type="button" class="inline-link" id="watch-example-btn" data-i18n="watch.example">Пример отчёта</button>
+          <span class="watch-fork"><span data-i18n="watch.forkTitle">Тормозит постоянно?</span> <button type="button" class="inline-link" id="watch-check-btn" data-i18n="watch.checkComputer">Проверить компьютер</button></span>
+        </div>
+        <p class="watch-mark-error" id="watch-mark-error" role="alert" hidden></p>
+      </article>
+      <article class="watch-summary" id="watch-summary" hidden aria-live="polite">
+        <div class="watch-summary-head">
+          <div>
+            <div class="label" id="watch-summary-kicker" data-i18n="watch.summaryKicker">ЭПИЗОД ЗАПИСАН</div>
+            <h3 id="watch-summary-title">—</h3>
+            <p class="small" id="watch-summary-sub" hidden></p>
+          </div>
+          <div class="watch-summary-status">
+            <span class="watch-episode-id" id="watch-summary-episode"></span>
+            <span class="watch-complete" id="watch-summary-complete"></span>
+          </div>
+        </div>
+        <div class="label watch-summary-label" data-i18n="watch.whatChanged">Что изменилось</div>
+        <div class="watch-summary-grid" id="watch-summary-metrics"></div>
+        <div class="watch-summary-action"><span class="label" data-i18n="watch.summaryAction">Что делать</span><p id="watch-summary-action"></p></div>
+        <div class="watch-summary-actions">
+          <button class="btn primary" id="watch-summary-open" type="button" data-i18n="watch.openReport">Открыть подробный отчёт →</button>
+          <button class="btn secondary" id="watch-summary-again" type="button" data-i18n="watch.recordAnother">Записать ещё эпизод</button>
         </div>
       </article>
       <p class="note home-note" id="home-note" hidden></p>
@@ -476,6 +607,51 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <p class="kicker"><span class="dot"></span> <span data-i18n="net.result.kicker">Результат проверки</span></p>
         <h2 id="netcheck-result-title" data-i18n="net.doneTitle">Проверка интернета завершена</h2>
         <p class="lead" id="netcheck-summary"></p>
+        <div class="net-dashboard" id="net-dashboard" hidden aria-label="Главные измерения интернета" data-i18n-aria-label="a11y.netDashboard">
+          <div class="net-figs">
+            <div class="net-fig">
+              <span class="net-fig-label" data-i18n="net.download">Загрузка</span>
+              <div class="net-fig-value"><b id="net-fig-download">—</b><span data-i18n="net.mbpsShort">Мбит/с</span></div>
+              <p class="net-fig-sub" id="net-fig-download-sub"></p>
+            </div>
+            <div class="net-fig">
+              <span class="net-fig-label" data-i18n="net.upload">Отдача</span>
+              <div class="net-fig-value"><b id="net-fig-upload">—</b><span data-i18n="net.mbpsShort">Мбит/с</span></div>
+              <p class="net-fig-sub" id="net-fig-upload-sub"></p>
+            </div>
+            <div class="net-fig">
+              <span class="net-fig-label" data-i18n="net.latency">Задержка</span>
+              <div class="net-fig-value"><b id="net-fig-latency">—</b><span data-i18n="net.msShort">мс</span></div>
+              <p class="net-fig-sub" id="net-fig-latency-sub"></p>
+            </div>
+            <div class="net-fig">
+              <span class="net-fig-label" data-i18n="net.loss">Потери</span>
+              <div class="net-fig-value"><b id="net-fig-loss">—</b><span>%</span></div>
+              <p class="net-fig-sub" id="net-fig-loss-sub"></p>
+            </div>
+          </div>
+          <div class="net-bloat" id="net-fig-bloat" hidden>
+            <div class="net-bloat-head">
+              <span class="net-fig-label" data-i18n="net.bloat.title">Задержка под нагрузкой</span>
+              <b id="net-bloat-note"></b>
+            </div>
+            <div class="net-bloat-row" id="net-bloat-idle-row">
+              <span data-i18n="net.bloat.idle">Без нагрузки</span>
+              <div class="net-bloat-bar" aria-hidden="true"><i id="net-bloat-idle-bar"></i></div>
+              <b id="net-bloat-idle">—</b>
+            </div>
+            <div class="net-bloat-row is-download" id="net-bloat-download-row">
+              <span data-i18n="net.bloat.download">При загрузке</span>
+              <div class="net-bloat-bar" aria-hidden="true"><i id="net-bloat-download-bar"></i></div>
+              <b id="net-bloat-download">—</b>
+            </div>
+            <div class="net-bloat-row is-upload" id="net-bloat-upload-row">
+              <span data-i18n="net.bloat.upload">При отдаче</span>
+              <div class="net-bloat-bar" aria-hidden="true"><i id="net-bloat-upload-bar"></i></div>
+              <b id="net-bloat-upload">—</b>
+            </div>
+          </div>
+        </div>
         <div class="net-outcome" id="netcheck-outcome" hidden>
           <div class="net-outcome-block" id="netcheck-observation-block" hidden>
             <span class="net-outcome-label" data-i18n="net.outcome">Итог</span>
@@ -489,9 +665,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <span class="net-outcome-label" data-i18n="net.facts">Факты</span>
             <ul id="netcheck-facts"></ul>
           </div>
+          <div class="net-outcome-block" id="netcheck-check-block" hidden>
+            <span class="net-outcome-label" data-i18n="net.check">Как проверить результат</span>
+            <ol id="netcheck-check"></ol>
+          </div>
         </div>
         <p class="small" id="netcheck-open-note"></p>
-        <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button"><span data-i18n="net.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button" data-i18n="net.again">Проверить снова</button></div>
+        <div class="actions"><button class="btn primary" id="netcheck-open-btn" type="button"><span data-i18n="net.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button><button class="btn" id="netcheck-again-btn" type="button" data-i18n="net.again">Проверить снова</button><button class="btn ghost" id="netcheck-quick-btn" type="button" data-i18n="net.checkComputer">Проверить компьютер</button></div>
         <details class="glossary" id="net-glossary">
           <summary data-i18n="gl.summary">Термины простыми словами</summary>
           <dl>
@@ -558,11 +738,54 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <div class="stat is-error"><b id="stat-errors">—</b><span data-i18n="result.stats.errors">Ошибки сбора</span></div>
         <div class="stat"><b id="stat-skipped">—</b><span data-i18n="result.stats.skipped">Пропущено</span></div>
       </div>
+      <article class="result-dashboard" id="result-dashboard" hidden aria-label="Главные измерения" data-i18n-aria-label="a11y.resultDashboard">
+        <div class="rd-grid">
+          <section class="rd-tile" id="rd-tile-cpu">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.cpu">Процессор</span><span class="rd-chip" id="ov-cpu-chip" hidden></span></div>
+            <div class="rd-value"><b id="ov-cpu">—</b></div>
+            <p class="rd-sub" id="ov-cpu-sub"></p>
+            <div class="rd-chart" id="ov-cpu-chart" hidden></div>
+          </section>
+          <section class="rd-tile" id="rd-tile-memory">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.memory">Память</span></div>
+            <div class="rd-value"><b id="ov-memory">—</b></div>
+            <div class="rd-bar" aria-hidden="true"><i id="ov-memory-bar"></i></div>
+            <p class="rd-sub" id="ov-memory-sub"></p>
+          </section>
+          <section class="rd-tile" id="rd-tile-disk">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.disk">Системный диск</span></div>
+            <div class="rd-value"><b id="ov-disk">—</b><span id="ov-disk-unit"></span></div>
+            <div class="rd-bar" aria-hidden="true"><i id="ov-disk-bar"></i></div>
+            <p class="rd-sub" id="ov-disk-sub"></p>
+          </section>
+          <section class="rd-tile" id="rd-tile-startup">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.startup">Автозагрузка</span></div>
+            <div class="rd-value"><b id="ov-startup">—</b></div>
+            <p class="rd-sub" id="ov-startup-sub"></p>
+            <div class="rd-links">
+              <button type="button" class="rd-link" id="ov-startup-open" data-i18n="ov.startupOpen">Открыть автозагрузку</button>
+              <button type="button" class="rd-link" id="ov-startup-help" data-i18n="ov.startupHelp">Как отключить</button>
+            </div>
+          </section>
+          <section class="rd-tile" id="rd-tile-stability">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.stability">Стабильность</span></div>
+            <div class="rd-value"><b id="ov-stability">—</b></div>
+            <p class="rd-sub" id="ov-stability-sub"></p>
+          </section>
+          <section class="rd-tile" id="rd-tile-completeness">
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.completeness">Полнота проверки</span></div>
+            <div class="rd-value"><b id="ov-completeness">—</b></div>
+            <div class="rd-seg" aria-hidden="true"><i class="ok" id="ov-seg-ok"></i><i class="err" id="ov-seg-err"></i><i class="skip" id="ov-seg-skip"></i></div>
+            <p class="rd-sub" id="ov-completeness-sub"></p>
+          </section>
+        </div>
+      </article>
       <div class="actions result-actions">
-        <button class="btn primary" id="open-report-btn" type="button"><span data-i18n="result.openReport">Открыть полный отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn primary" id="open-report-btn" type="button"><span data-i18n="result.openShortReport">Открыть краткий отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="save-report-btn" type="button" data-i18n="result.save">Сохранить в…</button>
         <button class="btn ghost" id="again-btn" type="button" data-i18n="result.again">Повторить проверку</button>
         <button class="btn ghost" id="check-cooling-btn" type="button" data-i18n="result.cooling">Проверить охлаждение…</button>
+        <button class="btn ghost" id="result-netcheck-btn" type="button" data-netcheck="1"><span data-i18n="result.checkInternet">Проверить интернет</span> <span class="arrow" aria-hidden="true">→</span></button>
       </div>
       <p class="small result-saved" data-i18n="result.saved">Отчёт сохранён на компьютере</p>
       <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате" data-i18n-aria-label="a11y.resultSummary">
@@ -681,8 +904,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         </div>
       </article>
       <article class="card" id="watch">
-        <h3 data-i18n="useful.watch.title">Режим наблюдения — запись эпизода</h3>
-        <p data-i18n="useful.watch.text">Если компьютер периодически тормозит: включите «Наблюдение», а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный HTML-отчёт: графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.</p>
+        <h3 data-i18n="useful.watch.title">Поймать торможение — запись эпизода</h3>
+        <p data-i18n="useful.watch.text">Если компьютер периодически тормозит: включите запись заранее, а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный отчёт: До / Около / После, графики, топ процессов и ограничения. Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.</p>
         <div class="links">
           <button type="button" data-watch="1" data-i18n="useful.watch.link">Начать наблюдение</button>
         </div>
@@ -698,6 +921,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     </div>
   </section>
 </main>
+
+<div class="app-toast" id="app-toast" role="status" aria-live="polite" hidden>
+  <span id="app-toast-text"></span>
+  <button type="button" class="inline-link" id="app-toast-go" data-i18n="watch.toastGo">Открыть сводку</button>
+  <button type="button" class="inline-link toast-close" id="app-toast-close" aria-label="Закрыть уведомление" data-i18n-aria-label="a11y.toastClose">×</button>
+</div>
 
 <footer class="foot">
   <div class="wrap"><span data-i18n="footer.readonly">Только чтение · без отправки данных</span><span>Diagnorium <span class="sep">/</span> Windows 10 · 11 · x64</span></div>
@@ -722,10 +951,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "skip": "К содержанию",
       "a11y.brand": "Diagnorium — главная",
       "a11y.home": "Главное",
-      "a11y.watchProgress": "Прогресс наблюдения",
+      "a11y.watchProgress": "Прогресс записи",
+      "a11y.toastClose": "Закрыть уведомление",
       "a11y.netStages": "Этапы проверки интернета",
       "a11y.netLive": "Измерения",
       "a11y.netBar": "Прогресс проверки интернета",
+      "a11y.netDashboard": "Главные измерения интернета",
       "a11y.whatChecked": "Что проверяется",
       "a11y.diagBar": "Прогресс диагностики",
       "a11y.resultStats": "Итоги проверки",
@@ -755,31 +986,52 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "home.about": "О программе",
       "home.language": "Language / Язык",
       "home.local": "Отчёты сохраняются локально",
-      "watch.kicker": "НАБЛЮДЕНИЕ",
+      "watch.kicker": "ЕСЛИ КОМПЬЮТЕР ТОРМОЗИТ ПЕРИОДИЧЕСКИ",
+      "watch.title": "Поймать торможение",
+      "watch.lead": "Запишите, что происходит с компьютером именно в момент замедления.",
       "watch.offTitle": "Наблюдение выключено",
       "watch.start": "Начать наблюдение →",
       "watch.mark": "Сейчас тормозит",
       "watch.lastReport": "Последний отчёт →",
-      "watch.offDetail": "Если компьютер тормозит не постоянно: включите наблюдение, а в момент торможения нажмите «Сейчас тормозит» в трее.",
-      "watch.resultInfo": "Что вы получите: локальный HTML-отчёт с окном −60…+60 с вокруг отметки — графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно открыть, сохранить и показать специалисту. Наблюдение не ускоряет компьютер и не ставит диагноз.",
-      "watch.local": "Работает в фоне. Данные хранятся локально.",
+      "watch.offDetail": "Включите запись заранее: первые ~60 секунд наполняется буфер. В момент замедления нажмите «Сейчас тормозит».",
+      "watch.resultInfo": "В подробном отчёте — До / Около / После, графики, топ процессов и ограничения.",
+      "watch.local": "Работает в фоне. Данные остаются на компьютере.",
+      "watch.step1": "Включите запись заранее.",
+      "watch.step2": "Нажмите «Сейчас тормозит».",
+      "watch.step3": "Подождите ещё минуту.",
+      "watch.howItWorks": "Как это работает",
+      "watch.example": "Пример отчёта",
+      "watch.forkTitle": "Тормозит постоянно?",
+      "watch.checkComputer": "Проверить компьютер",
       "watch.cpu": "Процессор",
       "watch.memory": "Память",
       "watch.disk": "Диск · задержка",
       "watch.topLabel": "Наибольшая нагрузка CPU:",
       "watch.noEpisodes": "Эпизодов пока нет",
       "watch.pausedTitle": "На паузе",
-      "watch.pausedDetail": "Наблюдение приостановлено в меню трея.",
+      "watch.pausedDetail": "Запись приостановлена в меню трея.",
       "watch.capturingTitle": "Записываю эпизод",
-      "watch.capturingDetail": "Осталось {s} с. Не закрывайте наблюдение до конца записи — отчёт откроется в браузере.",
+      "watch.capturingDetail": "Осталось {s} с. Дождитесь сводки — она появится здесь или откроется в браузере.",
       "watch.readyTitle": "Готово к записи",
-      "watch.readyDetail": "При замедлении нажмите «Сейчас тормозит» — здесь или в трее. Отчёт покажет, что менялось за минуту до и после.",
+      "watch.readyDetail": "При замедлении нажмите «Сейчас тормозит» — здесь или в трее. Сводка покажет, что менялось около отметки.",
       "watch.warmingTitle": "Накапливаю данные",
       "watch.warmingDetail": "Буфер: {span} из {pre} с. Ещё немного — и можно будет нажать «Сейчас тормозит».",
       "watch.markCapturing": "Записываю…",
       "watch.markWarming": "Накапливаю…",
       "watch.episodes": "Эпизодов: {n}",
       "watch.episodesLast": "Эпизодов: {n} · последний {at}",
+      "watch.summaryKicker": "ЭПИЗОД ЗАПИСАН",
+      "watch.whatChanged": "Что изменилось",
+      "watch.summaryAction": "Что делать",
+      "watch.openReport": "Открыть подробный отчёт →",
+      "watch.recordAnother": "Записать ещё эпизод",
+      "watch.complete": "Запись полная",
+      "watch.incomplete": "Запись неполная",
+      "watch.maxShort": "макс. около отметки: {v}",
+      "watch.saveError": "Не удалось сохранить эпизод: {err}",
+      "watch.toastNew": "Эпизод записан. Сводка — на главной.",
+      "watch.toastError": "Не удалось сохранить эпизод. Подробности — в уведомлении в трее.",
+      "watch.toastGo": "Открыть сводку",
       "net.title": "Проверка интернета",
       "net.lead": "Проверяем цепочку «компьютер → роутер → внешняя сеть → DNS» и, если интернет есть, скорость и стабильность соединения.",
       "net.warn": "Проверка использует до ~40 МБ трафика и запускается только по кнопке. Если подключение не подтвердится, тест скорости и bufferbloat не запускаются. Отчёт остаётся на компьютере.",
@@ -822,12 +1074,29 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "net.outcome": "Итог",
       "net.todo": "Что делать",
       "net.facts": "Факты",
+      "net.check": "Как проверить результат",
       "net.openReport": "Открыть полный отчёт в браузере",
       "net.again": "Проверить снова",
       "net.openErrorNote": "Отчёт сохранён, но браузер не открылся: {err}. Нажмите кнопку ниже.",
-      "net.openNote": "Полный отчёт открыт в системном браузере. Если закрыли вкладку — откройте её снова кнопкой ниже.",
+      "net.openNote": "Отчёт сохранён на компьютере. Откройте его в браузере кнопкой ниже.",
+      "net.checkComputer": "Проверить компьютер",
       "net.failed": "Не удалось выполнить проверку интернета.",
       "net.startFailed": "Не удалось запустить проверку интернета.",
+      "net.mbpsShort": "Мбит/с",
+      "net.msShort": "мс",
+      "net.loss": "Потери",
+      "net.fig.skipped": "не измерялось",
+      "net.fig.downloadSub": "скачано {mb} МБ за {sec} с",
+      "net.fig.uploadSub": "отправлено {mb} МБ за {sec} с",
+      "net.fig.latencySub": "среднее по целям · разброс {min}–{max} мс · jitter до {jitter} мс",
+      "net.fig.lossSub": "худшая цель: {host} · {lost} из {sent} пакетов",
+      "net.fig.icmpBlocked": "ICMP не ответил — смотрите DNS/TCP",
+      "net.bloat.title": "Задержка под нагрузкой",
+      "net.bloat.idle": "Без нагрузки",
+      "net.bloat.download": "При загрузке",
+      "net.bloat.upload": "При отдаче",
+      "net.bloat.note": "медиана задержки",
+      "net.bloat.insufficient": "Недостаточно данных для оценки",
       "net.cancellingDetail": "Дождитесь остановки — отчёт покажет только выполненные этапы.",
       "net.headline.noInternet": "Интернет не найден",
       "net.headline.dns": "Интернет есть, DNS не подтвердил работу",
@@ -862,12 +1131,39 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.progress.measuring": "Проверяем показатели…",
       "result.kicker": "Результат диагностики",
       "result.title": "Отчёт готов",
+      "a11y.resultDashboard": "Главные измерения",
+      "ov.cpu": "Процессор",
+      "ov.memory": "Память",
+      "ov.disk": "Системный диск",
+      "ov.startup": "Автозагрузка",
+      "ov.stability": "Стабильность",
+      "ov.completeness": "Полнота проверки",
+      "ov.startupOpen": "Открыть автозагрузку",
+      "ov.startupHelp": "Как отключить",
+      "ov.gb": "ГБ",
+      "ov.cpuChart": "Нагрузка процессора во время проверки",
+      "ov.cpuSeries": "Среднее за {sec} с · максимум {max}",
+      "ov.cpuSnapshot": "В момент проверки · один снимок",
+      "ov.cpuInsufficient": "Мало данных для графика",
+      "ov.chipSnapshot": "один снимок",
+      "ov.chipIncludes": "включая Diagnorium",
+      "ov.noData": "Нет данных",
+      "ov.memorySub": "Занято {used} из {total} ГБ",
+      "ov.diskSub": "{drive} · свободно {pct} · {type}",
+      "ov.typeUnknown": "тип не определён",
+      "ov.startupSub": "записи · задачи и службы не входят",
+      "ov.stabilitySub": "аварийные завершения за {days} дн. · WHEA {whea} · зависаний {hangs} · сбросов {shutdowns}",
+      "ov.completenessSub": "ошибок {err} · пропущено {skip}",
+      "result.titlePartial": "Данные получены не полностью",
+      "errors.openStartup": "Не удалось открыть автозагрузку.",
       "result.leadOk": "Проверка завершена. Ниже — основные выводы и что с ними делать.",
       "result.leadPartial": "Проверка завершена, но часть данных недоступна — ограничения указаны в отчёте.",
       "result.stats.checks": "Проверок выполнено",
       "result.stats.errors": "Ошибки сбора",
       "result.stats.skipped": "Пропущено",
       "result.openReport": "Открыть полный отчёт в браузере",
+      "result.openShortReport": "Открыть краткий отчёт в браузере",
+      "result.checkInternet": "Проверить интернет",
       "result.save": "Сохранить в…",
       "result.again": "Повторить проверку",
       "result.cooling": "Проверить охлаждение…",
@@ -939,7 +1235,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "sec.result.ok": "Данные получены по всем {total} разделам. Отчёт сохранён на компьютере.",
       "useful.kicker": "Дополнительно",
       "useful.title": "Ещё",
-      "useful.lead": "Наблюдение, проверка сети, открытый код и обратная связь.",
+      "useful.lead": "Поймать торможение, проверка сети, открытый код и обратная связь.",
       "useful.opensource.title": "Открытый код и проверка",
       "useful.opensource.p1": "Исходники, сайт и проверки — в репозитории",
       "useful.opensource.p2": "(Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.",
@@ -947,8 +1243,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.feedback.title": "Обратная связь",
       "useful.feedback.text": "Нашли ошибку, непонятный вывод или есть идея? Напишите — это помогает делать Diagnorium точнее. Особенно интересно мнение мастеров и ИТ-специалистов.",
       "useful.feedback.link": "Оставить отзыв или предложение",
-      "useful.watch.title": "Режим наблюдения — запись эпизода",
-      "useful.watch.text": "Если компьютер периодически тормозит: включите «Наблюдение», а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный HTML-отчёт: графики CPU и памяти, сравнение «ранее / около / позже», топ процессов и блок «что видно → что может означать → что сделать → как проверить». Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.",
+      "useful.watch.title": "Поймать торможение — запись эпизода",
+      "useful.watch.text": "Если компьютер периодически тормозит: включите запись заранее, а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный отчёт: До / Около / После, графики, топ процессов и ограничения. Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.",
       "useful.watch.link": "Начать наблюдение",
       "useful.net.title": "Проверить интернет",
       "useful.net.text": "Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.",
@@ -974,10 +1270,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "skip": "Skip to content",
       "a11y.brand": "Diagnorium — home",
       "a11y.home": "Home",
-      "a11y.watchProgress": "Watch progress",
+      "a11y.watchProgress": "Recording progress",
+      "a11y.toastClose": "Close notification",
       "a11y.netStages": "Internet check stages",
       "a11y.netLive": "Measurements",
       "a11y.netBar": "Internet check progress",
+      "a11y.netDashboard": "Key internet measurements",
       "a11y.whatChecked": "What is checked",
       "a11y.diagBar": "Diagnostic progress",
       "a11y.resultStats": "Check totals",
@@ -1007,31 +1305,52 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "home.about": "About",
       "home.language": "Language / Язык",
       "home.local": "Reports are kept locally",
-      "watch.kicker": "WATCH",
+      "watch.kicker": "IF YOUR COMPUTER SLOWS DOWN NOW AND THEN",
+      "watch.title": "Capture a slowdown",
+      "watch.lead": "Record what is happening to your computer right at the moment of the slowdown.",
       "watch.offTitle": "Watch is off",
       "watch.start": "Start Watch →",
       "watch.mark": "It’s slow now",
       "watch.lastReport": "Latest report →",
-      "watch.offDetail": "If your computer slows down only sometimes: start Watch, and when it slows down press “It’s slow now” in the tray.",
-      "watch.resultInfo": "What you get: a local HTML report around the mark (−60…+60 s) — CPU and memory charts, a before / around / after comparison, top processes, and “what is visible → what it may mean → what to do → how to check”. You can open, save and show the report to a technician. Watch does not speed the PC up or diagnose the cause.",
-      "watch.local": "Runs in the background. Data is stored locally.",
+      "watch.offDetail": "Start recording in advance: the first ~60 seconds fill the buffer. When it slows down, press “It’s slow now”.",
+      "watch.resultInfo": "The detailed report shows Before / Around / After, charts, top processes and limitations.",
+      "watch.local": "Runs in the background. Data stays on your computer.",
+      "watch.step1": "Start recording in advance.",
+      "watch.step2": "Press “It’s slow now”.",
+      "watch.step3": "Wait one more minute.",
+      "watch.howItWorks": "How it works",
+      "watch.example": "Example report",
+      "watch.forkTitle": "Slow all the time?",
+      "watch.checkComputer": "Check the computer",
       "watch.cpu": "CPU",
       "watch.memory": "Memory",
       "watch.disk": "Disk · latency",
       "watch.topLabel": "Top CPU load:",
       "watch.noEpisodes": "No episodes yet",
       "watch.pausedTitle": "Paused",
-      "watch.pausedDetail": "Watch is paused from the tray menu.",
+      "watch.pausedDetail": "Recording is paused from the tray menu.",
       "watch.capturingTitle": "Recording an episode",
-      "watch.capturingDetail": "{s} s left. Do not close Watch before the recording ends — the report will open in the browser.",
+      "watch.capturingDetail": "{s} s left. Wait for the summary — it will appear here or open in your browser.",
       "watch.readyTitle": "Ready to record",
-      "watch.readyDetail": "When the computer slows down, press “It’s slow now” — here or in the tray. The report will show what changed in the minute before and after.",
+      "watch.readyDetail": "When the computer slows down, press “It’s slow now” — here or in the tray. The summary will show what changed around the mark.",
       "watch.warmingTitle": "Collecting data",
       "watch.warmingDetail": "Buffer: {span} of {pre} s. A little longer and you can press “It’s slow now”.",
       "watch.markCapturing": "Recording…",
       "watch.markWarming": "Collecting…",
       "watch.episodes": "Episodes: {n}",
       "watch.episodesLast": "Episodes: {n} · last {at}",
+      "watch.summaryKicker": "EPISODE RECORDED",
+      "watch.whatChanged": "What changed",
+      "watch.summaryAction": "What to do",
+      "watch.openReport": "Open the detailed report →",
+      "watch.recordAnother": "Record another episode",
+      "watch.complete": "Recording complete",
+      "watch.incomplete": "Recording incomplete",
+      "watch.maxShort": "max. around the mark: {v}",
+      "watch.saveError": "Could not save the episode: {err}",
+      "watch.toastNew": "Episode recorded. The summary is on the home screen.",
+      "watch.toastError": "Could not save the episode. Details are in the tray notification.",
+      "watch.toastGo": "Open summary",
       "net.title": "Internet check",
       "net.lead": "We check the chain “computer → router → external network → DNS” and, if the internet is available, the connection’s speed and stability.",
       "net.warn": "The check uses up to ~40 MB of traffic and starts only when you press the button. If the connection is not confirmed, the speed and bufferbloat tests do not run. The report stays on this computer.",
@@ -1074,12 +1393,29 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "net.outcome": "Outcome",
       "net.todo": "What to do",
       "net.facts": "Facts",
+      "net.check": "How to check the result",
       "net.openReport": "Open the full report in the browser",
       "net.again": "Check again",
       "net.openErrorNote": "The report is saved, but the browser did not open: {err}. Use the button below.",
-      "net.openNote": "The full report is open in your system browser. If you closed the tab, open it again with the button below.",
+      "net.openNote": "The report is saved on this computer. Open it in your browser with the button below.",
+      "net.checkComputer": "Check the computer",
       "net.failed": "The internet check failed.",
       "net.startFailed": "Could not start the internet check.",
+      "net.mbpsShort": "Mbit/s",
+      "net.msShort": "ms",
+      "net.loss": "Loss",
+      "net.fig.skipped": "not measured",
+      "net.fig.downloadSub": "downloaded {mb} MB in {sec} s",
+      "net.fig.uploadSub": "uploaded {mb} MB in {sec} s",
+      "net.fig.latencySub": "average across targets · range {min}–{max} ms · jitter up to {jitter} ms",
+      "net.fig.lossSub": "worst target: {host} · {lost} of {sent} packets",
+      "net.fig.icmpBlocked": "ICMP did not answer — see DNS/TCP",
+      "net.bloat.title": "Latency under load",
+      "net.bloat.idle": "Idle",
+      "net.bloat.download": "During download",
+      "net.bloat.upload": "During upload",
+      "net.bloat.note": "median latency",
+      "net.bloat.insufficient": "Not enough data to assess",
       "net.cancellingDetail": "Wait for the stop — the report will show only the stages that ran.",
       "net.headline.noInternet": "No internet connection found",
       "net.headline.dns": "The internet works, but DNS did not confirm it",
@@ -1114,12 +1450,39 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.progress.measuring": "Checking the readings…",
       "result.kicker": "Diagnostic result",
       "result.title": "Report ready",
+      "a11y.resultDashboard": "Key measurements",
+      "ov.cpu": "Processor",
+      "ov.memory": "Memory",
+      "ov.disk": "System drive",
+      "ov.startup": "Startup",
+      "ov.stability": "Stability",
+      "ov.completeness": "Check completeness",
+      "ov.startupOpen": "Open startup apps",
+      "ov.startupHelp": "How to disable",
+      "ov.gb": "GB",
+      "ov.cpuChart": "CPU load during the check",
+      "ov.cpuSeries": "Average over {sec} s · max {max}",
+      "ov.cpuSnapshot": "At check time · single snapshot",
+      "ov.cpuInsufficient": "Not enough data for a chart",
+      "ov.chipSnapshot": "single snapshot",
+      "ov.chipIncludes": "includes Diagnorium",
+      "ov.noData": "No data",
+      "ov.memorySub": "{used} of {total} GB in use",
+      "ov.diskSub": "{drive} · {pct} free · {type}",
+      "ov.typeUnknown": "type unknown",
+      "ov.startupSub": "entries · tasks and services not included",
+      "ov.stabilitySub": "crashes in {days} days · WHEA {whea} · hangs {hangs} · shutdowns {shutdowns}",
+      "ov.completenessSub": "{err} errors · {skip} skipped",
+      "result.titlePartial": "Some data was not collected",
+      "errors.openStartup": "Could not open startup settings.",
       "result.leadOk": "The check is complete. Below are the key findings and what to do about them.",
       "result.leadPartial": "The check is complete, but some data was unavailable — the limitations are listed in the report.",
       "result.stats.checks": "Checks completed",
       "result.stats.errors": "Collection errors",
       "result.stats.skipped": "Skipped",
       "result.openReport": "Open the full report in the browser",
+      "result.openShortReport": "Open the short report in the browser",
+      "result.checkInternet": "Check the internet",
       "result.save": "Save as…",
       "result.again": "Repeat check",
       "result.cooling": "Check cooling…",
@@ -1191,7 +1554,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "sec.result.ok": "Data was received for all {total} sections. The report is saved on this computer.",
       "useful.kicker": "More",
       "useful.title": "More",
-      "useful.lead": "Watch, the internet check, open source and feedback.",
+      "useful.lead": "Capture a slowdown, the internet check, open source and feedback.",
       "useful.opensource.title": "Open source and verification",
       "useful.opensource.p1": "Sources, the website and checks are in the repository",
       "useful.opensource.p2": "(Apache-2.0). The build is not signed: SmartScreen warns, but you do not have to click through the warning; if you do not trust it, verify the SHA-256 or build it yourself.",
@@ -1199,8 +1562,8 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.feedback.title": "Feedback",
       "useful.feedback.text": "Found a bug, an unclear result or have an idea? Write to us — it helps make Diagnorium more accurate. We are especially interested in what repair technicians and IT specialists think.",
       "useful.feedback.link": "Send feedback or an idea",
-      "useful.watch.title": "Watch mode — episode recording",
-      "useful.watch.text": "If your computer slows down now and then: start Watch and press “It’s slow now” (in the app or tray) when it happens. You get a local HTML report: CPU and memory charts, a before / around / after comparison, top processes, and “what is visible → what it may mean → what to do → how to check”. You can save it and show it to a technician; it does not speed the PC up or diagnose the cause.",
+      "useful.watch.title": "Capture a slowdown — episode recording",
+      "useful.watch.text": "If your computer slows down now and then: start recording in advance, and press “It’s slow now” (in the app or tray) when it happens. You get a local report: Before / Around / After, charts, top processes and limitations. You can save it and show it to a technician; it does not speed the PC up or diagnose the cause.",
       "useful.watch.link": "Start Watch",
       "useful.net.title": "Test internet",
       "useful.net.text": "A separate connection check you start with a button: the chain “computer → router → external network → DNS”, then ICMP ping and loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat). If the connection is not confirmed, the speed test does not run. This is the only Diagnorium action that uses the network; the normal check, the extended check and Watch make no network requests. The report is local; the test uses up to ~40 MB of traffic and can take 10–40 seconds.",
@@ -1387,13 +1750,17 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       backToIdle(r.error || t("errors.checkFailed"));
       return;
     }
-    $("result-title").textContent = t("result.title");
     const okCount = Number(r.okCount) || 0;
     const errCount = Number(r.errorCount) || 0;
     const total = Number(r.total) || TOTAL;
-    $("result-lead").textContent = errCount > 0
+    const hasFindings = Array.isArray(r.summary) && r.summary.some((it) => it && (it.kind === "important" || it.kind === "assumption" || it.kind === "check"));
+    const partial = errCount > 0 && !hasFindings;
+    $("result-title").textContent = partial
+      ? t("result.titlePartial")
+      : (r.headline || t("result.title"));
+    $("result-lead").textContent = partial
       ? t("result.leadPartial")
-      : t("result.leadOk");
+      : (r.lead || t("result.leadOk"));
     $("stat-checks").textContent = okCount + " / " + total;
     $("stat-errors").textContent = String(errCount);
     $("stat-errors").parentElement.classList.toggle("is-error", errCount > 0);
@@ -1408,6 +1775,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("save-note").hidden = true;
     $("save-note").textContent = "";
     $("diag-idle").hidden = true;
+    renderResultDashboard(r.overview || {}, r.cpu || null, okCount, errCount, total);
     renderResultSummary(r.summary);
     renderResultNextSteps(r.next_steps);
     window.scrollTo(0, 0);
@@ -1442,6 +1810,159 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   });
 
   function baseName(p) { return String(p || "").split(/[\\/]/).pop(); }
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function fmtOne(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "—";
+    let s = String(Math.round(n * 10) / 10);
+    if (UI_LANG === "ru") s = s.replace(".", ",");
+    return s;
+  }
+  function fmtGB(mb) {
+    const n = numOrNull(mb);
+    return n === null ? "—" : fmtOne(n / 1024);
+  }
+  function renderCpuChart(samples) {
+    const box = $("ov-cpu-chart");
+    if (!box) return;
+    box.textContent = "";
+    const pts = (Array.isArray(samples) ? samples : []).filter((s) => s && numOrNull(s.t_ms) !== null && numOrNull(s.percent) !== null);
+    if (pts.length < 2) { box.hidden = true; return; }
+    const w = 240, h = 54, pad = 4;
+    const t0 = Number(pts[0].t_ms), t1 = Number(pts[pts.length - 1].t_ms);
+    const span = Math.max(1, t1 - t0);
+    const coords = pts.map((s) => {
+      const x = pad + ((Number(s.t_ms) - t0) / span) * (w - 2 * pad);
+      const pct = Math.max(0, Math.min(100, Number(s.percent)));
+      return [x, h - pad - (pct / 100) * (h - 2 * pad)];
+    });
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", t("ov.cpuChart"));
+    const grid = document.createElementNS(ns, "line");
+    grid.setAttribute("class", "rd-gridline");
+    grid.setAttribute("x1", String(pad));
+    grid.setAttribute("x2", String(w - pad));
+    grid.setAttribute("y1", String(h / 2));
+    grid.setAttribute("y2", String(h / 2));
+    svg.appendChild(grid);
+    const points = coords.map((c) => c[0].toFixed(2) + "," + c[1].toFixed(2)).join(" ");
+    const area = document.createElementNS(ns, "polygon");
+    area.setAttribute("class", "rd-area");
+    area.setAttribute("points", points + " " + (w - pad) + "," + (h - pad) + " " + pad + "," + (h - pad));
+    svg.appendChild(area);
+    const line = document.createElementNS(ns, "polyline");
+    line.setAttribute("class", "rd-line");
+    line.setAttribute("points", points);
+    svg.appendChild(line);
+    box.appendChild(svg);
+    box.hidden = false;
+  }
+  function renderResultDashboard(ov, cpu, okCount, errCount, total) {
+    const box = $("result-dashboard");
+    if (!box) return;
+    ov = ov || {};
+
+    // CPU: a chart only with a real series; a single snapshot stays a number.
+    let cpuText = "—", cpuSub = t("ov.noData"), chip = "";
+    const snap = numOrNull(ov.cpu_snapshot);
+    const series = cpu && Array.isArray(cpu.samples) ? cpu.samples : [];
+    if (cpu && cpu.plot && series.length >= 2) {
+      cpuText = fmtOne(cpu.avg) + "%";
+      cpuSub = t("ov.cpuSeries", { sec: Math.round(numOrNull(cpu.window_sec) || 0), max: fmtOne(cpu.max) + "%" });
+      chip = t("ov.chipIncludes");
+      renderCpuChart(series);
+    } else {
+      renderCpuChart(null);
+      if (snap !== null) {
+        cpuText = fmtOne(snap) + "%";
+        cpuSub = t("ov.cpuSnapshot");
+        chip = t("ov.chipSnapshot");
+      } else if (series.length) {
+        const last = numOrNull(series[series.length - 1].percent);
+        if (last !== null) { cpuText = fmtOne(last) + "%"; cpuSub = t("ov.cpuInsufficient"); }
+      }
+    }
+    $("ov-cpu").textContent = cpuText;
+    $("ov-cpu-sub").textContent = cpuSub;
+    $("ov-cpu-chip").hidden = !chip;
+    $("ov-cpu-chip").textContent = chip;
+
+    // Memory: load percentage + bar; no bar/percent when the check failed.
+    const memLoad = numOrNull(ov.memory_load);
+    if (memLoad !== null) {
+      $("ov-memory").textContent = fmtOne(memLoad) + "%";
+      $("ov-memory-bar").style.width = Math.max(0, Math.min(100, memLoad)) + "%";
+      const totalMB = numOrNull(ov.memory_total_mb), availMB = numOrNull(ov.memory_available_mb);
+      $("ov-memory-sub").textContent = (totalMB !== null && availMB !== null)
+        ? t("ov.memorySub", { used: fmtGB(totalMB - availMB), total: fmtGB(totalMB) })
+        : "";
+    } else {
+      $("ov-memory").textContent = "—";
+      $("ov-memory-bar").style.width = "0%";
+      $("ov-memory-sub").textContent = t("ov.noData");
+    }
+
+    // System drive: free/total, type; a missing volume is "no data", not 0 GB.
+    const freeGB = numOrNull(ov.system_drive_free_gb);
+    const sizeGB = numOrNull(ov.system_drive_size_gb);
+    let freePct = numOrNull(ov.system_drive_free_percent);
+    if (freeGB !== null && sizeGB !== null && freePct === null && sizeGB > 0) freePct = (freeGB / sizeGB) * 100;
+    if (freeGB !== null && sizeGB !== null) {
+      const media = String(ov.system_drive_media_type || "").toUpperCase();
+      const type = media === "SSD" || media === "HDD" ? media : t("ov.typeUnknown");
+      const drive = String(ov.system_drive || "—");
+      $("ov-disk").textContent = fmtOne(freeGB);
+      $("ov-disk-unit").textContent = t("ov.gb");
+      $("ov-disk-bar").style.width = Math.max(0, Math.min(100, freePct || 0)) + "%";
+      $("ov-disk-sub").textContent = t("ov.diskSub", { drive: drive, pct: fmtOne(freePct || 0) + "%", type: type });
+    } else {
+      $("ov-disk").textContent = "—";
+      $("ov-disk-unit").textContent = "";
+      $("ov-disk-bar").style.width = "0%";
+      $("ov-disk-sub").textContent = t("ov.noData");
+    }
+
+    // Startup: count only; the real disabling is done by the user in Windows.
+    const startup = numOrNull(ov.startup_count);
+    if (startup !== null) {
+      $("ov-startup").textContent = String(Math.round(startup));
+      $("ov-startup-sub").textContent = t("ov.startupSub");
+    } else {
+      $("ov-startup").textContent = "—";
+      $("ov-startup-sub").textContent = t("ov.noData");
+    }
+
+    // Stability: crash count over the event window, with other event counts.
+    if (ov.events_checked) {
+      const days = numOrNull(ov.events_window_days) || 14;
+      $("ov-stability").textContent = String(numOrNull(ov.crashes) || 0);
+      $("ov-stability-sub").textContent = t("ov.stabilitySub", {
+        days: Math.round(days), whea: Math.round(numOrNull(ov.whea) || 0),
+        hangs: Math.round(numOrNull(ov.app_hangs) || 0), shutdowns: Math.round(numOrNull(ov.unexpected_shutdowns) || 0)
+      });
+    } else {
+      $("ov-stability").textContent = "—";
+      $("ov-stability-sub").textContent = t("ov.noData");
+    }
+
+    // Completeness is metadata about the check, not a health score.
+    const tl = Math.max(1, total);
+    const skip = Math.max(0, total - okCount - errCount);
+    $("ov-completeness").textContent = okCount + " / " + total;
+    $("ov-seg-ok").style.width = (okCount / tl * 100) + "%";
+    $("ov-seg-err").style.width = (errCount / tl * 100) + "%";
+    $("ov-seg-skip").style.width = (skip / tl * 100) + "%";
+    $("ov-completeness-sub").textContent = t("ov.completenessSub", { err: errCount, skip: skip });
+    box.hidden = false;
+  }
   function renderResultNextSteps(items) {
     const box = $("result-nextsteps"), list = $("result-nextsteps-list");
     if (!box || !list) return;
@@ -1509,6 +2030,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       }
     } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
+  if ($("ov-startup-open")) $("ov-startup-open").addEventListener("click", async () => {
+    try { await win.openStartupManager(); } catch (e) { showError($("result-error"), String(e && e.message || e || t("errors.openStartup"))); }
+  });
+  if ($("ov-startup-help")) $("ov-startup-help").addEventListener("click", async () => {
+    try { await win.openStartupHelp(); } catch (e) { showError($("result-error"), String(e && e.message || e || t("errors.openStartup"))); }
+  });
   document.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.openExternal(b.getAttribute("data-tool")); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
   }));
@@ -1517,7 +2044,93 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (note) { note.hidden = !text; note.textContent = text || ""; }
   }
   function fmtWatchPct(v) { return v === null || v === undefined ? "—" : Math.round(Number(v)) + "%"; }
-  function fmtWatchMs(v) { return v === null || v === undefined ? "—" : t("unit.ms", { v: Number(v).toFixed(1) }); }
+  function fmtWatchMs(v) { return v === null || v === undefined ? "—" : t("unit.ms", { v: fmtOne(v) }); }
+  let watchLastEpisodeKey = "";
+  let watchToastTimer = null;
+  function hideWatchToast() {
+    const toast = $("app-toast");
+    if (toast) toast.hidden = true;
+    if (watchToastTimer) { clearTimeout(watchToastTimer); watchToastTimer = null; }
+  }
+  function showWatchToast(text, withSummaryLink) {
+    const toast = $("app-toast");
+    if (!toast) return;
+    $("app-toast-text").textContent = text || "";
+    if ($("app-toast-go")) $("app-toast-go").hidden = !withSummaryLink;
+    toast.hidden = false;
+    if (watchToastTimer) clearTimeout(watchToastTimer);
+    watchToastTimer = setTimeout(hideWatchToast, 9000);
+  }
+  function watchOnHomeIdle() {
+    const home = $("panel-home");
+    return activeTab === "home" && home && !home.classList.contains("is-netcheck") && !scanning && !secScanning;
+  }
+  function renderWatchSummary(st) {
+    const box = $("watch-summary");
+    if (!box) return;
+    const digest = st && st.last_digest;
+    const liveState = st && st.running ? st.state : "";
+    // While the buffer is warming up or an episode is being captured, show the
+    // live status, not the previous saved summary.
+    const hideForLive = liveState === "warming" || liveState === "capturing";
+    const hasError = !!(st && st.last_mark_error);
+    if (!digest || hideForLive || hasError) { box.hidden = true; return; }
+    box.hidden = false;
+    $("watch-summary-kicker").textContent = t("watch.summaryKicker");
+    $("watch-summary-title").textContent = digest.title || "—";
+    const sub = $("watch-summary-sub");
+    if (digest.summary) { sub.textContent = digest.summary; sub.hidden = false; } else { sub.textContent = ""; sub.hidden = true; }
+    $("watch-summary-episode").textContent = digest.episode_id || "";
+    const comp = $("watch-summary-complete");
+    comp.textContent = digest.complete ? t("watch.complete") : t("watch.incomplete");
+    comp.classList.toggle("is-incomplete", !digest.complete);
+    const grid = $("watch-summary-metrics");
+    grid.textContent = "";
+    const metrics = Array.isArray(digest.metrics) ? digest.metrics.slice(0, 4) : [];
+    const arrows = { up: "↑", down: "↓", flat: "→", missing: "—" };
+    metrics.forEach((m) => {
+      const card = document.createElement("article");
+      card.className = "watch-metric";
+      card.setAttribute("data-key", m.key || "");
+      const topEl = document.createElement("div"); topEl.className = "watch-metric-top";
+      const labelEl = document.createElement("span"); labelEl.className = "watch-metric-label"; labelEl.textContent = m.label || "";
+      const changeEl = document.createElement("span"); changeEl.className = "watch-metric-change"; changeEl.textContent = m.change || "—";
+      topEl.appendChild(labelEl); topEl.appendChild(changeEl);
+      const trend = m.trend || "missing";
+      const deltaEl = document.createElement("span");
+      deltaEl.className = "watch-metric-delta trend-" + trend;
+      deltaEl.textContent = trend === "missing" ? "—" : (arrows[trend] || "") + " " + (m.delta || "—");
+      const maxEl = document.createElement("span"); maxEl.className = "watch-metric-max";
+      maxEl.textContent = t("watch.maxShort", { v: m.max_around || "—" });
+      card.appendChild(topEl); card.appendChild(deltaEl); card.appendChild(maxEl);
+      grid.appendChild(card);
+    });
+    $("watch-summary-action").textContent = digest.action || "";
+    const openBtn = $("watch-summary-open");
+    openBtn.disabled = !(st && st.last_report);
+    openBtn.onclick = async () => {
+      try {
+        if (typeof win.openWatchReport === "function") await win.openWatchReport();
+        else if (typeof win.openExternal === "function") await win.openExternal("watchExample");
+      } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+    };
+    const againBtn = $("watch-summary-again");
+    againBtn.onclick = async () => {
+      if (st && st.running) {
+        const live = $("watch-live");
+        if (live && live.scrollIntoView) live.scrollIntoView({ behavior: "smooth", block: "start" });
+        const markBtn = $("watch-mark-btn");
+        if (markBtn && !markBtn.hidden && !markBtn.disabled) {
+          try { markBtn.focus({ preventScroll: true }); } catch (_) { markBtn.focus(); }
+        } else {
+          showWatchToast(t("watch.readyDetail"), false);
+        }
+      } else {
+        try { await win.startWatch(); setTimeout(refreshWatchLive, 600); }
+        catch (e) { showError($("result-error"), String(e && e.message || e)); }
+      }
+    };
+  }
   function renderWatchLive(st) {
     if (!st || !$("watch-live")) return;
     const live = $("watch-live");
@@ -1552,7 +2165,31 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (start) start.hidden = !!st.running;
     const mark = $("watch-mark-btn");
     if (mark) { mark.hidden = !st.running || st.state === "paused"; mark.disabled = st.state !== "ready"; mark.textContent = st.state === "capturing" ? t("watch.markCapturing") : st.state === "warming" ? t("watch.markWarming") : t("watch.mark"); }
-    if (report) { report.hidden = !st.last_report; report.textContent = t("watch.lastReport"); report.onclick = async () => { try { if (st.last_report) await win.openReportInBrowser(st.last_report); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
+    if (report) { report.hidden = !st.last_report; report.textContent = t("watch.lastReport"); report.onclick = async () => { try { if (typeof win.openWatchReport === "function") await win.openWatchReport(); } catch (e) { showError($("result-error"), String(e && e.message || e)); } }; }
+    const errEl = $("watch-mark-error");
+    if (errEl) {
+      errEl.hidden = !st.last_mark_error;
+      errEl.textContent = st.last_mark_error ? t("watch.saveError", { err: st.last_mark_error }) : "";
+    }
+    renderWatchSummary(st);
+    // A finished episode while the user is in another section or another check
+    // must not interrupt them: show an in-app notification with a summary link.
+    const key = st.last_digest && st.last_digest.episode_id ? st.last_digest.episode_id : "";
+    const prevKey = watchLastEpisodeKey;
+    const first = prevKey === "";
+    watchLastEpisodeKey = key;
+    if (st.last_mark_error) {
+      if (!watchOnHomeIdle()) showWatchToast(t("watch.toastError"), false);
+    } else if (!first && key && key !== prevKey && !watchOnHomeIdle()) {
+      showWatchToast(t("watch.toastNew"), true);
+    } else if (!first && key && key !== prevKey && watchOnHomeIdle()) {
+      // A fresh episode while the user is on the idle home screen: bring the
+      // in-app summary into view (it sits below the tall Watch panel).
+      const summary = $("watch-summary");
+      if (summary && !summary.hidden && summary.scrollIntoView) {
+        setTimeout(() => summary.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      }
+    }
   }
   async function refreshWatchLive() {
     if (typeof win.watchStatus !== "function") return;
@@ -1566,6 +2203,25 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     try { await win.requestWatchMark(); setTimeout(refreshWatchLive, 400); }
     catch (e) { showError($("result-error"), String(e && e.message || e)); }
   });
+  if ($("watch-how-btn")) $("watch-how-btn").addEventListener("click", async () => {
+    try { await win.openExternal("watchGuide"); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  if ($("watch-example-btn")) $("watch-example-btn").addEventListener("click", async () => {
+    try { await win.openExternal("watchExample"); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  if ($("watch-check-btn")) $("watch-check-btn").addEventListener("click", () => {
+    setTab("diagnostics");
+    const b = $("start-btn");
+    if (b && !b.disabled) b.click();
+  });
+  if ($("app-toast-go")) $("app-toast-go").addEventListener("click", () => {
+    hideWatchToast();
+    const summary = $("watch-summary");
+    setTab("home");
+    const target = summary && !summary.hidden ? summary : $("watch-live");
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  if ($("app-toast-close")) $("app-toast-close").addEventListener("click", hideWatchToast);
   if (typeof win.watchStatus === "function") { refreshWatchLive(); setInterval(refreshWatchLive, 1000); }
   document.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", async () => {
     try { await win.startWatch(); }
@@ -1628,7 +2284,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       const sm = $("net-st-" + s); if (sm) sm.textContent = seen ? t("net.state.done") : t("net.state.skipped");
     });
   }
-  function setNetcheckProgress(done, total, stage, detail, stageKey, chain) {
+  function setNetcheckProgress(done, total, stage, detail, stageKey, chain, metrics) {
     const tot = Number(total) || 6;
     const d = Math.max(0, Math.min(Number(done) || 0, tot));
     $("netcheck-stage").textContent = stage || t("net.checking");
@@ -1643,16 +2299,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     }
     if (stageKey === "done") finishNetStages();
     renderNetChain(chain);
-    if (detail) {
-      // Go may report the detail in RU or EN; accept both and format the unit
-      // for the current interface language.
-      const dl = detail.match(/(?:Скачивание|Download)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*(?:Мбит\/с|Mbit\/s|Mbps)/i);
-      if (dl) $("net-live-download").textContent = t("unit.mbps", { v: dl[1] });
-      const up = detail.match(/(?:Отдача|Upload)[^0-9]{0,30}([0-9]+(?:[.,][0-9]+)?)\s*(?:Мбит\/с|Mbit\/s|Mbps)/i);
-      if (up) $("net-live-upload").textContent = t("unit.mbps", { v: up[1] });
-      const lat = detail.match(/([0-9]+[.,]?[0-9]*)\s*(?:мс|ms)/i);
-      if (lat && stage !== "dns" && stage !== "tcp") $("net-live-latency").textContent = t("unit.ms", { v: lat[1] });
-    }
+    // Live numbers come from structured metrics, not from parsing the display
+    // text: formatting can change without breaking the measurements.
+    const m = metrics || {};
+    const dl = numOrNull(m.download_mbps), up = numOrNull(m.upload_mbps), lat = numOrNull(m.latency_ms);
+    if (dl !== null) $("net-live-download").textContent = t("unit.mbps", { v: fmtOne(dl) });
+    if (up !== null) $("net-live-upload").textContent = t("unit.mbps", { v: fmtOne(up) });
+    if (lat !== null) $("net-live-latency").textContent = t("unit.ms", { v: fmtOne(lat) });
   }
   function showNetcheckScreen() {
     setTab("home");
@@ -1669,6 +2322,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   async function startNetcheck() {
     $("netcheck-progress").hidden = false;
     $("netcheck-result").hidden = true;
+    if ($("net-dashboard")) $("net-dashboard").hidden = true;
     $("netcheck-back").hidden = true;
     $("netcheck-error").hidden = true;
     showNetcheckScreen();
@@ -1693,7 +2347,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     // Own stage names by stage key: EN does not depend on Go progress labels.
     const stageKey = String(p.stage || "");
     const label = stageKey === "done" ? t("net.state.done") : (NET_LABELS[stageKey] || p.label || t("net.checking"));
-    setNetcheckProgress(p.done, p.total, label, p.detail || t("net.measuring"), p.stage, p.chain);
+    setNetcheckProgress(p.done, p.total, label, p.detail || t("net.measuring"), p.stage, p.chain, p.metrics);
   };
   function netHeadline(conn) {
     const st = {};
@@ -1704,6 +2358,93 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (st.router === "fail") return t("net.headline.gateway");
     if (st.computer === "ok" && st.external === "ok" && st.dns === "ok") return t("net.headline.ok");
     return t("net.headline.done");
+  }
+  function renderNetDashboard(r) {
+    const box = $("net-dashboard");
+    if (!box) return;
+    const speed = r.speed || {};
+    const bq = r.bufferbloat || {};
+    const pings = (Array.isArray(r.ping) ? r.ping : []).filter((p) => p && numOrNull(p.sent) !== null && Number(p.sent) > 0);
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    const mb = (bytes) => { const n = numOrNull(bytes); return n === null ? "—" : fmtOne(n / 1024 / 1024); };
+    const sec = (v) => { const n = numOrNull(v); return n === null ? "—" : fmtOne(n); };
+
+    // Speed: omitted/skipped/failed measurements are explicit, never 0 Mbit/s.
+    const dl = numOrNull(speed.download_mbps);
+    if (dl !== null && dl > 0 && !speed.download_error) {
+      set("net-fig-download", fmtOne(dl));
+      set("net-fig-download-sub", t("net.fig.downloadSub", { mb: mb(speed.download_bytes), sec: sec(speed.download_seconds) }));
+    } else {
+      set("net-fig-download", "—");
+      set("net-fig-download-sub", t("net.fig.skipped"));
+    }
+    const up = numOrNull(speed.upload_mbps);
+    if (up !== null && up > 0 && !speed.upload_error) {
+      set("net-fig-upload", fmtOne(up));
+      set("net-fig-upload-sub", t("net.fig.uploadSub", { mb: mb(speed.upload_bytes), sec: sec(speed.upload_seconds) }));
+    } else {
+      set("net-fig-upload", "—");
+      set("net-fig-upload-sub", t("net.fig.skipped"));
+    }
+
+    // Ping: average latency of targets that answered, plus observed range and
+    // jitter. min/avg/max are descriptive, not a "normal range".
+    const answered = pings.filter((p) => Number(p.received) > 0);
+    if (answered.length) {
+      let sum = 0, min = null, max = null, jitter = 0;
+      answered.forEach((p) => {
+        sum += numOrNull(p.avg_ms) || 0;
+        const mn = numOrNull(p.min_ms), mx = numOrNull(p.max_ms), j = numOrNull(p.jitter_ms);
+        if (mn !== null && (min === null || mn < min)) min = mn;
+        if (mx !== null && (max === null || mx > max)) max = mx;
+        if (j !== null && j > jitter) jitter = j;
+      });
+      set("net-fig-latency", fmtOne(sum / answered.length));
+      set("net-fig-latency-sub", t("net.fig.latencySub", { min: fmtOne(min || 0), max: fmtOne(max || 0), jitter: fmtOne(jitter) }));
+    } else {
+      set("net-fig-latency", "—");
+      set("net-fig-latency-sub", pings.length ? t("net.fig.icmpBlocked") : t("ov.noData"));
+    }
+
+    // Loss: if no target answered at all, ICMP is most likely filtered by the
+    // network rather than losing every packet. Showing 100% there would claim
+    // a broken connection that the rest of the check contradicts.
+    let worst = null;
+    pings.forEach((p) => {
+      if (!worst || (numOrNull(p.loss_percent) || 0) > (numOrNull(worst.loss_percent) || 0)) worst = p;
+    });
+    if (answered.length && worst) {
+      const sent = Math.round(numOrNull(worst.sent) || 0), received = Math.round(numOrNull(worst.received) || 0);
+      const lost = Math.max(0, sent - received);
+      set("net-fig-loss", fmtOne(numOrNull(worst.loss_percent) || 0));
+      set("net-fig-loss-sub", t("net.fig.lossSub", { host: worst.host || "—", lost: lost, sent: sent }));
+    } else {
+      set("net-fig-loss", "—");
+      set("net-fig-loss-sub", pings.length ? t("net.fig.icmpBlocked") : t("ov.noData"));
+    }
+
+    // Bufferbloat: three median bars on one scale. Insufficient data is shown
+    // as a note, not as three zero bars.
+    const bqBox = $("net-fig-bloat");
+    const med = (phase) => (phase ? numOrNull(phase.median_ms) : null);
+    const idle = med(bq.idle), duringDown = med(bq.during_download), duringUp = med(bq.during_upload);
+    const has = !!bq.sufficient && idle !== null && duringDown !== null && duringUp !== null;
+    if (has || bq.note || bq.sufficient === false) {
+      bqBox.hidden = false;
+      const scale = Math.max(50, idle || 0, duringDown || 0, duringUp || 0);
+      const row = (id, value) => {
+        const el = $(id), bar = $(id + "-bar");
+        if (el) el.textContent = has ? fmtOne(value) + " " + t("net.msShort") : "—";
+        if (bar) bar.style.width = has ? Math.max(0, Math.min(100, (value / scale) * 100)) + "%" : "0%";
+      };
+      row("net-bloat-idle", idle);
+      row("net-bloat-download", duringDown);
+      row("net-bloat-upload", duringUp);
+      set("net-bloat-note", has ? t("net.bloat.note") : (bq.note || t("net.bloat.insufficient")));
+    } else {
+      bqBox.hidden = true;
+    }
+    box.hidden = false;
   }
   window.__netDone = (r) => {
     r = r || {};
@@ -1720,9 +2461,11 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     renderNetChain(conn.links);
     $("netcheck-result-title").textContent = netHeadline(conn);
     $("netcheck-summary").textContent = r.summary || "";
+    renderNetDashboard(r);
     const todo = Array.isArray(conn.what_to_do) ? conn.what_to_do : [];
     const facts = Array.isArray(conn.facts) ? conn.facts : [];
-    $("netcheck-outcome").hidden = !(conn.observation || todo.length || facts.length);
+    const how = Array.isArray(conn.how_to_check) ? conn.how_to_check : [];
+    $("netcheck-outcome").hidden = !(conn.observation || todo.length || facts.length || how.length);
     $("netcheck-observation-block").hidden = !conn.observation;
     $("netcheck-observation").textContent = conn.observation || "";
     $("netcheck-todo-block").hidden = !todo.length;
@@ -1731,6 +2474,9 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     $("netcheck-facts-block").hidden = !facts.length;
     const factsEl = $("netcheck-facts"); factsEl.textContent = "";
     facts.forEach((item) => { const li = document.createElement("li"); li.textContent = String(item); factsEl.appendChild(li); });
+    $("netcheck-check-block").hidden = !how.length;
+    const checkEl = $("netcheck-check"); checkEl.textContent = "";
+    how.forEach((item) => { const li = document.createElement("li"); li.textContent = String(item); checkEl.appendChild(li); });
     $("netcheck-open-note").textContent = r.openError
       ? t("net.openErrorNote", { err: r.openError })
       : t("net.openNote");
@@ -1739,6 +2485,10 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     window.scrollTo(0, 0);
   };
   document.querySelectorAll("[data-netcheck]").forEach((b) => b.addEventListener("click", startNetcheck));
+  if ($("netcheck-quick-btn")) $("netcheck-quick-btn").addEventListener("click", () => {
+    const b = $("home-quick");
+    if (b) b.click();
+  });
   $("netcheck-cancel-btn").addEventListener("click", async () => {
     $("netcheck-cancel-btn").disabled = true;
     $("netcheck-stage").textContent = t("common.stoppingTitle");

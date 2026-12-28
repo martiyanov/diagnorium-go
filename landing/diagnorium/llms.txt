@@ -23,8 +23,12 @@ Canonical pages:
 - Guides (RU): https://diagnorium.ru/guides/ — symptom-first Windows troubleshooting articles: what to check, which built-in tools help and what Diagnorium does and does not show.
 - Guides (EN): https://diagnorium.com/en/guides/
 - Guide — Disk at 100%: what it means and what to check — RU: https://diagnorium.ru/guides/disk-100/ · EN: https://diagnorium.com/en/guides/disk-100/
+- Guide — Windows takes long to start: how to disable startup apps — RU: https://diagnorium.ru/guides/startup/ · EN: https://diagnorium.com/en/guides/startup/
 - News (RU, daily): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
 - News (EN, daily): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
+- News stories (28.12.2026):
+  - Asahi Linux 7.4: hardware video, trackpad and KVM on M3 — RU: https://diagnorium.ru/news/2026-12-28-asahi-linux-7-4/ · EN: https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/
+  - M4 Max on Linux: up to 2.8× longer battery life after 18 fixes — RU: https://diagnorium.ru/news/2026-12-28-m4-max-linux-battery/ · EN: https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/
 - News stories (27.12.2026):
   - WinRust 0.9.0: a Rust Windows shell gets more than 700 commits — RU: https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/ · EN: https://diagnorium.com/en/news/2026-12-27-winrust-0-9-0/
   - Omarchy 4.6.3 installed on Snapdragon X2 without a Windows partition — RU: https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/ · EN: https://diagnorium.com/en/news/2026-12-27-omarchy-snapdragon-x2/
@@ -40,7 +44,7 @@ Canonical pages:
   - WinRust: a Windows shell in Rust — RU: https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/
   - WordCraft: an open-source word processor in Rust — RU: https://diagnorium.ru/news/2026-12-24-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/
 - Each news story has its own permanent page (RU/EN); the news index lists separate stories and every RSS item links to one story.
-- Old daily digest URLs stay as archive pages that link to the split stories: RU: https://diagnorium.ru/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.ru/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.com/en/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
+- Old daily digest URLs stay as archive pages that link to the split stories: RU: https://diagnorium.ru/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.ru/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.ru/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.com/en/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
 - Life after Windows (RU): https://diagnorium.ru/beyond-windows/
 - Life after Windows (EN): https://diagnorium.com/en/beyond-windows/
 

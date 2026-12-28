@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnorium Поймать торможение — эпизод watch-20261228-120000-a1b2c3</title>
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/assets/watch-demo.css">
+<style>
+:root{--bg:#f2f5ef;--surface:#fff;--ink:#13211c;--text:#22332c;--muted:#52635a;--dim:#5c6c63;--line:#cfd9d2;--line-strong:#9fb0a6;--accent:#125e52;--accent-dark:#0f4e44;--wash:#ddebe3;--highlight:#ddebe3;--signal:#e26038;--signal-ink:#a83c1b;--signal-wash:#fbe7df;--amber:#7a5b00;--amber-wash:#f2e8cc;--red:#be3e2b;--green:#2e7055;--dark:#10241f;--on-accent:#fff;--sans:"Golos Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";display:block;height:4px;background:var(--accent)}
+a{color:var(--accent);text-underline-offset:3px}
+::selection{background:var(--wash);color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main{max-width:980px;margin:0 auto;padding:34px 24px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.kicker{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font-family:var(--sans);font-weight:700;font-size:36px;line-height:1.08;letter-spacing:-.03em;margin:8px 0 10px;color:var(--ink);text-wrap:balance}
+h2{font-family:var(--sans);font-weight:650;font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:34px 0 10px;color:var(--ink)}
+.badge{display:inline-block;background:var(--dark);color:#fff;padding:4px 9px;font-family:var(--mono);font-size:11px;font-weight:500;line-height:1.3;letter-spacing:.06em;text-transform:uppercase}
+.status{display:inline-block;margin-left:8px;font-size:13px;color:var(--muted)}.bad{color:var(--red)}
+.meta{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:13px 14px}
+.card .label{font-family:var(--mono);font-size:10px;font-weight:500;line-height:1.3;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.card .value{font-family:var(--mono);font-size:19px;font-weight:500;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+.card .sub{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.chart{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:10px 12px;margin-top:8px}
+.chart svg{width:100%;height:100px;display:block}
+.chart .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface);margin-top:10px;border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.after td:first-child{border-left:3px solid var(--accent);padding-left:6px;font-weight:600}
+.note{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:12px 14px;margin:16px 0;font-size:14px;color:var(--text)}
+.note.warn,.warn{border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:4px;background:var(--surface);padding:12px 14px;margin:16px 0;font-size:14px;color:var(--text)}
+.summary{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:14px 18px 15px;margin:0 0 18px}
+.summary .label{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.summary p{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.small{font-size:12.5px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;line-height:1.6;color:var(--muted)}
+@media(max-width:640px){main{padding:24px 16px 40px}h1{font-size:30px}h2{font-size:21px}.card .value{font-size:18px}}
+@media print{body{background:#fff}main{max-width:none;padding:0}.card,.chart,table{break-inside:avoid}}
+
+.advice{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:12px 15px;margin:10px 0}
+.advice h3{font-family:var(--sans);font-size:16px;line-height:1.3;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.advice p{margin:0 0 6px;font-size:14px}
+.advice p:last-child{margin-bottom:0}
+.advice b{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.advice p.check b{color:var(--muted)}
+.advice-note{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.demo-banner{border:2px solid var(--signal);background:var(--signal-wash);color:var(--ink);padding:11px 14px;margin:0 0 16px;font-size:13px;line-height:1.5}
+.demo-banner b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--signal-ink)}
+.verdict{border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:4px;background:var(--surface);padding:16px 18px 12px;margin:18px 0 0}
+.verdict h2{margin:0 0 6px;font-size:25px}
+.verdict-summary{margin:0 0 8px;font-size:15px;line-height:1.45;color:var(--ink)}
+.verdict-summary b{font-weight:650}
+.demo-note{margin:0 0 8px;color:var(--muted)}
+.verdict .lead{font-size:13px;color:var(--muted);margin:0 0 12px;max-width:780px}
+.metrics{display:flex;flex-direction:column;gap:8px}
+.metric{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--bg)}
+.metric-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.metric-head h3{margin:0;font-size:15px;font-weight:650;color:var(--ink)}
+.delta{font-family:var(--mono);font-size:12px;font-weight:500;padding:2px 7px;border-radius:2px;background:var(--wash);color:var(--accent);white-space:nowrap}
+.delta.trend-up{background:var(--signal-wash);color:var(--signal-ink)}
+.delta.trend-down{background:var(--wash);color:var(--accent)}
+.delta.trend-flat,.delta.trend-missing{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.metric-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{display:flex;flex-direction:column;gap:2px;padding:6px 9px;border-radius:3px}
+.cell-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cell-value{font-family:var(--mono);font-size:28px;font-weight:500;line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
+.cell.is-around{background:var(--wash)}
+.cell.is-around .cell-value{color:var(--accent-dark)}
+.metric-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted)}
+.metric-foot b{font-family:var(--mono);font-weight:500;color:var(--text)}
+.spark-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.spark{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:9px 11px 8px;margin:0}
+.spark figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:2px}
+.spark-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.spark-scale{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.spark svg{display:block;width:100%;height:88px}
+.spark-top{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.spark-base{stroke:var(--line-strong);stroke-width:1}
+.spark-mark{stroke:var(--signal);stroke-width:1.5;stroke-dasharray:3 3}
+.spark-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.spark-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.spark-empty{height:88px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:13px;border:1px dashed var(--line);border-radius:3px;margin:4px 0 0}
+.nochange{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface);padding:15px 18px;margin:12px 0}
+.nochange h3{margin:0 0 6px;font-size:20px;line-height:1.25;color:var(--ink)}
+.nochange h4{margin:14px 0 5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.nochange p{margin:0 0 8px;font-size:14px}
+.nc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.nc-grid h4{margin-top:0}
+.nc-grid ul{margin:4px 0 0}
+.nochange ol{margin:5px 0 0;padding-left:22px}
+.nochange li{margin:4px 0;font-size:14px}
+.load-callout{margin:12px 0}
+.next-steps{margin:8px 0 12px;padding-left:22px}
+.next-steps li{margin:5px 0;font-size:14px}
+.facts-line{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.table-wrap{overflow-x:auto;margin-top:10px}
+.table-wrap table{margin-top:0}
+@media(max-width:640px){.spark-grid,.nc-grid{grid-template-columns:1fr}.cell-value{font-size:23px}.metric-cells{gap:4px}.cell{padding:5px 6px}}
+
+</style>
+</head>
+<body><main>
+<div class="demo-banner"><b>ДЕМО-ДАННЫЕ.</b> Это вымышленный пример для сайта и приложения: имена процессов вымышлены, эпизод не сохраняется в историю реальных записей и не является данными с вашего компьютера.</div>
+<header>
+<div class="kicker">Diagnorium Поймать торможение · запись эпизода</div>
+<h1>Что происходило, когда стало тормозить</h1>
+<div><span class="badge">ЭПИЗОД watch-20261228-120000-a1b2c3</span><span class="status">Запись полная</span></div>
+<div class="meta"><span>Отметка: 28.12.2026 15:00:00</span><span>До: 60 с · около: −15…+15 с · после: 60 с</span><span>измерений: 23 · покрытие ≈ 110 с · интервал 5 с</span></div>
+</header>
+
+<p>Локальная запись измерений до, около и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> «Поймать торможение» 1.5.4 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<div class="note warn"><b>Главное:</b> В отчёте 4 наблюдения. Начните с «Процессор: нагрузка около отметки выросла»; остальные — ниже. Для каждого пункта есть основание, возможное значение, действие и способ проверки. <span class="small">Отчёт — описание измерений, а не диагноз; проверьте результат после действия.</span></div>
+<section class="verdict" aria-labelledby="verdict-title">
+<h2 id="verdict-title">До отметки · Около отметки · После</h2>
+<p class="verdict-summary"><b>Выросла нагрузка на процессор и диск.</b></p>
+<p class="small demo-note">Условный пример визуализации. Рост нагрузки совпал с отметкой, но не доказывает причину торможения.</p>
+<p class="lead">Средние значения в трёх окнах относительно вашей отметки. Крупное число — среднее по окну; максимум около отметки показан вторичным текстом. «Около отметки» — окно −15…+15 с: программа не знает точную длительность замедления, отметка ставится в момент нажатия. Изменение — разница средних «около отметки» и «до отметки».</p>
+<div class="metrics">
+<article class="metric">
+  <div class="metric-head"><h3>Процессор</h3><span class="delta trend-up">↑ &#43;63 п.п.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">До отметки</span><b class="cell-value">24%</b></div>
+    <div class="cell is-around"><span class="cell-label">Около отметки</span><b class="cell-value">87%</b></div>
+    <div class="cell"><span class="cell-label">После</span><b class="cell-value">31%</b></div>
+  </div>
+  <div class="metric-foot"><span>изменение среднего: <b>24% → 87%</b></span><span>максимум около отметки: <b>94%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Память</h3><span class="delta trend-up">↑ &#43;2 п.п.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">До отметки</span><b class="cell-value">62%</b></div>
+    <div class="cell is-around"><span class="cell-label">Около отметки</span><b class="cell-value">64%</b></div>
+    <div class="cell"><span class="cell-label">После</span><b class="cell-value">63%</b></div>
+  </div>
+  <div class="metric-foot"><span>изменение среднего: <b>62% → 64%</b></span><span>максимум около отметки: <b>65%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Commit</h3><span class="delta trend-up">↑ &#43;2 п.п.</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">До отметки</span><b class="cell-value">58%</b></div>
+    <div class="cell is-around"><span class="cell-label">Около отметки</span><b class="cell-value">60%</b></div>
+    <div class="cell"><span class="cell-label">После</span><b class="cell-value">59%</b></div>
+  </div>
+  <div class="metric-foot"><span>изменение среднего: <b>58% → 60%</b></span><span>максимум около отметки: <b>60%</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Задержка диска</h3><span class="delta trend-up">↑ &#43;28 мс</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">До отметки</span><b class="cell-value">3 мс</b></div>
+    <div class="cell is-around"><span class="cell-label">Около отметки</span><b class="cell-value">31 мс</b></div>
+    <div class="cell"><span class="cell-label">После</span><b class="cell-value">4 мс</b></div>
+  </div>
+  <div class="metric-foot"><span>изменение среднего: <b>3 → 31 мс</b></span><span>максимум около отметки: <b>48 мс</b></span></div>
+</article>
+
+<article class="metric">
+  <div class="metric-head"><h3>Очередь диска</h3><span class="delta trend-up">↑ &#43;1,4</span></div>
+  <div class="metric-cells">
+    <div class="cell"><span class="cell-label">До отметки</span><b class="cell-value">0,2</b></div>
+    <div class="cell is-around"><span class="cell-label">Около отметки</span><b class="cell-value">1,6</b></div>
+    <div class="cell"><span class="cell-label">После</span><b class="cell-value">0,3</b></div>
+  </div>
+  <div class="metric-foot"><span>изменение среднего: <b>0,2 → 1,6</b></span><span>максимум около отметки: <b>2,2</b></span></div>
+</article>
+</div>
+<p class="facts-line">Свободное место на системном диске: минимум 42% на системном диске.</p>
+</section>
+<h2>Как менялись показатели</h2>
+<p class="small">Шаг измерений — 5 с. Вертикальная линия — ваша отметка. Пропуски показаны разрывами: линия не соединяет отсутствующие измерения и не сглаживается. Шкала каждого графика подписана; значения взяты из измерений эпизода.</p>
+<div class="spark-grid">
+<figure class="spark">
+  <figcaption><span class="spark-label">Загрузка процессора</span><span class="spark-scale">шкала 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Загрузка процессора по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 64.2 L 55.0 64.2 L 79.5 64.2 L 104.0 64.2 L 128.5 64.2 L 153.0 64.2 L 177.5 64.2 L 202.0 64.2 L 226.5 24.3 L 251.0 19.8 L 275.5 16.9 L 300.0 14.7 L 324.5 12.4 L 349.0 17.6 L 373.5 56.8 L 398.0 58.3 L 422.5 59.1 L 447.0 59.8 L 471.5 60.5 L 496.0 59.8 L 520.5 59.1 L 545.0 58.3 L 569.5 59.8"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 94%</span><span>пропусков: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Занятая физическая память</span><span class="spark-scale">шкала 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Занятая физическая память по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 36.1 L 55.0 36.1 L 79.5 36.1 L 104.0 36.1 L 128.5 36.1 L 153.0 36.1 L 177.5 36.1 L 202.0 36.1 L 226.5 35.4 L 251.0 35.4 L 275.5 34.6 L 300.0 34.6 L 324.5 33.9 L 349.0 33.9 L 373.5 35.4 L 398.0 35.4 L 422.5 35.4 L 447.0 35.4 L 471.5 35.4 L 496.0 35.4 L 520.5 35.4 L 545.0 35.4 L 569.5 35.4"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 65%</span><span>пропусков: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Commit</span><span class="spark-scale">шкала 0–100%</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Commit по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 39.1 L 55.0 39.1 L 79.5 39.1 L 104.0 39.1 L 128.5 39.1 L 153.0 39.1 L 177.5 39.1 L 202.0 39.1 L 226.5 37.6 L 251.0 37.6 L 275.5 37.6 L 300.0 37.6 L 324.5 37.6 L 349.0 37.6 L 373.5 38.3 L 398.0 38.3 L 422.5 38.3 L 447.0 38.3 L 471.5 38.3 L 496.0 38.3 L 520.5 38.3 L 545.0 38.3 L 569.5 38.3"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 60%</span><span>пропусков: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Обмен страниц</span><span class="spark-scale">шкала 0–120 стр/с</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Обмен страниц по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 74.6 L 55.0 74.6 L 79.5 74.6 L 104.0 74.6 L 128.5 74.6 L 153.0 74.6 L 177.5 74.6 L 202.0 74.6 L 226.5 57.3 L 251.0 45.0 L 275.5 32.7 L 300.0 20.3 L 324.5 8.0 L 349.0 32.7 L 373.5 70.9 L 398.0 70.9 L 422.5 70.9 L 447.0 70.9 L 471.5 70.9 L 496.0 70.9 L 520.5 70.9 L 545.0 70.9 L 569.5 70.9"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 120 стр/с</span><span>пропусков: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Задержка диска</span><span class="spark-scale">шкала 0–50 мс</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Задержка диска по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 77.6 L 55.0 77.6 L 79.5 77.6 L 104.0 77.6 L 128.5 77.6 L 153.0 77.6 L 177.5 77.6 L 202.0 77.6 L 226.5 55.4 L 251.0 46.5 L 275.5 40.6 L 300.0 34.6 L 324.5 28.7 L 349.0 11.0 L 373.5 74.6 L 398.0 76.1 L 422.5 76.1 L 447.0 77.6 L 471.5 77.6 L 496.0 76.1 L 520.5 76.1 L 545.0 76.1 L 569.5 74.6"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 48 мс</span><span>пропусков: 0</span></div>
+</figure>
+
+<figure class="spark">
+  <figcaption><span class="spark-label">Очередь диска</span><span class="spark-scale">шкала 0–2,5 ед.</span></figcaption>
+  <svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Очередь диска по времени; вертикальная линия — отметка пользователя; пропуски не соединяются">
+    <line class="spark-top" x1="6" y1="8" x2="594" y2="8"/>
+    <line class="spark-base" x1="6" y1="82" x2="594" y2="82"/>
+    <line class="spark-mark" x1="300.0" y1="4" x2="300.0" y2="86"/>
+    <path class="spark-line" d="M 30.5 76.1 L 55.0 76.1 L 79.5 76.1 L 104.0 76.1 L 128.5 76.1 L 153.0 76.1 L 177.5 76.1 L 202.0 76.1 L 226.5 58.3 L 251.0 46.5 L 275.5 37.6 L 300.0 28.7 L 324.5 19.8 L 349.0 16.9 L 373.5 73.1 L 398.0 73.1 L 422.5 73.1 L 447.0 73.1 L 471.5 73.1 L 496.0 73.1 L 520.5 73.1 L 545.0 73.1 L 569.5 73.1"/>
+  </svg>
+  <div class="spark-foot"><span>максимум 2,2 ед.</span><span>пропусков: 0</span></div>
+</figure>
+</div>
+<h2>Что изменилось около отметки</h2>
+
+<p class="small">Средние и максимумы в трёх окнах относительно вашей отметки: «до отметки» — от −60 до −15 с, «около отметки» — от −15 до +15 с, «после» — от +15 до +60 с. Отметка пользователя не обязательно совпадает с началом замедления. Это описание измерений, а не вывод о причине.</p>
+<div class="table-wrap"><table><thead><tr><th>Показатель</th><th>До отметки<br>−60…−15 с</th><th>Около отметки<br>−15…+15 с</th><th>После<br>+15…+60 с</th><th>Изменение среднего<br>около отметки к «до»</th></tr></thead><tbody><tr><td>CPU, %</td><td>ср. 24 % · макс. 24 % · n=8</td><td>ср. 87 % · макс. 94 % · n=6</td><td>ср. 31 % · макс. 34 % · n=9</td><td>выше на 63 п.п.</td></tr><tr><td>Занято RAM, %</td><td>ср. 62 % · макс. 62 % · n=8</td><td>ср. 64 % · макс. 65 % · n=6</td><td>ср. 63 % · макс. 63 % · n=9</td><td>выше на 2 п.п.</td></tr><tr><td>Commit, %</td><td>ср. 58 % · макс. 58 % · n=8</td><td>ср. 60 % · макс. 60 % · n=6</td><td>ср. 59 % · макс. 59 % · n=9</td><td>выше на 2 п.п.</td></tr><tr><td>Диск: задержка, мс</td><td>ср. 3 мс · макс. 3 мс · n=8</td><td>ср. 31 мс · макс. 48 мс · n=6</td><td>ср. 4 мс · макс. 5 мс · n=9</td><td>выше на 28 мс</td></tr><tr><td>Диск: очередь</td><td>ср. 0,2 · макс. 0,2 · n=8</td><td>ср. 1,6 · макс. 2,2 · n=6</td><td>ср. 0,3 · макс. 0,3 · n=9</td><td>выше на 1,4 ед.</td></tr><tr><td>Обмен страниц, стр/с</td><td>ср. 12 стр/с · макс. 12 стр/с · n=8</td><td>ср. 80 стр/с · макс. 120 стр/с · n=6</td><td>ср. 18 стр/с · макс. 18 стр/с · n=9</td><td>выше на 68 стр/с</td></tr></tbody></table></div>
+<p class="small">«ср.» — среднее арифметическое валидных измерений в окне; «макс.» — максимум; n — число валидных измерений. Изменение — разница средних; знак «выше/ниже» означает только направление показателя. Причины замедления не установлены.</p>
+
+<h2>Что делать</h2>
+<p class="advice-note">Рекомендация появляется, только если изменение среднего около отметки к «до» достигает порога (CPU — 15 п.п., занятая RAM — 10 п.п., commit — 15 п.п., задержка диска — 10 мс, очередь диска — 1, обмен страниц — 500 стр/с, доля процесса — 25% всех CPU) или если около отметки высокий уровень (CPU ≥80%, RAM ≥90%, commit ≥90%, задержка ≥20 мс или максимум ≥100 мс, очередь ≥2, обмен страниц ≥1000 стр/с). Высокая нагрузка без заметного роста отмечается отдельным результатом. Это наблюдения, а не диагноз.</p>
+
+
+<article class="advice">
+  <h3>Процессор: нагрузка около отметки выросла</h3>
+  <p><b>Что видно</b> CPU около отметки: в среднем 87 % (ранее 24 %; выше на 63 п.п.), максимум 94 %.</p>
+  <p><b>Что это может означать</b> Нагрузка на процессор около отметки была выше, чем ранее. Это может быть рабочая задача, фоновая программа или обновление; запись не определяет причину.</p>
+  <p><b>Что сделать</b> Посмотрите таблицу процессов ниже. Если среди них есть лишние программы, закройте их; не завершайте системные процессы вслепую. Если нагрузка повторяется, запишите, что вы делали в этот момент.</p>
+  <p class="check"><b>Как проверить результат</b> Запишите эпизод ещё раз в похожий момент: средняя загрузка CPU около отметки должна снизиться — или станет видно, что её даёт рабочая задача.</p>
+</article>
+
+<article class="advice">
+  <h3>Диск: задержка около отметки выросла</h3>
+  <p><b>Что видно</b> Диск: задержка около отметки: в среднем 31 мс (ранее 3 мс; выше на 28 мс), максимум 48 мс.</p>
+  <p><b>Что это может означать</b> Диск отвечал медленнее, чем ранее. Это может быть фоновая запись, обновление, проверка антивирусом или состояние накопителя; запись не определяет причину.</p>
+  <p><b>Что сделать</b> Проверьте, что активно пишет на диск: обновления, резервное копирование, антивирусная проверка. Закройте лишние задачи и повторите эпизод. Если задержка остаётся высокой без нагрузки, обновите драйвер накопителя и чипсета у производителя компьютера.</p>
+  <p class="check"><b>Как проверить результат</b> Запишите эпизод снова: задержка диска около отметки должна стать ниже. Если рост повторяется при простое, покажите запись специалисту.</p>
+</article>
+
+<article class="advice">
+  <h3>Диск: очередь запросов около отметки выросла</h3>
+  <p><b>Что видно</b> Диск: очередь около отметки: в среднем 1,6 (ранее 0,2; выше на 1,4 ед.), максимум 2,2.</p>
+  <p><b>Что это может означать</b> Одновременных запросов к диску стало больше. Это может быть следствием фоновой записи или медленного накопителя; запись не определяет причину.</p>
+  <p><b>Что сделать</b> Закройте программы, которые активно пишут на диск, и повторите эпизод. Если очередь растёт без нагрузки, проверьте накопитель и его драйвер.</p>
+  <p class="check"><b>Как проверить результат</b> Запишите эпизод снова: средняя очередь диска около отметки должна уменьшиться.</p>
+</article>
+
+<article class="advice">
+  <h3>Процесс example-app.exe занимал заметную долю CPU</h3>
+  <p><b>Что видно</b> example-app.exe: в среднем 42,4 % всех CPU за эпизод, максимум 78 %.</p>
+  <p><b>Что это может означать</b> Это наблюдение о процессе, а не диагноз: так может вести себя рабочая программа, браузер или фоновая задача.</p>
+  <p><b>Что сделать</b> Проверьте, что это за программа и нужна ли она вам сейчас. Если нет — закройте её обычным способом; не отключайте службы и системные процессы вслепую.</p>
+  <p class="check"><b>Как проверить результат</b> Запишите новый эпизод в похожий момент: средняя доля этого процесса должна снизиться.</p>
+</article>
+
+<h2>Процессы с наибольшей средней загрузкой CPU</h2>
+<div class="table-wrap"><table><thead><tr><th>Процесс</th><th>Средняя доля всех CPU</th><th>Максимум</th></tr></thead><tbody><tr><td>example-app.exe</td><td class="num">42,4 %</td><td class="num">78 %</td></tr><tr><td>work-app.exe</td><td class="num">9,8 %</td><td class="num">22 %</td></tr><tr><td>browser.exe</td><td class="num">6,1 %</td><td class="num">14,3 %</td></tr></tbody></table></div><p class="small">Имена процессов вымышлены: это демонстрационный пример, а не данные с вашего компьютера.</p>
+<h2>Измерения</h2>
+<div class="table-wrap"><table><thead><tr><th>Время</th><th>Фаза</th><th>CPU</th><th>Свободно RAM</th><th>Занято RAM</th><th>Commit</th><th>Диск, мс</th><th>Очередь</th><th>Топ-процесс</th></tr></thead><tbody><tr class=""><td class="mono">14:59:05</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:10</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:15</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:20</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:25</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:30</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:35</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:40</td><td>до</td><td class="num">24 %</td><td class="num">6226 МБ</td><td class="num">62 %</td><td class="num">58 %</td><td class="num">3</td><td class="num">0,2</td><td>example-app.exe (16 %)</td></tr><tr class=""><td class="mono">14:59:45</td><td>около отметки</td><td class="num">78 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">60 %</td><td class="num">18</td><td class="num">0,8</td><td>example-app.exe (72 %)</td></tr><tr class=""><td class="mono">14:59:50</td><td>около отметки</td><td class="num">84 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">60 %</td><td class="num">24</td><td class="num">1,2</td><td>example-app.exe (76 %)</td></tr><tr class=""><td class="mono">14:59:55</td><td>около отметки</td><td class="num">88 %</td><td class="num">5898 МБ</td><td class="num">64 %</td><td class="num">60 %</td><td class="num">28</td><td class="num">1,5</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:00</td><td>около отметки</td><td class="num">91 %</td><td class="num">5898 МБ</td><td class="num">64 %</td><td class="num">60 %</td><td class="num">32</td><td class="num">1,8</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:05</td><td>около отметки</td><td class="num">94 %</td><td class="num">5734 МБ</td><td class="num">65 %</td><td class="num">60 %</td><td class="num">36</td><td class="num">2,1</td><td>example-app.exe (78 %)</td></tr><tr class=""><td class="mono">15:00:10</td><td>около отметки</td><td class="num">87 %</td><td class="num">5734 МБ</td><td class="num">65 %</td><td class="num">60 %</td><td class="num">48</td><td class="num">2,2</td><td>example-app.exe (78 %)</td></tr><tr class="after"><td class="mono">15:00:15</td><td>после</td><td class="num">34 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">5</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:20</td><td>после</td><td class="num">32 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:25</td><td>после</td><td class="num">31 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:30</td><td>после</td><td class="num">30 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">3</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:35</td><td>после</td><td class="num">29 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">3</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:40</td><td>после</td><td class="num">30 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:45</td><td>после</td><td class="num">31 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:50</td><td>после</td><td class="num">32 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">4</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr><tr class="after"><td class="mono">15:00:55</td><td>после</td><td class="num">30 %</td><td class="num">6062 МБ</td><td class="num">63 %</td><td class="num">59 %</td><td class="num">5</td><td class="num">0,3</td><td>example-app.exe (43 %)</td></tr></tbody></table></div>
+<h2>Что измерено и чего нет</h2>
+<div class="nc-grid">
+  <div><h4>Что измерено</h4><ul><li>Процессор</li><li>Память</li><li>Диск</li><li>Обмен страниц</li></ul></div>
+  <div><h4>Не измерялись</h4><p>GPU, FPS, температура, сеть и дисковая активность отдельных процессов.</p></div>
+</div>
+<h2>Если торможение повторится</h2>
+<ol class="next-steps"><li>Запишите ещё один эпизод непосредственно в момент замедления.</li><li>Если торможение постоянное — выполните проверку компьютера.</li><li>Если медленно работают сайты — проверьте интернет.</li><li>Если зависает конкретная программа — обратите внимание на неё в следующем эпизоде.</li></ol>
+<h2>Ограничения</h2>
+<ul><li>Это запись измерений, а не диагноз: узкое место автоматически не определяется, рекомендаций по апгрейду нет.</li><li>Не измеряются GPU, FPS, температура, сеть и дисковая активность отдельных процессов; бенчмарков нет. Сравнение около отметки — средние и максимумы в окнах −60…−15 / −15…&#43;15 / &#43;15…&#43;60 с; это не доказательство причины. При покрытии окна менее 80% сравнение не строится.</li><li>Пороги — эвристики, а не доказательство неисправности. Отчёт различает четыре результата: заметные изменения, отсутствие заметных изменений, высокую нагрузку около отметки и недостаток данных.</li><li>CPU — средняя загрузка всех логических процессоров (кроме систем с более чем 64 логическими CPU); дисковые счётчики — агрегат _Total, а не отдельный системный накопитель.</li><li>Недоступные значения обозначены «—» и не равны нулю; часть процессов недоступна без прав администратора. Данные только локально: наблюдение не отправляет их в сеть.</li></ul>
+<footer>Diagnorium Поймать торможение · локальный файл, без сети · не заключение; проверьте данные перед решениями.</footer>
+</main></body></html>

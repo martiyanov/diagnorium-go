@@ -136,17 +136,19 @@ func TestNativeTextsUseApplangT(t *testing.T) {
 	// Watch states, save dialog, shared title) have their English branch.
 	for _, want := range []string{
 		// tray menu
-		"It’s slow now — record an episode", "Open Diagnorium", "Pause Watch", "Resume Watch",
-		"Start with Windows", "Delete Watch history…", "Exit",
+		"It’s slow now — record an episode", "Open Diagnorium", "Pause recording", "Resume recording",
+		"Start with Windows", "Delete recording history…", "Exit",
 		// notifications and tray statuses
-		"Diagnorium Watch", "Watch is paused", "Watch: ready to record", "Watch: collecting data…",
-		"Watch: recording an episode…", "No reports yet. Choose “It’s slow now” when the PC slows down.",
-		"Watch is paused. Choose “Resume Watch” in the menu.",
+		"Diagnorium Capture a slowdown", "Recording is paused", "Capture a slowdown: ready to record", "Capture a slowdown: collecting data…",
+		"Capture a slowdown: recording an episode…", "No reports yet. Choose “It’s slow now” when the PC slows down.",
+		"Recording is paused. Choose “Resume recording” in the menu.",
 		"Could not save the episode: ", "Episode saved. Opening the report in your browser.",
-		"Could not start Diagnorium Watch: ", "Watch is already running",
-		"Watch is not running", "Ready to record", "Recording an episode", "Paused", "Collecting data",
+		"Could not start Diagnorium Capture a slowdown: ", "Capture a slowdown is already running",
+		"Capture a slowdown is not running", "Ready to record", "Recording an episode", "Paused", "Collecting data",
+		"Episode saved. The summary is in the Diagnorium window.",
+		"Could not open the report: ", "The episode was saved, but the report could not be opened: ",
 		// fallback screens and states
-		"Diagnorium — PC check", "What would you like to check?", "Watch is off", "Start Watch  →",
+		"Diagnorium — PC check", "What would you like to check?", "Capture a slowdown is off", "Start Watch  →",
 		"Report ready", "Save as…", "Open Windows Security  →", "Open report  →",
 		"Cancel check", "Repeat", "Could not run the check: ", "Could not open the report: ",
 		"Could not save the report: ", "Diagnorium — internet check",

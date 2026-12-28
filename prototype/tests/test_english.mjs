@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { analyze as analyzeRu } from "../../landing/diagnorium/assets/analyzer.js";
 import { analyze as analyzeEn } from "../../landing/diagnorium/assets/analyzer.en.js";
@@ -59,13 +60,29 @@ for (const rel of files) {
 const enIndex = fs.readFileSync(path.join(site, "en/index.html"), "utf8");
 const enReport = fs.readFileSync(path.join(site, "en/report/index.html"), "utf8");
 const enReportSource = fs.readFileSync(path.join(site, "en/report/report.en.js"), "utf8");
+const ruReportSource = fs.readFileSync(path.join(site, "report/report.js"), "utf8");
 assert.match(enIndex, /<html lang="en">/);
-assert.match(enReportSource, /function balanceHtml\(/, "English report must render the balance wheel");
-assert.match(enReportSource, /id="report-balance"/);
-assert.match(enReportSource, /Balance wheel/);
-assert.match(enReportSource, /Start with the constraint/);
-assert.match(enReportSource, /Constraints/);
-assert.match(enReportSource, /Strong sides/);
+// B104: the wheel is gone from both reports; the summary dashboard replaced it.
+assert.match(enReportSource, /function summaryHtml\(/, "English report must render the summary dashboard");
+assert.match(enReportSource, /id="report-summary"/);
+assert.match(enReportSource, /Network: not measured in this check/);
+assert.match(enReportSource, /How to disable startup apps/);
+assert.match(enReportSource, /https:\/\/support\.microsoft\.com\/en-us\/windows\/experience\/startup-boot\/configure-startup-applications-in-windows/);
+assert.match(ruReportSource, /https:\/\/support\.microsoft\.com\/ru-ru\/windows\/experience\/startup-boot\/configure-startup-applications-in-windows/);
+assert.doesNotMatch(enReportSource, /Confidence:|f-confidence/, "EN confidence row removed for RU/EN parity");
+assert.doesNotMatch(enReportSource, /Likely cause/, "EN claim label is aligned with RU «Предположение»");
+assert.match(enReportSource, /return "Assumption"/);
+assert.doesNotMatch(enReportSource, /balanceHtml|report-balance|Balance wheel/, "wheel must leave the EN report");
+assert.doesNotMatch(ruReportSource, /balanceHtml|report-balance|Колесо баланса/, "wheel must leave the RU report");
+for (const marker of [
+  'id="tile-cpu"', 'id="tile-memory"', 'id="tile-disk"', 'id="tile-startup"',
+  'id="tile-stability"', 'id="tile-completeness"', 'id="startup-disable"',
+  'id="report-network"', 'class="tech-details"', 'class="limits-more"',
+  'class="f-action"', 'class="f-check"', 'class="evidence-box"', "beforeprint",
+]) {
+  assert.ok(enReportSource.includes(marker), `EN report is missing ${marker}`);
+  assert.ok(ruReportSource.includes(marker), `RU report is missing ${marker}`);
+}
 assert.match(enReport, /class="report-alt report-monitor"/);
 assert.match(enReport, /https:\/\/martiyanov\.github\.io\/lmon\//);
 assert.match(enReport, /separate open-source utility by the same author/);
@@ -95,5 +112,80 @@ assert.match(ruReport, /href="https:\/\/diagnorium\.com\/en\/report\/" hreflang=
 assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /diagnorium\.com\/en\//);
 assert.match(fs.readFileSync(path.join(site, "download/README.txt"), "utf8"), /diagnorium\.ru\//);
 assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /Diagnorium\.exe/);
+
+// Render both demo reports and compare the user layer: the same facts, units
+// and statuses, and a 600–900 word budget without closed technical details.
+function renderReport(reportPath, analyzeFn, lang) {
+  const source = fs.readFileSync(path.join(site, reportPath), "utf8");
+  const nodes = new Map();
+  const get = (id) => {
+    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", textContent: "", hidden: false, addEventListener() {}, setAttribute() {}, removeAttribute() {}, scrollIntoView() {}, querySelector() { return null; }, classList: { add() {}, remove() {} } });
+    return nodes.get(id);
+  };
+  const ctx = vm.createContext({
+    analyze: analyzeFn,
+    document: { getElementById: get, querySelector() { return null; }, documentElement: { lang } },
+    window: { scrollTo() {}, print() {} },
+    location: { search: "", hash: "" },
+    URLSearchParams,
+    fetch: async () => { throw new Error("unexpected network request"); },
+  });
+  const body = source.replace(/^import\s+\{\s*analyze\s*\}\s+from\s+["'][^"']+["'];\s*/, "");
+  vm.runInContext(body + "\n;globalThis.auditAPI={render};", ctx, { timeout: 1000 });
+  return { get, render: (data) => ctx.auditAPI.render(data, analyzeFn(data), true) };
+}
+const visibleUserText = (markup) => {
+  let s = markup.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+  let prev;
+  do { prev = s; s = s.replace(/<details\b[\s\S]*?<\/details>/gi, " "); } while (s !== prev);
+  return s.replace(/<svg[\s\S]*?<\/svg>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
+};
+const wordCount = (text) => (text.match(/\p{L}+(?:[-’']\p{L}+)*/gu) || []).length;
+const ruRender = renderReport("report/report.js", analyzeRu, "ru");
+ruRender.render(demo);
+const ruDemoHtml = ruRender.get("result-top").innerHTML + ruRender.get("report").innerHTML;
+const enRender = renderReport("en/report/report.en.js", analyzeEn, "en");
+enRender.render(demo);
+const enDemoHtml = enRender.get("result-top").innerHTML + enRender.get("report").innerHTML;
+const ruWords = wordCount(visibleUserText(ruDemoHtml));
+const enWords = wordCount(visibleUserText(enDemoHtml));
+assert.ok(ruWords >= 600 && ruWords <= 900, `RU user-layer word count ${ruWords} is outside 600–900`);
+assert.ok(enWords >= 600 && enWords <= 900, `EN user-layer word count ${enWords} is outside 600–900`);
+assert.ok(Math.abs(ruWords - enWords) <= 80, `RU/EN user-layer word counts diverge: ${ruWords} vs ${enWords}`);
+for (const marker of ["20%", "88,4%", "21,2", "15 из 15", "Процессор", "Память", "Системный диск", "Автозагрузка", "Стабильность", "Полнота проверки"]) {
+  assert.ok(ruDemoHtml.includes(marker), `RU rendered demo is missing ${marker}`);
+}
+for (const marker of ["20%", "88.4%", "21.2", "15 of 15", "Processor", "Memory", "System drive", "Startup", "Stability", "Check completeness"]) {
+  assert.ok(enDemoHtml.includes(marker), `EN rendered demo is missing ${marker}`);
+}
+const findingOrder = (markup) => [...markup.matchAll(/<article class="finding [^"]+" id="finding-([^"]+)"/g)].map((m) => m[1]);
+assert.deepEqual(findingOrder(enDemoHtml), findingOrder(ruDemoHtml), "RU/EN finding order and numbering must match");
+const tileStatuses = (markup) => [...markup.matchAll(/<article class="tile ([^"]+)" id="tile-([^"]+)"/g)].map((m) => [m[2], m[1]]);
+assert.deepEqual(tileStatuses(enDemoHtml), tileStatuses(ruDemoHtml), "RU/EN summary tile statuses must match");
+for (const bad of ["Confidence:", "Likely cause", "Balance wheel", "Strong sides", "Constraint", "Health Score", "Сильная сторона", "Узкое место", "Колесо баланса"]) {
+  assert.ok(!enDemoHtml.includes(bad), `EN rendered demo contains forbidden text: ${bad}`);
+}
+assert.match(enDemoHtml, /Network: not measured in this check/);
+assert.match(enDemoHtml, /How to disable startup apps/);
+assert.match(enDemoHtml, /Microsoft/);
+assert.match(ruDemoHtml, /Сеть: в этой проверке не измерялась/);
+assert.match(ruDemoHtml, /Как отключить программы в автозагрузке/);
+
+// Quiet event log: both languages say "no signals in available data", never "healthy".
+const calm = structuredClone(demo);
+calm.events.bugchecks = [];
+calm.events.whea = [];
+calm.events.app_hangs = [];
+calm.events.update_failures = [];
+calm.events.unexpected_shutdown_count = 0;
+calm.events.kernel_power_41_count = 0;
+ruRender.render(calm);
+enRender.render(calm);
+const ruCalm = ruRender.get("report").innerHTML;
+const enCalm = enRender.get("report").innerHTML;
+assert.match(ruCalm, /Сигналов не видно по доступным данным/);
+assert.match(enCalm, /No signals seen in the available data/);
+const calmVisible = visibleUserText(ruCalm + enCalm);
+assert.ok(!/healthy|здоров/i.test(calmVisible.replace(/не оценка здоровья ПК|not a health score/gi, "")), "no-signal copy must not claim health");
 
 console.log("English site and analyzer regression: OK");

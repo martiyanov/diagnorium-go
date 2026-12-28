@@ -417,10 +417,10 @@ export function analyze(data) {
     if (parts.length) evidence.push("Largest processes at the moment of the snapshot: " + parts.join("; ") + ".");
     findings.push(label({
       id: "memory_pressure", severity: load !== null && load >= 90 ? "high" : "medium",
-      title: "Memory was almost full at the time of this snapshot",
-      summary: "Little memory was free and/or the system was actively using the page file. This can affect responsiveness. One snapshot does not prove a lasting cause.",
+      title: "Memory was almost full at check time",
+      summary: "Little memory was free or the page file was in active use. This can affect responsiveness; one snapshot is not proof.",
       evidence,
-      recommendation: "Close extra tabs and programs and observe again. Consider adding memory only after checking the exact model, slot count and module compatibility; there is no universal purchase recommendation here.",
+      recommendation: "Close extra tabs and programs and observe again. Consider more memory only after checking model, slots and compatibility.",
       confidence: "Medium: one snapshot of the state. Proving a cause requires repeated measurements and workload.",
     }));
   } else if (totalMb !== null && availMb !== null) {
@@ -443,12 +443,12 @@ export function analyze(data) {
       const rec = diskRisk
         ? "Back up your data and assess the drive first. Do not change pagefile settings before that."
         : (sysIsSsd && num(systemVol.free_gb) !== null && num(systemVol.free_gb) >= 20
-          ? `After a backup, you can consider moving the page file to the system SSD ${sysDrive}. First check crash-dump requirements and current settings.`
-          : "Do not change pagefile settings without a backup and without checking that a suitable SSD exists and has enough free space.");
+          ? `After a backup, consider moving the page file to the system SSD ${sysDrive}. First check dump requirements and current settings.`
+          : "Do not change pagefile settings without a backup and after checking that a suitable SSD has enough free space.");
       findings.push(label({
         id: "pagefile_on_hdd", severity: "medium",
         title: "The page file is on an HDD",
-        summary: "Windows can use a page file on a slow disk. This is a configuration fact; its effect on speed must be checked against workload.",
+        summary: "Windows may use a page file on a slow disk. This is configuration; check its effect against workload.",
         evidence,
         recommendation: rec,
         confidence: "High for the path and disk type reported by Windows; the effect on a specific symptom is not proven.",
@@ -494,10 +494,10 @@ export function analyze(data) {
     if (whea.length) evidence.push(`Also found WHEA events: ${whea.length}.`);
     findings.push(label({
       id: "bugchecks", severity: "high",
-      title: "Windows crash events (bugcheck) are present in the log",
-      summary: "Windows recorded a critical error. The code helps narrow down the class of problem, but it does not prove a specific driver.",
+      title: "Windows has crash events in the log",
+      summary: "Windows recorded a critical error. The code narrows the problem class but does not prove a driver.",
       evidence,
-      recommendation: "Save the code and date. Check drivers and updates for the exact model on the manufacturer’s site. If it happens again, a dump analysis or a specialist is needed.",
+      recommendation: "Save the code and date; check drivers and updates for the model. If it repeats, a dump analysis is needed.",
       confidence: "Medium: the event exists, but no specific cause is established.",
     }));
   } else if (whea.length) {
@@ -529,9 +529,9 @@ export function analyze(data) {
     findings.push(label({
       id: "app_hangs", severity: "medium",
       title: "Applications and the Windows shell periodically stop responding",
-      summary: "Application Hang 1002 events are present in the Application log. The log confirms symptoms, not their cause.",
+      summary: "Application Hang 1002 events are in the Application log. It confirms symptoms, not their cause.",
       evidence: [`Hang records: ${hangs.length}. ` + hangs.slice(0, 3).map((h) => `${text(h.app) || "application"} — ${dshort(h.time_utc)}`).join("; ")],
-      recommendation: "Check memory, updates and drivers. If a specific app hangs, reinstall it; for the system shell, check Windows updates.",
+      recommendation: "Check memory, updates and drivers. If a specific app hangs, reinstall it.",
       confidence: "Medium: the log does not point to a cause.",
     }));
   }
@@ -540,13 +540,13 @@ export function analyze(data) {
   if (updates.length) {
     const updRec = diskRisk
       ? "Back up your data and assess the drive first. Check Windows Update after that."
-      : "Check the current state of Windows Update: errors in the history do not prove that the problem still exists. For repair, use Microsoft’s built-in tools as documented.";
+      : "Check Windows Update now. For repair, use Microsoft’s built-in tools.";
     const updEvidence = updates.slice(0, 5).map((u) => `${dshort(u.time_utc)}: ${text(u.code) || "no code"}`);
     if (events.update_success_after_last_failure === true) updEvidence.push("After the last failure, the log contains successful installation events (WindowsUpdateClient 19).");
     findings.push(label({
       id: "update_failures", severity: "medium",
-      title: "There are errors in Windows Update history",
-      summary: "The log shows failed update attempts. This is history for the period; it does not prove that updates are broken now.",
+      title: "Windows Update history contains errors",
+      summary: "The log shows failed update attempts. This is history; it does not prove updates are broken now.",
       evidence: updEvidence,
       recommendation: updRec,
       confidence: "Medium: only a past failure is known.",
@@ -558,10 +558,10 @@ export function analyze(data) {
   if (oldGpus.length) {
     findings.push(label({
       id: "old_gpu_drivers", severity: "info",
-      title: "The graphics driver has not been updated in a long time — this is an observation",
-      summary: "The driver date is only an observation. Age alone does not prove an error or the cause of slowdowns.",
+      title: "The graphics driver is old — an observation",
+      summary: "The driver date is only an observation. Age alone does not prove an error or slowdowns.",
       evidence: oldGpus.map(({ g, age }) => `${text(g.name) || "GPU"}: driver ${text(g.driver_version) || "—"} from ${dshort(g.driver_date)} (≈${fmt(age, 1)} years old).`),
-      recommendation: "Check the manufacturer for an official update for your exact model. Do not update just because of the date, and do not use driver packs.",
+      recommendation: "Check the manufacturer for an official update for your model. Do not update just because of the date or use driver packs.",
       confidence: "Observation; impact on a symptom is not proven.",
     }));
   }
@@ -571,10 +571,10 @@ export function analyze(data) {
   if (biosAge !== null && biosAge >= 5) {
     findings.push(label({
       id: "old_bios", severity: "info",
-      title: "BIOS has not been updated in a long time — an observation",
-      summary: "The BIOS date alone does not prove a problem. Firmware updates are a separate risky operation, not an automatic recommendation.",
+      title: "BIOS is old — an observation",
+      summary: "The BIOS date alone does not prove a problem; a firmware update is a separate risk.",
       evidence: [`BIOS ${text(bios.version) || "—"} from ${dshort(bios.release_date)} (≈${fmt(biosAge, 1)} years old).`],
-      recommendation: "Check the manufacturer’s site for fixes for your exact model. Do not update firmware without a need and a backup.",
+      recommendation: "Check the manufacturer’s site for fixes for your model. Do not update firmware without a need and a backup.",
       confidence: "Observation; the link to a symptom is not established.",
     }));
   }
@@ -604,7 +604,7 @@ export function analyze(data) {
       findings.push(label({
         id: "livekernel_dumps", severity: "info",
         title: "Crash dumps take up space (logical size)",
-        summary: "These are traces of system crashes. The size is a logical volume, not a promise that the same amount can be safely freed. This is not the main cause of slowdowns.",
+        summary: "Traces of system crashes. The size is logical, not a promise of free space. Not the main cause of slowdowns.",
         evidence: [`${{user_temp:"User TEMP",windows_temp:"Windows TEMP",update_cache:"Windows Update download cache",livekernel_dumps:"LiveKernelReports"}[item.id] || "LiveKernelReports"}: ${fmt(size, 1)} MB${item.truncated ? " (scan was capped)" : ""}.`],
         recommendation: "Investigate the crash first. Only then delete the dumps or move them for analysis.",
         confidence: "For information.",

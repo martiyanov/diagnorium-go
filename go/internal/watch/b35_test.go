@@ -105,10 +105,13 @@ func TestB35WatchNoChangesOnFlatEpisode(t *testing.T) {
 	if len(advice) != 0 {
 		t.Fatalf("flat episode must not produce recommendations: %+v", advice)
 	}
-	for _, want := range []string{"Ничего менять не нужно", "заметного роста", "не доказательство отсутствия проблемы", "запишите новый эпизод"} {
+	for _, want := range []string{"Около вашей отметки измеренные показатели существенно не изменились", "Причину замедления установить не удалось"} {
 		if !strings.Contains(noChanges, want) {
 			t.Errorf("no-changes text missing %q: %s", want, noChanges)
 		}
+	}
+	if strings.Contains(strings.ToLower(noChanges), "ничего менять не нужно") {
+		t.Errorf("no-changes text must not say nothing needs changing: %s", noChanges)
 	}
 
 	out, err := RenderHTML(ep)
@@ -116,10 +119,13 @@ func TestB35WatchNoChangesOnFlatEpisode(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(out)
-	for _, want := range []string{"Ничего менять не нужно", "Что делать", "не диагноз"} {
+	for _, want := range []string{"Заметных изменений не обнаружено", "Что измерено", "Не измерялись", "Что проверить дальше", "Что делать", "не диагноз"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("flat episode report missing %q", want)
 		}
+	}
+	if strings.Contains(h, "Ничего менять не нужно") {
+		t.Error("flat episode report still says nothing needs changing")
 	}
 	if strings.Contains(h, "Как проверить результат") {
 		t.Error("flat episode report must not show a finding's how-to-check block")
@@ -238,13 +244,16 @@ func TestB35WatchAdviceEnglish(t *testing.T) {
 		t.Fatal(err)
 	}
 	fh := string(flatOut)
-	if !strings.Contains(fh, "No changes needed") {
-		t.Errorf("EN flat report should say no changes needed: %s", fh)
+	if !strings.Contains(fh, "No notable changes found") {
+		t.Errorf("EN flat report should say no notable changes found: %s", fh)
 	}
-	for _, want := range []string{"no notable rise in CPU", "not proof that there is no problem"} {
+	for _, want := range []string{"did not change substantially around your mark", "cause of the slowdown was not established", "What was measured", "What was not measured", "What to check next"} {
 		if !strings.Contains(fh, want) {
 			t.Errorf("EN flat report missing %q", want)
 		}
+	}
+	if strings.Contains(fh, "No changes needed") {
+		t.Error("EN flat report must not say no changes needed")
 	}
 	assertWatchNoCyrillic(t, "EN flat watch report", fh)
 
@@ -263,7 +272,7 @@ func TestB35WatchAdviceEnglish(t *testing.T) {
 			t.Errorf("EN short advice report missing %q", want)
 		}
 	}
-	if strings.Contains(sh, "No changes needed") {
+	if strings.Contains(sh, "No changes needed") || strings.Contains(sh, "No notable changes found") {
 		t.Error("EN short report must not say no changes are needed")
 	}
 	assertWatchNoCyrillic(t, "EN short advice report", sh)
