@@ -163,6 +163,7 @@ var pageTemplateEN = strings.Replace(`<!doctype html>
 <li><a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener noreferrer">HWiNFO</a> — temperature, frequency and fan sensors.</li>
 <li><a href="https://crystalmark.info/en/software/crystaldiskinfo/" target="_blank" rel="noopener noreferrer">CrystalDiskInfo</a> — SMART attributes and disk health.</li>
 </ul>
+<p class="small"><a href="https://diagnorium.com/en/guides/hwinfo-cooling/">How to get an HWiNFO sensor CSV log and choose it in Diagnorium →</a></p>
 <p class="small">Some sensors require administrator rights or a driver; if Windows blocks it, do not disable protection for a utility. Temperature under load is not a diagnosis of “thermal paste”, but a reason to check cooling.</p>
 </section>
 {{end}}

@@ -299,6 +299,15 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/startup/"/>
   </url>
   <url>
+    <loc>https://diagnorium.com/en/guides/hwinfo-cooling/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/hwinfo-cooling/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/hwinfo-cooling/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/hwinfo-cooling/"/>
+  </url>
+  <url>
     <loc>https://diagnorium.com/en/news/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>

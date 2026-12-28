@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium</title>
+<meta name="description" content="Как записать CSV-лог датчиков HWiNFO: официальный сайт и лицензия, Sensors-only, Logging, покой, нагрузка и остывание, выбор файла в Diagnorium.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Степан Мартьянов">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.ru/guides/hwinfo-cooling/">
+<meta property="og:title" content="Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium">
+<meta property="og:description" content="Как записать CSV-лог датчиков HWiNFO: официальный сайт и лицензия, Sensors-only, Logging, покой, нагрузка и остывание, выбор файла в Diagnorium.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.ru/guides/hwinfo-cooling/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium">
+<meta property="article:published_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:modified_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:section" content="Статьи">
+<meta property="article:tag" content="Windows · Охлаждение · HWiNFO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium">
+<meta name="twitter:description" content="Как записать CSV-лог датчиков HWiNFO: официальный сайт и лицензия, Sensors-only, Logging, покой, нагрузка и остывание, выбор файла в Diagnorium.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:image:alt" content="Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/hwinfo-cooling/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=89ab37cd0b70">
+<script src="/assets/metrica.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#article",
+      "url": "https://diagnorium.ru/guides/hwinfo-cooling/",
+      "headline": "Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium",
+      "description": "Как записать CSV-лог датчиков HWiNFO: официальный сайт и лицензия, Sensors-only, Logging, покой, нагрузка и остывание, выбор файла в Diagnorium.",
+      "inLanguage": "ru-RU",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "articleSection": "Статьи",
+      "keywords": "hwinfo csv, лог датчиков hwinfo, hwinfo sensors-only, hwinfo logging, проверить охлаждение, температура процессора, тепловой отчёт, диагностика перегрева",
+      "author": {
+        "@type": "Person",
+        "name": "Степан Мартьянов",
+        "url": "https://martiyanov.com/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.ru/og-image-ru.png",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntityOfPage": {
+        "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#webpage"
+      },
+      "citation": [
+        "https://www.hwinfo.com/download/",
+        "https://www.hwinfo.com/licenses/",
+        "https://www.hwinfo.com/about-software/",
+        "https://support.microsoft.com/ru-ru/windows/security/user-account-control-settings"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://diagnorium.ru/" },
+        { "@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://diagnorium.ru/guides/" },
+        { "@type": "ListItem", "position": 3, "name": "CSV-лог HWiNFO и охлаждение", "item": "https://diagnorium.ru/guides/hwinfo-cooling/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Можно ли проверить охлаждение в Diagnorium без HWiNFO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Diagnorium не измеряет температуру ядра процессора и не запускает нагрузочный тест. Он может показать только доступные датчики ACPI — это зоны оборудования, а не ядро. Для теплового отчёта нужен CSV-лог датчиков HWiNFO, записанный отдельной программой."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Подойдёт ли отчёт AIDA64 или другой CSV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Поддерживается только CSV-лог датчиков HWiNFO: не отчёт AIDA64, не HTML/JSON других программ и не произвольный CSV. В нём должны быть колонки температуры и загрузки процессора."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Почему отчёт пишет, что данных недостаточно или нет фаз нагрузки?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Diagnorium определяет фазы по загрузке: нужны участок простоя, заметная нагрузка и остывание. Если лог слишком короткий, нагрузка была слабой или температура не записалась, отчёт покажет доступные измерения и ограничение — это не ошибка импорта. Запишите профиль заново: 20–60 секунд покоя, 1–2 минуты нагрузки, 30–60 секунд остывания."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Нужно ли специально доводить компьютер до перегрева?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Достаточно обычной нагрузки, при которой воспроизводится проблема: игры, экспорта видео, сборки или тяжёлого расчёта. Не нужно специально доводить компьютер до перегрева; если температура приближается к пределу или появляется троттлинг, остановите нагрузку раньше."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Diagnorium скажет, что пора менять термопасту?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Отчёт показывает температуры и их рост, но это не диагноз «термопаста». По одному профилю нельзя отличить термопасту от пыли, вентилятора или прижима радиатора. Отчёт — повод проверить охлаждение; для оценки термопасты нужны одинаковые условия «до/после» и данные о мощности и частоте."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Нужны ли права администратора для Diagnorium и HWiNFO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Diagnorium работает без прав администратора: для проверки охлаждения по CSV повышение прав не требуется. HWiNFO может запросить права администратора для части датчиков — разрешите запуск от имени администратора, но не отключайте UAC, Defender и SmartScreen и не устанавливайте драйверы из случайных источников."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#webpage",
+      "url": "https://diagnorium.ru/guides/hwinfo-cooling/",
+      "name": "Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium",
+      "description": "Как записать CSV-лог датчиков HWiNFO: официальный сайт и лицензия, Sensors-only, Logging, покой, нагрузка и остывание, выбор файла в Diagnorium.",
+      "inLanguage": "ru-RU",
+      "isPartOf": {
+        "@id": "https://diagnorium.ru/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://diagnorium.ru/guides/hwinfo-cooling/#article"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.ru/og-image-ru.png",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://diagnorium.ru/#website",
+      "url": "https://diagnorium.ru/",
+      "name": "Diagnorium",
+      "inLanguage": "ru-RU",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/">Главная</a>
+      <a href="/download/">Загрузка</a>
+      <a href="/news/">Новости</a>
+      <a href="/guides/" aria-current="page">Статьи</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/guides/hwinfo-cooling/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/guides/hwinfo-cooling/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="watch-crumbs guide-crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span aria-hidden="true">/</span><a href="/guides/">Статьи</a><span aria-hidden="true">/</span><span>CSV-лог HWiNFO и охлаждение</span>
+    </nav>
+
+    <article class="guide-article" aria-labelledby="guide-title">
+      <header class="guide-head">
+        <div class="pill"><span class="dot"></span> Статьи · Diagnorium</div>
+        <h1 id="guide-title">Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium</h1>
+        <p class="lead">Чтобы проверить охлаждение по логу HWiNFO, скачайте HWiNFO только с официального сайта hwinfo.com, запустите её в режиме Sensors-only, включите запись датчиков в CSV (Logging) и запишите три фазы: 20–60 секунд покоя, 1–2 минуты обычной нагрузки и 30–60 секунд остывания. Затем остановите запись и в Diagnorium откройте результат проверки «Компьютер» → «Проверить охлаждение по логу HWiNFO…» → «Выбрать CSV…». Diagnorium не устанавливает, не скачивает и не запускает HWiNFO: это отдельная программа.</p>
+        <p class="guide-meta"><time datetime="2026-12-28">28 декабря 2026</time> <span>11 минут чтения</span> <span>Степан Мартьянов</span></p>
+      </header>
+
+      <nav class="guide-toc" aria-labelledby="toc-title">
+        <p class="guide-toc-title" id="toc-title">Содержание</p>
+        <ol>
+          <li><a href="#why">Зачем нужен CSV-лог HWiNFO</a></li>
+          <li><a href="#download">Официальный сайт, загрузка и лицензия</a></li>
+          <li><a href="#install">Установка или portable-запуск</a></li>
+          <li><a href="#sensors">Режим Sensors-only</a></li>
+          <li><a href="#logging">Запись датчиков в CSV (Logging)</a></li>
+          <li><a href="#phases">Три фазы: покой, нагрузка, остывание</a></li>
+          <li><a href="#diagnorium">Выбор CSV в Diagnorium</a></li>
+          <li><a href="#report">Что показывает отчёт и чего не показывает</a></li>
+          <li><a href="#admin">Права администратора для HWiNFO</a></li>
+          <li><a href="#limits">Ограничения и частые ошибки</a></li>
+          <li><a href="#checklist">Короткий чек-лист</a></li>
+        </ol>
+      </nav>
+
+      <div class="guide-body">
+        <section id="why">
+          <h2>Зачем нужен CSV-лог HWiNFO</h2>
+          <p><strong>Diagnorium</strong> не измеряет температуру ядра процессора сам: он может показать только доступные датчики ACPI — это зоны оборудования, а не ядро. Чтобы увидеть температуры под нагрузкой и разобрать профиль охлаждения, нужен CSV-лог датчиков HWiNFO: отдельная программа записывает показания, а Diagnorium строит по ним тепловой отчёт.</p>
+          <p>HWiNFO — отдельная программа. Diagnorium не устанавливает, не скачивает и не запускает HWiNFO: вы скачиваете и запускаете её сами, а в Diagnorium только выбираете готовый CSV-файл. Это локальный импорт: Diagnorium читает файл на вашем компьютере и не отправляет CSV в сеть.</p>
+          <p>Гайд отвечает на три вопроса: где взять HWiNFO и что с лицензией, как записать CSV с фазами покоя, нагрузки и остывания, и как выбрать этот файл в Diagnorium. Он не заменяет документацию HWiNFO, а показывает минимальный безопасный сценарий.</p>
+          <div class="guide-note">
+            <span class="guide-note-label">Важно</span>
+            <p>Поддерживается только CSV-лог датчиков HWiNFO. Отчёт AIDA64, HTML/JSON других программ, скриншоты и произвольный CSV не подойдут: в них другие колонки и формат. Diagnorium ищет в CSV колонки температуры и загрузки процессора (или видеокарты, если анализируется GPU-профиль).</p>
+          </div>
+        </section>
+
+        <section id="download">
+          <h2>Официальный сайт, загрузка и лицензия</h2>
+          <p>Официальный сайт HWiNFO — <a href="https://www.hwinfo.com/" target="_blank" rel="noopener">hwinfo.com</a>. Скачивайте программу только оттуда: зеркала, торренты, «сборники программ» и сторонние сайты могут отдавать изменённый или устаревший файл. На странице загрузки <a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener">hwinfo.com/download</a> для Windows есть два варианта: Installer (установщик для Windows 7 64-bit и новее, x64 или ARM64) и Portable (архив для Windows 95 и новее, x86, x64 или ARM64).</p>
+          <p>Diagnorium работает в Windows 10/11 x64, поэтому нужна 64-битная версия HWiNFO64 — установщик или portable-архив. Версия на официальной странице периодически обновляется; ориентируйтесь на дату загрузки и не берите сборки со сторонних сайтов.</p>
+          <h3>Лицензия</h3>
+          <p>На 28.12.2026 на странице <a href="https://www.hwinfo.com/licenses/" target="_blank" rel="noopener">hwinfo.com/licenses</a> указано: HWiNFO 64 и HWiNFO ARM64 бесплатны для личного и некоммерческого использования. Для коммерческого использования нужна лицензия Pro; без неё HWiNFO 64/ARM64 в коммерческой среде можно использовать только 14-дневный пробный период. У Pro есть варианты Personal, Engineer и Corporate: Personal не разрешает коммерческое использование, для коммерческой работы предназначены Engineer и Corporate.</p>
+          <p>Для дома и личных задач бесплатной версии достаточно. Если вы мастер, ИТ-специалист или используете HWiNFO в работе, сверьтесь с официальной страницей лицензий: условия могут измениться. Diagnorium остаётся отдельной бесплатной программой; лицензия HWiNFO к нему не относится.</p>
+        </section>
+
+        <section id="install">
+          <h2>Установка или portable-запуск</h2>
+          <p>Выберите один из двух способов — на дальнейшие шаги это не влияет.</p>
+          <ul>
+            <li><strong>Installer.</strong> Скачайте установщик на официальной странице, запустите его и пройдите шаги мастера. Установщик сам выберет HWiNFO 64 или ARM64 в зависимости от платформы.</li>
+            <li><strong>Portable.</strong> Скачайте архив Portable, распакуйте его в отдельную папку и запустите исполняемый файл HWiNFO64 (или файл для вашей платформы). Устанавливать программу не нужно: она работает из папки, которую вы распаковали.</li>
+          </ul>
+          <p>Diagnorium не проверяет, установлена ли HWiNFO, и не ищет её: он работает только с CSV-файлом, который вы выбрали. Поэтому способ запуска HWiNFO — установка или portable — на импорт не влияет.</p>
+        </section>
+
+        <section id="sensors">
+          <h2>Режим Sensors-only</h2>
+          <p>Запустите HWiNFO и выберите режим <strong>Sensors-only</strong> — «только датчики». При запуске HWiNFO предлагает выбрать режим; нужен Sensors-only. Если открылось основное окно со сводкой об оборудовании, окно датчиков можно открыть отдельно — кнопкой Sensors на панели.</p>
+          <p>В окне датчиков видны текущие значения: температуры, загрузка, частоты, напряжения, обороты вентиляторов. Набор зависит от версии HWiNFO, материнской платы, ноутбука и драйверов. Режим Sensors-only ничего не нагружает и не меняет в системе — он только показывает показания и позволяет записать их в файл.</p>
+          <div class="guide-note">
+            <span class="guide-note-label">Если датчиков мало</span>
+            <p>В виртуальной машине, на нестандартном оборудовании или без прав администратора часть датчиков может не отображаться. Это ограничение среды и HWiNFO, а не ошибка Diagnorium: в отчёте просто может не оказаться нужных колонок.</p>
+          </div>
+        </section>
+
+        <section id="logging">
+          <h2>Запись датчиков в CSV (Logging)</h2>
+          <p>Чтобы Diagnorium было что анализировать, HWiNFO должна записать датчики в CSV-файл. Запись включается в окне датчиков и называется <strong>Logging</strong>.</p>
+          <ol class="guide-checklist">
+            <li><b>Откройте окно датчиков.</b> Запустите HWiNFO в режиме Sensors-only.</li>
+            <li><b>Найдите Logging.</b> В окне датчиков это кнопка или значок запуска записи либо пункт Logging в контекстном меню по правому клику. В разных версиях HWiNFO расположение и подписи немного отличаются — ориентируйтесь на слово Logging.</li>
+            <li><b>Проверьте настройки записи.</b> Откройте настройки Logging (Configure / Logging). Убедитесь, что формат — CSV, интервал опроса — около 1000 мс (одна секунда), и включите «Log all values» — запись всех значений. Можно отметить и только нужные датчики, но с «Log all values» меньше шансов пропустить температуру или загрузку.</li>
+            <li><b>Укажите файл.</b> При старте записи HWiNFO попросит выбрать папку и имя файла. Запомните папку: именно из неё вы потом выберете CSV в Diagnorium.</li>
+            <li><b>Запустите запись.</b> Нажмите кнопку старта (Logging Start) и убедитесь, что HWiNFO пишет значения: в окне датчиков обычно видно, что запись идёт.</li>
+          </ol>
+          <p>Diagnorium ищет в CSV колонки температуры и загрузки. Для процессора подойдут, например, <code>CPU Package [°C]</code> и <code>CPU Total Usage [%]</code>; для видеокарты — <code>GPU Temperature [°C]</code> и <code>GPU Core Load [%]</code>. В проверке охлаждения используется процессорный профиль, поэтому в логе обязательно должны быть температура и загрузка CPU.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Какие датчики HWiNFO нужны для теплового отчёта" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">Что проверяем</th><th scope="col">Температура</th><th scope="col">Загрузка</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Что проверяем">Процессор (используется в проверке охлаждения)</td><td data-label="Температура">CPU Package [°C] или другая колонка температуры CPU</td><td data-label="Загрузка">CPU Total Usage [%]</td></tr>
+                <tr><td data-label="Что проверяем">Видеокарта (если анализируется GPU-профиль)</td><td data-label="Температура">GPU Temperature [°C]</td><td data-label="Загрузка">GPU Core Load [%]</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="guide-warn">
+            <span class="guide-warn-label">Не подойдёт</span>
+            <p>Отчёт AIDA64, HTML/JSON других программ, CSV из «Диспетчера задач» и произвольный CSV не подойдут. Нужен именно CSV-лог датчиков HWiNFO, записанный через Logging.</p>
+          </div>
+        </section>
+
+        <section id="phases">
+          <h2>Три фазы: покой, нагрузка, остывание</h2>
+          <p>Тепловой профиль — это три фазы подряд в одном файле: покой, нагрузка и остывание. Запись между фазами не останавливайте.</p>
+          <ol class="guide-checklist">
+            <li><b>Покой — 20–60 секунд.</b> Начните запись, когда компьютер уже в покое: тяжёлые программы закрыты. Подождите 20–60 секунд — этого достаточно для базовой температуры.</li>
+            <li><b>Нагрузка — 1–2 минуты.</b> Запустите обычную задачу, при которой воспроизводится проблема: игру, экспорт видео, сборку проекта, тяжёлый расчёт. Не нужно специально доводить компьютер до перегрева: цель — увидеть обычный рабочий нагрев, а не устроить стресс-тест.</li>
+            <li><b>Следите за температурой.</b> Если она приближается к предельному значению, вентилятор работает на максимуме или компьютер начинает явно тормозить и сбрасывать частоты, остановите нагрузку раньше. Не продолжайте «до предела».</li>
+            <li><b>Остывание — 30–60 секунд.</b> Остановите нагрузку, но не запись. Подождите 30–60 секунд, пока температура не пойдёт вниз.</li>
+            <li><b>Остановите запись.</b> Нажмите ту же кнопку Logging (Stop Logging). После остановки файл будет дописан; не закрывайте HWiNFO принудительно во время записи.</li>
+          </ol>
+          <p>Итого: 20–60 секунд покоя, 1–2 минуты нагрузки и 30–60 секунд остывания. Дольше держать запись не нужно: длинный лог не сделает вывод точнее, а файл будет больше.</p>
+          <h3>Где найти CSV-файл</h3>
+          <p>Файл сохраняется в папку, которую вы выбрали при старте записи. HWiNFO не прячет его в отдельное хранилище. Если не помните путь, поищите недавние файлы с расширением <code>.csv</code> или начните запись заново, явно выбрав папку — например, «Документы» или «Загрузки».</p>
+        </section>
+
+        <section id="diagnorium">
+          <h2>Выбор CSV в Diagnorium</h2>
+          <p>Когда CSV-лог готов, откройте Diagnorium и выполните проверку «Компьютер»: кнопка запуска находится на главном экране. Дождитесь результата.</p>
+          <!-- lead: сюда скриншот шага HWiNFO -->
+          <ol class="guide-checklist">
+            <li><b>Нажмите «Проверить охлаждение по логу HWiNFO…».</b> Кнопка находится в результате проверки «Компьютер», рядом с остальными действиями.</li>
+            <li><b>Прочитайте шаг с пояснением.</b> Diagnorium объяснит, зачем нужна HWiNFO, что он её не устанавливает и не запускает, и какие фазы записать. На этом шаге есть кнопки «Как получить CSV» (открывает этот гайд), «Выбрать CSV…» и «Отмена», а также ссылка на официальный сайт HWiNFO — она открывается только по нажатию.</li>
+            <li><b>Нажмите «Выбрать CSV…».</b> В диалоге «Выберите CSV-лог датчиков HWiNFO» выберите файл, который записали в HWiNFO. Диалог предлагает фильтр «CSV-лог HWiNFO (*.csv)».</li>
+            <li><b>Посмотрите отчёт.</b> Diagnorium обработает CSV и откроет HTML-отчёт о тепловом профиле. Файл обрабатывается локально и никуда не отправляется.</li>
+          </ol>
+          <div class="guide-note">
+            <span class="guide-note-label">Новое в 1.7.0</span>
+            <p>Шаг с пояснением и кнопкой «Как получить CSV» появился в Diagnorium 1.7.0. В более старых версиях кнопка сразу открывала выбор файла; гайд всё равно подходит, но обновить Diagnorium стоит со страницы <a href="/download/">«Загрузка»</a>.</p>
+          </div>
+          <p>Если выбран не тот файл, Diagnorium не молчит: он сообщает, что файл пустой, в нём нет колонок температуры или загрузки, слишком мало строк и т. п. Это не поломка программы — чаще всего выбран отчёт другой программы или лог получился слишком коротким. Вернитесь к шагам выше и запишите CSV заново.</p>
+        </section>
+
+        <section id="report">
+          <h2>Что показывает отчёт и чего не показывает</h2>
+          <p><strong>Отчёт — пассивный анализ.</strong> Diagnorium разбирает CSV локально: ищет колонки температуры и загрузки, определяет фазы по загрузке (низкая — покой, высокая — нагрузка, спад — остывание) и строит график «температура и загрузка».</p>
+          <p>В отчёте: температура в простое, пик под нагрузкой, стабильное значение в конце нагрузки, рост температуры от простоя, признак троттлинга и число точек профиля. Вердикт может быть таким: «Признаков перегрева не видно», «Температура выше ожидаемой — стоит проверить охлаждение», «Есть признаки перегрева» или «Данных недостаточно для вывода».</p>
+          <p>Diagnorium не запускает нагрузочный тест и не создаёт нагрузку сам: он показывает то, что записала HWiNFO. Нагрузку вы создаёте сами. В проверке «Компьютер» температура ядра не измеряется, а «Наблюдение» (Watch) не измеряет температуру — для теплового профиля нужен именно импорт CSV-лога.</p>
+          <p><strong>Это не диагноз «термопаста».</strong> По одному тепловому профилю нельзя отличить термопасту от пыли, вентилятора или прижима радиатора. Отчёт — повод проверить охлаждение; для оценки термопасты нужны одинаковые условия «до/после» и данные о мощности и частоте. Отчёт не ставит окончательный диагноз и не заменяет осмотр охлаждения специалистом.</p>
+          <p>Отчёт показывает только то, что записано в CSV: температуру и загрузку. Причины нагрева — пыль, высохшая термопаста, вентилятор, прижим, забитый радиатор, высокая температура в комнате — по одному профилю не определить.</p>
+          <p>Если торможение случается эпизодами и его нужно поймать, пригодится <a href="/watch/">«Наблюдение»</a>: оно записывает процессор, память, диск и обмен страниц, но температуру не измеряет. Для проверки нагрева используйте CSV-лог HWiNFO.</p>
+        </section>
+
+        <section id="admin">
+          <h2>Права администратора для HWiNFO</h2>
+          <p>HWiNFO может запросить права администратора: часть датчиков зависит от её драйвера мониторинга. Это нормально для программы такого класса.</p>
+          <ol>
+            <li>Закройте HWiNFO, если она уже запущена.</li>
+            <li>Щёлкните правой кнопкой по ярлыку или исполняемому файлу HWiNFO и выберите «Запуск от имени администратора» (Run as administrator). В окне контроля учётных записей (UAC) нажмите «Да». Для стандартной учётной записи может понадобиться пароль администратора.</li>
+            <li>Portable-версия запускается так же; для ярлыка можно включить постоянный запуск от администратора в «Свойствах» → «Дополнительно», но это не обязательно.</li>
+          </ol>
+          <p><strong>Diagnorium работает без прав администратора</strong>: для проверки охлаждения по CSV повышение прав не требуется. Права администратора нужны только самой HWiNFO и только для части датчиков.</p>
+          <div class="guide-warn">
+            <span class="guide-warn-label">Безопасность</span>
+            <p>Не отключайте UAC, Defender и SmartScreen ради датчиков. Не устанавливайте драйверы из случайных источников и не скачивайте HWiNFO с зеркал: если HWiNFO предлагает установить свой драйвер, это должна делать только сама HWiNFO, скачанная с hwinfo.com. Если после запуска от имени администратора часть датчиков всё равно пуста, проверьте официальную документацию HWiNFO и обновите программу: некоторые датчики не поддерживаются оборудованием, ноутбуком или виртуальной машиной.</p>
+          </div>
+        </section>
+
+        <section id="limits">
+          <h2>Ограничения и частые ошибки</h2>
+          <p>Импорт CSV не меняет систему и не запускает HWiNFO. Но у анализа есть ограничения, о которых стоит знать заранее.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Частые ошибки при импорте CSV-лога HWiNFO и что делать" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">Что случилось</th><th scope="col">Что это значит</th><th scope="col">Что сделать</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Что случилось">Файл пустой</td><td data-label="Что это значит">Выбран пустой или недоскачанный файл.</td><td data-label="Что сделать">Проверьте, что запись остановлена и файл сохранён; выберите CSV из папки, куда его сохранила HWiNFO.</td></tr>
+                <tr><td data-label="Что случилось">Нет колонок температуры или загрузки</td><td data-label="Что это значит">Это не CSV-лог датчиков HWiNFO: например, отчёт AIDA64, HTML/JSON другой программы или произвольный CSV.</td><td data-label="Что сделать">Запишите CSV заново: Sensors-only → Logging → формат CSV, включите температуру и загрузку CPU.</td></tr>
+                <tr><td data-label="Что случилось">Слишком мало строк</td><td data-label="Что это значит">Лог короче, чем нужно для профиля, или в нём нет числовых значений температуры и загрузки.</td><td data-label="Что сделать">Запишите заново: 20–60 секунд покоя, 1–2 минуты нагрузки, 30–60 секунд остывания, интервал около 1000 мс.</td></tr>
+                <tr><td data-label="Что случилось">Нет фаз нагрузки, данных недостаточно</td><td data-label="Что это значит">В логе не нашлось участка с заметной загрузкой или слишком мало точек в простое и под нагрузкой.</td><td data-label="Что сделать">Это ограничение, а не ошибка импорта: Diagnorium покажет доступные измерения и напишет, что данных недостаточно. Повторите запись с обычной, но заметной нагрузкой; загрузка CPU должна быть высокой.</td></tr>
+                <tr><td data-label="Что случилось">Странные скачки температуры</td><td data-label="Что это значит">Температура меняется больше чем на 25 °C за секунду — похоже на шум или сбой датчика.</td><td data-label="Что сделать">Вывод по такому логу не строится. Проверьте датчики HWiNFO, обновите программу или используйте другой источник измерений.</td></tr>
+                <tr><td data-label="Что случилось">В виртуальной машине нет датчиков</td><td data-label="Что это значит">В VM часть датчиков температуры и загрузки недоступна.</td><td data-label="Что сделать">HWiNFO покажет меньше значений, а Diagnorium — что данных недостаточно. Для проверки охлаждения нужен реальный компьютер; это не ошибка Diagnorium.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Если отчёт пишет, что данных недостаточно, это ограничение, а не ошибка импорта: Diagnorium показывает то, что можно извлечь из лога. Чаще всего помогает более длинная запись с заметной нагрузкой.</p>
+          <p>Импорт ничего не устанавливает и не запускает: Diagnorium не скачивает HWiNFO, не ставит драйверы и не запускает нагрузку. Он только читает выбранный CSV и сохраняет локальный HTML-отчёт.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>Короткий чек-лист</h2>
+          <ol class="guide-checklist">
+            <li><b>Скачайте HWiNFO только с официального сайта hwinfo.com.</b> Installer или Portable; лицензия — бесплатно для личного использования, Pro для коммерческого.</li>
+            <li><b>Запустите HWiNFO в режиме Sensors-only.</b> При необходимости — от имени администратора; не отключайте UAC, Defender и SmartScreen.</li>
+            <li><b>Включите запись в CSV через Logging:</b> формат CSV, интервал около 1000 мс, «Log all values» или нужные датчики; обязательно температура и загрузка CPU.</li>
+            <li><b>Запишите три фазы:</b> 20–60 секунд покоя, 1–2 минуты обычной нагрузки, 30–60 секунд остывания. Не нужно специально доводить компьютер до перегрева.</li>
+            <li><b>Остановите запись и найдите CSV</b> в папке, которую выбрали при старте логирования.</li>
+            <li><b>В Diagnorium:</b> проверка «Компьютер» → «Проверить охлаждение по логу HWiNFO…» → «Выбрать CSV…» → выберите CSV-лог. Откроется HTML-отчёт.</li>
+            <li><b>Помните о границах:</b> это пассивный анализ, нагрузочный тест не запускается, и это не диагноз «термопаста».</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="guide-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Частые вопросы</h2>
+        <details>
+          <summary>Можно ли проверить охлаждение в Diagnorium без HWiNFO?</summary>
+          <p>Нет. Diagnorium не измеряет температуру ядра процессора и не запускает нагрузочный тест. Он может показать только доступные датчики ACPI — это зоны оборудования, а не ядро. Для теплового отчёта нужен CSV-лог датчиков HWiNFO, записанный отдельной программой.</p>
+        </details>
+        <details>
+          <summary>Подойдёт ли отчёт AIDA64 или другой CSV?</summary>
+          <p>Нет. Поддерживается только CSV-лог датчиков HWiNFO: не отчёт AIDA64, не HTML/JSON других программ и не произвольный CSV. В нём должны быть колонки температуры и загрузки процессора.</p>
+        </details>
+        <details>
+          <summary>Почему отчёт пишет, что данных недостаточно или нет фаз нагрузки?</summary>
+          <p>Diagnorium определяет фазы по загрузке: нужны участок простоя, заметная нагрузка и остывание. Если лог слишком короткий, нагрузка была слабой или температура не записалась, отчёт покажет доступные измерения и ограничение — это не ошибка импорта. Запишите профиль заново: 20–60 секунд покоя, 1–2 минуты нагрузки, 30–60 секунд остывания.</p>
+        </details>
+        <details>
+          <summary>Нужно ли специально доводить компьютер до перегрева?</summary>
+          <p>Нет. Достаточно обычной нагрузки, при которой воспроизводится проблема: игры, экспорта видео, сборки или тяжёлого расчёта. Не нужно специально доводить компьютер до перегрева; если температура приближается к пределу или появляется троттлинг, остановите нагрузку раньше.</p>
+        </details>
+        <details>
+          <summary>Diagnorium скажет, что пора менять термопасту?</summary>
+          <p>Нет. Отчёт показывает температуры и их рост, но это не диагноз «термопаста». По одному профилю нельзя отличить термопасту от пыли, вентилятора или прижима радиатора. Отчёт — повод проверить охлаждение; для оценки термопасты нужны одинаковые условия «до/после» и данные о мощности и частоте.</p>
+        </details>
+        <details>
+          <summary>Нужны ли права администратора для Diagnorium и HWiNFO?</summary>
+          <p>Diagnorium работает без прав администратора: для проверки охлаждения по CSV повышение прав не требуется. HWiNFO может запросить права администратора для части датчиков — разрешите запуск от имени администратора, но не отключайте UAC, Defender и SmartScreen и не устанавливайте драйверы из случайных источников.</p>
+        </details>
+      </section>
+
+      <section class="guide-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Источники и материалы</h2>
+        <ol>
+          <li><a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener">HWiNFO. Download — официальная страница загрузки HWiNFO 64/ARM64</a></li>
+          <li><a href="https://www.hwinfo.com/licenses/" target="_blank" rel="noopener">HWiNFO. Licenses — бесплатная версия и редакции Pro</a></li>
+          <li><a href="https://www.hwinfo.com/about-software/" target="_blank" rel="noopener">HWiNFO. About HWiNFO — мониторинг датчиков и запись отчётов</a></li>
+          <li><a href="https://support.microsoft.com/ru-ru/windows/security/user-account-control-settings" target="_blank" rel="noopener">Microsoft Support. Параметры контроля учётных записей (UAC)</a></li>
+          <li><a href="/report/?demo=1">Diagnorium. Пример отчёта</a></li>
+          <li><a href="/watch/">Diagnorium. Как устроено «Наблюдение»</a></li>
+        </ol>
+      </section>
+
+      <div class="watch-cta guide-cta">
+        <div>
+          <h2>Проверить компьютер можно сразу</h2>
+          <p>Diagnorium бесплатно проверит диски, память, процессор, автозагрузку и журналы ошибок. Отчёт сохраняется на компьютере; устанавливать программу не нужно.</p>
+        </div>
+        <div class="watch-cta-actions">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Скачать Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/report/?demo=1">Посмотреть пример отчёта</a>
+        </div>
+        <p class="tiny">Программа пока не имеет цифровой подписи: SmartScreen может предупредить. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Исходный код открыт</a>.</p>
+      </div>
+
+      <footer class="guide-related">
+        <h2>Что почитать дальше</h2>
+        <ul>
+          <li><a href="/guides/">Все статьи раздела</a></li>
+          <li><a href="/guides/disk-100/">Диск загружен на 100%: что это значит и что проверить</a></li>
+          <li><a href="/guides/startup/">Windows долго запускается: как отключить программы в автозагрузке</a></li>
+          <li><a href="/watch/">Как «Наблюдение» записывает эпизод торможения</a></li>
+          <li><a href="/download/">Загрузка и проверка файла</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · 1.7.0</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="/news/">Новости</a>
+        <a href="/guides/">Статьи</a>
+        <a href="/download/">Проверка файла</a>
+        <a href="/watch/">Наблюдение</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="https://martiyanov.com/">Все проекты</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Сатира</span> · Windows must die? Сначала выясним, что с ним не так. Потом решим — чинить или менять.</p>
+    <p class="footer-note">Diagnorium — независимый проект. Не связан с Microsoft или Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

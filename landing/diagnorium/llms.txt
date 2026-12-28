@@ -1,13 +1,14 @@
 # Diagnorium
 
-> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 1.6.0, public release). The home screen has Computer and Internet (on-demand checks) and “Capture a slowdown” (Watch, a background slowdown recorder); below are Services, drivers and connections and About. Results in the app show measurements first: the Computer result has six tiles and a CPU load chart for the check window, the Internet result has a speed/latency/loss/bufferbloat dashboard, and the full HTML report opens with a key-signal summary. The interface and local reports are in Russian and English; reports are plain-language, saved locally as HTML.
+> Diagnorium is a free, local-first Windows 10/11 x64 diagnostic tool (version 1.7.0, public release). The home screen has Computer and Internet (on-demand checks) and “Capture a slowdown” (Watch, a background slowdown recorder); below are Services, drivers and connections and About. Results in the app show measurements first: the Computer result has six tiles and a CPU load chart for the check window, the Internet result has a speed/latency/loss/bufferbloat dashboard, and the full HTML report opens with a key-signal summary. The interface and local reports are in Russian and English; reports are plain-language, saved locally as HTML.
 
 Getting started (Windows 10/11 x64; portable, no installation):
 - Download the EXE: https://diagnorium.ru/download/Diagnorium.exe
 - Run it (double-click). No installer, no system changes, no administrator rights.
   The first screen has Computer, Internet and Watch. On the Computer card press “Check →” for a quick scan; the Internet check runs only when you press it.
-- Reports are saved locally and opened from the app; the app can save a copy via "Save as…" (dialog starts in Downloads, any folder allowed); nothing is uploaded. The Internet check is the only action that uses the network, and only when you start it.
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.6.0-win-x64.zip
+- Reports are saved locally and opened from the app; the app can save a copy via "Save as…" (dialog starts in Downloads, any folder allowed); nothing is uploaded. Diagnorium uses the internet only when you act: for the Internet check and for the manual update check. Automatic and background update checks do not run; diagnostic data is not sent.
+- Updates (1.7.0): “More” → “About Diagnorium” → “Check for updates”. It shows whether a newer stable version exists and opens the official download page or release notes; the app does not download, install or run a new version automatically.
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.7.0-win-x64.zip
 - Checksums: https://diagnorium.ru/download/SHA256SUMS.txt
 - Unsigned build: SmartScreen may warn — "More info" → "Run anyway".
 - Main UI uses WebView2. If absent, the built-in fallback opens immediately; the optional WebView2 button opens the official Microsoft page (Diagnorium does not download or run installers). The fallback does not expose screen-reader names; use WebView2 with a screen reader.
@@ -24,6 +25,7 @@ Canonical pages:
 - Guides (EN): https://diagnorium.com/en/guides/
 - Guide — Disk at 100%: what it means and what to check — RU: https://diagnorium.ru/guides/disk-100/ · EN: https://diagnorium.com/en/guides/disk-100/
 - Guide — Windows takes long to start: how to disable startup apps — RU: https://diagnorium.ru/guides/startup/ · EN: https://diagnorium.com/en/guides/startup/
+- Guide — HWiNFO CSV log: how to record sensors and check cooling — RU: https://diagnorium.ru/guides/hwinfo-cooling/ · EN: https://diagnorium.com/en/guides/hwinfo-cooling/
 - News (RU, daily): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
 - News (EN, daily): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
 - News stories (28.12.2026):
@@ -58,7 +60,11 @@ Other language versions (home / Beyond Windows):
 - Japanese: https://diagnorium.com/ja/ · https://diagnorium.com/ja/beyond-windows/
 - The report viewer is currently available in Russian and English only.
 
-What is new in 1.6.0 “Diagnostics at a glance”:
+What is new in 1.7.0 “Updates and clarity”:
+- Update check (B118): “More” → “About Diagnorium” → “Check for updates” — manual only, in WebView2 and the built-in fallback; reports “You have the latest version”, “Version X is available” with “Go to download” and “What’s new”, no connection, manifest error, or a withdrawn version. “Go to download” opens the official /download/ page; “What’s new” opens release notes. A new version is not downloaded, installed or run automatically, and no background/automatic checks run. The manifest is a static HTTPS JSON; it sends no diagnostic data (the server sees standard HTTP request data, including IP).
+- HWiNFO cooling import (B116): “Check cooling from an HWiNFO log…” now opens an explanatory step before the file picker with “How to get a CSV”, “Choose CSV…”, “Cancel” and a link to the official HWiNFO website; the step says that HWiNFO is a separate program that Diagnorium does not install, download or run, and that only an HWiNFO sensor CSV log is accepted. Missing load phases is an analysis limitation, not an import error. Guide: https://diagnorium.ru/guides/hwinfo-cooling/ · https://diagnorium.com/en/guides/hwinfo-cooling/
+
+Features introduced in 1.6.0 “Diagnostics at a glance”:
 - Computer result in the app: six tiles (CPU load during the check with a chart, average and maximum, labelled “includes Diagnorium”; memory; system drive; startup; stability; check completeness). The verdict is in the headline. The CPU series is collected at 1 s; a chart is drawn only with at least 10 valid samples and at least 80% coverage; a real 0% is valid, missing data is shown as “no data”. The report schema remains 0.2 and the series is passed separately to the UI.
 - Internet result: the connection chain and live structured readings during the test, then a compact dashboard — download, upload, latency (average/range/jitter), loss and latency under load (bufferbloat). If ICMP does not answer, latency and loss are shown as “—” with an explanation, not as 0 or 100%. The browser no longer opens automatically after the test; the report opens from the app.
 - Full HTML report: first screen with the key signal and six tiles; device passport and technical details in collapsible sections; the balance wheel and the “Confidence” row are removed; a separate block says “Network: not measured in this check”; startup-app instructions from Microsoft; about 870 words in the user-facing layer.
@@ -67,9 +73,9 @@ What is new in 1.6.0 “Diagnostics at a glance”:
 
 What it checks: Computer — memory and page file, CPU load, volumes and storage health, startup items, crash/hang events in Windows event logs, drivers, processes. Internet — the chain Computer → Router → External network → DNS, then ping/loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat) when a connection is confirmed. Watch (“Capture a slowdown”) — a manually started background mode (Windows tray) that samples every 5 seconds. On “It’s slow now” (in the app or tray) it saves a local HTML report for the −60…+60 s window around the mark: “Before the mark / Around the mark / After” averages and maxima with deltas, six sparklines (CPU, memory, commit, page swapping, disk latency, disk queue) with the mark and gaps as breaks, a metrics comparison table, top processes by average CPU load, and cards “what was measured → what it may mean → what to do → how to check the result”. When no threshold is crossed it says “No notable changes found” and explains what was measured, what was not measured and what to check next; sustained high load and insufficient data are separate outcomes. It does not speed up the PC, diagnose the cause or recommend upgrades. Report results route by the window state at completion: a visible app window gets the in-app summary without a browser, a minimised/hidden/closed window opens the local HTML.
 
-Experimental in 1.6.0 (not validated on physical hardware):
+Experimental and limitations (not validated on physical hardware):
 - B42 — storage reliability counters from the standard Windows Storage API: wear, power-on hours, read/write errors, latency and temperature when reported. In an ordinary non-elevated run they may be unavailable; zero is not proof of a healthy drive. This is not a full SMART catalogue or a failure forecast.
-- B46 — temperature analysis: ACPI thermal zones in the Quick technical section (hardware zones, not necessarily the CPU) and an optional local import of an HWiNFO CSV via “Check cooling…” in the WebView2 UI. There is no native CPU-core sensor, no background temperature collection and no load test in the GUI; no replacement for thermal paste is recommended from a single reading.
+- B46 — temperature analysis: ACPI thermal zones in the Quick technical section (hardware zones, not necessarily the CPU) and an optional local import of an HWiNFO sensor CSV log via “Check cooling from an HWiNFO log…” in the app (WebView2, with a native fallback). The CSV is processed locally; HWiNFO is a separate program that Diagnorium does not download, install or run. There is no native CPU-core sensor, no background temperature collection and no load test in the GUI; no replacement for thermal paste is recommended from a single reading. Guide: https://diagnorium.ru/guides/hwinfo-cooling/ · https://diagnorium.com/en/guides/hwinfo-cooling/
 
 What it does not do: no stress test; no full SMART catalogue or live sensor monitoring; Windows Storage "Healthy" is not a passed SMART test; the output is a rules-based finding, not a final diagnosis; no automatic fixes, cleanup, antivirus or remote access.
 
@@ -82,12 +88,12 @@ Technical:
 - No accounts or payments. Yandex Metrica counts visits with cookies; Webvisor
   and clickmap are disabled. Report pages opened with #report=/#reportz= do not
   start analytics; URL and referrer fragments are stripped from Metrica calls.
-- The 1.6.0 GUI was exercised on Windows 11 x64 and Windows 10 x64: Quick Scan on both, Defender scan of the EXE on both, and on Windows 11 the manual “Capture a slowdown” flow in WebView2 and in the tray (start, “It’s slow now”, in-app summary, opening the report from the summary), plus a Quick Scan running in parallel with a capture. The Security check, cancel/repeat/timeout cases, DPI 100–200%, keyboard/High Contrast and screen-reader checks were last exercised on 1.5.4 and were not fully re-run on 1.6.0; a wider hardware and ARM64 matrix is still ahead.
+- The 1.7.0 GUI was exercised on Windows 11 x64 and Windows 10 x64: Quick Scan on both, Defender Custom Scan of the final EXE on both after running, the manual update check, and the HWiNFO step with CSV import in WebView2 and in the native fallback. The Security check, cancel/repeat/timeout cases, DPI 100–200%, keyboard/High Contrast and screen-reader checks were last exercised on 1.5.4 and were not re-run on 1.7.0; Watch on Windows 10 and a wider hardware/ARM64 matrix are still ahead.
 - The local report is a standalone HTML page; the old JSON report viewer remains for archive/demo.
 
 Downloads:
 - EXE: https://diagnorium.ru/download/Diagnorium.exe
-- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.6.0-win-x64.zip
+- ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.7.0-win-x64.zip
 - https://diagnorium.ru/download/SHA256SUMS.txt
 
 Feedback: email support@diagnorium.com or use the Telegram channel below.
@@ -95,6 +101,6 @@ Feedback: email support@diagnorium.com or use the Telegram channel below.
 Telegram channel (daily news, RU): https://t.me/diagnorium
 Telegram chat (RU): https://t.me/+5u5NoPY73rc0M2Ri
 Source code: https://github.com/martiyanov/diagnorium-go
-Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v1.6.0
+Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.0
 
 Beyond Windows page: an independent, non-affiliated look at Omarchy (Arch Linux + Hyprland), with honest limits; no Rust-rewritten Microsoft Office claims, no installation from any environment, games are not all compatible.

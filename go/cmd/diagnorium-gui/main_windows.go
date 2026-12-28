@@ -103,6 +103,11 @@ type gui struct {
 	netcheckPath    string
 	netcheckGen     uint64
 	netcheckWG      sync.WaitGroup
+
+	updateRunning bool
+	updateGen     uint64
+	updateWG      sync.WaitGroup
+	updateLatest  string
 }
 
 func main() {
@@ -214,6 +219,9 @@ func runWebViewUI() int {
 		"cancelNetcheck":      g.cancelNetcheck,
 		"openNetcheckReport":  g.openNetcheckReport,
 		"checkCooling":        g.checkCooling,
+		"checkUpdate":         g.checkUpdate,
+		"openUpdateDownload":  g.openUpdateDownload,
+		"openUpdateNotes":     g.openUpdateNotes,
 		"getLanguageSetting":  g.getLanguageSetting,
 		"setLanguageSetting":  g.setLanguageSetting,
 

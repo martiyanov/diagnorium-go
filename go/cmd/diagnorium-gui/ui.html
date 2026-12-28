@@ -96,6 +96,13 @@ h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.
 .path-label{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
 .path{font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin:0 0 14px;max-width:600px}
 .result .actions{margin-bottom:2px}.result .btn{min-height:42px}
+.cooling-intro{margin:0 0 16px;border:1px solid var(--line-ink);background:var(--card);padding:15px 18px 13px;max-width:760px}
+.cooling-intro h3{font-size:17px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+.cooling-intro p{font-size:13.5px;line-height:1.5;color:var(--text);margin:0 0 9px}
+.cooling-intro ol{margin:0 0 11px;padding-left:22px;font-size:13.5px;line-height:1.5;color:var(--text)}
+.cooling-intro li{margin:0 0 4px}
+.cooling-intro .small{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.cooling-intro .actions{margin:11px 0 0}
 .result-summary{margin:0 0 22px;border:1px solid var(--line-ink);background:var(--card);padding:15px 18px 4px}
 .result-summary .kicker{margin-bottom:4px}
 .result-summary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -139,6 +146,7 @@ h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.
 .useful .card p{font-size:13.5px;max-width:560px}
 .useful .links{gap:6px;margin-top:12px}
 .useful .links button{font-size:13.5px;font-weight:550}
+.about-check-row{margin-top:10px}
 .useful .choose{list-style:none;margin:10px 0 0;padding:0}
 .useful .choose li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
 .useful .choose li:first-child{border-top:0}
@@ -446,7 +454,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.6.0</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.7.0</div>
   </div>
 </header>
 
@@ -784,8 +792,25 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <button class="btn primary" id="open-report-btn" type="button"><span data-i18n="result.openShortReport">Открыть краткий отчёт в браузере</span> <span class="arrow" aria-hidden="true">→</span></button>
         <button class="btn" id="save-report-btn" type="button" data-i18n="result.save">Сохранить в…</button>
         <button class="btn ghost" id="again-btn" type="button" data-i18n="result.again">Повторить проверку</button>
-        <button class="btn ghost" id="check-cooling-btn" type="button" data-i18n="result.cooling">Проверить охлаждение…</button>
+        <button class="btn ghost" id="check-cooling-btn" type="button" data-i18n="result.cooling">Проверить охлаждение по логу HWiNFO…</button>
         <button class="btn ghost" id="result-netcheck-btn" type="button" data-netcheck="1"><span data-i18n="result.checkInternet">Проверить интернет</span> <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+      <div class="cooling-intro" id="cooling-intro" hidden role="region" aria-labelledby="cooling-intro-title">
+        <h3 id="cooling-intro-title" data-i18n="cooling.title">Проверка охлаждения по логу HWiNFO</h3>
+        <p data-i18n="cooling.lead">Для расширенной проверки температур понадобится отдельная программа HWiNFO. Diagnorium не устанавливает, не скачивает и не запускает её.</p>
+        <ol>
+          <li data-i18n="cooling.step1">Скачайте HWiNFO с официального сайта и запустите её.</li>
+          <li data-i18n="cooling.step2">Выберите режим датчиков (Sensors-only) и включите запись в CSV-файл.</li>
+          <li data-i18n="cooling.step3">Запишите ~20–60 с покоя, затем обычную нагрузку 1–2 минуты и ~30–60 с остывания.</li>
+          <li data-i18n="cooling.step4">Остановите запись, нажмите «Выбрать CSV…» и укажите этот файл.</li>
+        </ol>
+        <div class="actions">
+          <button class="btn primary" id="cooling-guide-btn" type="button" data-i18n="cooling.guide">Как получить CSV</button>
+          <button class="btn" id="cooling-pick-btn" type="button" data-i18n="cooling.pick">Выбрать CSV…</button>
+          <button class="btn ghost" id="cooling-cancel-btn" type="button" data-i18n="cooling.cancel">Отмена</button>
+        </div>
+        <p class="small" data-i18n="cooling.only">Поддерживается только CSV-лог датчиков HWiNFO (не AIDA64, не HTML/JSON и не произвольный CSV). Файл обрабатывается локально и никуда не отправляется.</p>
+        <p class="small"><button type="button" class="inline-link" id="cooling-site-btn" data-i18n="cooling.site">Официальный сайт HWiNFO</button></p>
       </div>
       <p class="small result-saved" data-i18n="result.saved">Отчёт сохранён на компьютере</p>
       <article class="result-summary" id="result-summary" hidden aria-label="Коротко о результате" data-i18n-aria-label="a11y.resultSummary">
@@ -876,7 +901,26 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     <div class="useful">
       <p class="kicker"><span class="dot"></span> <span data-i18n="useful.kicker">Дополнительно</span></p>
       <h1 data-i18n="useful.title">Ещё</h1>
-      <p class="lead" data-i18n="useful.lead">Наблюдение, проверка сети, открытый код и обратная связь.</p>
+      <p class="lead" data-i18n="useful.lead">Поймать торможение, проверка сети, обновления, открытый код и обратная связь.</p>
+      <article class="card" id="about" tabindex="-1" aria-labelledby="about-title">
+        <h3 id="about-title" data-i18n="about.title">О программе</h3>
+        <p data-i18n="about.version">Версия 1.7.0 · Windows 10/11 x64</p>
+        <p data-i18n="about.updatesLead">Проверьте, доступна ли новая версия Diagnorium.</p>
+        <div class="actions about-check-row">
+          <button type="button" class="btn primary" id="check-update-btn" data-i18n="about.check">Проверить обновления</button>
+        </div>
+        <p class="small" data-i18n="about.networkNote">Программа подключится к официальному сайту. Диагностические данные не отправляются.</p>
+        <div id="update-result" hidden>
+          <p class="small" id="update-status" role="status" aria-live="polite"></p>
+          <div class="actions" id="update-actions" hidden>
+            <button type="button" class="btn primary" id="update-download-btn" data-i18n="about.download">Перейти к скачиванию</button>
+            <button type="button" class="btn ghost" id="update-notes-btn" data-i18n="about.notes">Что нового</button>
+            <button type="button" class="btn ghost" id="update-later-btn" data-i18n="about.later">Не сейчас</button>
+          </div>
+          <p class="small" id="update-detail" hidden></p>
+        </div>
+        <p class="error" id="update-error" hidden></p>
+      </article>
       <article class="card lang-card" id="language" tabindex="-1" aria-labelledby="lang-title">
         <h3 id="lang-title" data-i18n="lang.title">Язык / Language</h3>
         <p data-i18n="lang.lead">Выберите язык интерфейса Diagnorium.</p>
@@ -912,7 +956,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       </article>
       <article class="card" id="netcheck">
         <h3 data-i18n="useful.net.title">Проверить интернет</h3>
-        <p data-i18n="useful.net.text">Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
+        <p data-i18n="useful.net.text">Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Diagnorium обращается к сети только по действию пользователя: при проверке интернета и при проверке обновлений по кнопке в разделе «О программе». В обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.</p>
         <div class="links">
           <button type="button" data-netcheck="1" data-i18n="useful.net.link">Проверить сеть</button>
         </div>
@@ -1166,7 +1210,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "result.checkInternet": "Проверить интернет",
       "result.save": "Сохранить в…",
       "result.again": "Повторить проверку",
-      "result.cooling": "Проверить охлаждение…",
+      "result.cooling": "Проверить охлаждение по логу HWiNFO…",
+      "cooling.title": "Проверка охлаждения по логу HWiNFO",
+      "cooling.lead": "Для расширенной проверки температур понадобится отдельная программа HWiNFO. Diagnorium не устанавливает, не скачивает и не запускает её.",
+      "cooling.step1": "Скачайте HWiNFO с официального сайта и запустите её.",
+      "cooling.step2": "Выберите режим датчиков (Sensors-only) и включите запись в CSV-файл.",
+      "cooling.step3": "Запишите ~20–60 с покоя, затем обычную нагрузку 1–2 минуты и ~30–60 с остывания.",
+      "cooling.step4": "Остановите запись, нажмите «Выбрать CSV…» и укажите этот файл.",
+      "cooling.guide": "Как получить CSV",
+      "cooling.pick": "Выбрать CSV…",
+      "cooling.cancel": "Отмена",
+      "cooling.only": "Поддерживается только CSV-лог датчиков HWiNFO (не AIDA64, не HTML/JSON и не произвольный CSV). Файл обрабатывается локально и никуда не отправляется.",
+      "cooling.site": "Официальный сайт HWiNFO",
+      "cooling.opened": "Тепловой отчёт открыт: {file}. CSV обработан локально и никуда не отправлялся.",
+      "cooling.error": "Не удалось проверить охлаждение.",
       "result.saved": "Отчёт сохранён на компьютере",
       "result.short": "Коротко",
       "result.next": "Что делать дальше",
@@ -1235,7 +1292,23 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "sec.result.ok": "Данные получены по всем {total} разделам. Отчёт сохранён на компьютере.",
       "useful.kicker": "Дополнительно",
       "useful.title": "Ещё",
-      "useful.lead": "Поймать торможение, проверка сети, открытый код и обратная связь.",
+      "useful.lead": "Поймать торможение, проверка сети, обновления, открытый код и обратная связь.",
+      "about.title": "О программе",
+      "about.version": "Версия 1.7.0 · Windows 10/11 x64",
+      "about.updatesLead": "Проверьте, доступна ли новая версия Diagnorium.",
+      "about.check": "Проверить обновления",
+      "about.checking": "Проверяем наличие новой версии…",
+      "about.networkNote": "Программа подключится к официальному сайту. Диагностические данные не отправляются.",
+      "about.available": "Доступна версия {version}.",
+      "about.installedNew": "Установленная версия: {installed}. Новая версия: {latest}.",
+      "about.upToDate": "У вас последняя версия Diagnorium.",
+      "about.revoked": "Эта версия отозвана. Рекомендуем ознакомиться с информацией на сайте.",
+      "about.offline": "Не удалось подключиться к сайту. Попробуйте позже.",
+      "about.manifestError": "Не удалось получить сведения об обновлении.",
+      "about.unsupported": "Эта версия не поддерживается вашей версией Windows. Подробности на сайте.",
+      "about.download": "Перейти к скачиванию",
+      "about.notes": "Что нового",
+      "about.later": "Не сейчас",
       "useful.opensource.title": "Открытый код и проверка",
       "useful.opensource.p1": "Исходники, сайт и проверки — в репозитории",
       "useful.opensource.p2": "(Apache-2.0). Сборка не подписана: SmartScreen предупреждает, но проходить через предупреждение не обязательно; если не доверяете — проверьте SHA-256 или соберите сами.",
@@ -1247,7 +1320,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.watch.text": "Если компьютер периодически тормозит: включите запись заранее, а в момент торможения нажмите «Сейчас тормозит» (в приложении или трее). Вы получите локальный отчёт: До / Около / После, графики, топ процессов и ограничения. Отчёт можно сохранить и показать специалисту; он не ускоряет компьютер и не ставит диагноз.",
       "useful.watch.link": "Начать наблюдение",
       "useful.net.title": "Проверить интернет",
-      "useful.net.text": "Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Это единственное действие Diagnorium, которое обращается к сети; в обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.",
+      "useful.net.text": "Отдельная проверка соединения по кнопке: цепочка «компьютер → роутер → внешняя сеть → DNS», затем ICMP-пинг и потери, DNS, TCP:443, скорость скачивания/отдачи и задержка под нагрузкой (bufferbloat). Если подключение не подтверждено, тест скорости не запускается. Diagnorium обращается к сети только по действию пользователя: при проверке интернета и при проверке обновлений по кнопке в разделе «О программе». В обычной диагностике, расширенной диагностике и наблюдении сетевых запросов нет. Отчёт локальный; тест использует до ~40 МБ трафика, может занять 10–40 секунд.",
       "useful.net.link": "Проверить сеть",
       "lang.title": "Язык / Language",
       "lang.lead": "Выберите язык интерфейса Diagnorium.",
@@ -1485,7 +1558,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "result.checkInternet": "Check the internet",
       "result.save": "Save as…",
       "result.again": "Repeat check",
-      "result.cooling": "Check cooling…",
+      "result.cooling": "Check cooling from an HWiNFO log…",
+      "cooling.title": "Checking cooling from an HWiNFO log",
+      "cooling.lead": "For an extended temperature check you will need the separate HWiNFO program. Diagnorium does not install, download or run it.",
+      "cooling.step1": "Download HWiNFO from the official website and run it.",
+      "cooling.step2": "Choose Sensors-only mode and start logging to a CSV file.",
+      "cooling.step3": "Log ~20–60 s at idle, then your usual load for 1–2 minutes and ~30–60 s of cooldown.",
+      "cooling.step4": "Stop logging, click “Choose CSV…” and select that file.",
+      "cooling.guide": "How to get a CSV",
+      "cooling.pick": "Choose CSV…",
+      "cooling.cancel": "Cancel",
+      "cooling.only": "Only an HWiNFO sensor CSV log is supported (not an AIDA64 report, HTML/JSON or an arbitrary CSV). The file is processed locally and is not sent anywhere.",
+      "cooling.site": "Official HWiNFO website",
+      "cooling.opened": "Thermal report opened: {file}. The CSV was processed locally and was not sent anywhere.",
+      "cooling.error": "Could not check cooling.",
       "result.saved": "Report saved on this computer",
       "result.short": "In short",
       "result.next": "What to do next",
@@ -1554,7 +1640,23 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "sec.result.ok": "Data was received for all {total} sections. The report is saved on this computer.",
       "useful.kicker": "More",
       "useful.title": "More",
-      "useful.lead": "Capture a slowdown, the internet check, open source and feedback.",
+      "useful.lead": "Capture a slowdown, the internet check, updates, open source and feedback.",
+      "about.title": "About Diagnorium",
+      "about.version": "Version 1.7.0 · Windows 10/11 x64",
+      "about.updatesLead": "Check whether a newer version of Diagnorium is available.",
+      "about.check": "Check for updates",
+      "about.checking": "Checking for a new version…",
+      "about.networkNote": "The app will connect to the official website. Diagnostic data is not sent.",
+      "about.available": "Version {version} is available.",
+      "about.installedNew": "Installed version: {installed}. New version: {latest}.",
+      "about.upToDate": "You have the latest version of Diagnorium.",
+      "about.revoked": "This version has been withdrawn. Please check the website for details.",
+      "about.offline": "Could not connect to the website. Try again later.",
+      "about.manifestError": "Could not get update information.",
+      "about.unsupported": "This version is not supported by your Windows version. See the website for details.",
+      "about.download": "Go to download",
+      "about.notes": "What’s new",
+      "about.later": "Not now",
       "useful.opensource.title": "Open source and verification",
       "useful.opensource.p1": "Sources, the website and checks are in the repository",
       "useful.opensource.p2": "(Apache-2.0). The build is not signed: SmartScreen warns, but you do not have to click through the warning; if you do not trust it, verify the SHA-256 or build it yourself.",
@@ -1566,7 +1668,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.watch.text": "If your computer slows down now and then: start recording in advance, and press “It’s slow now” (in the app or tray) when it happens. You get a local report: Before / Around / After, charts, top processes and limitations. You can save it and show it to a technician; it does not speed the PC up or diagnose the cause.",
       "useful.watch.link": "Start Watch",
       "useful.net.title": "Test internet",
-      "useful.net.text": "A separate connection check you start with a button: the chain “computer → router → external network → DNS”, then ICMP ping and loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat). If the connection is not confirmed, the speed test does not run. This is the only Diagnorium action that uses the network; the normal check, the extended check and Watch make no network requests. The report is local; the test uses up to ~40 MB of traffic and can take 10–40 seconds.",
+      "useful.net.text": "A separate connection check you start with a button: the chain “computer → router → external network → DNS”, then ICMP ping and loss, DNS, TCP :443, download/upload speed and latency under load (bufferbloat). If the connection is not confirmed, the speed test does not run. Diagnorium uses the network only when you act: for the internet check and for the update check button in “About”. The normal check, the extended check and Watch make no network requests. The report is local; the test uses up to ~40 MB of traffic and can take 10–40 seconds.",
       "useful.net.link": "Check the network",
       "lang.title": "Язык / Language",
       "lang.lead": "Choose the Diagnorium interface language.",
@@ -1792,15 +1894,83 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   }
   $("start-btn").addEventListener("click", startScan);
   $("again-btn").addEventListener("click", startScan);
-  if ($("check-cooling-btn")) $("check-cooling-btn").addEventListener("click", async () => {
+  function hideCoolingIntro() { if ($("cooling-intro")) $("cooling-intro").hidden = true; }
+  if ($("check-cooling-btn")) $("check-cooling-btn").addEventListener("click", () => {
+    showError($("result-error"), "");
+    const note = $("cooling-note");
+    if (note) { note.hidden = true; note.textContent = ""; }
+    if ($("cooling-intro")) {
+      $("cooling-intro").hidden = false;
+      const h = $("cooling-intro-title");
+      if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+      $("cooling-intro").scrollIntoView({ block: "nearest" });
+    }
+  });
+  if ($("cooling-cancel-btn")) $("cooling-cancel-btn").addEventListener("click", hideCoolingIntro);
+  if ($("cooling-guide-btn")) $("cooling-guide-btn").addEventListener("click", async () => {
+    try { await win.openExternal("coolingGuide"); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  if ($("cooling-site-btn")) $("cooling-site-btn").addEventListener("click", async () => {
+    try { await win.openExternal("hwinfo"); } catch (e) { showError($("result-error"), String(e && e.message || e)); }
+  });
+  if ($("cooling-pick-btn")) $("cooling-pick-btn").addEventListener("click", async () => {
+    showError($("result-error"), "");
     try {
       const r = await win.checkCooling();
       if (!r || r.cancelled) return;
-      const en = (document.documentElement.lang || "ru").toLowerCase().startsWith("en");
+      hideCoolingIntro();
       $("cooling-note").hidden = false;
-      $("cooling-note").textContent = (en ? "Thermal report opened: " : "Тепловой отчёт открыт: ") + baseName(r.path) + (r.openError ? " · " + r.openError : "");
-    } catch (e) { showError($("result-error"), String(e && e.message || e || "Не удалось проверить охлаждение.")); }
+      $("cooling-note").textContent = t("cooling.opened", { file: baseName(r.path) }) + (r.openError ? " · " + r.openError : "");
+    } catch (e) { showError($("result-error"), String(e && e.message || e || t("cooling.error"))); }
   });
+
+  // 1.7.0 B118: manual update check. No network at startup: only this click
+  // starts the Go check; Go emits window.__updateDone asynchronously.
+  let updateBusy = false;
+  function setUpdateBusy(on) {
+    updateBusy = on;
+    const b = $("check-update-btn");
+    if (b) { b.disabled = on; b.setAttribute("aria-busy", on ? "true" : "false"); }
+  }
+  function setUpdateActions(show) { if ($("update-actions")) $("update-actions").hidden = !show; }
+  function setUpdateDetail(text) {
+    const d = $("update-detail"); if (!d) return;
+    d.hidden = !text; d.textContent = text || "";
+  }
+  function showUpdateState(state, r) {
+    r = r || {};
+    if (!$("update-result")) return;
+    showError($("update-error"), "");
+    $("update-result").hidden = false;
+    const st = $("update-status");
+    setUpdateActions(false); setUpdateDetail("");
+    if (state === "checking") { st.textContent = t("about.checking"); return; }
+    if (state === "available") {
+      st.textContent = t("about.available", { version: r.latestVersion || "" });
+      const detail = t("about.installedNew", { installed: r.installedVersion || "", latest: r.latestVersion || "" });
+      setUpdateDetail(r.releaseDate ? detail + " · " + r.releaseDate : detail);
+      setUpdateActions(true); return;
+    }
+    if (state === "revoked" || state === "withdrawn") { st.textContent = t("about.revoked"); setUpdateActions(true); return; }
+    if (state === "up_to_date") { st.textContent = t("about.upToDate"); return; }
+    if (state === "unsupported") { st.textContent = t("about.unsupported"); setUpdateActions(true); return; }
+    if (state === "offline") { st.textContent = t("about.offline"); return; }
+    st.textContent = t("about.manifestError");
+  }
+  window.__updateDone = (r) => { setUpdateBusy(false); showUpdateState((r && r.state) || "error", r); };
+  if ($("check-update-btn")) $("check-update-btn").addEventListener("click", async () => {
+    if (updateBusy) return;
+    setUpdateBusy(true); showUpdateState("checking");
+    try { await win.checkUpdate(); }
+    catch (e) { setUpdateBusy(false); showUpdateState("error"); }
+  });
+  if ($("update-download-btn")) $("update-download-btn").addEventListener("click", async () => {
+    try { await win.openUpdateDownload(); } catch (e) { showError($("update-error"), String(e && e.message || e)); }
+  });
+  if ($("update-notes-btn")) $("update-notes-btn").addEventListener("click", async () => {
+    try { await win.openUpdateNotes(); } catch (e) { showError($("update-error"), String(e && e.message || e)); }
+  });
+  if ($("update-later-btn")) $("update-later-btn").addEventListener("click", () => { if ($("update-result")) $("update-result").hidden = true; });
   $("cancel-btn").addEventListener("click", async () => {
     if (!scanning) return;
     $("cancel-btn").disabled = true;

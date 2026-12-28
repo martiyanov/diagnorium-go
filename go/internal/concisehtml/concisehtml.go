@@ -1201,6 +1201,7 @@ var pageTemplate = strings.Replace(`<!doctype html>
 <li><a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener noreferrer">HWiNFO</a> — датчики температуры, частоты, вентиляторы.</li>
 <li><a href="https://crystalmark.info/en/software/crystaldiskinfo/" target="_blank" rel="noopener noreferrer">CrystalDiskInfo</a> — SMART-атрибуты и состояние дисков.</li>
 </ul>
+<p class="small"><a href="https://diagnorium.ru/guides/hwinfo-cooling/">Как получить CSV-лог датчиков HWiNFO и выбрать его в Diagnorium →</a></p>
 <p class="small">Часть датчиков требует прав администратора или драйвера; если Windows его блокирует, не отключайте защиту ради утилиты. Температура под нагрузкой — не диагноз «термопаста», а повод проверить охлаждение.</p>
 </section>
 {{end}}

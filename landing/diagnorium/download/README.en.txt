@@ -1,15 +1,21 @@
-Diagnorium 1.6.0 — Windows 10 / 11 x64
+Diagnorium 1.7.0 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.6.0 — “Diagnostics at a glance”
-------------------------------------------------
+What is new in 1.7.0 — “Updates and clarity”
+--------------------------------------------
+• Update check: “More” → “About Diagnorium” → “Check for updates”. Diagnorium shows whether a newer stable version exists and offers the official download page or release notes. The check runs only when you click the button; there are no automatic or background checks, and a new version is never downloaded, installed or run automatically. Works in both WebView2 and the built-in fallback.
+• HWiNFO: “Check cooling from an HWiNFO log…” now opens a clear step first — why HWiNFO is needed, that Diagnorium does not install or run it, and which phases to record — with “How to get a CSV”, “Choose CSV…” and “Cancel”. New guide: https://diagnorium.com/en/guides/hwinfo-cooling/ (RU: https://diagnorium.ru/guides/hwinfo-cooling/).
+• The update check and the internet check run only when you act; diagnostic data and telemetry are not sent. The report schema remains 0.2.
+
+What was in 1.6.0 — “Diagnostics at a glance”
+---------------------------------------------
 • The Computer result in the app: a six-tile dashboard — CPU load during the check (chart, average and maximum; labelled “includes Diagnorium”), memory, system drive, startup, stability and check completeness. The verdict is in the headline.
 • Startup: “Open startup apps” (Task Manager, Startup apps tab) and “How to disable” (official Microsoft instructions). Diagnorium never disables anything by itself.
 • Internet check: the connection chain and live readings during the test, then a compact dashboard — download, upload, latency, loss and latency under load. The browser no longer opens by itself after the test; the report opens with a button.
 • Full report: the first screen is the key signal and six tiles; the device passport and technical details are in collapsible sections. The balance wheel is removed, the “Confidence” row is gone; “Network: not measured in this check” and the startup instructions are present. The user-facing text is about half as long.
 • “Capture a slowdown” (formerly Watch): three steps, a large “It’s slow now” button, and after the recording a short in-app summary with four deltas and a button to the detailed report. The report shows “Before the mark / Around the mark / After”, charts for CPU, memory, commit, page swapping, disk latency and disk queue; when there is no notable change it honestly says “No notable changes found” and what to check next.
 • “How it works” and “Example report” links in the app; a demo episode on the website.
-• The report schema remains 0.2; old reports still open. UI and reports are available in Russian and English. Quick Scan does not touch the network; the internet test starts only by a button.
+• The report schema remains 0.2; old reports still open. UI and reports are available in Russian and English. Quick Scan does not touch the network; the internet test and the update check start only by a button.
 
 What was in 1.5.4
 -----------------
@@ -59,8 +65,20 @@ What was in 1.5.2
 • Internet: real stages, live measurements, cancel, result; fixed progress events.
 • HTML reports, native fallback and the site now share the Protocol style.
 
-Free local Windows diagnostics: no installer, no system changes, no uploads
-(the network test runs only when you press its button).
+Free local Windows diagnostics: no installer, no system changes, no diagnostic
+data or telemetry is sent. The program uses the internet only when you act: for
+the internet check and for the update check. Automatic and background update
+checks do not run; a new version is not downloaded, installed or run automatically.
+
+How to update Diagnorium
+------------------------
+1. Download the new version from the official website (or GitHub Releases).
+2. Compare the SHA-256 of the downloaded file with the value on the download page.
+3. Close Diagnorium and stop “Capture a slowdown” if it is running: the separate
+   Watch process may hold the EXE.
+4. Replace the old EXE with the new one or unpack the ZIP into the program folder.
+5. Start the new version. Reinstalling Windows, administrator rights and deleting
+   old reports are not required; write access to the program folder is needed.
 
 Run
 ---
@@ -123,15 +141,20 @@ Limitations
   are not covered.
 • Not an antivirus, no "infected" verdict, no automatic fixes.
 
-Checks on 25.12.2026
+Checks on 28.12.2026
 --------------------
-• Windows 11 and Windows 10: Defender Custom Scan of the current EXE — no
-  threats detected (threat log empty). VirusTotal was not checked.
-• Go tests and 15 Node regressions: OK; Watch tray/pause/resume/report manual
-  run: PASS; left tray click / "Open Diagnorium" and "Delete history" were not
-  manually tested.
+• Windows 11 x64 and Windows 10 x64: the final 1.7.0 EXE was checked with
+  Microsoft Defender (Custom Scan) after running — no threats detected; Quick
+  Scan, the update check, the native fallback and the HWiNFO CSV import were
+  exercised. VirusTotal was not checked.
+• Go tests and Node regressions: OK. Manual 1.7.0 checks: WebView2 and native
+  fallback — Quick Scan, About → Check for updates, the HWiNFO step, choosing
+  a CSV and the thermal report.
+• Not re-tested manually on 1.7.0: DPI 100–200%, keyboard and High Contrast,
+  screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware
+  matrix. The built-in fallback does not expose screen-reader names.
 
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: f7907614bcac32c398e9e09518447b5c4b6f505bff5b49c63ce208fec3975020
+SHA-256 Diagnorium.exe: d455de0fa3e3899e87ba33a09d246de538a2e7bbf1f87fb3c03160e8706ec07c

@@ -107,7 +107,7 @@ for (const page of pages) {
       assert.ok(org, `${rel}: Organization block`);
       assert.equal(org.name, "Diagnorium", `${rel}: publisher brand`);
       assert.equal(app.publisher["@id"], org["@id"], `${rel}: app publisher reference`);
-      assert.equal(app.softwareVersion, "1.6.0", `${rel}: software version`);
+      assert.equal(app.softwareVersion, "1.7.0", `${rel}: software version`);
       assert.equal(app.inLanguage, locale.inlang, `${rel}: app inLanguage`);
     }
     assert.ok(hasPathInLd(ld, expectedCanonical), `${rel}: JSON-LD page URL`);
@@ -142,7 +142,7 @@ for (const page of pages) {
       assert.doesNotMatch(s, /Windows is slow and glitchy again\./, `${rel}: English headline left untranslated`);
       assert.equal((s.match(/href="\/en\/report\//g) || []).length > 0, true, `${rel}: report link`);
       assert.doesNotMatch(s, /href="\/(?:es|zh-cn|hi|ar|pt-br|de|ja)\/report\//, `${rel}: report must not point to an absent locale report`);
-      if (page === "") assert.ok(s.includes("1.6.0"), `${rel}: exact product version is missing`);
+      if (page === "") assert.ok(s.includes("1.7.0"), `${rel}: exact product version is missing`);
     }
   }
 }
@@ -188,11 +188,11 @@ const newsPosts = newsData.posts;
 const newsIssues = newsData.issues || [];
 // 21 base URLs (incl. /en/watch/ and the three EN Guides URLs) + one permanent page
 // per separate story and per archived old daily digest in the EN sitemap.
-assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 21 + newsPosts.length + newsIssues.length);
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 22 + newsPosts.length + newsIssues.length);
 assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
 assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
-// 7 base URLs (incl. the three RU Guides URLs) + news stories and archive issues.
-assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 7 + newsPosts.length + newsIssues.length);
+// 8 base URLs (incl. the three RU Guides URLs and the HWiNFO cooling guide) + news stories and archive issues.
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 8 + newsPosts.length + newsIssues.length);
 assert.ok(read("sitemap-en.xml").includes("<loc>https://diagnorium.com/en/watch/</loc>"), "sitemap: EN Watch guide");
 assert.ok(read("sitemap.xml").includes("<loc>https://diagnorium.ru/watch/</loc>"), "sitemap: RU Watch guide");
 

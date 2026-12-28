@@ -20,8 +20,8 @@ import (
 // the CPU stress test remains an explicit CLI action (diagnorium thermal -load).
 func (g *gui) checkCooling() (map[string]any, error) {
 	dlg := &walk.FileDialog{
-		Title:       applang.T("Выберите CSV из HWiNFO", "Choose an HWiNFO CSV"),
-		Filter:      applang.T("CSV HWiNFO (*.csv)|*.csv|Все файлы (*.*)|*.*", "HWiNFO CSV (*.csv)|*.csv|All files (*.*)|*.*"),
+		Title:       applang.T("Выберите CSV-лог датчиков HWiNFO", "Choose an HWiNFO sensor CSV log"),
+		Filter:      applang.T("CSV-лог HWiNFO (*.csv)|*.csv|Все файлы (*.*)|*.*", "HWiNFO sensor CSV log (*.csv)|*.csv|All files (*.*)|*.*"),
 		FilterIndex: 1,
 		Flags:       win.OFN_FILEMUSTEXIST | win.OFN_PATHMUSTEXIST,
 	}
@@ -45,7 +45,7 @@ func (g *gui) checkCooling() (map[string]any, error) {
 	}
 	profile, err := thermal.ParseHWiNFO(data, "cpu", 100)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", applang.T("не удалось разобрать CSV", "could not parse the CSV"), err)
+		return nil, fmt.Errorf("%s", coolingParseMessage(err))
 	}
 	analysis := thermal.Analyze(profile)
 	html := thermal.RenderHTML(profile, analysis)

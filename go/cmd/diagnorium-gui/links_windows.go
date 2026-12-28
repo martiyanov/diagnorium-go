@@ -21,6 +21,8 @@ var externalURLs = map[string]string{
 	"repo": "https://github.com/martiyanov/diagnorium-go",
 	// Feedback: opens the default mail app with a prepared subject.
 	"feedback": "mailto:support@diagnorium.com?subject=Diagnorium%20feedback",
+	// Official HWiNFO website; Diagnorium never downloads or installs it.
+	"hwinfo": "https://www.hwinfo.com/",
 }
 
 func externalURL(id string) (string, bool) {
@@ -37,7 +39,67 @@ func externalURL(id string) (string, bool) {
 			return "https://diagnorium.com/en/watch/example/", true
 		}
 		return "https://diagnorium.ru/watch/example/", true
+	case "coolingGuide":
+		return coolingGuideURL(), true
 	}
 	u, ok := externalURLs[id]
 	return u, ok
+}
+
+// coolingGuideURL returns the official guide about getting a CSV log from
+// HWiNFO and choosing it in Diagnorium. The HWiNFO program itself is a
+// separate product: Diagnorium only links to it and never downloads or runs it.
+func coolingGuideURL() string {
+	if applang.IsEN() {
+		return "https://diagnorium.com/en/guides/hwinfo-cooling/"
+	}
+	return "https://diagnorium.ru/guides/hwinfo-cooling/"
+}
+
+// updateDownloadURL and updateReleaseNotesURL are fixed official pages for
+// the manual update flow (B118). They are not read from the manifest, so a
+// compromised manifest cannot redirect the user to an arbitrary page.
+func updateDownloadURL() string {
+	if applang.IsEN() {
+		return "https://diagnorium.com/en/download/"
+	}
+	return "https://diagnorium.ru/download/"
+}
+
+func updateReleaseNotesURL(version string) string {
+	if validReleaseVersion(version) {
+		return "https://github.com/martiyanov/diagnorium-go/releases/tag/v" + version
+	}
+	return "https://github.com/martiyanov/diagnorium-go/releases"
+}
+
+// validReleaseVersion accepts only a strict stable X.Y.Z version. It is used
+// before building the release notes URL; the update package validates the same
+// version separately.
+func validReleaseVersion(v string) bool {
+	parts := 0
+	for _, p := range splitVersion(v) {
+		if p == "" {
+			return false
+		}
+		for _, c := range p {
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+		parts++
+	}
+	return parts == 3 && len(v) <= 20
+}
+
+func splitVersion(v string) []string {
+	out := []string{""}
+	for _, c := range v {
+		if c == '.' {
+			out = append(out, "")
+			continue
+		}
+		out[len(out)-1] += string(c)
+	}
+	return out
 }

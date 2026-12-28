@@ -68,6 +68,26 @@ const pages = [
     type: "Article",
     title: "Windows takes long to start: how to disable startup apps — Diagnorium",
   },
+  {
+    rel: "guides/hwinfo-cooling/index.html",
+    lang: "ru",
+    inLanguage: "ru-RU",
+    canonical: "https://diagnorium.ru/guides/hwinfo-cooling/",
+    ru: "https://diagnorium.ru/guides/hwinfo-cooling/",
+    en: "https://diagnorium.com/en/guides/hwinfo-cooling/",
+    type: "Article",
+    title: "Как записать CSV-лог датчиков HWiNFO: пошаговая инструкция — Diagnorium",
+  },
+  {
+    rel: "en/guides/hwinfo-cooling/index.html",
+    lang: "en",
+    inLanguage: "en-US",
+    canonical: "https://diagnorium.com/en/guides/hwinfo-cooling/",
+    ru: "https://diagnorium.ru/guides/hwinfo-cooling/",
+    en: "https://diagnorium.com/en/guides/hwinfo-cooling/",
+    type: "Article",
+    title: "HWiNFO CSV log: how to record sensors and check cooling — Diagnorium",
+  },
 ];
 
 const decode = (s) =>
@@ -218,19 +238,31 @@ assert.ok(read("guides/index.html").includes('href="disk-100/"'), "RU index: fir
 assert.ok(read("en/guides/index.html").includes('href="disk-100/"'), "EN index: first article link is missing");
 assert.ok(read("guides/index.html").includes('href="startup/"'), "RU index: startup guide card is missing");
 assert.ok(read("en/guides/index.html").includes('href="startup/"'), "EN index: startup guide card is missing");
-assert.ok(read("guides/index.html").includes("Компьютер зависает"), "RU index: next-article roadmap is missing");
-assert.ok(read("en/guides/index.html").includes("The computer freezes"), "EN index: next-article roadmap is missing");
+assert.ok(read("guides/index.html").includes('href="hwinfo-cooling/"'), "RU index: HWiNFO guide card is missing");
+assert.ok(read("en/guides/index.html").includes('href="hwinfo-cooling/"'), "EN index: HWiNFO guide card is missing");
 
-// The CollectionPage ItemList exposes both published guides in order.
+// The "coming next" roadmap is honest: it still lists the freeze guide, which
+// is not published yet, and it does not offer the HWiNFO guide as upcoming.
+for (const [rel, marker, guideName] of [
+  ["guides/index.html", "Компьютер зависает", "HWiNFO"],
+  ["en/guides/index.html", "The computer freezes", "HWiNFO"],
+]) {
+  const soon = (read(rel).match(/<section class="guide-soon"[\s\S]*?<\/section>/) || [""])[0];
+  assert.ok(soon.includes(marker), `${rel}: next-article roadmap is missing`);
+  assert.ok(!soon.includes(guideName), `${rel}: published HWiNFO guide must not stay in the roadmap`);
+  assert.ok(!soon.includes("hwinfo-cooling"), `${rel}: roadmap must not link to the published HWiNFO guide`);
+}
+
+// The CollectionPage ItemList exposes all published guides in order.
 for (const [rel, expected] of [
-  ["guides/index.html", ["https://diagnorium.ru/guides/disk-100/", "https://diagnorium.ru/guides/startup/"]],
-  ["en/guides/index.html", ["https://diagnorium.com/en/guides/disk-100/", "https://diagnorium.com/en/guides/startup/"]],
+  ["guides/index.html", ["https://diagnorium.ru/guides/disk-100/", "https://diagnorium.ru/guides/startup/", "https://diagnorium.ru/guides/hwinfo-cooling/"]],
+  ["en/guides/index.html", ["https://diagnorium.com/en/guides/disk-100/", "https://diagnorium.com/en/guides/startup/", "https://diagnorium.com/en/guides/hwinfo-cooling/"]],
 ]) {
   const graph = jsonLd(read(rel), rel);
   const list = graph.find((x) => x["@type"] === "ItemList");
   assert.ok(list, `${rel}: ItemList is missing`);
   assert.deepEqual(list.itemListElement.map((x) => x.url), expected, `${rel}: ItemList URLs`);
-  assert.deepEqual(list.itemListElement.map((x) => x.position), [1, 2], `${rel}: ItemList positions`);
+  assert.deepEqual(list.itemListElement.map((x) => x.position), [1, 2, 3], `${rel}: ItemList positions`);
 }
 
 // Article-only checks: structured data, visible FAQ, sources, honest limits.
@@ -390,6 +422,120 @@ const articles = [
       "registry cleaners",
     ],
   },
+  {
+    rel: "guides/hwinfo-cooling/index.html",
+    canonical: "https://diagnorium.ru/guides/hwinfo-cooling/",
+    headline: "Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium",
+    author: "Степан Мартьянов",
+    date: "2026-12-28",
+    indexHref: "/guides/",
+    downloadHref: "/download/",
+    reportHref: "/report/?demo=1",
+    watchHref: "/watch/",
+    sources: [
+      "https://www.hwinfo.com/download/",
+      "https://www.hwinfo.com/licenses/",
+      "https://www.hwinfo.com/about-software/",
+      "https://support.microsoft.com/ru-ru/windows/security/user-account-control-settings",
+    ],
+    limits: [
+      "не устанавливает, не скачивает и не запускает HWiNFO",
+      "не измеряет температуру ядра процессора",
+      "не запускает нагрузочный тест",
+      "не диагноз «термопаста»",
+      "не отправляет CSV в сеть",
+    ],
+    honest: [
+      "Поддерживается только CSV-лог датчиков HWiNFO",
+      "Отчёт AIDA64",
+      "HTML/JSON других программ",
+      "произвольный CSV",
+      "пассивный анализ",
+      "ограничение, а не ошибка импорта",
+      "В виртуальной машине",
+      "Diagnorium работает без прав администратора",
+      "Не отключайте UAC, Defender и SmartScreen",
+      "Не нужно специально доводить компьютер до перегрева",
+    ],
+    // The HWiNFO path must stay: official download, Sensors-only, Logging to
+    // CSV with phases, choosing the file in Diagnorium and the app's labels.
+    required: [
+      "hwinfo.com",
+      "официального сайта",
+      "лицензия Pro",
+      "14-дневный пробный период",
+      "Sensors-only",
+      "Logging",
+      "«Log all values»",
+      "CSV",
+      "интервал опроса — около 1000 мс",
+      "20–60 секунд покоя",
+      "1–2 минуты",
+      "30–60 секунд остывания",
+      "локальный импорт",
+      "«Проверить охлаждение по логу HWiNFO…»",
+      "«Как получить CSV»",
+      "«Выбрать CSV…»",
+      "Выберите CSV-лог датчиков HWiNFO",
+      "HTML-отчёт",
+    ],
+  },
+  {
+    rel: "en/guides/hwinfo-cooling/index.html",
+    canonical: "https://diagnorium.com/en/guides/hwinfo-cooling/",
+    headline: "How to record an HWiNFO sensor CSV log and check cooling in Diagnorium",
+    author: "Stepan Martyanov",
+    date: "2026-12-28",
+    indexHref: "/en/guides/",
+    downloadHref: "/en/download/",
+    reportHref: "/en/report/?demo=1",
+    watchHref: "/en/watch/",
+    sources: [
+      "https://www.hwinfo.com/download/",
+      "https://www.hwinfo.com/licenses/",
+      "https://www.hwinfo.com/about-software/",
+      "https://support.microsoft.com/en-us/windows/security/user-account-control-settings",
+    ],
+    limits: [
+      "does not install, download or run HWiNFO",
+      "does not measure CPU core temperature",
+      "does not run a load test",
+      "not a diagnosis of thermal paste",
+      "does not send the CSV anywhere",
+    ],
+    honest: [
+      "Only an HWiNFO sensor CSV log is supported",
+      "An AIDA64 report",
+      "HTML/JSON from other programs",
+      "arbitrary CSV",
+      "passive analysis",
+      "limitation, not an import error",
+      "In a virtual machine",
+      "Diagnorium works without administrator rights",
+      "Do not turn off UAC, Defender or SmartScreen",
+      "You do not need to push the computer to overheating on purpose",
+    ],
+    required: [
+      "hwinfo.com",
+      "official website",
+      "Pro licence",
+      "14-day evaluation period",
+      "Sensors-only",
+      "Logging",
+      "“Log all values”",
+      "CSV",
+      "about 1000 ms",
+      "20–60 seconds at idle",
+      "1–2 minutes",
+      "30–60 seconds of cooldown",
+      "local import",
+      "“Check cooling from an HWiNFO log…”",
+      "“How to get a CSV”",
+      "“Choose CSV…”",
+      "Choose an HWiNFO sensor CSV log",
+      "HTML thermal profile report",
+    ],
+  },
 ];
 
 for (const a of articles) {
@@ -464,11 +610,13 @@ for (const [file, entries] of [
     ["https://diagnorium.ru/guides/", "2026-12-28"],
     ["https://diagnorium.ru/guides/disk-100/", "2026-12-27"],
     ["https://diagnorium.ru/guides/startup/", "2026-12-28"],
+    ["https://diagnorium.ru/guides/hwinfo-cooling/", "2026-12-28"],
   ]],
   ["sitemap-en.xml", [
     ["https://diagnorium.com/en/guides/", "2026-12-28"],
     ["https://diagnorium.com/en/guides/disk-100/", "2026-12-27"],
     ["https://diagnorium.com/en/guides/startup/", "2026-12-28"],
+    ["https://diagnorium.com/en/guides/hwinfo-cooling/", "2026-12-28"],
   ]],
 ]) {
   const s = read(file);
@@ -494,9 +642,12 @@ for (const url of [
   "https://diagnorium.com/en/guides/disk-100/",
   "https://diagnorium.ru/guides/startup/",
   "https://diagnorium.com/en/guides/startup/",
+  "https://diagnorium.ru/guides/hwinfo-cooling/",
+  "https://diagnorium.com/en/guides/hwinfo-cooling/",
 ]) {
   assert.ok(llms.includes(url), `llms.txt: ${url} is missing`);
 }
 assert.ok(llms.includes("Windows takes long to start: how to disable startup apps"), "llms.txt: startup guide description is missing");
+assert.ok(llms.includes("HWiNFO CSV log: how to record sensors and check cooling"), "llms.txt: HWiNFO guide description is missing");
 
-console.log("Guides regression: OK (6 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");
+console.log("Guides regression: OK (8 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");

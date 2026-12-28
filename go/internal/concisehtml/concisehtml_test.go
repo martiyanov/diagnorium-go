@@ -17,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "1.6.0"},
+		Agent:          reportmodel.Agent{Version: "1.7.0"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -51,7 +51,7 @@ func TestConciseReportCalm(t *testing.T) {
 		}
 	}
 	body := dataRe.ReplaceAllString(h, "")
-	for _, allowed := range []string{"https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/"} {
+	for _, allowed := range []string{"https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/", "https://diagnorium.ru/guides/hwinfo-cooling/"} {
 		body = strings.ReplaceAll(body, allowed, "")
 	}
 	for _, banned := range []string{"<script", "http://", "https://", "<form", "<link", "<img", "thermal.acpi", "Win32_StartupCommand", "ACPI", "HealthStatus", "ESTABLISHED"} {
@@ -158,7 +158,7 @@ func TestConciseReportHelpLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := string(out)
-	for _, want := range []string{"Температура и SMART", "https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/"} {
+	for _, want := range []string{"Температура и SMART", "https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/", "https://diagnorium.ru/guides/hwinfo-cooling/"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("missing %q", want)
 		}

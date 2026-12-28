@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HWiNFO CSV log: how to record sensors and check cooling — Diagnorium</title>
+<meta name="description" content="How to record an HWiNFO sensor CSV log: official download and licence, Sensors-only, Logging, idle, load and cooldown phases, then pick the CSV in Diagnorium.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Stepan Martyanov">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<meta name="apple-mobile-web-app-title" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<meta property="og:title" content="HWiNFO CSV log: how to record sensors and check cooling — Diagnorium">
+<meta property="og:description" content="How to record an HWiNFO sensor CSV log: official download and licence, Sensors-only, Logging, idle, load and cooldown phases, then pick the CSV in Diagnorium.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HWiNFO CSV log: how to record sensors and check cooling — Diagnorium">
+<meta property="article:published_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:modified_time" content="2026-12-28T10:00:00+03:00">
+<meta property="article:section" content="Guides">
+<meta property="article:tag" content="Windows · Cooling · HWiNFO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HWiNFO CSV log: how to record sensors and check cooling — Diagnorium">
+<meta name="twitter:description" content="How to record an HWiNFO sensor CSV log: official download and licence, Sensors-only, Logging, idle, load and cooldown phases, then pick the CSV in Diagnorium.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:image:alt" content="HWiNFO CSV log: how to record sensors and check cooling — Diagnorium">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/guides/hwinfo-cooling/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/guides/hwinfo-cooling/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/favicon-144.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=89ab37cd0b70">
+<script src="/assets/metrica.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#article",
+      "url": "https://diagnorium.com/en/guides/hwinfo-cooling/",
+      "headline": "How to record an HWiNFO sensor CSV log and check cooling in Diagnorium",
+      "description": "How to record an HWiNFO sensor CSV log: official download and licence, Sensors-only, Logging, idle, load and cooldown phases, then pick the CSV in Diagnorium.",
+      "inLanguage": "en-US",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "articleSection": "Guides",
+      "keywords": "hwinfo csv log, hwinfo sensors-only, hwinfo logging, hwinfo csv, check cooling, cpu temperature, thermal report, overheating diagnostics",
+      "author": {
+        "@type": "Person",
+        "name": "Stepan Martyanov",
+        "url": "https://martiyanov.com/"
+      },
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntityOfPage": {
+        "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#webpage"
+      },
+      "citation": [
+        "https://www.hwinfo.com/download/",
+        "https://www.hwinfo.com/licenses/",
+        "https://www.hwinfo.com/about-software/",
+        "https://support.microsoft.com/en-us/windows/security/user-account-control-settings"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://diagnorium.com/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://diagnorium.com/en/guides/" },
+        { "@type": "ListItem", "position": 3, "name": "HWiNFO CSV log and cooling", "item": "https://diagnorium.com/en/guides/hwinfo-cooling/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I check cooling in Diagnorium without HWiNFO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Diagnorium does not measure CPU core temperature and does not run a load test. It can only show the available ACPI sensors — these are hardware zones, not the CPU core. A thermal report needs an HWiNFO sensor CSV log recorded by the separate program."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is an AIDA64 report or another CSV suitable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Only an HWiNFO sensor CSV log is supported: not an AIDA64 report, not HTML/JSON from other programs and not an arbitrary CSV. It must contain CPU temperature and load columns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the report say there is not enough data or no load phases?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Diagnorium infers phases from load: it needs an idle section, noticeable load and cooldown. If the log is too short, the load was weak or temperature was not recorded, the report shows the available measurements and a limitation — this is not an import error. Record the profile again: 20–60 seconds at idle, 1–2 minutes under load, 30–60 seconds of cooldown."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to push the computer to overheating on purpose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Normal load that reproduces the problem is enough: a game, video export, a build or a heavy calculation. You do not need to push the computer to overheating on purpose; if the temperature approaches the limit or throttling appears, stop the load earlier."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will Diagnorium tell me to replace the thermal paste?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The report shows temperatures and their rise, but it is not a diagnosis of thermal paste. A single profile cannot distinguish thermal paste from dust, a fan or heatsink mounting pressure. The report is a reason to check cooling; assessing thermal paste needs identical before/after conditions and power and frequency data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Diagnorium and HWiNFO need administrator rights?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Diagnorium works without administrator rights: checking cooling from a CSV does not need elevation. HWiNFO may ask for administrator rights for some sensors — allow it to run as administrator, but do not turn off UAC, Defender or SmartScreen and do not install drivers from random sources."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#webpage",
+      "url": "https://diagnorium.com/en/guides/hwinfo-cooling/",
+      "name": "HWiNFO CSV log: how to record sensors and check cooling — Diagnorium",
+      "description": "How to record an HWiNFO sensor CSV log: official download and licence, Sensors-only, Logging, idle, load and cooldown phases, then pick the CSV in Diagnorium.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://diagnorium.com/en/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://diagnorium.com/en/guides/hwinfo-cooling/#article"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://diagnorium.com/og-image-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://diagnorium.com/en/#website",
+      "url": "https://diagnorium.com/en/",
+      "name": "Diagnorium",
+      "inLanguage": "en-US",
+      "publisher": {
+        "@id": "https://diagnorium.ru/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://diagnorium.ru/#organization",
+      "name": "Diagnorium",
+      "url": "https://diagnorium.ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://diagnorium.ru/#logo",
+        "url": "https://diagnorium.ru/assets/logo-512.png",
+        "contentUrl": "https://diagnorium.ru/assets/logo-512.png",
+        "width": 512,
+        "height": 512,
+        "caption": "Diagnorium — D / Scan"
+      },
+      "email": "support@diagnorium.com",
+      "sameAs": [
+        "https://github.com/martiyanov/diagnorium-go",
+        "https://t.me/diagnorium"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/">Home</a>
+      <a href="/en/download/">Download</a>
+      <a href="/en/news/">News</a>
+      <a href="/en/guides/" aria-current="page">Guides</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/guides/hwinfo-cooling/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/guides/hwinfo-cooling/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="watch-crumbs guide-crumbs" aria-label="Breadcrumbs">
+      <a href="/en/">Home</a><span aria-hidden="true">/</span><a href="/en/guides/">Guides</a><span aria-hidden="true">/</span><span>HWiNFO CSV log and cooling</span>
+    </nav>
+
+    <article class="guide-article" aria-labelledby="guide-title">
+      <header class="guide-head">
+        <div class="pill"><span class="dot"></span> Guides · Diagnorium</div>
+        <h1 id="guide-title">How to record an HWiNFO sensor CSV log and check cooling in Diagnorium</h1>
+        <p class="lead">To check cooling from an HWiNFO log, download HWiNFO only from the official website hwinfo.com, start it in Sensors-only mode, enable CSV sensor logging and record three phases: 20–60 seconds at idle, 1–2 minutes of normal load and 30–60 seconds of cooldown. Then stop logging and in Diagnorium open the Computer result → “Check cooling from an HWiNFO log…” → “Choose CSV…”. Diagnorium does not install, download or run HWiNFO: it is a separate program.</p>
+        <p class="guide-meta"><time datetime="2026-12-28">28 December 2026</time> <span>12 min read</span> <span>Stepan Martyanov</span></p>
+      </header>
+
+      <nav class="guide-toc" aria-labelledby="toc-title">
+        <p class="guide-toc-title" id="toc-title">Contents</p>
+        <ol>
+          <li><a href="#why">Why an HWiNFO CSV log</a></li>
+          <li><a href="#download">Official website, download and licence</a></li>
+          <li><a href="#install">Install or run the portable version</a></li>
+          <li><a href="#sensors">Sensors-only mode</a></li>
+          <li><a href="#logging">Enable CSV sensor logging (Logging)</a></li>
+          <li><a href="#phases">Three phases: idle, load, cooldown</a></li>
+          <li><a href="#diagnorium">Choose the CSV in Diagnorium</a></li>
+          <li><a href="#report">What the report shows and what it does not</a></li>
+          <li><a href="#admin">Administrator rights for HWiNFO</a></li>
+          <li><a href="#limits">Limitations and common errors</a></li>
+          <li><a href="#checklist">Quick checklist</a></li>
+        </ol>
+      </nav>
+
+      <div class="guide-body">
+        <section id="why">
+          <h2>Why an HWiNFO CSV log</h2>
+          <p><strong>Diagnorium</strong> does not measure CPU core temperature itself: it can only show the ACPI sensors that are available — these are hardware zones, not the CPU core. To see temperatures under load and review a cooling profile, you need an HWiNFO sensor CSV log: a separate program records the readings, and Diagnorium builds a thermal report from them.</p>
+          <p>HWiNFO is a separate program. Diagnorium does not install, download or run HWiNFO: you download and start it yourself, and in Diagnorium you only choose the finished CSV file. This is a local import: Diagnorium reads the file on your computer and does not send the CSV anywhere.</p>
+          <p>This guide answers three questions: where to get HWiNFO and what the licence says, how to record a CSV with idle, load and cooldown phases, and how to choose that file in Diagnorium. It is not a replacement for HWiNFO's own documentation; it shows the shortest safe scenario.</p>
+          <div class="guide-note">
+            <span class="guide-note-label">Important</span>
+            <p>Only an HWiNFO sensor CSV log is supported. An AIDA64 report, HTML/JSON from other programs, screenshots and an arbitrary CSV will not work: they have a different format and different columns. Diagnorium looks for temperature and load columns for the CPU (or GPU when a GPU profile is analysed).</p>
+          </div>
+        </section>
+
+        <section id="download">
+          <h2>Official website, download and licence</h2>
+          <p>The official HWiNFO website is <a href="https://www.hwinfo.com/" target="_blank" rel="noopener">hwinfo.com</a>. Download the program only from there: mirrors, torrents, “software collections” and third-party sites may serve a modified or outdated file. On the download page <a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener">hwinfo.com/download</a> there are two options for Windows: the Installer (for Windows 7 64-bit and later, x64 or ARM64) and the Portable package (for Windows 95 and later, x86, x64 or ARM64).</p>
+          <p>Diagnorium runs on Windows 10/11 x64, so you need the 64-bit HWiNFO64 build — the installer or the portable package. The version on the official page is updated from time to time; rely on the date you download and do not take builds from third-party sites.</p>
+          <h3>Licence</h3>
+          <p>As of 28 December 2026, <a href="https://www.hwinfo.com/licenses/" target="_blank" rel="noopener">hwinfo.com/licenses</a> states: HWiNFO 64 and HWiNFO ARM64 are free for personal and non-commercial use. Commercial use requires a Pro licence; without one, HWiNFO 64/ARM64 may be used in a commercial environment only for a 14-day evaluation period. Pro comes in Personal, Engineer and Corporate editions: Personal does not allow commercial use; Engineer and Corporate are intended for commercial work.</p>
+          <p>For home and personal tasks the free version is enough. If you are a repair technician, an IT specialist or use HWiNFO at work, check the official licence page: terms may change. Diagnorium remains a separate free program; the HWiNFO licence does not apply to it.</p>
+        </section>
+
+        <section id="install">
+          <h2>Install or run the portable version</h2>
+          <p>Choose either method — it makes no difference to the steps below.</p>
+          <ul>
+            <li><strong>Installer.</strong> Download the installer from the official page, run it and follow the wizard. The installer picks HWiNFO 64 or ARM64 depending on the platform.</li>
+            <li><strong>Portable.</strong> Download the Portable archive, unpack it into a separate folder and run the HWiNFO64 executable (or the file for your platform). Nothing needs to be installed: the program runs from the folder you unpacked.</li>
+          </ul>
+          <p>Diagnorium does not detect whether HWiNFO is installed and does not look for it: it works only with the CSV file you choose. So the way you run HWiNFO — installed or portable — does not affect the import.</p>
+        </section>
+
+        <section id="sensors">
+          <h2>Sensors-only mode</h2>
+          <p>Start HWiNFO and choose <strong>Sensors-only</strong> mode. When HWiNFO starts, it offers a choice of mode; you need Sensors-only. If the main window with the hardware summary opens, the sensor window can be opened separately with the Sensors button on the toolbar.</p>
+          <p>The sensor window shows current readings: temperatures, load, clocks, voltages and fan speeds. The set depends on the HWiNFO version, the motherboard, the laptop and the drivers. Sensors-only mode does not create load and does not change anything in the system — it only shows readings and lets you record them to a file.</p>
+          <div class="guide-note">
+            <span class="guide-note-label">If few sensors are shown</span>
+            <p>In a virtual machine, on unusual hardware or without administrator rights some sensors may not appear. This is a limitation of the environment and of HWiNFO, not a Diagnorium error: the report may simply lack the columns it needs.</p>
+          </div>
+        </section>
+
+        <section id="logging">
+          <h2>Enable CSV sensor logging (Logging)</h2>
+          <p>For Diagnorium to have something to analyse, HWiNFO must record the sensors to a CSV file. Logging is started from the sensor window and is called <strong>Logging</strong>.</p>
+          <ol class="guide-checklist">
+            <li><b>Open the sensor window.</b> Start HWiNFO in Sensors-only mode.</li>
+            <li><b>Find Logging.</b> In the sensor window it is a button or an icon that starts logging, or the Logging item in the right-click menu. Its position and labels differ slightly between HWiNFO versions — look for the word Logging.</li>
+            <li><b>Check the logging settings.</b> Open the Logging settings (Configure / Logging). Make sure the format is CSV and the polling interval is about 1000 ms (one second), and turn on “Log all values”. You can also select only the sensors you need, but “Log all values” makes it harder to miss temperature or load.</li>
+            <li><b>Choose the file.</b> When logging starts, HWiNFO asks for a folder and a file name. Remember the folder: you will choose the CSV from it in Diagnorium later.</li>
+            <li><b>Start logging.</b> Press the start button (Logging Start) and make sure HWiNFO is writing values: the sensor window usually shows that logging is running.</li>
+          </ol>
+          <p>Diagnorium looks for temperature and load columns in the CSV. For the CPU, for example, <code>CPU Package [°C]</code> and <code>CPU Total Usage [%]</code> will do; for the GPU, <code>GPU Temperature [°C]</code> and <code>GPU Core Load [%]</code>. The cooling check uses the CPU profile, so the log must include CPU temperature and load.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Which HWiNFO sensors the thermal report needs" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">What is checked</th><th scope="col">Temperature</th><th scope="col">Load</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="What is checked">CPU (used by the cooling check)</td><td data-label="Temperature">CPU Package [°C] or another CPU temperature column</td><td data-label="Load">CPU Total Usage [%]</td></tr>
+                <tr><td data-label="What is checked">GPU (when a GPU profile is analysed)</td><td data-label="Temperature">GPU Temperature [°C]</td><td data-label="Load">GPU Core Load [%]</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="guide-warn">
+            <span class="guide-warn-label">Will not work</span>
+            <p>An AIDA64 report, HTML/JSON from other programs, a CSV from Task Manager and an arbitrary CSV will not work. You need an HWiNFO sensor CSV log recorded through Logging.</p>
+          </div>
+        </section>
+
+        <section id="phases">
+          <h2>Three phases: idle, load, cooldown</h2>
+          <p>A thermal profile is three phases in a row in one file: idle, load and cooldown. Do not stop logging between the phases.</p>
+          <ol class="guide-checklist">
+            <li><b>Idle — 20–60 seconds.</b> Start logging when the computer is already idle and heavy programs are closed. Wait 20–60 seconds — that is enough for a baseline temperature.</li>
+            <li><b>Load — 1–2 minutes.</b> Start the usual task that reproduces the problem: a game, video export, a build, a heavy calculation. You do not need to push the computer to overheating on purpose: the goal is to see normal working heat, not to run a stress test.</li>
+            <li><b>Watch the temperature.</b> If it approaches the limit, the fan runs at full speed or the PC visibly slows down and throttles, stop the load earlier. Do not keep going “to the limit”.</li>
+            <li><b>Cooldown — 30–60 seconds.</b> Stop the load, but not logging. Wait 30–60 seconds while the temperature starts to fall.</li>
+            <li><b>Stop logging.</b> Press the same Logging button (Stop Logging). The file is finished after logging stops; do not force-close HWiNFO while it is logging.</li>
+          </ol>
+          <p>Total: 20–60 seconds at idle, 1–2 minutes under load and 30–60 seconds of cooldown. There is no need to keep logging longer: a longer log will not make the conclusion more accurate, but the file will be bigger.</p>
+          <h3>Where to find the CSV file</h3>
+          <p>The file is saved to the folder you chose when logging started. HWiNFO does not hide it in a separate store. If you do not remember the path, look for recent <code>.csv</code> files or start logging again and choose a folder explicitly — for example, Documents or Downloads.</p>
+        </section>
+
+        <section id="diagnorium">
+          <h2>Choose the CSV in Diagnorium</h2>
+          <p>When the CSV log is ready, open Diagnorium and run the Computer check: the start button is on the main screen. Wait for the result.</p>
+          <!-- lead: сюда скриншот шага HWiNFO -->
+          <ol class="guide-checklist">
+            <li><b>Click “Check cooling from an HWiNFO log…”.</b> The button is in the Computer result, next to the other actions.</li>
+            <li><b>Read the explanation step.</b> Diagnorium explains why HWiNFO is needed, that it does not install or run it, and which phases to record. This step has “How to get a CSV” (opens this guide), “Choose CSV…” and “Cancel” buttons, plus a link to the official HWiNFO website that opens only when clicked.</li>
+            <li><b>Click “Choose CSV…”.</b> In the “Choose an HWiNFO sensor CSV log” dialog, select the file you recorded in HWiNFO. The dialog offers the “HWiNFO sensor CSV log (*.csv)” filter.</li>
+            <li><b>Read the report.</b> Diagnorium processes the CSV and opens an HTML thermal profile report. The file is processed locally and is not sent anywhere.</li>
+          </ol>
+          <div class="guide-note">
+            <span class="guide-note-label">New in 1.7.0</span>
+            <p>The explanation step and the “How to get a CSV” button appeared in Diagnorium 1.7.0. In older versions the button went straight to the file picker; this guide still applies, but it is worth updating Diagnorium from the <a href="/en/download/">Download</a> page.</p>
+          </div>
+          <p>If the wrong file is chosen, Diagnorium does not stay silent: it says that the file is empty, has no temperature or load columns, has too few rows and so on. This is not a program failure — usually it is a report from another program or a log that came out too short. Go back to the steps above and record the CSV again.</p>
+        </section>
+
+        <section id="report">
+          <h2>What the report shows and what it does not</h2>
+          <p><strong>The report is a passive analysis.</strong> Diagnorium parses the CSV locally: it looks for temperature and load columns, infers phases from load (low — idle, high — load, falling — cooldown) and draws a temperature and load chart.</p>
+          <p>The report shows idle temperature, peak under load, steady temperature at the end of the load phase, the rise from idle, a throttling indicator and the number of profile points. The verdict may be “No signs of overheating”, “Temperature is higher than expected — check cooling”, “Signs of overheating” or “Not enough data for a conclusion”.</p>
+          <p>Diagnorium does not run a load test and does not create load itself: it shows what HWiNFO recorded. You create the load. The Computer check does not measure core temperature, and Watch does not measure temperature — a thermal profile needs the imported CSV log.</p>
+          <p><strong>This is not a diagnosis of thermal paste.</strong> A single thermal profile cannot distinguish thermal paste from dust, a fan or heatsink mounting pressure. The report is a reason to check cooling; assessing thermal paste needs identical before/after conditions and power and frequency data. The report does not make a final diagnosis and does not replace an inspection by a specialist.</p>
+          <p>The report only shows what is in the CSV: temperature and load. Causes of heating — dust, dried thermal paste, a fan, mounting pressure, a blocked heatsink, a hot room — cannot be determined from one profile.</p>
+          <p>If slowdowns happen in episodes and you need to catch one, use <a href="/en/watch/">Watch</a>: it records CPU, memory, disk and page swapping, but it does not measure temperature. For a heat check, use an HWiNFO CSV log.</p>
+        </section>
+
+        <section id="admin">
+          <h2>Administrator rights for HWiNFO</h2>
+          <p>HWiNFO may ask for administrator rights: some sensors depend on its monitoring driver. That is normal for a program of this kind.</p>
+          <ol>
+            <li>Close HWiNFO if it is already running.</li>
+            <li>Right-click the HWiNFO shortcut or executable and choose Run as administrator. Click Yes in the User Account Control (UAC) prompt. A standard account may need an administrator password.</li>
+            <li>The portable version works the same way; for a shortcut you can set Run as administrator permanently in Properties → Advanced, but it is optional.</li>
+          </ol>
+          <p><strong>Diagnorium works without administrator rights</strong>: checking cooling from a CSV does not need elevation. Administrator rights are needed only by HWiNFO itself and only for some sensors.</p>
+          <div class="guide-warn">
+            <span class="guide-warn-label">Safety</span>
+            <p>Do not turn off UAC, Defender or SmartScreen to get sensors working. Do not install drivers from random sources and do not download HWiNFO from mirrors: if HWiNFO offers to install its driver, only HWiNFO itself, downloaded from hwinfo.com, should do that. If some sensors stay empty after running as administrator, check HWiNFO's official documentation and update the program: some sensors are not supported by the hardware, the laptop or a virtual machine.</p>
+          </div>
+        </section>
+
+        <section id="limits">
+          <h2>Limitations and common errors</h2>
+          <p>Importing a CSV does not change the system and does not run HWiNFO. But the analysis has limitations worth knowing in advance.</p>
+          <div class="guide-table-wrap" role="region" aria-label="Common HWiNFO CSV import errors and what to do" tabindex="0">
+            <table class="guide-table">
+              <thead>
+                <tr><th scope="col">What happened</th><th scope="col">What it means</th><th scope="col">What to do</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="What happened">The file is empty</td><td data-label="What it means">An empty or incompletely saved file was chosen.</td><td data-label="What to do">Check that logging was stopped and the file was saved; choose the CSV from the folder HWiNFO saved it to.</td></tr>
+                <tr><td data-label="What happened">No temperature or load columns</td><td data-label="What it means">This is not an HWiNFO sensor CSV log: for example, an AIDA64 report, HTML/JSON from another program or an arbitrary CSV.</td><td data-label="What to do">Record the CSV again: Sensors-only → Logging → CSV format, with CPU temperature and load sensors enabled.</td></tr>
+                <tr><td data-label="What happened">Too few rows</td><td data-label="What it means">The log is shorter than the profile needs, or it has no numeric temperature and load values.</td><td data-label="What to do">Record again: 20–60 seconds at idle, 1–2 minutes under load, 30–60 seconds of cooldown, polling interval about 1000 ms.</td></tr>
+                <tr><td data-label="What happened">No load phases, not enough data</td><td data-label="What it means">The log has no section with noticeable load, or too few points at idle and under load.</td><td data-label="What to do">This is a limitation, not an import error: Diagnorium shows the available measurements and says there is not enough data. Record again with normal but noticeable load; CPU usage should be high.</td></tr>
+                <tr><td data-label="What happened">Strange temperature jumps</td><td data-label="What it means">Temperature changes by more than 25 °C in one second — this looks like sensor noise or a fault.</td><td data-label="What to do">No conclusion is drawn from such a log. Check the HWiNFO sensors, update the program or use another measurement source.</td></tr>
+                <tr><td data-label="What happened">No sensors in a virtual machine</td><td data-label="What it means">In a VM, some temperature and load sensors are unavailable.</td><td data-label="What to do">HWiNFO shows fewer values and Diagnorium says there is not enough data. Cooling checks need real hardware; this is not a Diagnorium error.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>If the report says there is not enough data, that is a limitation, not an import error: Diagnorium shows what can be extracted from the log. Most often a longer recording with noticeable load helps.</p>
+          <p>Import installs and runs nothing: Diagnorium does not download HWiNFO, does not install drivers and does not create load. It only reads the chosen CSV and saves a local HTML report.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>Quick checklist</h2>
+          <ol class="guide-checklist">
+            <li><b>Download HWiNFO only from the official website hwinfo.com.</b> Installer or Portable; free for personal use, Pro for commercial use.</li>
+            <li><b>Start HWiNFO in Sensors-only mode.</b> Run as administrator if needed; do not turn off UAC, Defender or SmartScreen.</li>
+            <li><b>Enable CSV logging through Logging:</b> CSV format, polling interval about 1000 ms, “Log all values” or the sensors you need; CPU temperature and load are required.</li>
+            <li><b>Record three phases:</b> 20–60 seconds at idle, 1–2 minutes of normal load, 30–60 seconds of cooldown. You do not need to push the computer to overheating on purpose.</li>
+            <li><b>Stop logging and find the CSV</b> in the folder you chose when logging started.</li>
+            <li><b>In Diagnorium:</b> Computer check → “Check cooling from an HWiNFO log…” → “Choose CSV…” → choose the CSV log. An HTML report opens.</li>
+            <li><b>Remember the limits:</b> this is a passive analysis, no load test is run, and it is not a diagnosis of thermal paste.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="guide-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details>
+          <summary>Can I check cooling in Diagnorium without HWiNFO?</summary>
+          <p>No. Diagnorium does not measure CPU core temperature and does not run a load test. It can only show the available ACPI sensors — these are hardware zones, not the CPU core. A thermal report needs an HWiNFO sensor CSV log recorded by the separate program.</p>
+        </details>
+        <details>
+          <summary>Is an AIDA64 report or another CSV suitable?</summary>
+          <p>No. Only an HWiNFO sensor CSV log is supported: not an AIDA64 report, not HTML/JSON from other programs and not an arbitrary CSV. It must contain CPU temperature and load columns.</p>
+        </details>
+        <details>
+          <summary>Why does the report say there is not enough data or no load phases?</summary>
+          <p>Diagnorium infers phases from load: it needs an idle section, noticeable load and cooldown. If the log is too short, the load was weak or temperature was not recorded, the report shows the available measurements and a limitation — this is not an import error. Record the profile again: 20–60 seconds at idle, 1–2 minutes under load, 30–60 seconds of cooldown.</p>
+        </details>
+        <details>
+          <summary>Do I need to push the computer to overheating on purpose?</summary>
+          <p>No. Normal load that reproduces the problem is enough: a game, video export, a build or a heavy calculation. You do not need to push the computer to overheating on purpose; if the temperature approaches the limit or throttling appears, stop the load earlier.</p>
+        </details>
+        <details>
+          <summary>Will Diagnorium tell me to replace the thermal paste?</summary>
+          <p>No. The report shows temperatures and their rise, but it is not a diagnosis of thermal paste. A single profile cannot distinguish thermal paste from dust, a fan or heatsink mounting pressure. The report is a reason to check cooling; assessing thermal paste needs identical before/after conditions and power and frequency data.</p>
+        </details>
+        <details>
+          <summary>Do Diagnorium and HWiNFO need administrator rights?</summary>
+          <p>Diagnorium works without administrator rights: checking cooling from a CSV does not need elevation. HWiNFO may ask for administrator rights for some sensors — allow it to run as administrator, but do not turn off UAC, Defender or SmartScreen and do not install drivers from random sources.</p>
+        </details>
+      </section>
+
+      <section class="guide-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources and further reading</h2>
+        <ol>
+          <li><a href="https://www.hwinfo.com/download/" target="_blank" rel="noopener">HWiNFO. Download — the official HWiNFO 64/ARM64 download page</a></li>
+          <li><a href="https://www.hwinfo.com/licenses/" target="_blank" rel="noopener">HWiNFO. Licenses — the free edition and Pro editions</a></li>
+          <li><a href="https://www.hwinfo.com/about-software/" target="_blank" rel="noopener">HWiNFO. About HWiNFO — sensor monitoring and reporting</a></li>
+          <li><a href="https://support.microsoft.com/en-us/windows/security/user-account-control-settings" target="_blank" rel="noopener">Microsoft Support. User Account Control settings</a></li>
+          <li><a href="/en/report/?demo=1">Diagnorium. Example report</a></li>
+          <li><a href="/en/watch/">Diagnorium. How Watch works</a></li>
+        </ol>
+      </section>
+
+      <div class="watch-cta guide-cta">
+        <div>
+          <h2>Check your computer now</h2>
+          <p>Diagnorium checks disks, memory, CPU, startup items and error logs for free. The report stays on your computer; there is nothing to install.</p>
+        </div>
+        <div class="watch-cta-actions">
+          <a class="btn primary" href="/download/Diagnorium.exe" download>Download Diagnorium <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/en/report/?demo=1">See an example report</a>
+        </div>
+        <p class="tiny">The build is not digitally signed yet: SmartScreen may warn you. <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">The source code is open</a>.</p>
+      </div>
+
+      <footer class="guide-related">
+        <h2>Read next</h2>
+        <ul>
+          <li><a href="/en/guides/">All guides</a></li>
+          <li><a href="/en/guides/disk-100/">Disk at 100%: what it means and what to check</a></li>
+          <li><a href="/en/guides/startup/">Windows takes long to start: how to disable startup apps</a></li>
+          <li><a href="/en/watch/">How Watch records a slowdown episode</a></li>
+          <li><a href="/en/download/">Download and verify the file</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · 1.7.0</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/news/">News</a>
+        <a href="/en/guides/">Guides</a>
+        <a href="/en/download/">Verify download</a>
+        <a href="/en/watch/">Watch</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://martiyanov.com/">All projects</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

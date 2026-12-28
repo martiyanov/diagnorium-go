@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/download/">
   <link rel="alternate" hreflang="en" href="https://diagnorium.com/en/download/">
   <link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/download/">
-  <link rel="stylesheet" href="../style.css?v=7f0123aeab10">
+  <link rel="stylesheet" href="../style.css?v=89ab37cd0b70">
 </head>
 <body>
   <div class="wrap">
@@ -20,26 +20,39 @@
     <main class="privacy-page wrap">
       <p class="eyebrow"><a href="../">Diagnorium</a></p>
       <h1>Проверка скачанного файла</h1>
-      <p class="lead">Скачайте Diagnorium только с официального сайта или из GitHub Releases, сверьте SHA-256 и прочитайте, что означает предупреждение Windows. Сборка <strong>1.6.0</strong> от 28.12.2026 пока не подписана.</p>
+      <p class="lead">Скачайте Diagnorium только с официального сайта или из GitHub Releases, сверьте SHA-256 и прочитайте, что означает предупреждение Windows. Сборка <strong>1.7.0</strong> от 28.12.2026 пока не подписана.</p>
 
-      <div class="disclaimer"><strong>Статус подписи.</strong> 1.6.0 (28.12.2026) не подписана. 25.12.2026 мы подали заявку в SignPath Foundation, но 26.12.2026 получили отказ: программа рассчитана на проекты с уже заметной публичной известностью, а у Diagnorium пока мало внешних сигналов. Нам предложили вернуться после роста проекта или использовать платную подписку SignPath. Сертификат не куплен; мы не называем неподписанный файл проверенным издателем.</div>
+      <div class="disclaimer"><strong>Статус подписи.</strong> 1.7.0 (28.12.2026) не подписана. 25.12.2026 мы подали заявку в SignPath Foundation, но 26.12.2026 получили отказ: программа рассчитана на проекты с уже заметной публичной известностью, а у Diagnorium пока мало внешних сигналов. Нам предложили вернуться после роста проекта или использовать платную подписку SignPath. Сертификат не куплен; мы не называем неподписанный файл проверенным издателем.</div>
 
-      <h2>Файлы релиза 1.6.0</h2>
+      <h2>Файлы релиза 1.7.0</h2>
       <ul>
-        <li><a href="Diagnorium.exe" download>Diagnorium.exe</a> — <code>6460e06281dab0a014b20ad782b6f62a7389171a859b6b9ee806c740d6287e9d</code></li>
-        <li><a href="Diagnorium-1.6.0-win-x64.zip" download>Diagnorium-1.6.0-win-x64.zip</a> — <code>6c9cf745899680fc6e4306aa0a3714203ce3bb5832459ee276715ead09a3d86c</code></li>
-        <li>CLI <code>diagnorium-cli-1.6.0-win-x64.exe</code> — <code>60b7a2bb947027b18141acad3ff86424e589fce3a3e9bb05d596feca7e7903c2</code>; файл и полный список — в <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.6.0">GitHub Release v1.6.0</a>.</li>
+        <li><a href="Diagnorium.exe" download>Diagnorium.exe</a> — <code>d455de0fa3e3899e87ba33a09d246de538a2e7bbf1f87fb3c03160e8706ec07c</code></li>
+        <li><a href="Diagnorium-1.7.0-win-x64.zip" download>Diagnorium-1.7.0-win-x64.zip</a> — <code>eb0fb64cb1d47a95dbf4efa760c11fa08658ab38f8de900a00b174dbde80ea4a</code></li>
+        <li>CLI <code>diagnorium-cli-1.7.0-win-x64.exe</code> — <code>4db1d73bb92153b6ac8f0bbc96c03f6e516264145ca31515aba3332f1ca0c475</code>; файл и полный список — в <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.0">GitHub Release v1.7.0</a>.</li>
       </ul>
       <p>Все хэши также лежат в <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>. Исходный код — в <a href="https://github.com/martiyanov/diagnorium-go">martiyanov/diagnorium-go</a> (Apache-2.0).</p>
 
+      <p><strong>Проверка Microsoft Defender (28.12.2026).</strong> Финальный EXE 1.7.0 проверен Custom Scan на Windows 11 x64 и Windows 10 x64 после запуска (Quick Scan, проверка обновлений, native fallback, импорт CSV HWiNFO) — угроз не обнаружено. Проверка относится к конкретному файлу с указанным SHA-256; она не заменяет проверку хэша и не отменяет предупреждение SmartScreen для неподписанной сборки.</p>
+
+      <h2>Как обновить Diagnorium</h2>
+      <p>Начиная с 1.7.0 приложение умеет проверять наличие новой версии: «Ещё» → «О программе» → «Проверить обновления». Проверка выполняется только по нажатию кнопки; приложение не скачивает, не устанавливает и не запускает новую версию автоматически. Автоматических и фоновых проверок обновлений нет.</p>
+      <ol>
+        <li>Скачайте новую версию с официального сайта (или из GitHub Releases).</li>
+        <li>Сверьте SHA-256 скачанного файла с опубликованным на этой странице.</li>
+        <li>Закройте Diagnorium и завершите «Поймать торможение», если запись запущена: отдельный процесс Watch может держать EXE.</li>
+        <li>Замените старый EXE новым или распакуйте ZIP в папку программы.</li>
+        <li>Запустите новую версию. Переустановка Windows, права администратора и удаление старых отчётов не требуются; нужны права записи в папку программы.</li>
+      </ol>
+      <p>Настройки и отчёты обычно сохраняются, но перед обновлением важных отчётов лучше сохранить их копию в надёжном месте. «Проверить обновления» открывает только официальную страницу загрузки и release notes; само приложение новые файлы не загружает.</p>
+
 
       <h2>Проверка VirusTotal</h2>
-      <p>Файл 1.6.0 нами на VirusTotal не загружался, поэтому публичного отчёта по его SHA-256 пока нет. Для прошлой сборки 1.5.4 отчёт показывал <strong>1 / 69</strong> — Trapmine (эвристика Malicious.high.ml.score), остальные 68 движков без замечаний; это срабатывание относилось только к тому файлу. Для 1.6.0 сверяйте SHA-256 и смотрите исходники; ZIP и CLI в VirusTotal не загружались.</p>
+      <p>Файл 1.7.0 нами на VirusTotal не загружался, поэтому публичного отчёта по его SHA-256 пока нет. Для прошлой сборки 1.5.4 отчёт показывал <strong>1 / 69</strong> — Trapmine (эвристика Malicious.high.ml.score), остальные 68 движков без замечаний; это срабатывание относилось только к тому файлу. Для 1.7.0 сверяйте SHA-256 и смотрите исходники; ZIP и CLI в VirusTotal не загружались.</p>
 
       <h2>Как проверить хэш</h2>
       <p><strong>Windows PowerShell:</strong></p>
       <p><code>Get-FileHash .\Diagnorium.exe -Algorithm SHA256</code></p>
-      <p>Сравните значение в столбце <code>Hash</code> с SHA-256 выше. Без пробелов и других символов; совпадать должны все 64 знака. Для ZIP проверьте так же <code>Diagnorium-1.6.0-win-x64.zip</code>.</p>
+      <p>Сравните значение в столбце <code>Hash</code> с SHA-256 выше. Без пробелов и других символов; совпадать должны все 64 знака. Для ZIP проверьте так же <code>Diagnorium-1.7.0-win-x64.zip</code>.</p>
       <p><strong>macOS / Linux:</strong> <code>shasum -a 256 Diagnorium.exe</code>.</p>
       <p>Хэш подтверждает, что файл совпадает с опубликованным. Он не доказывает, что программа безопасна; для этого читайте исходники и проверяйте, откуда скачан файл.</p>
 
@@ -63,6 +76,7 @@
       <h2>Что Diagnorium не делает</h2>
       <ul>
         <li>не отправляет отчёт на сервер и не содержит телеметрии приложения;</li>
+        <li>не проверяет обновления в фоне и не скачивает/не устанавливает новую версию автоматически; проверка обновлений и проверка интернета выполняются только по действию пользователя;</li>
         <li>не устанавливает службы, драйверы и автозагрузку; портативная сборка ничего не меняет в системе;</li>
         <li>не является антивирусом и не выносит вердикт «заражено»; проверяет доступные данные и честно показывает, чего не хватает.</li>
       </ul>

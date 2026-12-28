@@ -306,8 +306,8 @@ const genericUrls = {
   en: "https://diagnorium.com/en/news/news-og-en.png",
 };
 const genericAlts = {
-  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.6.0",
-  en: "Diagnorium News — Windows, Linux and Rust, version 1.6.0",
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.0",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.0",
 };
 const genericHashes = new Set();
 for (const lang of ["ru", "en"]) {

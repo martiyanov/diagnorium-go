@@ -82,6 +82,13 @@ type fbView struct {
 	secSum      int
 	secCancel   context.CancelFunc
 
+	updateBusy      bool
+	updateState     string
+	updateInstalled string
+	updateLatest    string
+	updateDate      string
+	updateActions   bool
+
 	mu         sync.Mutex
 	closed     bool
 	geomLogged bool
@@ -522,7 +529,7 @@ func (v *fbView) paint(c *walk.Canvas, _ walk.Rectangle) error {
 		v.fill(c, "signal", walk.Rectangle{X: x0 + 19, Y: 21, Width: 6, Height: 6})
 	}
 	v.text(c, "brand", "ink", "Diagnorium", walk.Rectangle{X: x0 + 42, Y: 15, Width: 260, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · 1.6.0", walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "mono", "dim", "WINDOWS 10 / 11 · X64 · "+appVersion, walk.Rectangle{X: x0, Y: 22, Width: contentW, Height: 18}, walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	v.fill(c, "line", walk.Rectangle{X: x0, Y: 64, Width: contentW, Height: 1})
 
 	// Tabs.
@@ -1110,6 +1117,79 @@ func (v *fbView) drawUseful(c *walk.Canvas, x0, x1, top, footerY int) {
 	v.text(c, "small", "muted", applang.T("Исходный код, сайт и проверки — в публичном репозитории martiyanov/diagnorium-go (Apache-2.0): можно собрать и проверить самостоятельно. Сборка не подписана, поэтому SmartScreen предупреждает; проходить через предупреждение не обязательно — если не доверяете, проверьте исходники и SHA-256 или соберите из репозитория.",
 		"Source code, website and checks are in the public martiyanov/diagnorium-go repository (Apache-2.0): you can build and verify them yourself. The build is unsigned, so SmartScreen warns; you don’t have to pass the warning — if you don’t trust it, review the sources and SHA-256 or build from the repository."), walk.Rectangle{X: x0, Y: y2 + 22, Width: x1 - x0 - 360, Height: 92}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 	v.button(c, "link.feedback", applang.T("Оставить отзыв", "Send feedback"), "secondary", x1-190, y2+114, 190, 28, true)
+
+	y3 := y2 + 160
+	v.fill(c, "line", walk.Rectangle{X: x0, Y: y3 - 10, Width: x1 - x0, Height: 1})
+	v.text(c, "bold", "ink", applang.T("О программе", "About Diagnorium"), walk.Rectangle{X: x0, Y: y3, Width: 400, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.text(c, "small", "muted", applang.T("Версия ", "Version ")+appVersion+applang.T(" · Windows 10/11 x64", " · Windows 10/11 x64"), walk.Rectangle{X: x0, Y: y3 + 22, Width: 400, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	v.button(c, "update.check", applang.T("Проверить обновления", "Check for updates"), "secondary", x1-260, y3-8, 260, 36, !v.updateBusy)
+	v.text(c, "small", "muted", applang.T("Программа подключится к официальному сайту. Диагностические данные не отправляются.", "The app will connect to the official website. Diagnostic data is not sent."), walk.Rectangle{X: x0, Y: y3 + 48, Width: x1 - x0, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
+	if st := v.updateStatusText(); st != "" {
+		v.text(c, "body", "ink", st, walk.Rectangle{X: x0, Y: y3 + 70, Width: x1 - x0, Height: 40}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	}
+	if v.updateActions && !v.updateBusy {
+		ay := y3 + 112
+		v.button(c, "update.download", applang.T("Перейти к скачиванию", "Go to download"), "primary", x0, ay, 220, 36, true)
+		v.button(c, "update.notes", applang.T("Что нового", "What’s new"), "ghost", x0+232, ay, 150, 36, true)
+		v.button(c, "update.later", applang.T("Не сейчас", "Not now"), "ghost", x0+394, ay, 130, 36, true)
+	}
+}
+
+func (v *fbView) updateStatusText() string {
+	switch v.updateState {
+	case "checking":
+		return applang.T("Проверяем наличие новой версии…", "Checking for a new version…")
+	case "available":
+		s := applang.T("Доступна версия ", "Version ") + v.updateLatest + applang.T(". Установленная версия: ", ". Installed version: ") + v.updateInstalled + "."
+		if v.updateDate != "" {
+			s += " · " + v.updateDate
+		}
+		return s
+	case "revoked", "withdrawn":
+		return applang.T("Эта версия отозвана. Рекомендуем ознакомиться с информацией на сайте.", "This version has been withdrawn. Please check the website for details.")
+	case "up_to_date":
+		return applang.T("У вас последняя версия Diagnorium.", "You have the latest version of Diagnorium.")
+	case "unsupported":
+		return applang.T("Эта версия не поддерживается вашей версией Windows. Подробности на сайте.", "This version is not supported by your Windows version. See the website for details.")
+	case "offline":
+		return applang.T("Не удалось подключиться к сайту. Попробуйте позже.", "Could not connect to the website. Try again later.")
+	case "error":
+		return applang.T("Не удалось получить сведения об обновлении.", "Could not get update information.")
+	}
+	return ""
+}
+
+func (v *fbView) startUpdateCheck() {
+	v.mu.Lock()
+	if v.closed || v.updateBusy {
+		v.mu.Unlock()
+		return
+	}
+	v.updateBusy = true
+	v.mu.Unlock()
+	v.updateState = "checking"
+	v.updateActions = false
+	_ = v.Invalidate()
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+		defer cancel()
+		r := checkForUpdate(ctx)
+		v.mw.Synchronize(func() {
+			v.mu.Lock()
+			wasClosed := v.closed
+			v.updateBusy = false
+			v.mu.Unlock()
+			if wasClosed {
+				return
+			}
+			v.updateState = r.State
+			v.updateInstalled = r.InstalledVersion
+			v.updateLatest = r.LatestVersion
+			v.updateDate = r.ReleaseDate
+			v.updateActions = r.State == "available" || r.State == "revoked" || r.State == "withdrawn" || r.State == "unsupported"
+			_ = v.Invalidate()
+		})
+	}()
 }
 
 func (v *fbView) dispatch(id string) {
@@ -1179,6 +1259,21 @@ func (v *fbView) dispatch(id string) {
 				walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
 			}
 		}
+	case "update.check":
+		v.startUpdateCheck()
+	case "update.download":
+		if err := openPath(updateDownloadURL()); err != nil {
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+		}
+	case "update.notes":
+		if err := openPath(updateReleaseNotesURL(v.updateLatest)); err != nil {
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+		}
+	case "update.later":
+		v.updateState = ""
+		v.updateActions = false
+		v.updateLatest = ""
+		v.updateDate = ""
 	case "watch.start":
 		if err := startWatchFromGUI(); err != nil {
 			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
@@ -1199,6 +1294,8 @@ func (v *fbView) dispatch(id string) {
 		v.saveReportAs(v.quickPath, false)
 	case "quick.folder":
 		v.openFolder(v.quickPath)
+	case "quick.cooling":
+		v.checkCoolingNative()
 	case "quick.windowssecurity":
 		if err := openWindowsSecurityURI(); err != nil {
 			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows: ", "Could not open Windows Security: ")+err.Error(), walk.MsgBoxIconWarning)
@@ -1220,9 +1317,36 @@ func (v *fbView) dispatch(id string) {
 // checkCoolingNative imports a local HWiNFO CSV and runs the shared passive
 // thermal analyser. No load test, driver install or privilege elevation.
 func (v *fbView) checkCoolingNative() {
+	intro := applang.T(
+		"Для расширенной проверки температур понадобится отдельная программа HWiNFO. Diagnorium не устанавливает, не скачивает и не запускает её.\n\n"+
+			"1. Скачайте HWiNFO с официального сайта и запустите её.\n"+
+			"2. Выберите режим датчиков (Sensors-only) и включите запись в CSV-файл.\n"+
+			"3. Запишите ~20–60 с покоя, затем обычную нагрузку 1–2 минуты и ~30–60 с остывания.\n"+
+			"4. Остановите запись и выберите этот CSV-файл здесь.\n\n"+
+			"Поддерживается только CSV-лог датчиков HWiNFO (не AIDA64, не HTML/JSON и не произвольный CSV). Файл обрабатывается локально и никуда не отправляется.\n\n"+
+			"«Да» — открыть инструкцию «Как получить CSV», «Нет» — выбрать CSV-лог, «Отмена» — закрыть.",
+		"For the extended temperature check you will need the separate HWiNFO program. Diagnorium does not install, download or run it.\n\n"+
+			"1. Download HWiNFO from the official website and run it.\n"+
+			"2. Choose Sensors-only mode and start logging to a CSV file.\n"+
+			"3. Log ~20–60 s at idle, then your usual load for 1–2 minutes and ~30–60 s of cooldown.\n"+
+			"4. Stop logging and choose that CSV file here.\n\n"+
+			"Only an HWiNFO sensor CSV log is supported (not an AIDA64 report, HTML/JSON or an arbitrary CSV). The file is processed locally and is not sent anywhere.\n\n"+
+			"“Yes” opens the “How to get a CSV” guide, “No” opens the CSV picker, “Cancel” closes this dialog.")
+	title := applang.T("Diagnorium — проверка охлаждения", "Diagnorium — cooling check")
+	switch walk.MsgBox(v.mw, title, intro, walk.MsgBoxYesNoCancel|walk.MsgBoxIconInformation|walk.MsgBoxDefButton2) {
+	case win.IDYES:
+		if err := openPath(coolingGuideURL()); err != nil {
+			walk.MsgBox(v.mw, title, applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+		}
+		return
+	case win.IDNO:
+		// continue to the CSV picker
+	default:
+		return
+	}
 	dlg := &walk.FileDialog{
-		Title:       applang.T("Выберите CSV из HWiNFO", "Choose an HWiNFO CSV"),
-		Filter:      applang.T("CSV HWiNFO (*.csv)|*.csv|Все файлы (*.*)|*.*", "HWiNFO CSV (*.csv)|*.csv|All files (*.*)|*.*"),
+		Title:       applang.T("Выберите CSV-лог датчиков HWiNFO", "Choose an HWiNFO sensor CSV log"),
+		Filter:      applang.T("CSV-лог HWiNFO (*.csv)|*.csv|Все файлы (*.*)|*.*", "HWiNFO sensor CSV log (*.csv)|*.csv|All files (*.*)|*.*"),
 		FilterIndex: 1,
 		Flags:       win.OFN_FILEMUSTEXIST | win.OFN_PATHMUSTEXIST,
 	}
@@ -1246,8 +1370,7 @@ func (v *fbView) checkCoolingNative() {
 	}
 	profile, err := thermal.ParseHWiNFO(data, "cpu", 100)
 	if err != nil {
-		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
-			applang.T("Не удалось разобрать CSV: ", "Could not parse the CSV: ")+err.Error(), walk.MsgBoxIconWarning)
+		walk.MsgBox(v.mw, title, coolingParseMessage(err), walk.MsgBoxIconWarning)
 		return
 	}
 	analysis := thermal.Analyze(profile)
@@ -1257,7 +1380,15 @@ func (v *fbView) checkCoolingNative() {
 			applang.T("Не удалось сохранить тепловой отчёт: ", "Could not save the thermal report: ")+err.Error(), walk.MsgBoxIconWarning)
 		return
 	}
-	v.openReport(outPath)
+	if err := openPath(outPath); err != nil {
+		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
+			applang.T("Не удалось открыть отчёт: ", "Could not open the report: ")+err.Error(), walk.MsgBoxIconWarning)
+		return
+	}
+	walk.MsgBox(v.mw, title,
+		applang.T("Тепловой отчёт открыт: ", "Thermal report opened: ")+filepath.Base(outPath)+
+			applang.T("\nCSV обработан локально и никуда не отправлялся.", "\nThe CSV was processed locally and was not sent anywhere."),
+		walk.MsgBoxIconInformation)
 }
 
 func (v *fbView) openReport(path string) {
