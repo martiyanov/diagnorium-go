@@ -454,7 +454,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.7.0</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.7.1</div>
   </div>
 </header>
 
@@ -904,7 +904,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <p class="lead" data-i18n="useful.lead">Поймать торможение, проверка сети, обновления, открытый код и обратная связь.</p>
       <article class="card" id="about" tabindex="-1" aria-labelledby="about-title">
         <h3 id="about-title" data-i18n="about.title">О программе</h3>
-        <p data-i18n="about.version">Версия 1.7.0 · Windows 10/11 x64</p>
+        <p data-i18n="about.version">Версия 1.7.1 · Windows 10/11 x64</p>
         <p data-i18n="about.updatesLead">Проверьте, доступна ли новая версия Diagnorium.</p>
         <div class="actions about-check-row">
           <button type="button" class="btn primary" id="check-update-btn" data-i18n="about.check">Проверить обновления</button>
@@ -1294,7 +1294,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.title": "Ещё",
       "useful.lead": "Поймать торможение, проверка сети, обновления, открытый код и обратная связь.",
       "about.title": "О программе",
-      "about.version": "Версия 1.7.0 · Windows 10/11 x64",
+      "about.version": "Версия 1.7.1 · Windows 10/11 x64",
       "about.updatesLead": "Проверьте, доступна ли новая версия Diagnorium.",
       "about.check": "Проверить обновления",
       "about.checking": "Проверяем наличие новой версии…",
@@ -1642,7 +1642,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.title": "More",
       "useful.lead": "Capture a slowdown, the internet check, updates, open source and feedback.",
       "about.title": "About Diagnorium",
-      "about.version": "Version 1.7.0 · Windows 10/11 x64",
+      "about.version": "Version 1.7.1 · Windows 10/11 x64",
       "about.updatesLead": "Check whether a newer version of Diagnorium is available.",
       "about.check": "Check for updates",
       "about.checking": "Checking for a new version…",
@@ -1924,7 +1924,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     } catch (e) { showError($("result-error"), String(e && e.message || e || t("cooling.error"))); }
   });
 
-  // 1.7.0 B118: manual update check. No network at startup: only this click
+  // 1.7.1 B118: manual update check. No network at startup: only this click
   // starts the Go check; Go emits window.__updateDone asynchronously.
   let updateBusy = false;
   function setUpdateBusy(on) {

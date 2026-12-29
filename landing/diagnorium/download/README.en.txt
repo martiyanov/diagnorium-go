@@ -1,8 +1,14 @@
-Diagnorium 1.7.0 — Windows 10 / 11 x64
+Diagnorium 1.7.1 — Windows 10 / 11 x64
 ======================================
 
-What is new in 1.7.0 — “Updates and clarity”
---------------------------------------------
+What is new in 1.7.1 — rebuild after a Defender false positive
+-------------------------------------------------------------
+• 1.7.0 (28.12.2026) received a false positive from Microsoft Defender on Windows 11 with updated signatures (Trojan:Win32/Wacatac.C!ml); on Windows 10 the same file was reported clean. Functionality is unchanged: 1.7.1 is a rebuild of the same code with a new SHA-256.
+• 1.7.0 is marked revoked in the update manifest: the update check reports this and offers 1.7.1. If you downloaded 1.7.0, download 1.7.1 and verify the SHA-256.
+• 1.7.1 was checked with a Microsoft Defender Custom Scan on Windows 10 and Windows 11 with signatures 1.469.17.0 (EXE/ZIP/CLI) — no threats detected; launching 1.7.1 in WebView2 on Windows 11 — no detections. VirusTotal was not checked.
+
+What was in 1.7.0 — “Updates and clarity”
+-----------------------------------------
 • Update check: “More” → “About Diagnorium” → “Check for updates”. Diagnorium shows whether a newer stable version exists and offers the official download page or release notes. The check runs only when you click the button; there are no automatic or background checks, and a new version is never downloaded, installed or run automatically. Works in both WebView2 and the built-in fallback.
 • HWiNFO: “Check cooling from an HWiNFO log…” now opens a clear step first — why HWiNFO is needed, that Diagnorium does not install or run it, and which phases to record — with “How to get a CSV”, “Choose CSV…” and “Cancel”. New guide: https://diagnorium.com/en/guides/hwinfo-cooling/ (RU: https://diagnorium.ru/guides/hwinfo-cooling/).
 • The update check and the internet check run only when you act; diagnostic data and telemetry are not sent. The report schema remains 0.2.
@@ -141,20 +147,21 @@ Limitations
   are not covered.
 • Not an antivirus, no "infected" verdict, no automatic fixes.
 
-Checks on 28.12.2026
+Checks on 29.12.2026
 --------------------
-• Windows 11 x64 and Windows 10 x64: the final 1.7.0 EXE was checked with
-  Microsoft Defender (Custom Scan) after running — no threats detected; Quick
-  Scan, the update check, the native fallback and the HWiNFO CSV import were
-  exercised. VirusTotal was not checked.
-• Go tests and Node regressions: OK. Manual 1.7.0 checks: WebView2 and native
-  fallback — Quick Scan, About → Check for updates, the HWiNFO step, choosing
-  a CSV and the thermal report.
-• Not re-tested manually on 1.7.0: DPI 100–200%, keyboard and High Contrast,
+• Windows 11 x64 and Windows 10 x64: the final 1.7.1 EXE was checked with a
+  Microsoft Defender Custom Scan with signatures 1.469.17.0; EXE, ZIP and CLI —
+  no threats detected. Launching 1.7.1 in WebView2 on Windows 11 — no
+  detections; the update check against the final manifest — “You have the
+  latest version of Diagnorium.” VirusTotal was not checked.
+• Go tests and Node regressions (20/20): OK. Manual 1.7.0 checks (same code):
+  WebView2 and native fallback — Quick Scan, About → Check for updates, the
+  HWiNFO step, choosing a CSV and the thermal report.
+• Not re-tested manually on 1.7.1: DPI 100–200%, keyboard and High Contrast,
   screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware
   matrix. The built-in fallback does not expose screen-reader names.
 
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: d455de0fa3e3899e87ba33a09d246de538a2e7bbf1f87fb3c03160e8706ec07c
+SHA-256 Diagnorium.exe: c84d0eecb906cfb6b903b723841322fbf02414c681318690f6235760aabebbc0

@@ -31,8 +31,8 @@ const oldOg = {
   en: "https://diagnorium.com/og-image-en.png",
 };
 const newsOgAlt = {
-  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.0",
-  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.0",
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.1",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.1",
 };
 const claimAltLabels = {
   claim: { ru: "Заявленные данные", en: "Claimed figures" },
@@ -435,11 +435,11 @@ for (const [rss, lang] of [[rssRu, "ru"], [rssEn, "en"]]) {
   for (const post of data.posts) {
     const v = post[lang];
     const link = lang === "en" ? `https://diagnorium.com/en/news/${post.slug}/` : `https://diagnorium.ru/news/${post.slug}/`;
-    const title = `<title>${esc(v.title).replaceAll("'", "&apos;")}</title>`;
+    const title = `<title>${esc(v.title).replaceAll("'", "&#39;")}</title>`;
     assert.ok(rss.includes(title), `RSS ${lang}: story title missing for ${post.slug}`);
     assert.ok(rss.includes(`<link>${link}</link>`), `RSS ${lang}: permanent link missing for ${post.slug}`);
     assert.ok(rss.includes(`<guid isPermaLink="true">${link}</guid>`), `RSS ${lang}: guid missing for ${post.slug}`);
-    const decodedDesc = v.description.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+    const decodedDesc = v.description.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     assert.ok(rss.includes(`<description>${decodedDesc}</description>`), `RSS ${lang}: own description missing for ${post.slug}`);
     assert.ok(rss.includes(`<category>${v.tag.replaceAll("&", "&amp;")}</category>`), `RSS ${lang}: tag missing for ${post.slug}`);
   }

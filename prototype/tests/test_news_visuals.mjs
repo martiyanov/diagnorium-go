@@ -306,8 +306,8 @@ const genericUrls = {
   en: "https://diagnorium.com/en/news/news-og-en.png",
 };
 const genericAlts = {
-  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.0",
-  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.0",
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.1",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.1",
 };
 const genericHashes = new Set();
 for (const lang of ["ru", "en"]) {
@@ -406,14 +406,15 @@ assert.deepEqual(kept.ru.sources, target.ru.sources, "--replace dropped RU sourc
 assert.deepEqual(kept.en.sources, target.en.sources, "--replace dropped EN sources");
 assert.equal(kept.ru.tag, target.ru.tag, "--replace dropped the tag");
 assert.equal(kept.ru.description, target.ru.description, "--replace dropped the description");
-assert.equal(replaced.next.posts.length, 11, "--replace should replace only the stories of that date");
+const expectedAfterReplace = replaceRaw.posts.length - replaceRaw.posts.filter((post) => post.date === "2026-12-27").length + 1;
+assert.equal(replaced.next.posts.length, expectedAfterReplace, "--replace should replace only the stories of that date");
 
 // A new draft may carry the full B106 field set, including shared sources.
 const base = clonePost("2026-12-27-winrust-0-9-0");
 const newDraft = {
-  date: "2026-12-29",
+  date: "2026-12-30",
   articles: [{
-    slug: "2026-12-29-visual-test",
+    slug: "2026-12-30-visual-test",
     category: "diagnostics",
     project: "Diagnorium",
     claim_status: "claim",
@@ -455,7 +456,7 @@ const newDraft = {
     },
   }],
 };
-const planned = planIngest({ raw: cloneRaw(), draft: newDraft, date: "2026-12-29" });
+const planned = planIngest({ raw: cloneRaw(), draft: newDraft, date: "2026-12-30" });
 assert.equal(planned.conflict, false);
 const newPost = planned.finalArticles[0];
 assert.equal(newPost.category, "diagnostics");
@@ -467,39 +468,39 @@ assert.deepEqual(newPost.en.sources, [{ label: "Example — source", url: "https
 assert.equal(newPost.ru.key_facts.length, 3);
 validatePostExtras(newPost);
 assert.equal(planned.issue, null);
-assert.equal(planned.next.posts.length, 13);
-assert.ok(planned.next.posts.some((post) => post.slug === "2026-12-29-visual-test"));
+assert.equal(planned.next.posts.length, cloneRaw().posts.length + 1);
+assert.ok(planned.next.posts.some((post) => post.slug === "2026-12-30-visual-test"));
 
 assert.equal(planIngest({ raw: cloneRaw(), draft: { date: "2026-12-28", articles: [] }, date: "2026-12-28" }).conflict, true, "date conflict must be reported");
 
 // Draft markup must never be accepted (no arbitrary SVG/HTML from the bot).
 const badSvgDraft = structuredClone(newDraft);
 badSvgDraft.articles[0].svg = "<svg><script>alert(1)</script></svg>";
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: badSvgDraft, date: "2026-12-29" }), /unsupported field/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: badSvgDraft, date: "2026-12-30" }), /unsupported field/);
 const badVisualSvg = structuredClone(newDraft);
 badVisualSvg.articles[0].visual.svg = "<svg/>";
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: badVisualSvg, date: "2026-12-29" }), /unsupported field/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: badVisualSvg, date: "2026-12-30" }), /unsupported field/);
 const badCoverHtml = structuredClone(newDraft);
 badCoverHtml.articles[0].cover.html = "<b>x</b>";
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: badCoverHtml, date: "2026-12-29" }), /unsupported field/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: badCoverHtml, date: "2026-12-30" }), /unsupported field/);
 const badSummary = structuredClone(newDraft);
 badSummary.articles[0].ru.summary = "<svg onload=alert(1)>x</svg>";
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: badSummary, date: "2026-12-29" }), /HTML\/SVG markup/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: badSummary, date: "2026-12-30" }), /HTML\/SVG markup/);
 const missingNote = structuredClone(newDraft);
 delete missingNote.articles[0].claim_note;
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: missingNote, date: "2026-12-29" }), /claim_note: required/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: missingNote, date: "2026-12-30" }), /claim_note: required/);
 const badFacts = structuredClone(newDraft);
 badFacts.articles[0].en.key_facts[0] = "The metric is 43%.";
-assert.throws(() => planIngest({ raw: cloneRaw(), draft: badFacts, date: "2026-12-29" }), /numbers in ru and en must match/);
+assert.throws(() => planIngest({ raw: cloneRaw(), draft: badFacts, date: "2026-12-30" }), /numbers in ru and en must match/);
 
 // Legacy digest drafts keep working and create no B106 fields.
 const legacyDraft = {
-  date: "2026-12-29",
+  date: "2026-12-30",
   ru: {
     title: "Тестовый выпуск",
     lead: "Короткий тестовый выпуск для проверки legacy-схемы.",
     items: [{
-      slug: "2026-12-29-legacy-test",
+      slug: "2026-12-30-legacy-test",
       tag: base.ru.tag,
       title: base.ru.title,
       lead: base.ru.lead,
@@ -512,7 +513,7 @@ const legacyDraft = {
     title: "Test issue",
     lead: "A short test issue for the legacy schema.",
     items: [{
-      slug: "2026-12-29-legacy-test",
+      slug: "2026-12-30-legacy-test",
       tag: base.en.tag,
       title: base.en.title,
       lead: base.en.lead,
@@ -522,7 +523,7 @@ const legacyDraft = {
     }],
   },
 };
-const legacyPlan = planIngest({ raw: cloneRaw(), draft: legacyDraft, date: "2026-12-29" });
+const legacyPlan = planIngest({ raw: cloneRaw(), draft: legacyDraft, date: "2026-12-30" });
 assert.equal(legacyPlan.conflict, false);
 const legacyNew = legacyPlan.finalArticles[0];
 assert.ok(legacyNew.issue, "legacy digest must keep its archive issue");
@@ -533,8 +534,8 @@ for (const key of ["summary", "key_facts", "why_it_matters", "what_to_do"]) {
   assert.equal(legacyNew.ru[key], undefined, `legacy draft must not invent ru.${key}`);
 }
 validatePostExtras(legacyNew);
-assert.equal(legacyPlan.next.posts.length, 13);
-assert.equal(legacyPlan.next.issues.length, 6);
-assert.ok(legacyPlan.issue && legacyPlan.issue.articles.includes("2026-12-29-legacy-test"));
+assert.equal(legacyPlan.next.posts.length, cloneRaw().posts.length + 1);
+assert.equal(legacyPlan.next.issues.length, cloneRaw().issues.length + 1);
+assert.ok(legacyPlan.issue && legacyPlan.issue.articles.includes("2026-12-30-legacy-test"));
 
 console.log(`News visuals regression: OK (${enriched.length} enriched stories, ${legacy.length} legacy, ${enriched.length * 2} unique OG PNGs, ${coverHashes.size} unique SVG covers, 5 visual types)`);

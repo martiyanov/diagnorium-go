@@ -1,29 +1,31 @@
 {
   "schema_version": 1,
-  "version": "1.7.0",
-  "release_date": "2026-12-28",
+  "version": "1.7.1",
+  "release_date": "2026-12-29",
   "channel": "stable",
   "status": "active",
   "min_os_build": 19045,
   "architecture": "amd64",
   "download_page": "https://diagnorium.ru/download/",
-  "notes_url": "https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.0",
+  "notes_url": "https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.1",
   "artifacts": {
     "exe": {
       "url": "https://diagnorium.ru/download/Diagnorium.exe",
       "size": 13421056,
-      "sha256": "d455de0fa3e3899e87ba33a09d246de538a2e7bbf1f87fb3c03160e8706ec07c"
+      "sha256": "c84d0eecb906cfb6b903b723841322fbf02414c681318690f6235760aabebbc0"
     },
     "zip": {
-      "url": "https://diagnorium.ru/download/Diagnorium-1.7.0-win-x64.zip",
-      "size": 5418897,
-      "sha256": "eb0fb64cb1d47a95dbf4efa760c11fa08658ab38f8de900a00b174dbde80ea4a"
+      "url": "https://diagnorium.ru/download/Diagnorium-1.7.1-win-x64.zip",
+      "size": 5419260,
+      "sha256": "cc94a5d66a638725418ab0dad06246eceec6bacc2c9890af26d98e8f9fd1ac2f"
     },
     "cli": {
-      "url": "https://github.com/martiyanov/diagnorium-go/releases/download/v1.7.0/diagnorium-cli-1.7.0-win-x64.exe",
+      "url": "https://github.com/martiyanov/diagnorium-go/releases/download/v1.7.1/diagnorium-cli-1.7.1-win-x64.exe",
       "size": 10129920,
-      "sha256": "4db1d73bb92153b6ac8f0bbc96c03f6e516264145ca31515aba3332f1ca0c475"
+      "sha256": "7dce69795c44c14a632d161519343fdc3eb7323dba20160dc31105fa6d87088b"
     }
   },
-  "revoked_versions": []
+  "revoked_versions": [
+    "1.7.0"
+  ]
 }
