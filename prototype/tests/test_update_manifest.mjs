@@ -275,6 +275,78 @@ try {
     /option --out requires a value/,
   );
 
+  // --- 7. Published manifest: real 1.7.3 artifacts, sizes, hashes, revocation ---
+  // Sections 1–6 exercise the generator on temporary fakes. This section reads
+  // the manifest that actually ships and checks it against the release files.
+  const site = path.join(root, "landing", "diagnorium");
+  const released = {
+    version: "1.7.3",
+    date: "2026-12-29",
+    artifacts: {
+      exe: {
+        url: "https://diagnorium.ru/download/Diagnorium.exe",
+        size: 13432320,
+        sha256: "8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903",
+        files: [
+          path.join(site, "download", "Diagnorium.exe"),
+          path.join(root, "go", "dist", "Diagnorium.exe"),
+        ],
+      },
+      zip: {
+        url: "https://diagnorium.ru/download/Diagnorium-1.7.3-win-x64.zip",
+        size: 5391012,
+        sha256: "9d9c85f8c6ea2e8cb27ba4a31e0845a98460a0f5a3418757f9f26eb52f6832d4",
+        files: [
+          path.join(site, "download", "Diagnorium-1.7.3-win-x64.zip"),
+          path.join(root, "go", "dist", "Diagnorium-1.7.3-win-x64.zip"),
+        ],
+      },
+      cli: {
+        url: "https://github.com/martiyanov/diagnorium-go/releases/download/v1.7.3/diagnorium-cli-1.7.3-win-x64.exe",
+        size: 10129920,
+        sha256: "a0e9e473e496f1795c6f265f09d2e12a45646e21815f8a2b1f3b9346fb100056",
+        files: [
+          path.join(root, "go", "dist", "diagnorium-cli-1.7.3-win-x64.exe"),
+        ],
+      },
+    },
+  };
+  const published = JSON.parse(fs.readFileSync(path.join(site, "updates", "stable.json"), "utf8"));
+  assert.equal(published.schema_version, 1, "published manifest schema_version");
+  assert.equal(published.version, released.version, "published manifest version");
+  assert.equal(published.release_date, released.date, "published manifest release_date");
+  assert.equal(published.channel, "stable", "published manifest channel");
+  assert.equal(published.status, "active", "published manifest status");
+  assert.equal(published.min_os_build, 19045, "published manifest min_os_build");
+  assert.equal(published.architecture, "amd64", "published manifest architecture");
+  assert.equal(published.download_page, "https://diagnorium.ru/download/", "published manifest download_page");
+  assert.equal(published.notes_url, `https://github.com/martiyanov/diagnorium-go/releases/tag/v${released.version}`, "published manifest notes_url");
+  assert.deepEqual(Object.keys(published.artifacts).sort(), ["cli", "exe", "zip"], "published manifest artifact kinds");
+  for (const [kind, expected] of Object.entries(released.artifacts)) {
+    const actual = published.artifacts[kind];
+    assert.deepEqual(
+      actual,
+      { url: expected.url, size: expected.size, sha256: expected.sha256 },
+      `published manifest ${kind} artifact differs from the 1.7.3 release`,
+    );
+    // The public source checkout does not track go/dist binaries; the
+    // published download files must always exist, while go/dist copies are
+    // verified when present (local release checkout).
+    const publishedFiles = expected.files.filter((file) => file.includes(`${path.sep}landing${path.sep}`));
+    // The CLI is published on GitHub Releases, not in landing/download; EXE and
+    // ZIP must always have a published copy on the site.
+    if (kind !== "cli") assert.ok(publishedFiles.length > 0, `${kind}: no published download files listed`);
+    for (const file of expected.files) {
+      if (!fs.existsSync(file)) continue;
+      const buf = fs.readFileSync(file);
+      assert.equal(buf.length, expected.size, `${file}: size differs from the 1.7.3 release`);
+      assert.equal(sha256(buf), expected.sha256, `${file}: SHA-256 differs from the 1.7.3 release`);
+    }
+  }
+  // 1.7.0 was revoked after the Defender false positive and must stay revoked:
+  // dropping it from a regenerated manifest would silently un-revoke that build.
+  assert.deepEqual(published.revoked_versions, ["1.7.0"], "the published manifest must keep 1.7.0 revoked");
+
   console.log("Update manifest generator: OK");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

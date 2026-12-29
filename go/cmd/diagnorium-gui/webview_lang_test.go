@@ -140,7 +140,7 @@ func TestWebviewI18NDictionary(t *testing.T) {
 		"lang.auto":         {"Автоматически (язык Windows)", "System default"},
 		"lang.ru":           {"Русский", "Русский"},
 		"lang.en":           {"English", "English"},
-		"lang.restart":      {"Изменения вступят в силу после перезапуска приложения", "Changes take effect after restart"},
+		"lang.restart":      {"Чтобы применить язык, закройте Diagnorium и откройте снова. Наблюдение продолжит работать в трее.", "To apply the language, close and reopen Diagnorium. Capture a slowdown keeps running in the tray."},
 		"a11y.homeLanguage": {"Language / Язык — перейти к выбору языка в разделе «О программе»", "Language — go to the language setting in About"},
 		"watch.offTitle":    {"Наблюдение выключено", "Watch is off"},
 		"watch.start":       {"Начать наблюдение →", "Start Watch →"},

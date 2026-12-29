@@ -38,7 +38,7 @@ def _usable(path, size=24):
         return False
     try:
         font = ImageFont.truetype(path, size)
-        return font.getlength("Тест Test 1.7.2") > 0 and font.getlength("Новости Diagnorium") > 0
+        return font.getlength("Тест Test 1.7.3") > 0 and font.getlength("Новости Diagnorium") > 0
     except Exception:
         return False
 

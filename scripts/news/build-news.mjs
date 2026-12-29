@@ -175,8 +175,8 @@ function ogImage(lang) {
 
 function ogImageAlt(lang) {
   return lang === "en"
-    ? "Diagnorium News — Windows, Linux and Rust, version 1.7.2"
-    : "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.2";
+    ? "Diagnorium News — Windows, Linux and Rust, version 1.7.3"
+    : "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.3";
 }
 
 // Per-story OG: a generated 1200×630 PNG under /news/<slug>/og.png (or the EN

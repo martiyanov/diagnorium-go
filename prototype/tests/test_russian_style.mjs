@@ -87,13 +87,21 @@ const newStamps = [
   [/[\"']?Тома и место[\"']?/i, "калька «Тома и место»"],
 ];
 let ownHits = 0;
+// 1.7.3: download/README.txt quotes the real app/report section title verbatim:
+// «Что делать дальше». Only that exact quoted title is allowed, and only in
+// the README; the bare stamp is still banned there and everywhere else.
+const README_SECTION_QUOTE = "«Что делать дальше»";
 for (const rel of ownRuFiles) {
   const s = read(rel);
   for (const [re, label] of newStamps) {
-    if (re.test(s)) { console.error(`${rel}: ${label}`); ownHits++; }
+    const scannable = rel === "download/README.txt" && label === "штамп «Что делать дальше»"
+      ? s.replaceAll(README_SECTION_QUOTE, "")
+      : s;
+    if (re.test(scannable)) { console.error(`${rel}: ${label}`); ownHits++; }
   }
 }
 assert.equal(ownHits, 0, `${ownHits} new Russian stamp(s) found`);
+assert.ok(read("download/README.txt").includes(README_SECTION_QUOTE), "README: the quoted app section title «Что делать дальше» is missing or misspelled");
 assert.match(read("download/README.txt"), /Доступны русский и английский языки/, "README: plain wording about available languages is missing");
 assert.match(read("watch/index.html"), /Данные не уходят в сеть/, "Watch page: plain wording about local data is missing");
 
@@ -116,7 +124,7 @@ for (const [re, label] of [
 assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, почему и что с этим делать\.<\/em><\/h1>/);
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-assert.doesNotMatch(pill, /1\.7\.2/, "version should not be in the hero pill");
+assert.doesNotMatch(pill, /1\.7\.\d+/, "version should not be in the hero pill");
 // The startup guide keeps the same plain-language rule: no bare tech acronyms
 // or drive paths in visible copy.
 const startupRu = read("guides/startup/index.html")
@@ -134,7 +142,9 @@ for (const [re, label] of [
   assert.doesNotMatch(startupRu, re, `startup guide: ${label} must be explained or avoided in public copy`);
 }
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /1\.7\.2/, "version must be shown in the footer");
+assert.match(footer, /1\.7\.3(?![0-9])/, "version must be shown in the footer");
+assert.doesNotMatch(footer, /1\.7\.2(?![0-9])/, "stale 1.7.2 version must not remain in the footer");
+assert.doesNotMatch(ruIndex, /Diagnorium-1\.7\.2-win-x64\.zip/, "main page: stale 1.7.2 ZIP link is back");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 // B121: one Notes link replaces the old “Новости” + “Статьи” pair.

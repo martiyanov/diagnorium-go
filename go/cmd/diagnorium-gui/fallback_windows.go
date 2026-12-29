@@ -31,6 +31,15 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/thermal"
 )
 
+// logNativeError writes the raw technical error to the local GUI log (only
+// with DIAGNORIUM_DEBUG=1). Dialogs show a human message; the raw text never
+// becomes the main text of an error (B123).
+func logNativeError(where string, err error) {
+	if err != nil {
+		logGUI("native error %s: %v", where, err)
+	}
+}
+
 type fbHit struct {
 	rect walk.Rectangle
 	id   string
@@ -612,6 +621,22 @@ func optMs(p *float64) string {
 	return fmt.Sprintf("%.1f %s", *p, applang.T("мс", "ms"))
 }
 
+// While Watch is running, a missing value means "data is coming", not "no
+// data": show an ellipsis instead of a dead dash (B123).
+func optPctPending(p *float64) string {
+	if p == nil {
+		return "…"
+	}
+	return optPct(p)
+}
+
+func optMsPending(p *float64) string {
+	if p == nil {
+		return "…"
+	}
+	return optMs(p)
+}
+
 func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	st := readWatchStatus()
 	v.kicker(c, "DIAGNORIUM · WINDOWS 10 / 11 X64", x0, top)
@@ -648,8 +673,10 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 	detail := applang.T("Включите запись заранее. При торможении — «Сейчас тормозит» в трее. Получите сводку и подробный отчёт: что менялось до, около и после отметки.",
 		"Start recording in advance. When the PC slows down, choose “It’s slow now” in the tray. You’ll get a summary and a detailed report of what changed before, around and after the mark.")
 	if st.LastMarkError != "" {
+		logNativeError("save watch episode", errors.New(st.LastMarkError))
 		title = applang.T("Не удалось сохранить эпизод", "Could not save the episode")
-		detail = st.LastMarkError
+		detail = applang.T("Проверьте свободное место на диске и попробуйте отметить «Сейчас тормозит» ещё раз.",
+			"Check free disk space and choose “It’s slow now” again.")
 	}
 	if showSummary {
 		// A saved episode has a compact "what changed" summary; during
@@ -692,16 +719,16 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 		mx := x0 + 292
 		v.text(c, "mono", "darkMuted", applang.T("СЕЙЧАС", "NOW"), walk.Rectangle{X: mx, Y: wy + 12, Width: 100, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		cols := []struct{ label, val string }{
-			{applang.T("Процессор", "CPU"), optPct(st.CPUPercent)},
-			{applang.T("Память", "Memory"), optPct(st.MemoryLoadPercent)},
-			{applang.T("Диск · задержка", "Disk · latency"), optMs(st.DiskLatencyMs)},
+			{applang.T("Процессор", "CPU"), optPctPending(st.CPUPercent)},
+			{applang.T("Память", "Memory"), optPctPending(st.MemoryLoadPercent)},
+			{applang.T("Диск · задержка", "Disk · latency"), optMsPending(st.DiskLatencyMs)},
 		}
 		for i, col := range cols {
 			xx := mx + i*176
 			v.text(c, "mono", "darkMuted", strings.ToUpper(col.label), walk.Rectangle{X: xx, Y: wy + 34, Width: 168, Height: 16}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 			v.text(c, "stat", "darkText", col.val, walk.Rectangle{X: xx, Y: wy + 52, Width: 168, Height: 34}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		}
-		topProc := "—"
+		topProc := "…"
 		if st.TopProcess != "" {
 			topProc = st.TopProcess
 			if st.TopProcessCPU != nil {
@@ -709,7 +736,7 @@ func (v *fbView) drawHome(c *walk.Canvas, x0, x1, top, footerY int) {
 			}
 		}
 		v.text(c, "small", "darkMuted", applang.T("Наибольшая нагрузка CPU: ", "Top CPU load: ")+topProc, walk.Rectangle{X: mx, Y: wy + 94, Width: x1 - mx - 16, Height: 20}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
-		ep := applang.T("Эпизодов пока нет", "No episodes yet")
+		ep := applang.T("Эпизоды — после отметки «Сейчас тормозит»", "Episodes appear after “It’s slow now”")
 		if st.Episodes > 0 {
 			ep = fmt.Sprintf(applang.T("Эпизодов: %d", "Episodes: %d"), st.Episodes)
 			if st.LastReportAt != "" {
@@ -1211,18 +1238,24 @@ func (v *fbView) dispatch(id string) {
 		openLatestWatchReport()
 	case "home.watchmark":
 		if err := requestWatchMark(); err != nil {
+			logNativeError("watch mark", err)
 			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
-				applang.T("Не удалось поставить отметку: ", "Could not place the mark: ")+err.Error(), walk.MsgBoxIconWarning)
+				applang.T("Не удалось поставить отметку. Проверьте, что наблюдение запущено, и попробуйте ещё раз.",
+					"Could not place the mark. Make sure Watch is running and try again."), walk.MsgBoxIconWarning)
 		}
 	case "home.watch":
 		if err := startWatchFromGUI(); err != nil {
+			logNativeError("start watch", err)
 			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
-				applang.T("Не удалось запустить запись: ", "Could not start recording: ")+err.Error(), walk.MsgBoxIconWarning)
+				applang.T("Не удалось запустить запись. Закройте лишние окна и попробуйте ещё раз.",
+					"Could not start recording. Close extra windows and try again."), walk.MsgBoxIconWarning)
 		}
 	case "home.netcheck":
 		if err := startNetcheckFromGUI(); err != nil {
+			logNativeError("start network check", err)
 			walk.MsgBox(v.mw, applang.T("Diagnorium — проверка сети", "Diagnorium — internet check"),
-				applang.T("Не удалось запустить проверку сети: ", "Could not start the internet check: ")+err.Error(), walk.MsgBoxIconWarning)
+				applang.T("Не удалось запустить проверку сети. Попробуйте ещё раз.",
+					"Could not start the internet check. Try again."), walk.MsgBoxIconWarning)
 		}
 	case "tab.diag":
 		if v.quickState != 1 && v.secState != 1 {
@@ -1242,8 +1275,9 @@ func (v *fbView) dispatch(id string) {
 		if v.runtimeMissing && v.runtimeMsg == "" {
 			const page = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/"
 			if err := openPath(page); err != nil {
-				v.runtimeMsg = applang.T("Не удалось открыть страницу Microsoft: ", "Could not open the Microsoft page: ") +
-					err.Error() + applang.T(". Встроенный интерфейс продолжает работать.", ". The built-in interface keeps working.")
+				logNativeError("open Microsoft page", err)
+				v.runtimeMsg = applang.T("Не удалось открыть страницу Microsoft. Встроенный интерфейс продолжает работать.",
+					"Could not open the Microsoft page. The built-in interface keeps working.")
 			} else {
 				v.runtimeMsg = applang.T("Открыта официальная страница Microsoft. Скачайте и установите WebView2 Runtime, затем закройте и откройте Diagnorium снова. Встроенный интерфейс продолжает работать.",
 					"The official Microsoft page is open. Download and install WebView2 Runtime, then close and reopen Diagnorium. The built-in interface keeps working.")
@@ -1251,23 +1285,31 @@ func (v *fbView) dispatch(id string) {
 		}
 	case "link.winsec":
 		if err := openWindowsSecurityURI(); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows: ", "Could not open Windows Security: ")+err.Error(), walk.MsgBoxIconWarning)
+			logNativeError("open Windows Security", err)
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows. Откройте её через «Пуск» → «Безопасность Windows».",
+				"Could not open Windows Security. Open it from Start → Windows Security."), walk.MsgBoxIconWarning)
 		}
 	case "link.kvrt", "link.drweb", "link.safety", "link.eset", "link.rudesktop", "link.litemanager", "link.getscreen", "link.rustdesk", "link.repo", "link.feedback":
 		if target, ok := externalURL(strings.TrimPrefix(id, "link.")); ok {
 			if err := openPath(target); err != nil {
-				walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+				logNativeError("open external page", err)
+				walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу. Проверьте подключение к интернету и браузер по умолчанию.",
+					"Could not open the page. Check your internet connection and default browser."), walk.MsgBoxIconWarning)
 			}
 		}
 	case "update.check":
 		v.startUpdateCheck()
 	case "update.download":
 		if err := openPath(updateDownloadURL()); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+			logNativeError("open update download", err)
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу. Проверьте подключение к интернету и браузер по умолчанию.",
+				"Could not open the page. Check your internet connection and default browser."), walk.MsgBoxIconWarning)
 		}
 	case "update.notes":
 		if err := openPath(updateReleaseNotesURL(v.updateLatest)); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+			logNativeError("open update notes", err)
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть страницу. Проверьте подключение к интернету и браузер по умолчанию.",
+				"Could not open the page. Check your internet connection and default browser."), walk.MsgBoxIconWarning)
 		}
 	case "update.later":
 		v.updateState = ""
@@ -1276,13 +1318,17 @@ func (v *fbView) dispatch(id string) {
 		v.updateDate = ""
 	case "watch.start":
 		if err := startWatchFromGUI(); err != nil {
+			logNativeError("start watch", err)
 			walk.MsgBox(v.mw, applang.T("Diagnorium Поймать торможение", "Diagnorium Capture a slowdown"),
-				applang.T("Не удалось запустить запись: ", "Could not start recording: ")+err.Error(), walk.MsgBoxIconWarning)
+				applang.T("Не удалось запустить запись. Закройте лишние окна и попробуйте ещё раз.",
+					"Could not start recording. Close extra windows and try again."), walk.MsgBoxIconWarning)
 		}
 	case "netcheck.start":
 		if err := startNetcheckFromGUI(); err != nil {
+			logNativeError("start network check", err)
 			walk.MsgBox(v.mw, applang.T("Diagnorium — проверка сети", "Diagnorium — internet check"),
-				applang.T("Не удалось запустить проверку сети: ", "Could not start the internet check: ")+err.Error(), walk.MsgBoxIconWarning)
+				applang.T("Не удалось запустить проверку сети. Попробуйте ещё раз.",
+					"Could not start the internet check. Try again."), walk.MsgBoxIconWarning)
 		}
 	case "quick.start", "quick.again":
 		v.startQuick()
@@ -1298,7 +1344,9 @@ func (v *fbView) dispatch(id string) {
 		v.checkCoolingNative()
 	case "quick.windowssecurity":
 		if err := openWindowsSecurityURI(); err != nil {
-			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows: ", "Could not open Windows Security: ")+err.Error(), walk.MsgBoxIconWarning)
+			logNativeError("open Windows Security", err)
+			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows. Откройте её через «Пуск» → «Безопасность Windows».",
+				"Could not open Windows Security. Open it from Start → Windows Security."), walk.MsgBoxIconWarning)
 		}
 	case "sec.start", "sec.again":
 		v.startSecurity()
@@ -1336,7 +1384,9 @@ func (v *fbView) checkCoolingNative() {
 	switch walk.MsgBox(v.mw, title, intro, walk.MsgBoxYesNoCancel|walk.MsgBoxIconInformation|walk.MsgBoxDefButton2) {
 	case win.IDYES:
 		if err := openPath(coolingGuideURL()); err != nil {
-			walk.MsgBox(v.mw, title, applang.T("Не удалось открыть страницу: ", "Could not open the page: ")+err.Error(), walk.MsgBoxIconWarning)
+			logNativeError("open cooling guide", err)
+			walk.MsgBox(v.mw, title, applang.T("Не удалось открыть страницу. Проверьте подключение к интернету и браузер по умолчанию.",
+				"Could not open the page. Check your internet connection and default browser."), walk.MsgBoxIconWarning)
 		}
 		return
 	case win.IDNO:
@@ -1355,8 +1405,10 @@ func (v *fbView) checkCoolingNative() {
 	}
 	accepted, err := dlg.ShowOpen(v.mw)
 	if err != nil {
+		logNativeError("open CSV file dialog", err)
 		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
-			applang.T("Не удалось открыть окно выбора файла: ", "Could not open the file dialog: ")+err.Error(), walk.MsgBoxIconWarning)
+			applang.T("Не удалось открыть окно выбора файла. Попробуйте ещё раз.",
+				"Could not open the file dialog. Try again."), walk.MsgBoxIconWarning)
 		return
 	}
 	if !accepted || strings.TrimSpace(dlg.FilePath) == "" {
@@ -1364,8 +1416,10 @@ func (v *fbView) checkCoolingNative() {
 	}
 	data, err := os.ReadFile(dlg.FilePath)
 	if err != nil {
+		logNativeError("read HWiNFO CSV", err)
 		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
-			applang.T("Не удалось прочитать CSV: ", "Could not read the CSV: ")+err.Error(), walk.MsgBoxIconWarning)
+			applang.T("Не удалось прочитать CSV-файл. Проверьте, что файл доступен, и выберите его снова.",
+				"Could not read the CSV file. Make sure the file is accessible and choose it again."), walk.MsgBoxIconWarning)
 		return
 	}
 	profile, err := thermal.ParseHWiNFO(data, "cpu", 100)
@@ -1376,13 +1430,17 @@ func (v *fbView) checkCoolingNative() {
 	analysis := thermal.Analyze(profile)
 	outPath, err := saveReportHTMLPrefix(thermal.RenderHTML(profile, analysis), "diagnorium-thermal-")
 	if err != nil {
+		logNativeError("save thermal report", err)
 		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
-			applang.T("Не удалось сохранить тепловой отчёт: ", "Could not save the thermal report: ")+err.Error(), walk.MsgBoxIconWarning)
+			applang.T("Не удалось сохранить тепловой отчёт. Проверьте свободное место и доступ к папке.",
+				"Could not save the thermal report. Check free space and folder access."), walk.MsgBoxIconWarning)
 		return
 	}
 	if err := openPath(outPath); err != nil {
+		logNativeError("open thermal report", err)
 		walk.MsgBox(v.mw, applang.T("Diagnorium — охлаждение", "Diagnorium — cooling"),
-			applang.T("Не удалось открыть отчёт: ", "Could not open the report: ")+err.Error(), walk.MsgBoxIconWarning)
+			applang.T("Не удалось открыть отчёт. Попробуйте ещё раз.",
+				"Could not open the report. Try again."), walk.MsgBoxIconWarning)
 		return
 	}
 	walk.MsgBox(v.mw, title,
@@ -1396,7 +1454,9 @@ func (v *fbView) openReport(path string) {
 		return
 	}
 	if err := openPath(path); err != nil {
-		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть отчёт: ", "Could not open the report: ")+err.Error(), walk.MsgBoxIconWarning)
+		logNativeError("open report", err)
+		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть отчёт. Попробуйте ещё раз.",
+			"Could not open the report. Try again."), walk.MsgBoxIconWarning)
 	}
 }
 
@@ -1412,7 +1472,9 @@ func (v *fbView) saveReportAs(path string, security bool) {
 		dst, err = saveReportAsFor(path)
 	}
 	if err != nil {
-		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ")+err.Error(), walk.MsgBoxIconWarning)
+		logNativeError("save report as", err)
+		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось сохранить отчёт. Проверьте свободное место и доступ к папке.",
+			"Could not save the report. Check free space and folder access."), walk.MsgBoxIconWarning)
 		return
 	}
 	if dst != "" {
@@ -1425,7 +1487,9 @@ func (v *fbView) openFolder(path string) {
 		return
 	}
 	if err := openPath(filepath.Dir(path)); err != nil {
-		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть папку: ", "Could not open the folder: ")+err.Error(), walk.MsgBoxIconWarning)
+		logNativeError("open report folder", err)
+		walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть папку. Откройте её вручную в Проводнике.",
+			"Could not open the folder. Open it manually in File Explorer."), walk.MsgBoxIconWarning)
 	}
 }
 
@@ -1507,9 +1571,13 @@ func (v *fbView) startQuick() {
 			case errors.Is(err, context.Canceled):
 				v.quickErr = applang.T("Проверка отменена. Можно запустить её заново.", "The check was cancelled. You can start it again.")
 			case err != nil:
-				v.quickErr = applang.T("Не удалось выполнить проверку: ", "Could not run the check: ") + err.Error()
+				logNativeError("quick scan", err)
+				v.quickErr = applang.T("Не удалось выполнить проверку. Попробуйте ещё раз.",
+					"Could not run the check. Try again.")
 			case writeErr != nil:
-				v.quickErr = applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + writeErr.Error()
+				logNativeError("save quick report", writeErr)
+				v.quickErr = applang.T("Не удалось сохранить отчёт. Проверьте, доступна ли папка для записи, и попробуйте ещё раз.",
+					"Could not save the report. Check that the folder is writable, then try again.")
 			default:
 				ok, errorsN, total := summarize(report)
 				v.quickState = 2
@@ -1569,10 +1637,14 @@ func (v *fbView) startSecurity() {
 					v.secErr = applang.T("Проверка не уложилась в отведённое время. Попробуйте ещё раз.",
 						"The check did not finish in time. Try again.")
 				} else {
-					v.secErr = applang.T("Не удалось выполнить проверку: ", "Could not run the check: ") + err.Error()
+					logNativeError("extended scan", err)
+					v.secErr = applang.T("Не удалось выполнить проверку. Попробуйте ещё раз.",
+						"Could not run the check. Try again.")
 				}
 			case writeErr != nil:
-				v.secErr = applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + writeErr.Error()
+				logNativeError("save extended report", writeErr)
+				v.secErr = applang.T("Не удалось сохранить отчёт. Проверьте, доступна ли папка для записи, и попробуйте ещё раз.",
+					"Could not save the report. Check that the folder is writable, then try again.")
 			default:
 				ok, bad := 0, 0
 				for _, m := range report.Modules {
@@ -1613,7 +1685,8 @@ func focusFallbackWindow(mw *walk.MainWindow, v *fbView) {
 func runFallback() int {
 	mw, err := walk.NewMainWindow()
 	if err != nil {
-		messageBox(applang.T("Не удалось открыть упрощённое окно: ", "Could not open the simplified window: ")+err.Error(), "Diagnorium")
+		logNativeError("open simplified window", err)
+		messageBox(applang.T("Не удалось открыть упрощённое окно Diagnorium.", "Could not open the simplified Diagnorium window."), "Diagnorium")
 		return 1
 	}
 	if err := mw.SetTitle(mainWindowTitle()); err != nil {
@@ -1652,7 +1725,8 @@ func runFallback() int {
 	}
 	v, err := newFBView(mw)
 	if err != nil {
-		messageBox(applang.T("Не удалось создать интерфейс: ", "Could not create the interface: ")+err.Error(), "Diagnorium")
+		logNativeError("create simplified interface", err)
+		messageBox(applang.T("Не удалось создать интерфейс Diagnorium.", "Could not create the Diagnorium interface."), "Diagnorium")
 		return 1
 	}
 	v.scale = scale

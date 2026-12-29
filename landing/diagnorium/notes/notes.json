@@ -45,6 +45,20 @@
   ],
   "notes": [
     {
+      "slug": "2026-12-29-diagnorium-1-7-3",
+      "kind": "release",
+      "date": "2026-12-29",
+      "updated_at": "2026-12-29",
+      "tag_ru": "Релиз",
+      "tag_en": "Release",
+      "title_ru": "Diagnorium 1.7.3: понятные ошибки и ответ рядом с числом",
+      "title_en": "Diagnorium 1.7.3: clearer errors and answers next to the numbers",
+      "desc_ru": "Патч 1.7.3: ошибки с «Подробностями» и «Повторить», блок «Главное» и подсказки у плиток результата, пустые состояния Watch и инструкция о смене языка. Диагностика не менялась.",
+      "desc_en": "Patch 1.7.3: errors with Details and Try again, a Key point block and tile hints in the result, cleaner Watch empty states and a language-restart instruction. Diagnostics are unchanged.",
+      "body_ru": "2026-12-29-diagnorium-1-7-3/body.ru.html",
+      "body_en": "2026-12-29-diagnorium-1-7-3/body.en.html"
+    },
+    {
       "slug": "2026-12-29-diagnorium-1-7-2",
       "kind": "release",
       "date": "2026-12-29",

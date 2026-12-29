@@ -267,6 +267,15 @@
   <!-- news:articles:end -->
   <!-- notes:pages:start -->
   <url>
+    <loc>https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-3/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-3/"/>
+  </url>
+  <url>
     <loc>https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

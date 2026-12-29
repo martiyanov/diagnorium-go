@@ -150,8 +150,8 @@ func TestNativeTextsUseApplangT(t *testing.T) {
 		// fallback screens and states
 		"Diagnorium — PC check", "What would you like to check?", "Capture a slowdown is off", "Start Watch  →",
 		"Report ready", "Save as…", "Open Windows Security  →", "Open report  →",
-		"Cancel check", "Repeat", "Could not run the check: ", "Could not open the report: ",
-		"Could not save the report: ", "Diagnorium — internet check",
+		"Cancel check", "Repeat", "Could not run the check. Try again.", "Could not open the report. Try again.",
+		"Could not save the report. Check that the folder is writable, then try again.", "Diagnorium — internet check",
 		"Services, drivers and connections", "Check services and connections  →", "Checking your computer",
 		// save dialog and its errors
 		"Save report", "HTML report (*.html)|*.html|JSON report (*.json)|*.json",

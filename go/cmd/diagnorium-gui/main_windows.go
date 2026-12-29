@@ -48,6 +48,7 @@ type netProgressEvent struct {
 type netDoneEvent struct {
 	OK              bool                  `json:"ok"`
 	Error           string                `json:"error,omitempty"`
+	ErrorDetail     string                `json:"error_detail,omitempty"`
 	Path            string                `json:"path,omitempty"`
 	Summary         string                `json:"summary,omitempty"`
 	OpenError       string                `json:"openError,omitempty"`
@@ -68,19 +69,20 @@ type progressEvent struct {
 }
 
 type doneEvent struct {
-	OK         bool                      `json:"ok"`
-	Cancelled  bool                      `json:"cancelled,omitempty"`
-	Error      string                    `json:"error,omitempty"`
-	Path       string                    `json:"path,omitempty"`
-	OKCount    int                       `json:"okCount"`
-	ErrorCount int                       `json:"errorCount"`
-	Total      int                       `json:"total"`
-	Summary    []concisehtml.SummaryItem `json:"summary,omitempty"`
-	NextSteps  []concisehtml.NextStep    `json:"next_steps,omitempty"`
-	Headline   string                    `json:"headline,omitempty"`
-	Lead       string                    `json:"lead,omitempty"`
-	Overview   *concisehtml.Overview     `json:"overview,omitempty"`
-	CPU        *sysload.Summary          `json:"cpu,omitempty"`
+	OK          bool                      `json:"ok"`
+	Cancelled   bool                      `json:"cancelled,omitempty"`
+	Error       string                    `json:"error,omitempty"`
+	ErrorDetail string                    `json:"error_detail,omitempty"`
+	Path        string                    `json:"path,omitempty"`
+	OKCount     int                       `json:"okCount"`
+	ErrorCount  int                       `json:"errorCount"`
+	Total       int                       `json:"total"`
+	Summary     []concisehtml.SummaryItem `json:"summary,omitempty"`
+	NextSteps   []concisehtml.NextStep    `json:"next_steps,omitempty"`
+	Headline    string                    `json:"headline,omitempty"`
+	Lead        string                    `json:"lead,omitempty"`
+	Overview    *concisehtml.Overview     `json:"overview,omitempty"`
+	CPU         *sysload.Summary          `json:"cpu,omitempty"`
 }
 
 type gui struct {
@@ -324,7 +326,7 @@ func (g *gui) runNetcheck(ctx context.Context, gen uint64) {
 	}
 	g.mu.Unlock()
 	if saveErr != nil {
-		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт о сети: ", "Could not save the network report: ") + saveErr.Error()})
+		g.emitNetFor(gen, "window.__netDone", netDoneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт о сети. Проверьте, доступна ли папка для записи.", "Could not save the network report. Check that the folder is writable."), ErrorDetail: saveErr.Error()})
 		return
 	}
 	// The result screen is now self-contained in the app; the browser report
@@ -397,17 +399,15 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 		msg := applang.T("Не удалось выполнить проверку. Попробуйте ещё раз.", "The check failed. Try again.")
 		if errors.Is(err, context.DeadlineExceeded) {
 			msg = applang.T("Проверка не уложилась в отведённое время. Попробуйте ещё раз.", "The check did not finish in time. Try again.")
-		} else if err.Error() != "" {
-			msg += applang.T(" Подробности: ", " Details: ") + err.Error()
 		}
-		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: msg})
+		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: msg, ErrorDetail: err.Error()})
 		return
 	}
 	logGUI("runScan: quickrun returned, err=%v", err)
 	_, path, err := writeReport(report)
 	if err != nil {
 		g.finishScan(gen, "")
-		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + err.Error()})
+		g.emitFor(gen, "window.__diagDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт. Проверьте, доступна ли папка для записи.", "Could not save the report. Check that the folder is writable."), ErrorDetail: err.Error()})
 		return
 	}
 	okCount, errorCount, total := summarize(report)
@@ -501,19 +501,19 @@ func (g *gui) runSecurityScan(ctx context.Context, gen uint64) {
 		if errors.Is(err, context.DeadlineExceeded) {
 			msg = applang.T("Расширенная проверка не уложилась в отведённое время. Попробуйте ещё раз.", "The extended check did not finish in time. Try again.")
 		}
-		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: msg})
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: msg, ErrorDetail: err.Error()})
 		return
 	}
 	html, err := securityscan.RenderHTML(report)
 	if err != nil {
 		g.finishSecurityScan(gen, "")
-		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось собрать отчёт: ", "Could not build the report: ") + err.Error()})
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось собрать отчёт расширенной проверки.", "Could not build the extended report."), ErrorDetail: err.Error()})
 		return
 	}
 	path, err := saveReportHTMLPrefix(html, "diagnorium-security-report-")
 	if err != nil {
 		g.finishSecurityScan(gen, "")
-		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт: ", "Could not save the report: ") + err.Error()})
+		g.emitSecurityFor(gen, "window.__secDone", doneEvent{OK: false, Error: applang.T("Не удалось сохранить отчёт расширенной проверки. Проверьте, доступна ли папка для записи.", "Could not save the extended report. Check that the folder is writable."), ErrorDetail: err.Error()})
 		return
 	}
 	completed, problems := 0, 0

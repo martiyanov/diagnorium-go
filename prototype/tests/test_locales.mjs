@@ -107,7 +107,7 @@ for (const page of pages) {
       assert.ok(org, `${rel}: Organization block`);
       assert.equal(org.name, "Diagnorium", `${rel}: publisher brand`);
       assert.equal(app.publisher["@id"], org["@id"], `${rel}: app publisher reference`);
-      assert.equal(app.softwareVersion, "1.7.2", `${rel}: software version`);
+      assert.equal(app.softwareVersion, "1.7.3", `${rel}: software version`);
       assert.equal(app.inLanguage, locale.inlang, `${rel}: app inLanguage`);
     }
     assert.ok(hasPathInLd(ld, expectedCanonical), `${rel}: JSON-LD page URL`);
@@ -142,7 +142,7 @@ for (const page of pages) {
       assert.doesNotMatch(s, /Windows is slow and glitchy again\./, `${rel}: English headline left untranslated`);
       assert.equal((s.match(/href="\/en\/report\//g) || []).length > 0, true, `${rel}: report link`);
       assert.doesNotMatch(s, /href="\/(?:es|zh-cn|hi|ar|pt-br|de|ja)\/report\//, `${rel}: report must not point to an absent locale report`);
-      if (page === "") assert.ok(s.includes("1.7.2"), `${rel}: exact product version is missing`);
+      if (page === "") assert.ok(s.includes("1.7.3"), `${rel}: exact product version is missing`);
     }
   }
 }
@@ -235,7 +235,10 @@ for (const [file, loc, other] of [
   assert.ok(s.includes(`hreflang="x-default" href="${other}"`) || s.includes(`hreflang="x-default" href="${loc}"`), `${file}: Notes index x-default is missing`);
   assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${file}: retired News/Guides index URL is back`);
 }
-assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/</loc>`) || notePages("ru") === 0, "sitemap: authored note page is missing");
+for (const slug of ["2026-12-29-diagnorium-1-7-3", "2026-12-29-diagnorium-1-7-2"]) {
+  assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/notes/${slug}/</loc>`), `sitemap.xml: authored note page ${slug} is missing`);
+  assert.ok(read("sitemap-en.xml").includes(`<loc>https://diagnorium.com/en/notes/${slug}/</loc>`), `sitemap-en.xml: authored note page ${slug} is missing`);
+}
 assert.ok(read("sitemap-en.xml").includes("<loc>https://diagnorium.com/en/watch/</loc>"), "sitemap: EN Watch guide");
 assert.ok(read("sitemap.xml").includes("<loc>https://diagnorium.ru/watch/</loc>"), "sitemap: RU Watch guide");
 

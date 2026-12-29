@@ -612,7 +612,7 @@ var reportTemplate = template.Must(template.New("watch-report").Parse(strings.Re
 <div class="meta"><span>Отметка: {{.When}}</span><span>До: {{.Episode.PreSeconds}} с · около: −15…+15 с · после: {{.Episode.PostSeconds}} с</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Замечания сбора:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>Локальная запись измерений до, около и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> «Поймать торможение» 1.7.2 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
+<p>Локальная запись измерений до, около и после вашей отметки. <b>Это не диагноз и не автоматический разбор узкого места.</b> «Поймать торможение» 1.7.3 сохраняет факты и показывает, что изменилось около отметки; выводы о причине — отдельный этап.</p>
 {{if .Takeaway}}<div class="note{{if eq .TakeawayKind "warn"}} warn{{end}}"><b>Главное:</b> {{.Takeaway}}{{if .Advice}} <span class="small">Отчёт — описание измерений, а не диагноз; проверьте результат после действия.</span>{{end}}</div>{{end}}
 <section class="verdict" aria-labelledby="verdict-title">
 <h2 id="verdict-title">До отметки · Около отметки · После</h2>

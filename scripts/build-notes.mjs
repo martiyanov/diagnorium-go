@@ -256,7 +256,16 @@ function collectItems(data, lang) {
     });
   }
   const order = { note: 0, guide: 1, news: 2 };
-  items.sort((a, b) => b.date.localeCompare(a.date) || order[a.kind] - order[b.kind] || a.title.localeCompare(b.title));
+  // Authored notes on the same day are ordered by slug descending: a newer
+  // release (…-1-7-3) must stay above the previous one (…-1-7-2).
+  items.sort((a, b) => {
+    const byDate = b.date.localeCompare(a.date);
+    if (byDate) return byDate;
+    const byKind = order[a.kind] - order[b.kind];
+    if (byKind) return byKind;
+    if (a.kind === "note" && b.kind === "note") return String(b.slug).localeCompare(String(a.slug));
+    return a.title.localeCompare(b.title);
+  });
   return items;
 }
 

@@ -45,6 +45,8 @@ Options:
   --exe <file>         Override Diagnorium.exe path
   --zip <file>         Override Diagnorium-<version>-win-x64.zip path
   --cli <file>         Override diagnorium-cli-<version>-win-x64.exe path
+  --revoked <list>     Comma-separated revoked versions (default: keep the
+                       revoked_versions already present in --out, if any)
   -h, --help           Show this help
 
 Both "--flag value" and "--flag=value" forms are accepted. The manifest is
@@ -59,6 +61,7 @@ const OPTIONS = new Map([
   ["--exe", "exe"],
   ["--zip", "zip"],
   ["--cli", "cli"],
+  ["--revoked", "revoked"],
 ]);
 
 function parseArgs(argv) {
@@ -181,7 +184,29 @@ function artifactInfo({ label, file, expectedBase }) {
   };
 }
 
-function buildManifest({ version, date, exePath, zipPath, cliPath }) {
+// readExistingRevoked returns revoked_versions from the manifest being
+// replaced, so regeneration never silently drops a revocation (1.7.0).
+function readExistingRevoked(outPath) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(outPath, "utf8"));
+    if (!Array.isArray(parsed.revoked_versions)) return [];
+    return parsed.revoked_versions.filter((v) => typeof v === "string" && SEMVER_RE.test(v));
+  } catch {
+    return [];
+  }
+}
+
+function parseRevoked(value, label) {
+  const versions = String(value)
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (versions.length === 0) throw new Error(`${label} must list at least one X.Y.Z version`);
+  for (const v of versions) validateVersion(v, label);
+  return [...new Set(versions)];
+}
+
+function buildManifest({ version, date, exePath, zipPath, cliPath, revoked }) {
   const exeBase = "Diagnorium.exe";
   const zipBase = `Diagnorium-${version}-win-x64.zip`;
   const cliBase = `diagnorium-cli-${version}-win-x64.exe`;
@@ -217,7 +242,7 @@ function buildManifest({ version, date, exePath, zipPath, cliPath }) {
         sha256: cli.sha256,
       },
     },
-    revoked_versions: [],
+    revoked_versions: [...new Set(revoked)].filter((v) => v !== version).sort(),
   };
 }
 
@@ -259,8 +284,14 @@ function main(argv) {
     ? path.resolve(opts.cli)
     : path.join(dist, `diagnorium-cli-${version}-win-x64.exe`);
   const out = opts.out ? path.resolve(opts.out) : DEFAULT_OUT;
+  const revoked = opts.revoked !== undefined
+    ? parseRevoked(opts.revoked, "--revoked")
+    : readExistingRevoked(out);
+  if (revoked.includes(version)) {
+    throw new Error(`current version ${version} cannot be listed as revoked`);
+  }
 
-  const manifest = buildManifest({ version, date, exePath, zipPath, cliPath });
+  const manifest = buildManifest({ version, date, exePath, zipPath, cliPath, revoked });
   const text = `${JSON.stringify(manifest, null, 2)}\n`;
 
   const tmp = `${out}.tmp-${process.pid}`;

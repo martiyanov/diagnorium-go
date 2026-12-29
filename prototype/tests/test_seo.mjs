@@ -40,7 +40,7 @@ for (const p of pages) {
   assert.equal(page.url, p.canonical);
   assert.equal(page.inLanguage, p.lang);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11");
-  assert.equal(app.softwareVersion, "1.7.2");
+  assert.equal(app.softwareVersion, "1.7.3");
   assert.equal(app.isAccessibleForFree, true);
   assert.equal(app.offers.price, "0");
   assert.equal(app.downloadUrl, p.archive);
@@ -235,14 +235,14 @@ assert.doesNotMatch(llmsWithoutInstallerBlock, /powershell|\.ps1/i, "PowerShell 
 for (const rel of ["index.html", "en/index.html", "llms.txt", "download/README.txt", "download/README.en.txt"]) {
   assert.doesNotMatch(read(rel), /diagnose-windows\.ps1|diagnorium-test(?:-0\.2)?\.zip|Windows PowerShell 5\.1|START-HERE/i, `legacy PowerShell 0.2 material is back in ${rel}`);
 }
-assert.match(read("index.html"), /href="download\/Diagnorium-1\.7\.2-win-x64\.zip"/);
-assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-1\.7\.2-win-x64\.zip"/);
-assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-1.7.2-win-x64.zip")), true);
+assert.match(read("index.html"), /href="download\/Diagnorium-1\.7\.3-win-x64\.zip"/);
+assert.match(read("en/index.html"), /href="\.\.\/download\/Diagnorium-1\.7\.3-win-x64\.zip"/);
+assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium-1.7.3-win-x64.zip")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "Diagnorium.exe")), true);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE-EN.cmd")), false);
 assert.equal(fs.existsSync(path.join(site, "archive", "0.2", "diagnose-windows.ps1")), true);
-assert.match(read("llms.txt"), /1\.7\.2/);
+assert.match(read("llms.txt"), /1\.7\.3/);
 
 const metrica = read("assets/metrica.js");
 assert.match(metrica, /115186874/);
@@ -424,5 +424,49 @@ assert.ok(llmsNotes.includes("Archived news stories"), "llms.txt: archived news 
 assert.ok(llmsNotes.includes("News archive"), "llms.txt: news archive section missing");
 for (const note of notePagesRu) assert.ok(llmsNotes.includes(`https://diagnorium.ru/notes/${note.slug}/`), `llms.txt: RU note ${note.slug} missing`);
 for (const note of notePagesEn) assert.ok(llmsNotes.includes(`https://diagnorium.com/en/notes/${note.slug}/`), `llms.txt: EN note ${note.slug} missing`);
+
+// --- Release 1.7.3 note: data, both languages, sitemaps and llms.txt --------
+// The generic loops above only visit note pages that already exist, so the new
+// note is pinned explicitly: a missing body/page/sitemap entry cannot slip by.
+const releaseNoteSlug = "2026-12-29-diagnorium-1-7-3";
+assert.equal(notesData.notes.length, 3, "expected 3 authored notes (1.7.3, 1.7.2 and the Habr copy)");
+const releaseNote = notesData.notes.find((note) => note.slug === releaseNoteSlug);
+assert.ok(releaseNote, `notes.json: release note ${releaseNoteSlug} is missing`);
+assert.equal(releaseNote.kind, "release", "1.7.3 note kind must be release");
+assert.equal(releaseNote.date, "2026-12-29", "1.7.3 note date");
+assert.equal(releaseNote.updated_at, "2026-12-29", "1.7.3 note updated_at");
+assert.match(releaseNote.title_ru, /^Diagnorium 1\.7\.3:/, "1.7.3 note RU title");
+assert.match(releaseNote.title_en, /^Diagnorium 1\.7\.3:/, "1.7.3 note EN title");
+for (const lang of ["ru", "en"]) {
+  const body = lang === "en" ? releaseNote.body_en : releaseNote.body_ru;
+  assert.ok(body && fs.existsSync(path.join(site, "notes", body)), `1.7.3 note ${lang} body is missing (run node scripts/build-notes.mjs)`);
+  const pageRel = lang === "en" ? `en/notes/${releaseNoteSlug}/index.html` : `notes/${releaseNoteSlug}/index.html`;
+  assert.ok(fs.existsSync(path.join(site, pageRel)), `${pageRel}: 1.7.3 note page is missing (run node scripts/build-notes.mjs)`);
+  const escapedTitle = releaseNote[`title_${lang}`].replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  assert.ok(read(pageRel).includes(escapedTitle), `${pageRel}: 1.7.3 note title is missing`);
+}
+for (const [file, own, other] of [
+  ["sitemap.xml", `https://diagnorium.ru/notes/${releaseNoteSlug}/`, `https://diagnorium.com/en/notes/${releaseNoteSlug}/`],
+  ["sitemap-en.xml", `https://diagnorium.com/en/notes/${releaseNoteSlug}/`, `https://diagnorium.ru/notes/${releaseNoteSlug}/`],
+]) {
+  const s = read(file);
+  const at = s.indexOf(`<loc>${own}</loc>`);
+  assert.ok(at >= 0, `${file}: 1.7.3 note page is missing`);
+  const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
+  assert.ok(chunk.includes("<lastmod>2026-12-29</lastmod>"), `${file}: 1.7.3 note lastmod must be 2026-12-29`);
+  assert.ok(chunk.includes(`hreflang="ru" href="https://diagnorium.ru/notes/${releaseNoteSlug}/"`), `${file}: 1.7.3 note ru alternate is missing`);
+  assert.ok(chunk.includes(`hreflang="en" href="https://diagnorium.com/en/notes/${releaseNoteSlug}/"`), `${file}: 1.7.3 note en alternate is missing`);
+  assert.ok(chunk.includes(`hreflang="x-default" href="https://diagnorium.com/en/notes/${releaseNoteSlug}/"`), `${file}: 1.7.3 note x-default is missing`);
+  assert.ok(chunk.includes(other), `${file}: 1.7.3 note other-language link is missing`);
+}
+assert.ok(read("llms.txt").includes(`https://diagnorium.ru/notes/${releaseNoteSlug}/`), "llms.txt: RU 1.7.3 note is missing");
+assert.ok(read("llms.txt").includes(`https://diagnorium.com/en/notes/${releaseNoteSlug}/`), "llms.txt: EN 1.7.3 note is missing");
+// The 1.7.2 note stays historical: same slug, kind, date and title.
+const previousNote = notesData.notes.find((note) => note.slug === "2026-12-29-diagnorium-1-7-2");
+assert.ok(previousNote && previousNote.kind === "release" && previousNote.date === "2026-12-29", "1.7.2 release note must remain in notes.json as historical");
+assert.equal(previousNote.title_ru, "Diagnorium 1.7.2: убран раздел «Термины простыми словами»", "1.7.2 note RU title must stay unchanged");
+for (const file of ["sitemap.xml", "sitemap-en.xml"]) {
+  assert.ok(read(file).includes(`2026-12-29-diagnorium-1-7-2/`), `${file}: historical 1.7.2 note is missing`);
+}
 
 console.log("SEO metadata, structured data, sitemaps, robots and IndexNow key: OK");

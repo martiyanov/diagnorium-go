@@ -82,6 +82,7 @@ type bottleneck struct {
 	Confidence string
 	Evidence   string
 	Action     string
+	Area       string
 }
 
 // SummaryItem is a short, user-facing conclusion shared by the in-app result
@@ -93,6 +94,30 @@ type SummaryItem struct {
 	Title  string `json:"title"`
 	Text   string `json:"text,omitempty"`
 	Action string `json:"action,omitempty"`
+	// Area links a summary item to the Quick Scan tile it explains
+	// (B123 "answer next to the number"): cpu, memory, disk, startup or
+	// stability. Empty when no tile matches the finding.
+	Area string `json:"area,omitempty"`
+}
+
+// tileAreaFor maps a finding category to a Quick Scan tile in the GUI.
+// Categories without a matching tile (BIOS, GPU, page file) deliberately
+// return "" so the UI never attaches a finding to the wrong number.
+func tileAreaFor(category string) string {
+	switch category {
+	case "cpu":
+		return "cpu"
+	case "memory":
+		return "memory"
+	case "disk", "space":
+		return "disk"
+	case "events":
+		return "stability"
+	case "startup":
+		return "startup"
+	default:
+		return ""
+	}
 }
 
 type view struct {
@@ -295,19 +320,19 @@ func summarizeView(v view) []SummaryItem {
 		if len(items) >= 2 {
 			break
 		}
-		add(SummaryItem{Kind: "important", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action})
+		add(SummaryItem{Kind: "important", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action, Area: tileAreaFor(f.Category)})
 	}
 	for _, b := range v.Bottlenecks {
 		if len(items) >= 4 {
 			break
 		}
-		add(SummaryItem{Kind: "assumption", Label: tr("Предположение", "Assumption"), Title: b.Title, Text: b.Evidence, Action: b.Action})
+		add(SummaryItem{Kind: "assumption", Label: tr("Предположение", "Assumption"), Title: b.Title, Text: b.Evidence, Action: b.Action, Area: b.Area})
 	}
 	for _, f := range v.Notes {
 		if len(items) >= 4 {
 			break
 		}
-		add(SummaryItem{Kind: "check", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action})
+		add(SummaryItem{Kind: "check", Label: f.Label, Title: f.Title, Text: f.What, Action: f.Action, Area: tileAreaFor(f.Category)})
 	}
 	if len(items) == 0 {
 		add(SummaryItem{Kind: "ok", Label: tr("Проблем не найдено", "No problems found"), Title: v.Headline, Text: v.Lead})
@@ -808,6 +833,7 @@ func buildView(r *reportmodel.Report) view {
 			Title: trf("Процессор был загружен на %s%%", "The processor was loaded at %s%%", inum(*r.CPU.LoadPercent)), Confidence: tr("низкая — один снимок", "low — single snapshot"),
 			Evidence: ev,
 			Action:   tr("Посмотрите, какие программы нагружали процессор; если это не рабочая нагрузка, закройте лишнее и повторите проверку. Для игр и вычислений нужен отдельный замер, а не этот снимок.", "Look at which programs loaded the processor; if this is not work-related load, close the extra ones and repeat the check. Games and computing need a separate measurement, not this snapshot."),
+			Area:     "cpu",
 		})
 	}
 	if moduleOK("memory.usage") {
@@ -829,6 +855,7 @@ func buildView(r *reportmodel.Report) view {
 				Title: tr("Возможный ограничитель — память", "Possible constraint: memory"), Confidence: tr("низкая — один снимок", "low — single snapshot"),
 				Evidence: ev,
 				Action:   tr("Закройте лишние программы и повторите проверку. Если память снова почти занята — проверьте, какая программа её ест; вопрос об увеличении решайте по точной модели и слотам.", "Close extra programs and repeat the check. If memory is almost full again, find out which program is using it; decide on adding memory based on the exact model and slots."),
+				Area:     "memory",
 			})
 		}
 	}
@@ -840,6 +867,7 @@ func buildView(r *reportmodel.Report) view {
 					Title: tr("Системный диск — HDD", "System drive is an HDD"), Confidence: tr("низкая — тип носителя, скорость не замерялась", "low — media type only, speed was not measured"),
 					Evidence: trf("Windows определяет системный диск %s как жёсткий (HDD). Скорость диска не измерялась.", "Windows identifies system drive %s as a hard drive (HDD). Drive speed was not measured.", sysVol),
 					Action:   tr("Если игры, загрузка и программы часто ждут диск — это кандидат на проверку. Подбор SSD — только после подтверждения и проверки точной модели/интерфейса.", "If games, loading and programs often wait for the disk, this is a candidate for review. Choose an SSD only after confirmation and checking the exact model/interface."),
+					Area:     "disk",
 				})
 				break
 			}
@@ -875,6 +903,7 @@ func buildView(r *reportmodel.Report) view {
 			Title: tr("Автозагрузка: много видимых записей", "Startup: many visible entries"), Confidence: tr("низкая — не доказательство причины", "low — not proof of the cause"),
 			Evidence: trf("Видимых записей: %d. Список неполный: задачи и службы Windows в него не входят.", "Visible entries: %d. The list is incomplete: Windows tasks and services are not included.", r.Startup.Count),
 			Action:   tr("Отключайте по одной лишние программы (см. памятку ниже) и перезагружайтесь; не удаляйте их вслепую.", "Disable extra programs one at a time (see the guide below) and reboot; do not delete them blindly."),
+			Area:     "startup",
 		})
 	}
 	if len(bns) > 0 {

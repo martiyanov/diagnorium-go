@@ -82,7 +82,7 @@ for (const p of pages) {
   assert.equal(faq.mainEntity.length, 5, `${p.rel}: FAQ JSON-LD has five questions`);
   for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text.length > 20, `${p.rel}: FAQ answer is too short`);
   const app = graph.find((x) => x["@type"] === "SoftwareApplication");
-  assert.equal(app.softwareVersion, "1.7.2", `${p.rel}: app version`);
+  assert.equal(app.softwareVersion, "1.7.3", `${p.rel}: app version`);
   assert.equal(app.isAccessibleForFree, true, `${p.rel}: app is free`);
   assert.equal(app.operatingSystem, "Windows 10, Windows 11", `${p.rel}: app OS`);
   const org = graph.find((x) => x["@type"] === "Organization");
@@ -104,6 +104,11 @@ for (const p of pages) {
   assert.ok(s.includes("/download/SHA256SUMS.txt") || s.includes("download/Diagnorium.exe"), `${p.rel}: download area`);
   assert.ok(s.includes("watch") && s.includes('aria-current="page"'), `${p.rel}: current page is marked`);
   assert.ok(s.includes(p.lang === "ru" ? "← На главную" : "← Back to home"), `${p.rel}: back-to-home link`);
+  // The page itself names the current product version and footer build.
+  assert.ok(s.includes(p.lang === "ru" ? "версия 1.7.3" : "version 1.7.3"), `${p.rel}: current product version is missing`);
+  assert.doesNotMatch(s, /1\.7\.2(?![0-9])/, `${p.rel}: stale 1.7.2 version is back`);
+  const footer = (s.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
+  assert.match(footer, /1\.7\.3(?![0-9])/, `${p.rel}: current version must be in the footer`);
 
   // All local anchors / references must exist (same rule as test_coherence).
   const ids = new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));

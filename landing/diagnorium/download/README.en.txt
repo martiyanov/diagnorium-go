@@ -1,5 +1,14 @@
-Diagnorium 1.7.2 — Windows 10 / 11 x64
+Diagnorium 1.7.3 — Windows 10 / 11 x64
 ======================================
+
+What is new in 1.7.3 — clearer errors and answers next to the numbers
+---------------------------------------------------------------------
+• Errors in the app now read like a person wrote them: what happened, what to do and, when needed, “Details” with technical text and a “Try again” button. A raw error message is no longer the main text.
+• Above the result tiles there is now a “Key point” block — the first conclusion of the check. The Processor, Memory, System drive and Stability tiles get a short “What it means” line and a “What to do →” button that jumps to the matching “What to do next” item. No new scores, grades or thresholds.
+• Capture a slowdown: while recording, empty dashes are shown as “…” and “No episodes yet” is replaced by a hint about when an episode will appear. If collecting data is interrupted, the app says so in words.
+• About now explains how to apply a language change: close and reopen Diagnorium; Capture a slowdown keeps running in the tray.
+• The built-in fallback also shows human messages; raw details go to the local log only with DIAGNORIUM_DEBUG=1.
+• Diagnostics, report schema 0.2, reports and the site are unchanged: 1.7.3 is a patch on top of 1.7.2.
 
 What is new in 1.7.2 — “Terms in plain words” removed
 ------------------------------------------------------
@@ -154,22 +163,12 @@ Limitations
 
 Checks on 29.12.2026
 --------------------
-• Windows 11 x64 and Windows 10 x64: the final 1.7.2 EXE was checked with a
-  Microsoft Defender Custom Scan with signatures 1.469.17.0; EXE, ZIP and CLI —
-  no threats detected. Launching 1.7.2 in WebView2 on Windows 11 — no
-  detections; the Quick Scan result in the app no longer contains the “Terms
-  in plain words” block; the update check against the final manifest — “You
-  have the latest version of Diagnorium.” VirusTotal was not checked.
-• Go tests and Node regressions (20/20): OK. Manual 1.7.2 checks: WebView2 on
-  Windows 11 — Quick Scan, result without the “Terms in plain words” section;
-  1.7.0 (same code except the removed block): WebView2 and native fallback —
-  Quick Scan, About → Check for updates, the HWiNFO step, choosing a CSV and
-  the thermal report.
-• Not re-tested manually on 1.7.2: DPI 100–200%, keyboard and High Contrast,
-  screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware
-  matrix. The built-in fallback does not expose screen-reader names.
+• Windows 11 x64: the final 1.7.3 EXE was launched in WebView2. Quick Scan produced the “Key point” block, tile hints and “What to do →” jumping to the matching “What to do next” item. With the report file temporarily unavailable, the app showed a human error with “Details” and “Try again”; after restoring the file, “Try again” opened the report. Update check against the final manifest — “You have the latest version of Diagnorium.”
+• Windows 10 x64 and Windows 11 x64: the final 1.7.3 EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan with signatures 1.469.17.0 on Windows 11 and 1.469.20.0 on Windows 10 — no threats detected. VirusTotal was not checked.
+• Go tests and Node regressions (20/20): OK. Manual 1.7.3 checks on Windows 11: main screen, Quick Scan, result, “What to do →”, the report-open error and “Try again”.
+• Not re-tested manually on 1.7.3: DPI 100–200%, keyboard and High Contrast, screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware matrix. The new Watch and error states were also checked in a local WebView2/Chromium preview. The built-in fallback does not expose screen-reader names.
 
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 867f9936a1897d670464fab037e7dc69e8f7b07c37fb03047abcb23186356e6d
+SHA-256 Diagnorium.exe: 8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903

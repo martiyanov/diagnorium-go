@@ -75,6 +75,10 @@ assert.doesNotMatch(enHomeNav, />\s*(?:News|Guides)\s*</, "EN home: old News/Gui
 const enHomeFooter = (enIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
 assert.ok(enHomeFooter.includes('<a href="notes/">Notes</a>'), "EN home footer: Notes link is missing");
 assert.doesNotMatch(enHomeFooter, />\s*(?:News|Guides)\s*</, "EN home footer: old News/Guides labels are back");
+assert.match(enHomeFooter, /1\.7\.3(?![0-9])/, "EN home footer: current product version is missing");
+assert.doesNotMatch(enHomeFooter, /1\.7\.2(?![0-9])/, "EN home footer: stale 1.7.2 version");
+assert.match(enIndex, /Version 1\.7\.3\./, "EN home: the current version must be named in the download block");
+assert.doesNotMatch(enIndex, /Diagnorium-1\.7\.2-win-x64\.zip/, "EN home: stale 1.7.2 ZIP link is back");
 for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
   assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed`);
 }
@@ -117,7 +121,7 @@ assert.match(enIndex, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enReport, /rel="canonical" href="https:\/\/diagnorium\.com\/en\/report\/"/);
 assert.match(enIndex, /hreflang="en" href="https:\/\/diagnorium\.com\/en\/"/);
 assert.match(enIndex, /hreflang="ru" href="https:\/\/diagnorium\.ru\/"/);
-assert.match(enIndex, /href="\.\.\/download\/Diagnorium-1\.7\.2-win-x64\.zip"/);
+assert.match(enIndex, /href="\.\.\/download\/Diagnorium-1\.7\.3-win-x64\.zip"/);
 assert.doesNotMatch(enIndex + enReport, /martiyanov\.com\/diagnorium/);
 
 const ruIndex = fs.readFileSync(path.join(site, "index.html"), "utf8");
@@ -129,6 +133,8 @@ assert.match(ruReport, /href="https:\/\/diagnorium\.com\/en\/report\/" hreflang=
 assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /diagnorium\.com\/en\//);
 assert.match(fs.readFileSync(path.join(site, "download/README.txt"), "utf8"), /diagnorium\.ru\//);
 assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /Diagnorium\.exe/);
+assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /^Diagnorium 1\.7\.3 — Windows 10 \/ 11 x64/, "EN README: product header/version");
+assert.match(fs.readFileSync(path.join(site, "download/README.en.txt"), "utf8"), /What is new in 1\.7\.3/, "EN README: 1.7.3 changelog section");
 
 // Render both demo reports and compare the user layer: the same facts, units
 // and statuses, and a 600–900 word budget without closed technical details.
