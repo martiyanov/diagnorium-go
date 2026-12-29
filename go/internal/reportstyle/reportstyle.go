@@ -69,9 +69,6 @@ li{margin:0 0 5px}
 .small{font-size:13px;color:var(--muted)}
 .glossary .route{margin:8px 0 0;padding-left:22px}
 .glossary .route li{margin:0 0 8px}
-.glossary .terms{display:grid;grid-template-columns:190px minmax(0,1fr);gap:7px 16px;margin:10px 0 12px;font-size:14px}
-.glossary .terms dt{font-weight:650;color:var(--ink)}
-.glossary .terms dd{margin:0;color:var(--text)}
 .items{border-top:1px solid var(--line);margin-top:12px}
 .item{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
 .item .name{font-weight:600;min-width:180px;color:var(--ink)}

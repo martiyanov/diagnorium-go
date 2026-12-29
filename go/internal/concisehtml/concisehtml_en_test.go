@@ -28,7 +28,7 @@ func englishReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "1.7.1"},
+		Agent:          reportmodel.Agent{Version: "1.7.2"},
 		OS:             reportmodel.OS{Caption: "Microsoft Windows 11 Home", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4, LoadPercent: &cpuLoad},
 		Memory: reportmodel.Memory{
@@ -89,7 +89,7 @@ func TestConciseReportEnglish(t *testing.T) {
 		`<html lang="en">`, "<title>Diagnorium — check report</title>",
 		"Found 7 issues", "What needs attention", "What to do", "Summary",
 		"Bottlenecks: what the current data can tell", "What was not checked",
-		"What to do next", "Terms in plain words", "Temperature and SMART",
+		"What to do next", "Temperature and SMART",
 		"Detailed measurements for a specialist", "Startup: how to disable extra programs",
 		"Why the processor is loaded",
 		"Low free space on system drive C:", "The page file is on a slow drive",
@@ -100,6 +100,11 @@ func TestConciseReportEnglish(t *testing.T) {
 	} {
 		if !strings.Contains(visible, want) {
 			t.Errorf("EN report missing %q", want)
+		}
+	}
+	for _, gone := range []string{"Terms in plain words", `class="terms"`, "Not sure what a term means"} {
+		if strings.Contains(visible, gone) {
+			t.Errorf("EN report must not contain removed glossary markup %q", gone)
 		}
 	}
 	if m := cyrillicRe.FindString(visible); m != "" {

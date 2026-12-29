@@ -17,7 +17,7 @@ func baseReport() *reportmodel.Report {
 		CollectedAtUTC: "2026-12-23T12:18:44Z",
 		DurationSec:    8.5,
 		Elevated:       false,
-		Agent:          reportmodel.Agent{Version: "1.7.1"},
+		Agent:          reportmodel.Agent{Version: "1.7.2"},
 		OS:             reportmodel.OS{Caption: "Майкрософт Windows 11 Домашняя", Build: "26100", SystemDrive: "C:"},
 		CPU:            reportmodel.CPU{Name: "Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz", Cores: 4, LogicalProcessors: 4},
 		Memory:         reportmodel.Memory{TotalMB: &total, AvailableMB: &avail, LoadPercent: &load},
@@ -274,15 +274,20 @@ func TestSummarySharedAndNoConfidence(t *testing.T) {
 	}
 }
 
-func TestConciseReportGlossaryAndRoute(t *testing.T) {
+func TestConciseReportNextStepsWithoutGlossary(t *testing.T) {
 	out, err := Generate(baseReport())
 	if err != nil {
 		t.Fatal(err)
 	}
 	h := string(out)
-	for _, want := range []string{"Что делать дальше", "Термины простыми словами", "SSD и HDD", "SMART", "WHEA", "Файл подкачки", "Если не хочется разбираться"} {
+	for _, want := range []string{"Что делать дальше", "Если не хочется разбираться"} {
 		if !strings.Contains(h, want) {
 			t.Errorf("report missing %q", want)
+		}
+	}
+	for _, gone := range []string{"Термины простыми словами", `class="terms"`, "Не знаете, что значит слово", "SSD и HDD"} {
+		if strings.Contains(h, gone) {
+			t.Errorf("report must not contain removed glossary markup %q", gone)
 		}
 	}
 }

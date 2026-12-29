@@ -95,7 +95,9 @@ assert.equal(fs.existsSync(path.join(site, "assets", "pain-slider.js")), false, 
 // B44: the RU/EN homepages stay inside the 450–650 visible-word budget and
 // describe the current feature set: two one-off checks, Watch with its marker
 // button and ±1 minute report, RU/EN interface and local reports, the B68
-// connection chain, and the report's next-steps/glossary blocks.
+// connection chain, and the report's next-steps block. The plain-language
+// glossary was removed from the app/report (1.7.2), so the homepages must not
+// advertise it anymore.
 const visibleWords = (html) => {
   const main = (html.match(/<main>[\s\S]*?<\/main>/) || [""])[0];
   const text = main
@@ -120,9 +122,10 @@ for (const phrase of ["Сейчас тормозит", "за минуту до �
   assert.ok(ruHome.includes(phrase), `RU homepage: missing current feature wording: ${phrase}`);
 }
 const enHome = read("en/index.html");
-for (const phrase of ["It’s slow now", "Before / Around / After", "What to do next", "Terms in plain words", "Russian and English", "Computer → Router → External network → DNS", "Capture a slowdown"]) {
+for (const phrase of ["It’s slow now", "Before / Around / After", "What to do next", "Russian and English", "Computer → Router → External network → DNS", "Capture a slowdown"]) {
   assert.ok(enHome.includes(phrase), `EN homepage: missing current feature wording: ${phrase}`);
 }
+assert.doesNotMatch(enHome, /Terms in plain words/i, "EN homepage: the removed plain-language glossary must not be advertised");
 assert.doesNotMatch(enHome, /Observation/, "EN homepage: the feature is called Watch, not Observation");
 assert.doesNotMatch(enHome, /currently in Russian/i, "EN homepage: Russian-only language note is stale");
 

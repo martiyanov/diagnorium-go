@@ -100,7 +100,7 @@ for (const [re, label] of [
 assert.match(ruIndex, /Windows опять тормозит и глючит\.<br><em class="hero-question">Выясним, почему и что с этим делать\.<\/em><\/h1>/);
 assert.match(ruIndex, /<div class="pill"><span class="dot"><\/span> Бесплатная диагностика Windows<\/div>/);
 const pill = (ruIndex.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-assert.doesNotMatch(pill, /1\.7\.1/, "version should not be in the hero pill");
+assert.doesNotMatch(pill, /1\.7\.2/, "version should not be in the hero pill");
 // The startup guide keeps the same plain-language rule: no bare tech acronyms
 // or drive paths in visible copy.
 const startupRu = read("guides/startup/index.html")
@@ -118,7 +118,7 @@ for (const [re, label] of [
   assert.doesNotMatch(startupRu, re, `startup guide: ${label} must be explained or avoided in public copy`);
 }
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /1\.7\.1/, "version must be shown in the footer");
+assert.match(footer, /1\.7\.2/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 assert.match(footer, /href="https:\/\/martiyanov\.com\/"/, "all-projects link must remain in the footer");

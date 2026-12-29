@@ -112,18 +112,6 @@ var pageTemplateEN = strings.Replace(`<!doctype html>
 <ol class="route">
 {{range .NextSteps}}<li><b>{{.Title}}</b><br>{{.Text}}{{if .How}}<br><span class="small"><b>How to check:</b> {{.How}}</span>{{end}}</li>{{end}}
 </ol>
-<h2>Terms in plain words</h2>
-<dl class="terms">
-<dt>SSD and HDD</dt><dd>An SSD is a fast drive with no moving parts. An HDD is a hard disk with platters; it is usually slower.</dd>
-<dt>Driver</dt><dd>A program through which Windows communicates with a device: graphics card, network, disk.</dd>
-<dt>BIOS</dt><dd>Basic firmware of the motherboard. Update it only following the manufacturer's official instructions.</dd>
-<dt>SMART</dt><dd>Built-in disk self-diagnostics. Windows may not expose it without a separate utility; an unknown value does not mean “all good”.</dd>
-<dt>WHEA</dt><dd>Windows hardware error reports. This is a sign to investigate, not an established diagnosis.</dd>
-<dt>Windows crash</dt><dd>The system shut down due to a critical error. The error code helps in finding the cause, but does not name it on its own.</dd>
-<dt>Page file</dt><dd>Disk space where Windows moves part of RAM. On an HDD it can slow things down.</dd>
-<dt>Startup</dt><dd>Programs that start with Windows. Unnecessary ones can be disabled in Task Manager.</dd>
-</dl>
-<p class="small">Not sure what a term means? Do not change settings blindly: first check that it applies to your computer.</p>
 </section>
 
 {{if .CPUProcLoad}}

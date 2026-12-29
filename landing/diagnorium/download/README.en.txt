@@ -1,5 +1,10 @@
-Diagnorium 1.7.1 — Windows 10 / 11 x64
+Diagnorium 1.7.2 — Windows 10 / 11 x64
 ======================================
+
+What is new in 1.7.2 — “Terms in plain words” removed
+------------------------------------------------------
+• At the owner's request, the redundant “Terms in plain words” section has been removed from the result screen in the app (both Computer and Internet) and from the short HTML report. The “What to do next” section stays.
+• Diagnostics, schema 0.2 and other features are unchanged: 1.7.2 is a patch on top of 1.7.1.
 
 What is new in 1.7.1 — rebuild after a Defender false positive
 -------------------------------------------------------------
@@ -54,7 +59,7 @@ What was in 1.5.2
 • B45: full RU/EN localization — WebView2, native fallback, tray, notifications, dialogs and HTML reports.
 • Auto language from Windows or manual choice in About (after restart).
 --------------------
-• B35: “What to do next” and “Terms in plain words” on the result and internet screens.
+• B35: “What to do next” on the result and internet screens.
 --------------------
 • Native fallback now shows the real D/Scan instead of the old D-in-a-square.
 • B68: Internet check shows Computer → Router → External network → DNS chain and skips speed when offline.
@@ -120,8 +125,8 @@ What is new in 0.5.6–1.0.1
 What it checks
 --------------
 Computer: memory and page file, CPU load, disks and free space, startup, event
-logs, drivers and processes. Reports include “What to do next” and “Terms in
-plain words”. Extended diagnostics: services, drivers, root certificates,
+logs, drivers and processes. Reports include “What to do next”. Extended
+diagnostics: services, drivers, root certificates,
 TCP/UDP. Network: the chain Computer → Router → External network → DNS, then
 ICMP ping/loss, DNS, TCP:443, download/upload, latency under load (up to ~40 MB,
 only on the button). Watch: ±60 seconds around “It’s slow now”.
@@ -149,19 +154,22 @@ Limitations
 
 Checks on 29.12.2026
 --------------------
-• Windows 11 x64 and Windows 10 x64: the final 1.7.1 EXE was checked with a
+• Windows 11 x64 and Windows 10 x64: the final 1.7.2 EXE was checked with a
   Microsoft Defender Custom Scan with signatures 1.469.17.0; EXE, ZIP and CLI —
-  no threats detected. Launching 1.7.1 in WebView2 on Windows 11 — no
-  detections; the update check against the final manifest — “You have the
-  latest version of Diagnorium.” VirusTotal was not checked.
-• Go tests and Node regressions (20/20): OK. Manual 1.7.0 checks (same code):
-  WebView2 and native fallback — Quick Scan, About → Check for updates, the
-  HWiNFO step, choosing a CSV and the thermal report.
-• Not re-tested manually on 1.7.1: DPI 100–200%, keyboard and High Contrast,
+  no threats detected. Launching 1.7.2 in WebView2 on Windows 11 — no
+  detections; the Quick Scan result in the app no longer contains the “Terms
+  in plain words” block; the update check against the final manifest — “You
+  have the latest version of Diagnorium.” VirusTotal was not checked.
+• Go tests and Node regressions (20/20): OK. Manual 1.7.2 checks: WebView2 on
+  Windows 11 — Quick Scan, result without the “Terms in plain words” section;
+  1.7.0 (same code except the removed block): WebView2 and native fallback —
+  Quick Scan, About → Check for updates, the HWiNFO step, choosing a CSV and
+  the thermal report.
+• Not re-tested manually on 1.7.2: DPI 100–200%, keyboard and High Contrast,
   screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware
   matrix. The built-in fallback does not expose screen-reader names.
 
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: c84d0eecb906cfb6b903b723841322fbf02414c681318690f6235760aabebbc0
+SHA-256 Diagnorium.exe: 867f9936a1897d670464fab037e7dc69e8f7b07c37fb03047abcb23186356e6d

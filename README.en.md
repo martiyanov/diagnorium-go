@@ -1,12 +1,14 @@
 # Diagnorium
 
-> **Public release 1.7.1 — published 29.12.2026** at
+> **Public release 1.7.2 — published 29.12.2026** at
 > https://diagnorium.com/en/ and https://diagnorium.ru/. A WebView2 +
-> native-fallback GUI, short reports, security check and Useful tab. **1.7.1 is
-> a rebuild of 1.7.0** with no functional changes: 1.7.0 received a Microsoft
-> Defender false positive (Trojan:Win32/Wacatac.C!ml) on Windows 11 with updated
-> signatures; Windows 10 reported the same file clean. 1.7.0 is revoked in the
-> update manifest. **1.7.0 “Updates and clarity”** adds a manual update check under More → About
+> native-fallback GUI, short reports, security check and Useful tab. **1.7.2
+> removes the redundant “Terms in plain words” section** from the result screen
+> and the short HTML report; the “What to do next” section stays; diagnostics and
+> schema 0.2 are unchanged. **1.7.1 is a rebuild of 1.7.0** with no functional
+> changes: 1.7.0 received a Microsoft Defender false positive
+> (Trojan:Win32/Wacatac.C!ml) on Windows 11 with updated signatures; Windows 10
+> reported the same file clean. 1.7.0 is revoked in the update manifest. **1.7.0 “Updates and clarity”** adds a manual update check under More → About
 > Diagnorium (only on a button press; no automatic or background checks and no
 > automatic download, installation or launch), a clear HWiNFO step before
 > choosing a CSV log and the guide “How to record an HWiNFO CSV log and check
@@ -32,7 +34,7 @@ Example report: **https://diagnorium.com/en/report/?demo=1**
 Long-lived product, editorial and brand decisions for humans and AI agents are in
 [AGENTS.md](AGENTS.md) (in Russian).
 
-Status: **public release 1.7.1**, published 29.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
+Status: **public release 1.7.2**, published 29.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
 
 ## Contents
 
@@ -62,11 +64,11 @@ Status: **public release 1.7.1**, published 29.12.2026 at https://diagnorium.com
 
 Windows 10/11 x64 is required. No installation is needed.
 
-1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.7.1-win-x64.zip`; SHA-256 EXE `c84d0eecb906cfb6b903b723841322fbf02414c681318690f6235760aabebbc0`, ZIP `cc94a5d66a638725418ab0dad06246eceec6bacc2c9890af26d98e8f9fd1ac2f`; CLI `diagnorium-cli-1.7.1-win-x64.exe` is in GitHub Releases).
+1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.7.2-win-x64.zip`; SHA-256 EXE `867f9936a1897d670464fab037e7dc69e8f7b07c37fb03047abcb23186356e6d`, ZIP `a80d471ec47e3b938629c18d35ae1c4a2cd01ad0a5ae6933e4546b74a7fdb48d`; CLI `diagnorium-cli-1.7.2-win-x64.exe` is in GitHub Releases).
 2. Run it. The tab-free home screen has Computer, Internet and a wide “Capture a slowdown” (Watch) panel, plus links to Extended diagnostics and About. Click Check computer; it usually takes under a minute.
 3. The report is saved locally and opens from the app; the result window offers "Save as…" to any folder (the dialog starts in Downloads). It lists only problems and what to do, then "Everything else is OK" and "What was not checked".
 
-If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 29.12.2026 the final 1.7.1 EXE (plus ZIP and CLI) was checked with a Microsoft Defender Custom Scan on Windows 11 and Windows 10 with signatures 1.469.17.0 after running — no threats detected; 1.7.0 received a Defender ML false positive on Windows 11 (details: `docs/DEFENDER-1.7.1-2026-12-29.md`). The 1.7.1 file was not uploaded to VirusTotal; the previous 1.5.4 build had 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
+If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 29.12.2026 the final 1.7.2 EXE (plus ZIP and CLI) was checked with a Microsoft Defender Custom Scan on Windows 11 and Windows 10 with signatures 1.469.17.0 after running — no threats detected; the Quick Scan in the app on Windows 11 no longer shows the “Terms in plain words” block; 1.7.0 received a Defender ML false positive on Windows 11 (details: `docs/DEFENDER-1.7.1-2026-12-29.md`). The 1.7.2 file was not uploaded to VirusTotal; the previous 1.5.4 build had 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
 
 The main UI is a WebView2 window. If WebView2 is absent, the built-in native UI opens immediately; the Useful tab and all checks work there too. An optional button on Diagnostics opens the official Microsoft WebView2 page; Diagnorium does not download or execute installers itself.
 

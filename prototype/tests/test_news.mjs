@@ -31,8 +31,8 @@ const oldOg = {
   en: "https://diagnorium.com/og-image-en.png",
 };
 const newsOgAlt = {
-  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.1",
-  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.1",
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.2",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.2",
 };
 const claimAltLabels = {
   claim: { ru: "Заявленные данные", en: "Claimed figures" },
