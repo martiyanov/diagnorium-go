@@ -6,7 +6,23 @@
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
     <language>en-US</language>
-    <lastBuildDate>Mon, 28 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <item>
+      <title>WinRust on 4 GB of RAM: Task Manager opens 10 times faster</title>
+      <link>https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/</guid>
+      <pubDate>Tue, 29 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Windows · Rust</category>
+      <description>Windows Latest tested WinRust on 4 GB of RAM: Task Manager opens in 0.13 s vs 1.3 s, 11 MB vs 45.7 MB. The installer is still unsigned.</description>
+    </item>
+    <item>
+      <title>Chrome is rewriting its tabs and address bar in Rust — and is slower for now</title>
+      <link>https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/</link>
+      <guid isPermaLink="true">https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/</guid>
+      <pubDate>Tue, 29 Dec 2026 07:00:00 GMT</pubDate>
+      <category>Rust · Browser</category>
+      <description>Windows Latest found Rust prototypes of Chrome&#39;s interface in Chromium reviews. In Google&#39;s test, the New Tab Page opened 13–14 ms slower than the C++ build.</description>
+    </item>
     <item>
       <title>Asahi Linux 7.4: hardware video, trackpad and KVM on M3</title>
       <link>https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/</link>

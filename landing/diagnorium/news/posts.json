@@ -1,6 +1,236 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "posts": [
+    {
+      "date": "2026-12-29",
+      "slug": "2026-12-29-winrust-windows-latest-test",
+      "issue": "2026-12-29-winrust-chrome-rust",
+      "category": "windows",
+      "project": "WinRust",
+      "claim_status": "reported",
+      "claim_note": {
+        "ru": "Замеры Windows Latest на одной виртуальной машине с 4 ГБ ОЗУ; в установщике был включён пункт «Turn off the junk», независимой проверки нет.",
+        "en": "Measured by Windows Latest on one virtual machine with 4 GB of RAM; the installer's “Turn off the junk” option was enabled. No independent verification."
+      },
+      "visual": {
+        "type": "comparison",
+        "title": {
+          "ru": "Открытие Диспетчера задач, с",
+          "en": "Task Manager launch time, s"
+        },
+        "unit": {
+          "ru": "с",
+          "en": "s"
+        },
+        "decimals": 2,
+        "bars": [
+          {
+            "value": 1.3,
+            "label": {
+              "ru": "Windows 11",
+              "en": "Windows 11"
+            }
+          },
+          {
+            "value": 0.13,
+            "label": {
+              "ru": "WinRust",
+              "en": "WinRust"
+            },
+            "note": {
+              "ru": "все 63 процесса уже в списке",
+              "en": "all 63 processes already listed"
+            }
+          }
+        ],
+        "attribution": {
+          "ru": "Замеры Windows Latest на виртуальной машине с 4 ГБ памяти",
+          "en": "Measured by Windows Latest on a 4 GB virtual machine"
+        }
+      },
+      "cover": {
+        "theme": "jade",
+        "alt": {
+          "ru": "Обложка: WinRust открывает Диспетчер задач за 0,13 с против 1,3 с у Windows 11.",
+          "en": "Cover: WinRust opens Task Manager in 0.13 s against 1.3 s on Windows 11."
+        },
+        "caption": {
+          "ru": "Замеры Windows Latest на виртуальной машине с 4 ГБ ОЗУ.",
+          "en": "Measured by Windows Latest on a 4 GB virtual machine."
+        }
+      },
+      "ru": {
+        "title": "WinRust на 4 ГБ ОЗУ: Диспетчер задач открывается в 10 раз быстрее",
+        "lead": "Windows Latest установило Rust-оболочку WinRust на виртуальную машину с 4 ГБ памяти: Диспетчер задач открылся за 0,13 с против 1,3 с у Windows 11, а система занимала 2,2 ГБ вместо 2,8 ГБ.",
+        "text": "Windows Latest установило WinRust на виртуальную машину с Windows 11 и 4 ГБ ОЗУ и замерило скорость оболочки по видеозаписям покадрово. Диспетчер задач WinRust появился через 0,13 с вместе с 63 фоновыми процессами и занял 11 МБ против 45,7 МБ у версии Microsoft, а Медиаплеер открыл 4K-ролик за 0,5 с вместо 4 с. Система с WinRust занимала 2,2 ГБ памяти против 2,8 ГБ, но в установщике был включён пункт «Turn off the junk», отключающий телеметрию, Copilot, Recall и фоновые процессы Edge; сам процесс панели задач занимает 6,5 МБ. Риски издание называет прямо: WinRust не подписан, просит права администратора, каждый час проверяет GitHub и ставит обновления с полными правами, а многие пункты роадмапа помечены «не запускалось на живой системе».",
+        "sources": [
+          {
+            "label": "Windows Latest — тест WinRust",
+            "url": "https://www.windowslatest.com/2026/12/28/i-tested-a-free-rust-rebuild-of-windows-11s-shell-and-it-ran-up-to-10x-faster-than-microsofts-from-task-manager-to-file-explorer-and-the-taskbar/"
+          },
+          {
+            "label": "WinRust — GitHub",
+            "url": "https://github.com/HuhDept/WinRust"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "Windows Latest проверило WinRust на 4 ГБ ОЗУ: Диспетчер задач — 0,13 с против 1,3 с, 11 МБ против 45,7 МБ. Установщик всё ещё не подписан.",
+        "summary": "Windows Latest проверило WinRust на виртуальной машине с 4 ГБ ОЗУ: оболочка на Rust открывает Диспетчер задач за 0,13 с против 1,3 с и система занимает 2,2 ГБ против 2,8 ГБ.",
+        "key_facts": [
+          "Диспетчер задач WinRust открывается за 0,13 с против 1,3 с у Windows 11 — почти в 10 раз быстрее.",
+          "Он занимает 11 МБ памяти против 45,7 МБ у версии Microsoft.",
+          "Система с WinRust использовала 2,2 ГБ ОЗУ из 4 ГБ против 2,8 ГБ у Windows 11.",
+          "Процесс панели задач WinRust занимает 6,5 МБ.",
+          "Замеры сделаны на одной виртуальной машине, а в установщике был включён пункт «Turn off the junk»."
+        ],
+        "why_it_matters": "Это первая независимая проверка заявлений WinRust о скорости: оболочка на Rust действительно быстрее штатной на слабом ПК, но часть выигрыша даёт отключение фоновых служб Windows, а не только язык программирования.",
+        "what_to_do": "Если хотите попробовать, начните с 15-минутного режима без установки и сделайте точку восстановления; на основную машину ставить пока не стоит — сборка не подписана и ставит обновления с правами администратора."
+      },
+      "en": {
+        "title": "WinRust on 4 GB of RAM: Task Manager opens 10 times faster",
+        "lead": "Windows Latest installed the Rust shell WinRust on a virtual machine with 4 GB of RAM: Task Manager opened in 0.13 s against 1.3 s on Windows 11, and the system used 2.2 GB instead of 2.8 GB.",
+        "text": "Windows Latest installed WinRust on a Windows 11 virtual machine with 4 GB of RAM and timed the shell frame by frame from screen recordings. WinRust's Task Manager appeared in 0.13 s with all 63 background processes listed and used 11 MB against 45.7 MB for Microsoft's version, and its Media Player showed a 4K clip in 0.5 s instead of 4 s. The system with WinRust used 2.2 GB of memory against 2.8 GB, but the installer's “Turn off the junk” option was enabled, which disables telemetry, Copilot, Recall and Edge background processes; the taskbar process itself uses 6.5 MB. The risks are stated plainly: WinRust is unsigned, asks for administrator rights, checks GitHub every hour and installs updates with full privileges, and many roadmap items are marked “not run on a live system”.",
+        "sources": [
+          {
+            "label": "Windows Latest — WinRust test",
+            "url": "https://www.windowslatest.com/2026/12/28/i-tested-a-free-rust-rebuild-of-windows-11s-shell-and-it-ran-up-to-10x-faster-than-microsofts-from-task-manager-to-file-explorer-and-the-taskbar/"
+          },
+          {
+            "label": "WinRust — GitHub",
+            "url": "https://github.com/HuhDept/WinRust"
+          }
+        ],
+        "tag": "Windows · Rust",
+        "description": "Windows Latest tested WinRust on 4 GB of RAM: Task Manager opens in 0.13 s vs 1.3 s, 11 MB vs 45.7 MB. The installer is still unsigned.",
+        "summary": "Windows Latest tested WinRust on a 4 GB virtual machine: the Rust shell opens Task Manager in 0.13 s against 1.3 s, and the system uses 2.2 GB against 2.8 GB.",
+        "key_facts": [
+          "WinRust's Task Manager opens in 0.13 s against 1.3 s on Windows 11 — almost 10 times faster.",
+          "It uses 11 MB of memory against 45.7 MB for Microsoft's version.",
+          "The system with WinRust used 2.2 GB of RAM out of 4 GB against 2.8 GB on Windows 11.",
+          "WinRust's taskbar process uses 6.5 MB.",
+          "The measurements come from one virtual machine, and the installer's “Turn off the junk” option was enabled."
+        ],
+        "why_it_matters": "This is the first independent check of WinRust's speed claims: the Rust shell really is faster than the stock one on a low-RAM PC, but part of the gain comes from turning off Windows background services, not from the language alone.",
+        "what_to_do": "If you want to try it, start with the 15-minute mode that installs nothing and create a restore point; it is not yet worth putting on a main machine, since the build is unsigned and installs updates with administrator rights."
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "slug": "2026-12-29-chrome-rust-ui-prototypes",
+      "issue": "2026-12-29-winrust-chrome-rust",
+      "category": "rust",
+      "project": "Chrome",
+      "claim_status": "reported",
+      "claim_note": {
+        "ru": "Прототипы найдены в публичных ревью Chromium и не влиты в сборку; тайминги — ранние замеры Google на Linux, опубликованные Windows Latest.",
+        "en": "The prototypes were found in public Chromium reviews and are not merged; the timings are early Google measurements on Linux, published by Windows Latest."
+      },
+      "visual": {
+        "type": "comparison",
+        "title": {
+          "ru": "Старт интерфейса новой вкладки Chrome, мс",
+          "en": "Chrome New Tab Page interface startup, ms"
+        },
+        "unit": {
+          "ru": "мс",
+          "en": "ms"
+        },
+        "decimals": 1,
+        "bars": [
+          {
+            "value": 113.1,
+            "label": {
+              "ru": "Текущая версия",
+              "en": "Current build"
+            }
+          },
+          {
+            "value": 126.4,
+            "label": {
+              "ru": "Rust-прототип",
+              "en": "Rust prototype"
+            }
+          }
+        ],
+        "attribution": {
+          "ru": "Ранние замеры Google на Linux, опубликованы Windows Latest",
+          "en": "Early Google measurements on Linux, published by Windows Latest"
+        }
+      },
+      "cover": {
+        "theme": "ink",
+        "alt": {
+          "ru": "Обложка: Rust-прототип интерфейса Chrome открывает новую вкладку за 126,4 мс против 113,1 мс.",
+          "en": "Cover: Chrome's Rust interface prototype opens the New Tab Page in 126.4 ms against 113.1 ms."
+        },
+        "caption": {
+          "ru": "Прототипы есть только в ревью Chromium и выключены по умолчанию.",
+          "en": "The prototypes exist only in Chromium reviews and are off by default."
+        }
+      },
+      "ru": {
+        "title": "Chrome переписывает вкладки и адресную строку на Rust — пока медленнее",
+        "lead": "В публичных ревью Chromium нашли два Rust-прототипа интерфейса Chrome: панель инструментов, вкладки и адресную строку. В раннем тесте Google новая вкладка с Rust-интерфейсом открывалась на 13–14 мс медленнее текущей версии.",
+        "text": "Windows Latest нашло в публичных ревью Chromium два прототипа интерфейса Chrome на Rust: 18 декабря инженер Google Алекс Аттар прислал Rust-панель инструментов с флагом «Rust-driven Top Chrome», а позднее переписал часть полосы вкладок. Прототип целится в Windows, macOS, Linux и ChromeOS, но выключен по умолчанию и не влит в сборку; отдельный вариант Мицуру Осимы работает только на Linux. Google не переписывает Blink и V8 и не отказалась от веб-панели на HTML и TypeScript. Главное честное число: на Linux интерфейс новой вкладки с Rust-прототипом открывался за 126,4 мс против 113,1 мс у текущей версии, то есть на 13–14 мс медленнее.",
+        "sources": [
+          {
+            "label": "Windows Latest — разбор",
+            "url": "https://www.windowslatest.com/2026/12/29/google-engineers-are-rebuilding-chromes-tabs-address-bar-and-toolbar-in-rust-for-windows-11-and-mac-as-google-weighs-rust-against-a-web-based-ui/"
+          },
+          {
+            "label": "Chromium — Rust Toolbar Demo",
+            "url": "https://chromium-review.googlesource.com/c/chromium/src/+/9010322"
+          },
+          {
+            "label": "Google — о безопасности Chrome",
+            "url": "https://blog.google/security/chrome-stronger-with-every-update/"
+          }
+        ],
+        "tag": "Rust · Браузер",
+        "description": "Windows Latest нашло в ревью Chromium Rust-прототипы интерфейса Chrome. В тесте Google новая вкладка открывалась на 13–14 мс медленнее C++-версии.",
+        "summary": "В ревью Chromium нашли два Rust-прототипа интерфейса Chrome; по ранним замерам Google на Linux новая вкладка с ними открывается на 13–14 мс медленнее.",
+        "key_facts": [
+          "18 декабря инженер Google Алекс Аттар прислал Rust-панель Chrome с флагом «Rust-driven Top Chrome».",
+          "Прототип не влит в сборку и выключен по умолчанию, хотя целится в Windows, macOS, Linux и ChromeOS.",
+          "На Linux интерфейс новой вкладки с Rust открывался за 126,4 мс против 113,1 мс у текущей версии.",
+          "Отдельный прототип Мицуру Осимы с фреймворком RUI и 52 примерами страниц работает только на Linux.",
+          "Blink и V8 остаются на C++, а веб-панель на HTML и TypeScript никто не отменял."
+        ],
+        "why_it_matters": "Google осторожно переносит в Rust только верхний интерфейс, а не движок. Ранние замеры показывают, что Rust-переписывание само по себе не ускоряет браузер: выигрыш зависит от оптимизации.",
+        "what_to_do": "Пока ничего устанавливать не нужно: флага в chrome://flags нет, прототипы доступны только в ревью Chromium."
+      },
+      "en": {
+        "title": "Chrome is rewriting its tabs and address bar in Rust — and is slower for now",
+        "lead": "Public Chromium reviews show two Rust prototypes of Chrome's interface: the toolbar, tabs and address bar. In Google's early test, the New Tab Page with the Rust interface opened 13–14 ms slower than the current build.",
+        "text": "Windows Latest found two Rust prototypes of Chrome's interface in public Chromium reviews: on December 18, Google engineer Alex Attar submitted a Rust toolbar with a “Rust-driven Top Chrome” flag, and later rewrote parts of the tab strip. The prototype targets Windows, macOS, Linux and ChromeOS, but it is off by default and not merged; a separate prototype by Mitsuru Oshima works only on Linux. Google is not rewriting Blink or V8 and has not dropped the HTML and TypeScript toolbar. The honest number: on Linux, the New Tab Page interface with the Rust prototype opened in 126.4 ms against 113.1 ms in the current build, or 13–14 ms slower.",
+        "sources": [
+          {
+            "label": "Windows Latest — analysis",
+            "url": "https://www.windowslatest.com/2026/12/29/google-engineers-are-rebuilding-chromes-tabs-address-bar-and-toolbar-in-rust-for-windows-11-and-mac-as-google-weighs-rust-against-a-web-based-ui/"
+          },
+          {
+            "label": "Chromium — Rust Toolbar Demo",
+            "url": "https://chromium-review.googlesource.com/c/chromium/src/+/9010322"
+          },
+          {
+            "label": "Google — on Chrome security",
+            "url": "https://blog.google/security/chrome-stronger-with-every-update/"
+          }
+        ],
+        "tag": "Rust · Browser",
+        "description": "Windows Latest found Rust prototypes of Chrome's interface in Chromium reviews. In Google's test, the New Tab Page opened 13–14 ms slower than the C++ build.",
+        "summary": "Chromium reviews show two Rust prototypes of Chrome's interface; in Google's early Linux tests the New Tab Page opens 13–14 ms slower with them.",
+        "key_facts": [
+          "On December 18, Google engineer Alex Attar submitted a Rust toolbar for Chrome with a “Rust-driven Top Chrome” flag.",
+          "The prototype is not merged and is off by default, though it targets Windows, macOS, Linux and ChromeOS.",
+          "On Linux, the New Tab Page interface opened in 126.4 ms with Rust against 113.1 ms in the current build.",
+          "A separate prototype by Mitsuru Oshima with the RUI framework and 52 example pages runs only on Linux.",
+          "Blink and V8 stay in C++, and the HTML and TypeScript toolbar is still on the table."
+        ],
+        "why_it_matters": "Google is cautiously moving only the top-level interface to Rust, not the engine. Early numbers show the Rust rewrite alone does not make the browser faster: the gain depends on optimisation.",
+        "what_to_do": "Nothing to install for now: there is no flag in chrome://flags, and the prototypes exist only in Chromium reviews."
+      }
+    },
     {
       "date": "2026-12-28",
       "slug": "2026-12-28-asahi-linux-7-4",
@@ -1158,6 +1388,22 @@
     }
   ],
   "issues": [
+    {
+      "date": "2026-12-29",
+      "slug": "2026-12-29-winrust-chrome-rust",
+      "articles": [
+        "2026-12-29-winrust-windows-latest-test",
+        "2026-12-29-chrome-rust-ui-prototypes"
+      ],
+      "ru": {
+        "title": "WinRust на 4 ГБ и Chrome на Rust: быстрее и не очень",
+        "lead": "Сегодня: независимый тест WinRust на виртуальной машине с 4 ГБ ОЗУ и Rust-прототипы интерфейса Chrome, которые пока медленнее C++."
+      },
+      "en": {
+        "title": "WinRust on 4 GB and Chrome in Rust: faster, and not quite",
+        "lead": "Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome's interface that are still slower than C++."
+      }
+    },
     {
       "date": "2026-12-28",
       "slug": "2026-12-28-asahi-aurora-linux",

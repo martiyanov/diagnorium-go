@@ -85,7 +85,7 @@
   </url>
   <url>
     <loc>https://diagnorium.ru/news/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/"/>
@@ -93,6 +93,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/"/>
   </url>
   <!-- news:articles:start -->
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-29-winrust-windows-latest-test/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-29-winrust-windows-latest-test/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-29-chrome-rust-ui-prototypes/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-29-chrome-rust-ui-prototypes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/"/>
+  </url>
   <url>
     <loc>https://diagnorium.ru/news/2026-12-28-asahi-linux-7-4/</loc>
     <lastmod>2026-12-28</lastmod>
@@ -200,6 +218,15 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-24-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/"/>
+  </url>
+  <url>
+    <loc>https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/"/>
   </url>
   <url>
     <loc>https://diagnorium.ru/news/2026-12-28-asahi-aurora-linux/</loc>

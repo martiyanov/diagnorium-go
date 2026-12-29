@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinRust on 4 GB and Chrome in Rust: faster, and not quite — archive — Diagnorium</title>
+<meta name="description" content="Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome&#39;s interface that are still slower than C++.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f2f5ef">
+<meta name="application-name" content="Diagnorium">
+<link rel="canonical" href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/">
+<meta property="og:title" content="WinRust on 4 GB and Chrome in Rust: faster, and not quite — archive — Diagnorium">
+<meta property="og:description" content="Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome&#39;s interface that are still slower than C++.">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://diagnorium.com/en/news/news-og-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagnorium News — Windows, Linux and Rust, version 1.6.0">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WinRust on 4 GB and Chrome in Rust: faster, and not quite — archive — Diagnorium">
+<meta name="twitter:description" content="Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome&#39;s interface that are still slower than C++.">
+<meta name="twitter:image" content="https://diagnorium.com/en/news/news-og-en.png">
+<meta name="twitter:image:alt" content="Diagnorium News — Windows, Linux and Rust, version 1.6.0">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=7f0123aeab10">
+<style>
+  .news-hero{padding:44px 0 24px;max-width:840px}
+  .news-hero h1{font-size:clamp(38px,4.5vw,60px);margin:16px 0 14px}
+  .news-hero .lead{font-size:18px;max-width:720px}
+  .news-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:16px 0 0}
+  .news-feed{display:flex;flex-direction:column;gap:34px;margin-top:22px}
+  .news-day{display:flex;flex-direction:column;gap:14px;scroll-margin-top:24px}
+  .news-day-head{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:baseline;border-top:2px solid var(--text);padding-top:10px}
+  .news-day-archive{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;white-space:nowrap}
+  .news-day-archive:hover,.news-day-archive:focus-visible{border-bottom-width:2px}
+  .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:stretch}
+  .news-post{border-top:2px solid var(--text);padding-top:16px;max-width:880px;scroll-margin-top:24px}
+  .news-grid .news-post{max-width:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:13px 15px 12px;display:flex;flex-direction:column}
+  .news-grid .news-featured{grid-column:1/-1;border-top:2px solid var(--text);padding:18px 20px 14px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,0.98fr);gap:4px 24px;align-items:center}
+  .news-card-cover{margin:0 0 12px;overflow:hidden;border-radius:var(--radius);background:var(--bg)}
+  .news-card-cover .news-cover-art{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  .news-grid .news-post:not(.news-featured) .news-card-cover{margin:-13px -15px 12px;border-radius:var(--radius) var(--radius) 0 0}
+  .news-grid .news-featured .news-card-cover{grid-column:2;grid-row:1;margin:0;border-radius:var(--radius)}
+  .news-grid .news-featured .news-card-body{grid-column:1;grid-row:1}
+  .news-card-body{display:flex;flex-direction:column;flex:1;min-width:0}
+  .news-archive .news-card-cover{max-width:560px}
+  .news-featured-label{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);margin:0 0 6px}
+  .news-post-head{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:baseline}
+  .news-date{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-post h2{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.015em;margin:7px 0 10px}
+  .news-grid .news-post h2{font-size:clamp(20px,1.9vw,25px);line-height:1.16;margin:6px 0 7px}
+  .news-grid .news-featured h2{font-size:clamp(26px,3.1vw,38px);line-height:1.1;margin:8px 0 10px}
+  .news-post h2 a{color:inherit;text-decoration:none}
+  .news-post h2 a:hover,.news-post h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+  .news-post-lead{font-size:17px;color:var(--ink-soft);max-width:760px;margin:0}
+  .news-grid .news-post-lead{font-size:14.5px;line-height:1.5}
+  .news-grid .news-featured .news-post-lead{font-size:16px;line-height:1.55;max-width:820px}
+  .news-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+  .news-grid .news-card-foot{margin-top:auto;padding-top:12px}
+  .news-card-facts{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11px;line-height:1.45;color:var(--muted)}
+  .news-card-facts li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:11px;position:relative}
+  .news-card-facts li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--accent);border-radius:50%}
+  .news-claim{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--signal);border:1px solid currentColor;border-radius:2px;padding:1px 6px;white-space:nowrap}
+  .news-reading-time{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-read{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;white-space:nowrap}
+  .news-read:hover,.news-read:focus-visible{border-bottom-width:2px}
+  .news-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .news-card-tag,.news-article-tag{margin:0}
+  .news-sources{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+  .news-sources a{overflow-wrap:anywhere}
+  .news-empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--muted)}
+  .news-note{max-width:760px;margin:28px 0 0;font-size:12.5px;color:var(--dim)}
+  .news-back{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;margin:0 0 18px}
+  .news-article{max-width:880px;padding:34px 0 8px;scroll-margin-top:24px}
+  .news-article h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+  .news-article .lead{font-size:19px;max-width:760px}
+  .news-article-meta{display:flex;gap:10px 14px;align-items:baseline;flex-wrap:wrap;margin:14px 0 0}
+  .news-article-meta .news-meta{margin:0}
+  .news-cover-figure{margin:24px 0 0;max-width:880px}
+  .news-cover-frame{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg)}
+  .news-cover-frame .news-cover-art{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  .news-cover-caption{margin:10px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--muted)}
+  .news-claim-note{margin:16px 0 0;max-width:820px;font-size:13px;line-height:1.55;color:var(--muted);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .news-claim-note .news-claim{flex:none}
+  .news-facts{margin:26px 0 0;max-width:880px;border-top:2px solid var(--text);padding-top:14px}
+  .news-facts h2{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .news-facts ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+  .news-facts li{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:9px;font-size:15.5px;line-height:1.45;color:var(--ink-soft)}
+  .news-fact-num{font-family:var(--mono);font-size:11px;color:var(--accent);flex:none}
+  .news-blocks{margin:26px 0 0;max-width:880px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+  .news-block{border-top:2px solid var(--text);padding-top:12px}
+  .news-block h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 7px}
+  .news-block p{font-size:14.5px;line-height:1.55;margin:0;color:var(--ink-soft)}
+  .news-story{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);max-width:820px}
+  .news-story p{font-size:17px;line-height:1.65;margin:0 0 12px}
+  .news-story .news-sources{font-size:11.5px;line-height:1.7;margin:15px 0 0}
+  .news-archive-note{border-left:3px solid var(--accent);padding:8px 0 8px 14px;margin:20px 0 0;max-width:760px;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
+  .news-archive .news-feed{margin-top:26px}
+  .news-archives{border-top:2px solid var(--text);margin-top:38px;padding-top:16px;max-width:880px}
+  .news-archives h2{font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+  .news-archives-lead{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .news-archive-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  .news-archive-item{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+  .news-archive-title{font-size:16px;line-height:1.3;letter-spacing:-.01em;margin:0;font-weight:650}
+  .news-archive-title a{color:inherit;text-decoration:none}
+  .news-archive-title a:hover,.news-archive-title a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+  .news-archive-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .news-archive-count{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .news-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .news-share-label{text-transform:uppercase;letter-spacing:.06em}
+  .news-share a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .news-share button{background:transparent;border:1px solid var(--line);border-radius:var(--radius);padding:4px 10px;color:var(--accent);font:inherit;letter-spacing:inherit;cursor:pointer}
+  .news-share button:hover,.news-share button:focus-visible{border-color:var(--text)}
+  .news-share-status{color:var(--muted)}
+  .news-article-foot{border-top:2px solid var(--text);margin-top:32px;padding-top:16px}
+  .news-related{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.6}
+  .news-materials{border-top:2px solid var(--text);margin-top:34px;padding-top:16px;max-width:880px}
+  .news-materials h2{font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+  .news-materials .news-materials-lead{font-size:14px;color:var(--muted);margin:0 0 16px}
+  .news-materials ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+  .news-materials li{border-top:1px solid var(--line);padding-top:10px}
+  .news-materials a{font-weight:650}
+  .news-materials p{font-size:13.5px;line-height:1.5;margin:4px 0 0;color:var(--muted)}
+  @media(max-width:700px){.news-hero{padding-top:30px}.news-post h2{font-size:26px}.news-grid .news-post h2{font-size:20px}.news-grid .news-featured h2{font-size:27px}.news-grid{grid-template-columns:1fr}.news-grid .news-featured{grid-template-columns:1fr;gap:14px}.news-grid .news-featured .news-card-cover{grid-column:1;grid-row:1;margin:0}.news-grid .news-featured .news-card-body{grid-column:1;grid-row:2}.news-archive .news-card-cover{max-width:none}.news-facts ol,.news-blocks{grid-template-columns:1fr}.news-archive-list{grid-template-columns:1fr}.news-story p{font-size:16px}.news-materials ul{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/#archive","name":"WinRust on 4 GB and Chrome in Rust: faster, and not quite","description":"Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome's interface that are still slower than C++.","url":"https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/","inLanguage":"en-US","isPartOf":{"@type":"CollectionPage","@id":"https://diagnorium.com/en/news/","name":"News — Diagnorium"},"hasPart":[{"@type":"NewsArticle","headline":"WinRust on 4 GB of RAM: Task Manager opens 10 times faster","url":"https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/","datePublished":"2026-12-29T10:00:00+03:00"},{"@type":"NewsArticle","headline":"Chrome is rewriting its tabs and address bar in Rust — and is slower for now","url":"https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/","datePublished":"2026-12-29T10:00:00+03:00"}]},{"@type":"BreadcrumbList","@id":"https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://diagnorium.com/en/"},{"@type":"ListItem","position":2,"name":"News","item":"https://diagnorium.com/en/news/"},{"@type":"ListItem","position":3,"name":"WinRust on 4 GB and Chrome in Rust: faster, and not quite","item":"https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/"}]}]}</script>
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — News" href="/en/news/rss.xml">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/#how">How it works</a>
+      <a href="/en/news/" aria-current="page">News</a>
+      <a href="/en/guides/">Guides</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="/en/beyond-windows/">Life after Windows</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main>
+    <div class="news-article news-archive" id="post-2026-12-29">
+      <p class="news-back"><a href="/en/news/">← All news</a></p>
+      <header>
+        <div class="pill"><span class="dot"></span> Issue archive · Diagnorium</div>
+        <p class="news-article-meta"><time class="news-date" datetime="2026-12-29">December 29, 2026</time></p>
+        <h1 id="archive-title">WinRust on 4 GB and Chrome in Rust: faster, and not quite</h1>
+        <p class="lead">Today: an independent test of WinRust on a 4 GB virtual machine, and Rust prototypes of Chrome&#39;s interface that are still slower than C++.</p>
+        <p class="news-archive-note">This issue has been split into separate news stories. Open the one you need — each has its own URL, sources and share buttons.</p>
+      </header>
+      <section class="news-feed" aria-label="Stories from this issue">
+      <article class="news-post news-post-card" id="post-2026-12-29-winrust-windows-latest-test" aria-labelledby="post-2026-12-29-winrust-windows-latest-test-title">
+        <div class="news-card-cover"><svg class="news-cover-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="cover-2026-12-29-winrust-windows-latest-test-en-title cover-2026-12-29-winrust-windows-latest-test-en-desc" preserveAspectRatio="xMidYMid meet" data-cover-type="comparison" data-cover-theme="jade" data-cover-lang="en"><title id="cover-2026-12-29-winrust-windows-latest-test-en-title">Cover: WinRust opens Task Manager in 0.13 s against 1.3 s on Windows 11.</title><desc id="cover-2026-12-29-winrust-windows-latest-test-en-desc">Measured by Windows Latest on a 4 GB virtual machine.</desc><rect x="0" y="0" width="1200" height="675" fill="#f2f5ef"/><rect x="0" y="0" width="1200" height="7" fill="#125e52"/><g transform="translate(56 40) scale(0.28125)"><path fill="#13211c" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"/><path fill="#13211c" d="M34 59H63V69H34Z"/><rect x="54" y="46" width="24" height="36" rx="3" fill="#13211c"/><rect x="60" y="52" width="12" height="24" rx="1" fill="#e26038"/></g><text x="104" y="68" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="700" fill="#13211c">Diagnorium</text><text x="1144" y="68" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12.5" font-weight="500" fill="#5c6c63" text-anchor="end">December 29, 2026</text><rect x="56" y="126" width="26" height="3" fill="#125e52"/><text x="94" y="135" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#125e52" letter-spacing=".08em">WINDOWS · WINRUST</text><text x="56" y="198" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" fill="#13211c">WinRust on 4 GB of RAM:</text><text x="56" y="252.24" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" fill="#13211c">Task Manager opens 10</text><text x="56" y="306.48" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" fill="#13211c">times faster</text><text x="56" y="372.72" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#22332c">Windows Latest tested WinRust on a 4 GB virtual machine: the Rust</text><text x="56" y="398.72" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#22332c">shell opens Task Manager in 0.13 s against 1.3 s, and the system uses</text><text x="56" y="424.72" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#22332c">2.2 GB against 2.8 GB.</text><rect x="724" y="128" width="420" height="424" fill="#10241f" rx="10"/><rect x="748" y="146" width="34" height="3" fill="#e26038"/><text x="748" y="176" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9db9ae" letter-spacing=".08em">TASK MANAGER LAUNCH TIME, S</text><text x="748" y="214" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="600" fill="#edf6f1">Windows 11</text><text x="1120" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#edf6f1" text-anchor="end">1.30 s</text><rect x="748" y="226" width="372" height="22" fill="#2b473e" rx="4"/><rect x="748" y="226" width="372" height="22" rx="4" fill="#e26038" class="news-bar-fill" data-bar-value="1.3" data-bar-ratio="1"/><text x="748" y="300" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="600" fill="#edf6f1">WinRust</text><text x="1120" y="300" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#edf6f1" text-anchor="end">0.13 s</text><rect x="748" y="312" width="372" height="22" fill="#2b473e" rx="4"/><rect x="748" y="312" width="37.2" height="22" rx="4" fill="#8ad9c4" class="news-bar-fill" data-bar-value="0.13" data-bar-ratio="0.1"/><text x="748" y="348" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#9db9ae">0</text><text x="1120" y="348" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#9db9ae" text-anchor="end">1.30 s</text><text x="748" y="514" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#9db9ae">Measured by Windows Latest on a 4 GB virtual machine</text><line x1="56" y1="596" x2="1144" y2="596" stroke="#c2cfc8" stroke-width="2"/><text x="56" y="625" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#125e52" letter-spacing=".08em">REPORTED BY MEDIA</text><text x="1144" y="625" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" font-weight="500" fill="#5c6c63" text-anchor="end">diagnorium.com/en/news</text></svg></div><div class="news-card-body">
+        <div class="news-post-head">
+          <time class="news-date" datetime="2026-12-29">December 29, 2026</time>
+          <span class="news-tag news-card-tag">Windows · Rust</span><span class="news-claim">Reported by media</span>
+        </div>
+        <h2 id="post-2026-12-29-winrust-windows-latest-test-title"><a href="/en/news/2026-12-29-winrust-windows-latest-test/">WinRust on 4 GB of RAM: Task Manager opens 10 times faster</a></h2>
+        <p class="news-post-lead">Windows Latest installed the Rust shell WinRust on a virtual machine with 4 GB of RAM: Task Manager opened in 0.13 s against 1.3 s on Windows 11, and the system used 2.2 GB instead of 2.8 GB.</p>
+        <ul class="news-card-facts"><li>WinRust&#39;s Task Manager opens in 0.13 s against 1.3 s on Windows 11 — almost 10 times faster.</li><li>It uses 11 MB of memory against 45.7 MB for Microsoft&#39;s version.</li></ul>
+        <p class="news-card-foot"><span class="news-reading-time">1 min read</span><a class="news-read" href="/en/news/2026-12-29-winrust-windows-latest-test/">Read <span aria-hidden="true">→</span></a></p>
+        </div>
+      </article>
+      <article class="news-post news-post-card" id="post-2026-12-29-chrome-rust-ui-prototypes" aria-labelledby="post-2026-12-29-chrome-rust-ui-prototypes-title">
+        <div class="news-card-cover"><svg class="news-cover-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="cover-2026-12-29-chrome-rust-ui-prototypes-en-title cover-2026-12-29-chrome-rust-ui-prototypes-en-desc" preserveAspectRatio="xMidYMid meet" data-cover-type="comparison" data-cover-theme="ink" data-cover-lang="en"><title id="cover-2026-12-29-chrome-rust-ui-prototypes-en-title">Cover: Chrome&#39;s Rust interface prototype opens the New Tab Page in 126.4 ms against 113.1 ms.</title><desc id="cover-2026-12-29-chrome-rust-ui-prototypes-en-desc">The prototypes exist only in Chromium reviews and are off by default.</desc><rect x="0" y="0" width="1200" height="675" fill="#10241f"/><rect x="0" y="0" width="1200" height="7" fill="#8ad9c4"/><g transform="translate(56 40) scale(0.28125)"><path fill="#edf6f1" fill-rule="evenodd" d="M16 14H58C93 14 112 34 112 64S93 114 58 114H16ZM36 34V94H58C79 94 92 82 92 64S79 34 58 34Z"/><path fill="#edf6f1" d="M34 59H63V69H34Z"/><rect x="54" y="46" width="24" height="36" rx="3" fill="#edf6f1"/><rect x="60" y="52" width="12" height="24" rx="1" fill="#e26038"/></g><text x="104" y="68" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="700" fill="#edf6f1">Diagnorium</text><text x="1144" y="68" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12.5" font-weight="500" fill="#9db9ae" text-anchor="end">December 29, 2026</text><rect x="56" y="126" width="26" height="3" fill="#8ad9c4"/><text x="94" y="135" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#8ad9c4" letter-spacing=".08em">RUST · CHROME</text><text x="56" y="198" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="42" font-weight="700" fill="#edf6f1">Chrome is rewriting its tabs</text><text x="56" y="245.46" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="42" font-weight="700" fill="#edf6f1">and address bar in Rust — and</text><text x="56" y="292.92" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="42" font-weight="700" fill="#edf6f1">is slower for now</text><text x="56" y="352.38" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#d6e6dd">Chromium reviews show two Rust prototypes of Chrome&#39;s interface;</text><text x="56" y="378.38" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#d6e6dd">in Google&#39;s early Linux tests the New Tab Page opens 13–14 ms</text><text x="56" y="404.38" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" fill="#d6e6dd">slower with them.</text><rect x="724" y="128" width="420" height="424" fill="#0b1a16" rx="10"/><rect x="748" y="146" width="34" height="3" fill="#e26038"/><text x="748" y="176" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#9db9ae" letter-spacing=".08em">CHROME NEW TAB PAGE INTERFACE STARTUP, MS</text><text x="748" y="214" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="600" fill="#edf6f1">Current build</text><text x="1120" y="214" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#edf6f1" text-anchor="end">113.1 ms</text><rect x="748" y="226" width="372" height="22" fill="#2b473e" rx="4"/><rect x="748" y="226" width="332.86" height="22" rx="4" fill="#e26038" class="news-bar-fill" data-bar-value="113.1" data-bar-ratio="0.89"/><text x="748" y="300" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="600" fill="#edf6f1">Rust prototype</text><text x="1120" y="300" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#edf6f1" text-anchor="end">126.4 ms</text><rect x="748" y="312" width="372" height="22" fill="#2b473e" rx="4"/><rect x="748" y="312" width="372" height="22" rx="4" fill="#8ad9c4" class="news-bar-fill" data-bar-value="126.4" data-bar-ratio="1"/><text x="748" y="348" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#9db9ae">0</text><text x="1120" y="348" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#9db9ae" text-anchor="end">126.4 ms</text><text x="748" y="497" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#9db9ae">Early Google measurements on Linux, published by</text><text x="748" y="514" font-family="'Golos Text', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" fill="#9db9ae">Windows Latest</text><line x1="56" y1="596" x2="1144" y2="596" stroke="#2b473e" stroke-width="2"/><text x="56" y="625" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#8ad9c4" letter-spacing=".08em">REPORTED BY MEDIA</text><text x="1144" y="625" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="13" font-weight="500" fill="#9db9ae" text-anchor="end">diagnorium.com/en/news</text></svg></div><div class="news-card-body">
+        <div class="news-post-head">
+          <time class="news-date" datetime="2026-12-29">December 29, 2026</time>
+          <span class="news-tag news-card-tag">Rust · Browser</span><span class="news-claim">Reported by media</span>
+        </div>
+        <h2 id="post-2026-12-29-chrome-rust-ui-prototypes-title"><a href="/en/news/2026-12-29-chrome-rust-ui-prototypes/">Chrome is rewriting its tabs and address bar in Rust — and is slower for now</a></h2>
+        <p class="news-post-lead">Public Chromium reviews show two Rust prototypes of Chrome&#39;s interface: the toolbar, tabs and address bar. In Google&#39;s early test, the New Tab Page with the Rust interface opened 13–14 ms slower than the current build.</p>
+        <ul class="news-card-facts"><li>On December 18, Google engineer Alex Attar submitted a Rust toolbar for Chrome with a “Rust-driven Top Chrome” flag.</li><li>The prototype is not merged and is off by default, though it targets Windows, macOS, Linux and ChromeOS.</li></ul>
+        <p class="news-card-foot"><span class="news-reading-time">1 min read</span><a class="news-read" href="/en/news/2026-12-29-chrome-rust-ui-prototypes/">Read <span aria-hidden="true">→</span></a></p>
+        </div>
+      </article>
+      </section>
+      <footer class="news-article-foot">
+        <p class="news-note">Selection and wording are Diagnorium’s editorial opinion. Benchmarks and performance claims belong to the projects named; check the linked sources before installing anything.</p>
+        <nav class="news-related" aria-label="Other issues">
+        <a href="/en/news/2026-12-28-asahi-aurora-linux/">Issue · December 28, 2026: Asahi Linux 7.4 and M4 Max on Linux: video, trackpad and up to 2.8× battery life</a>
+        <a href="/en/news/2026-12-27-winrust-omarchy-snapdragon/">Issue · December 27, 2026: WinRust 0.9.0 and Omarchy on Snapdragon X2: Rust for Windows and Linux without a Windows partition</a>
+        <a href="/en/news/2026-12-26-smooth-nvme-hyperbox/">Issue · December 26, 2026: Smooth, Native NVMe and Hyperbox: a Rust Windows shell, faster SSDs and mail without a browser</a>
+        <a href="/en/news/2026-12-25-diagnorium-vs-aida64/">Issue · December 25, 2026: How Diagnorium differs from AIDA64</a>
+        <a href="/en/news/2026-12-24-winrust-wordcraft-rust/">Issue · December 24, 2026: WinRust and WordCraft: rewriting Windows and Word in Rust</a>
+        <a href="/en/news/">All news</a>
+        </nav>
+      </footer>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · Diagnorium</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/en/news/">News</a>
+        <a href="/en/guides/">Guides</a>
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="https://links.martiyanov.com/">All projects</a>
+      </nav>
+    </div>
+    <p class="footer-note">News is an editorial digest. Each story links to its sources; project benchmarks are labelled as the authors’ claims.</p>
+  </footer>
+</div>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+</body>
+</html>
