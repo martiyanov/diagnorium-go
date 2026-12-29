@@ -63,8 +63,9 @@ function storyCountLabel(count, lang) {
   return `${count} ${word}`;
 }
 
-const newsPage = readSite("news/index.html");
-const newsPageEn = readSite("en/news/index.html");
+const notesPage = readSite("notes/index.html");
+const notesPageEn = readSite("en/notes/index.html");
+const notesData = JSON.parse(readSite("notes/notes.json"));
 const rssRu = readSite("news/rss.xml");
 const rssEn = readSite("en/news/rss.xml");
 const sitemapRu = readSite("sitemap.xml");
@@ -113,23 +114,20 @@ for (const post of data.posts) {
       assert.ok(!post[lang].text.includes(other[lang].text.slice(0, 60)), `${post.slug}/${lang}: text contains another story (${other.slug})`);
     }
   }
-  // The feed is an index of separate stories: a day anchor for old links, a card and a permanent link.
-  for (const [page, lang] of [[newsPage, "ru"], [newsPageEn, "en"]]) {
-    const rel = lang === "en" ? "en/news/index.html" : "news/index.html";
-    assert.ok(page.includes(`id="post-${post.date}"`), `${rel}: day anchor post-${post.date} missing`);
-    assert.ok(page.includes(`id="post-${post.slug}"`), `${rel}: card anchor post-${post.slug} missing`);
-    const start = page.indexOf(`id="post-${post.slug}"`);
-    const card = page.slice(start, page.indexOf("</article>", start));
+  // B121: every story is a card in the single Notes index; its permanent URL is unchanged.
+  for (const [page, lang] of [[notesPage, "ru"], [notesPageEn, "en"]]) {
+    const rel = lang === "en" ? "en/notes/index.html" : "notes/index.html";
     const href = lang === "en" ? `/en/news/${post.slug}/` : `/news/${post.slug}/`;
-    assert.ok(card.includes(`href="${href}"`), `${rel}: card misses permanent link to ${post.slug}`);
+    const linkAt = page.indexOf(`<h2><a href="${href}">`);
+    assert.ok(linkAt >= 0, `${rel}: card for ${post.slug} is missing`);
+    const cardStart = page.lastIndexOf('<article class="note-card note-card--news">', linkAt);
+    assert.ok(cardStart >= 0, `${rel}: card ${post.slug} is not a news card`);
+    const card = page.slice(cardStart, page.indexOf("</article>", linkAt));
     assert.ok(card.includes(`datetime="${post.date}"`), `${rel}: card ${post.slug} misses date`);
-    assert.ok(card.includes(esc(post[lang].tag)), `${rel}: card ${post.slug} misses tag`);
-    assert.ok(card.includes(esc(post[lang].title)), `${rel}: card ${post.slug} misses title`);
-    assert.ok(card.includes(esc(post[lang].lead)), `${rel}: card ${post.slug} misses lead`);
-    assert.ok(card.includes(lang === "en" ? "Read" : "Читать"), `${rel}: card ${post.slug} misses read link`);
-    assert.ok(card.includes('aria-hidden="true">→</span>'), `${rel}: card ${post.slug} misses arrow`);
-    assert.ok(card.includes('class="news-reading-time"'), `${rel}: card ${post.slug} misses reading time`);
-    assert.ok(card.includes(lang === "en" ? "min read" : "мин чтения"), `${rel}: card ${post.slug} misses reading time label`);
+    assert.ok(card.includes(`<p class="note-card-tag">${esc(post[lang].tag)}</p>`), `${rel}: card ${post.slug} misses tag`);
+    assert.ok(card.includes(`<h2><a href="${href}">${esc(post[lang].title)}</a></h2>`), `${rel}: card ${post.slug} misses title`);
+    assert.ok(card.includes(`<p class="note-card-desc">${esc(post[lang].description || post[lang].lead)}</p>`), `${rel}: card ${post.slug} misses description`);
+    assert.ok(card.includes(`<a href="${href}">${lang === "en" ? "Read →" : "Читать →"}</a>`), `${rel}: card ${post.slug} misses permanent read link`);
   }
 }
 
@@ -215,7 +213,12 @@ for (const post of sorted) {
       assert.ok(fs.existsSync(path.join(site, ogFile)), `${rel}: per-story OG PNG missing (${ogFile})`);
     }
     assert.ok(s.includes(`<meta property="article:published_time" content="${post.date}T10:00:00+03:00">`), `${rel}: published time`);
-    assert.ok(s.includes(`<meta property="article:section" content="${en ? "News" : "Новости"}">`), `${rel}: article section`);
+    assert.ok(s.includes(`<meta property="article:section" content="${en ? "Notes" : "Заметки"}">`), `${rel}: article section must be Notes`);
+    assert.ok(s.includes(`<div class="pill"><span class="dot"></span> ${en ? "Notes" : "Заметки"} · Diagnorium</div>`), `${rel}: Notes pill is missing`);
+    assert.ok(s.includes(en ? 'aria-label="Other notes"' : 'aria-label="Другие материалы"'), `${rel}: related Notes nav label is wrong`);
+    const storyNav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+    assert.ok(storyNav.includes(en ? '<a href="/en/notes/" aria-current="page">Notes</a>' : '<a href="/notes/" aria-current="page">Заметки</a>'), `${rel}: Notes nav link is missing or not current`);
+    assert.ok(!storyNav.includes('href="/en/news/"') && !storyNav.includes('href="/en/guides/"') && !storyNav.includes('href="/news/"') && !storyNav.includes('href="/guides/"'), `${rel}: old News/Guides nav links are back`);
     assert.ok(s.includes(`<meta property="article:tag" content="${esc(v.tag)}">`), `${rel}: article tag`);
     assert.ok(s.includes(`<meta name="twitter:card" content="summary_large_image">`), `${rel}: twitter card`);
     assert.ok(s.includes(`<meta name="twitter:title" content="${esc(v.title)} — Diagnorium">`), `${rel}: twitter:title`);
@@ -230,10 +233,11 @@ for (const post of sorted) {
     assert.ok(s.includes(`hreflang="en" href="${enUrl}"`), `${rel}: en hreflang`);
     assert.ok(s.includes(`hreflang="x-default" href="${enUrl}"`), `${rel}: x-default hreflang`);
     assert.ok((s.match(/rel="alternate" hreflang="x-default"/g) || []).length === 1, `${rel}: one x-default`);
-    assert.ok(s.includes(`<link rel="alternate" type="application/rss+xml"`), `${rel}: RSS link`);
-    assert.ok(s.includes(`href="${en ? "/en/news/rss.xml" : "/news/rss.xml"}"`), `${rel}: RSS self link`);
+    assert.ok(s.includes(`<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${en ? "/en/news/rss.xml" : "/news/rss.xml"}">`), `${rel}: RSS link title/target is wrong`);
     assert.match(s, /href="\/style\.css\?v=[0-9a-f]{12}"/, `${rel}: versioned style.css missing`);
-    assert.ok(s.includes(`href="${en ? "/en/news/" : "/news/"}"`), `${rel}: back link to the news index missing`);
+    assert.ok(s.includes(`<p class="news-back"><a href="${en ? "/en/notes/" : "/notes/"}">← ${en ? "All notes" : "Все заметки"}</a></p>`), `${rel}: back link to Notes is missing`);
+    assert.ok(s.includes(`<a href="${en ? "/en/notes/" : "/notes/"}">${en ? "All notes" : "Все заметки"}</a>`), `${rel}: All notes link is missing`);
+    assert.ok(!s.includes(`href="${en ? "/en/news/" : "/news/"}"`), `${rel}: old News index link is back`);
     assert.ok(!/fetch\(|XMLHttpRequest/.test(s), `${rel}: unexpected data loading`);
 
     // Sharing: Telegram + one social network + copy-link button on this story's URL.
@@ -263,7 +267,12 @@ for (const post of sorted) {
     assert.equal(article.articleSection, v.tag);
     assert.deepEqual(article.image, [expectedOg(post, lang).image], `${rel}: NewsArticle.image must be the story/news card`);
     assert.ok(article.publisher && article.publisher.logo, `${rel}: publisher/logo missing`);
-    assert.ok(ld["@graph"].some((x) => x["@type"] === "BreadcrumbList"), `${rel}: BreadcrumbList missing`);
+    assert.equal(article.isPartOf?.["@id"], en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: NewsArticle.isPartOf must point at Notes`);
+    assert.equal(article.isPartOf?.name, en ? "Notes — Diagnorium" : "Заметки — Diagnorium", `${rel}: NewsArticle.isPartOf name`);
+    const storyBreadcrumb = ld["@graph"].find((x) => x["@type"] === "BreadcrumbList");
+    assert.ok(storyBreadcrumb, `${rel}: BreadcrumbList missing`);
+    assert.equal(storyBreadcrumb.itemListElement[1]?.name, en ? "Notes" : "Заметки", `${rel}: breadcrumb section name`);
+    assert.equal(storyBreadcrumb.itemListElement[1]?.item, en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: breadcrumb section URL`);
 
     // Neighbour links: newer/older stories, the day archive and the index.
     const at = sorted.findIndex((p) => p.slug === post.slug);
@@ -326,7 +335,15 @@ for (const issue of data.issues) {
     assert.ok(collection, `${rel}: CollectionPage missing`);
     assert.equal(collection.url, canonical);
     assert.deepEqual((collection.hasPart || []).map((x) => x.url).sort(), issue.articles.map((slug) => (en ? "https://diagnorium.com/en/news/" : "https://diagnorium.ru/news/") + slug + "/").sort(), `${rel}: CollectionPage.hasPart mismatch`);
-    assert.ok(ld["@graph"].some((x) => x["@type"] === "BreadcrumbList"), `${rel}: BreadcrumbList missing`);
+    const archiveBreadcrumb = ld["@graph"].find((x) => x["@type"] === "BreadcrumbList");
+    assert.ok(archiveBreadcrumb, `${rel}: BreadcrumbList missing`);
+    assert.equal(archiveBreadcrumb.itemListElement[1]?.name, en ? "Notes" : "Заметки", `${rel}: archive breadcrumb section name`);
+    assert.equal(archiveBreadcrumb.itemListElement[1]?.item, en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: archive breadcrumb section URL`);
+    assert.equal(collection.isPartOf?.["@id"], en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: archive CollectionPage.isPartOf must point at Notes`);
+    assert.ok(s.includes(`<p class="news-back"><a href="${en ? "/en/notes/" : "/notes/"}">← ${en ? "All notes" : "Все заметки"}</a></p>`), `${rel}: archive back link to Notes is missing`);
+    assert.ok(s.includes(`<a href="${en ? "/en/notes/" : "/notes/"}">${en ? "All notes" : "Все заметки"}</a>`), `${rel}: archive All notes link is missing`);
+    assert.ok(s.includes(en ? "Diagnorium — news archive" : "Diagnorium — архив новостей"), `${rel}: archive RSS title is missing`);
+    assert.ok(!s.includes(`href="${en ? "/en/news/" : "/news/"}"`), `${rel}: old News index link is back on an archive page`);
     if (en) {
       const withoutLangMenu = s.replace(/<details class="lang-switch">[\s\S]*?<\/details>/g, "");
       assert.doesNotMatch(withoutLangMenu, /[А-Яа-яЁё]/, `${rel}: Russian text left in the English archive`);
@@ -342,93 +359,121 @@ function walk(dir) {
   });
 }
 const generated = [...walk(newsRoot), ...walk(path.join(site, "en/news"))].filter((f) => f.endsWith("index.html"));
-assert.equal(generated.length, 2 + data.posts.length * 2 + data.issues.length * 2, "unexpected/stale HTML pages under news/ (run node scripts/news/build-news.mjs)");
-
-// --- News index pages: heading, canonical, hreflang, RSS, materials, no digest wording
-for (const [rel, canonical, heading, readLabel] of [
-  ["news/index.html", "https://diagnorium.ru/news/", "<h1>Новости</h1>", "Читать"],
-  ["en/news/index.html", "https://diagnorium.com/en/news/", "<h1>News</h1>", "Read"],
-]) {
-  const s = readSite(rel);
-  const en = rel.startsWith("en/");
-  const lang = en ? "en" : "ru";
-  const prefix = en ? "/en/news/" : "/news/";
-  assert.ok(s.includes(heading), `${rel}: understandable heading missing`);
-  assert.ok(s.includes(`<link rel="canonical" href="${canonical}">`), `${rel}: canonical`);
-  assert.ok(s.includes('hreflang="ru" href="https://diagnorium.ru/news/"'), `${rel}: ru hreflang`);
-  assert.ok(s.includes('hreflang="en" href="https://diagnorium.com/en/news/"'), `${rel}: en hreflang`);
-  assert.ok(s.includes('hreflang="x-default" href="https://diagnorium.com/en/news/"'), `${rel}: x-default hreflang`);
-  assert.match(s, /<link rel="alternate" type="application\/rss\+xml"/, `${rel}: RSS link`);
-  assert.ok(s.includes('href="/news/rss.xml"') || s.includes('href="/en/news/rss.xml"'), `${rel}: RSS anchor missing`);
-  assert.ok(s.includes("https://t.me/diagnorium"), `${rel}: Telegram link missing`);
-  assert.match(s, /href="\/style\.css\?v=[0-9a-f]{12}"/, `${rel}: versioned style.css missing`);
-  assert.ok(!/fetch\(|XMLHttpRequest/.test(s), `${rel}: unexpected data loading`);
-  // News-specific OG card instead of the old general banner.
-  assert.ok(s.includes(`<meta property="og:image" content="${newsOg[lang]}">`), `${rel}: og:image must be the news card`);
-  assert.ok(s.includes(`<meta property="og:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: og:image:alt`);
-  assert.ok(s.includes(`<meta property="og:image:width" content="1200">`), `${rel}: og:image:width`);
-  assert.ok(s.includes(`<meta property="og:image:height" content="630">`), `${rel}: og:image:height`);
-  assert.ok(s.includes(`<meta name="twitter:image" content="${newsOg[lang]}">`), `${rel}: twitter:image must be the news card`);
-  assert.ok(s.includes(`<meta name="twitter:image:alt" content="${esc(newsOgAlt[lang])}">`), `${rel}: twitter:image:alt`);
-  assert.ok(!s.includes(oldOg[lang]), `${rel}: old general OG image is back`);
-  assert.ok(s.includes('class="news-materials" id="news-materials"'), `${rel}: materials block missing`);
-  assert.ok(s.includes('id="news-materials-title"'), `${rel}: materials heading missing`);
-  assert.ok(!s.includes("Читать выпуск") && !s.includes("Read the issue"), `${rel}: old digest read label is back`);
-  assert.ok(!/news-day[\s\S]*?новостей/.test(s), `${rel}: item-count label is back`);
-  // Cards are separate articles, not one digest card per date: one featured story + a 2/1-column grid.
-  const cardTags = s.match(/<article class="news-post news-post-card(?:\s+news-featured)?"/g) || [];
-  assert.equal(cardTags.length, data.posts.length, `${rel}: card count must match separate stories`);
-  const featuredIds = [...s.matchAll(/<article class="news-post news-post-card news-featured" id="post-([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(featuredIds, [sorted[0].slug], `${rel}: exactly the newest story must be the full-width featured card`);
-  assert.ok(s.includes('data-featured="true"'), `${rel}: featured marker missing`);
-  assert.equal((s.match(new RegExp(`>${readLabel} <span aria-hidden="true">→</span>`, "g")) || []).length, data.posts.length, `${rel}: read links must match separate stories`);
-  const dates = [...new Set(data.posts.map((p) => p.date))].sort((a, b) => b.localeCompare(a));
-  const dayIds = [...s.matchAll(/<section class="news-day" id="post-(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
-  assert.deepEqual(dayIds, dates, `${rel}: day groups changed`);
-  assert.equal((s.match(/<div class="news-grid">/g) || []).length, dates.length, `${rel}: every day needs a card grid`);
-  assert.match(s, /\.news-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, `${rel}: two-column feed grid missing`);
-  const mobileCss = s.slice(s.indexOf("@media(max-width:700px){"));
-  assert.ok(s.includes("@media(max-width:700px){") && mobileCss.includes(".news-grid{grid-template-columns:1fr}"), `${rel}: one-column mobile grid missing`);
-  // Each day heading links to its archive issue.
-  const issueByDate = new Map(data.issues.map((i) => [i.date, i]));
-  for (const date of dates) {
-    const issue = issueByDate.get(date);
-    if (!issue) continue;
-    assert.ok(
-      s.includes(`<a class="news-day-archive" href="${prefix}${issue.slug}/">${en ? "Issue archive" : "Выпуск-архив"} `),
-      `${rel}: day ${date} misses the archive link to ${issue.slug}`,
-    );
-  }
-  // Explicit archive block: every daily issue with date, title, story count and archive URL.
-  const archiveStart = s.indexOf('class="news-archives" id="news-archive"');
-  assert.ok(archiveStart >= 0, `${rel}: issue archive block missing`);
-  const archive = s.slice(archiveStart, s.indexOf("</section>", archiveStart));
-  assert.ok(archive.includes(`<h2 id="news-archive-title">${en ? "Issue archive" : "Архив выпусков"}</h2>`), `${rel}: archive block heading missing`);
-  for (const issue of data.issues) {
-    assert.ok(archive.includes(`href="${prefix}${issue.slug}/"`), `${rel}: archive block misses the link to ${issue.slug}`);
-    assert.ok(archive.includes(`datetime="${issue.date}"`), `${rel}: archive block misses the date for ${issue.slug}`);
-    assert.ok(archive.includes(esc(issue[lang].title)), `${rel}: archive block misses the title for ${issue.slug}`);
-    assert.ok(archive.includes(storyCountLabel(issue.articles.length, lang)), `${rel}: archive block misses the story count for ${issue.slug}`);
-  }
-  for (const post of data.posts) {
-    const href = rel.startsWith("en/") ? `/en/news/${post.slug}/` : `/news/${post.slug}/`;
-    assert.ok(s.includes(`href="${href}"`), `${rel}: missing story link ${href}`);
-  }
+// B121: build-news writes only story pages, archive pages and RSS; the old
+// /news/ and /guides/ indexes are removed and redirect to /notes/.
+assert.equal(generated.length, data.posts.length * 2 + data.issues.length * 2, "unexpected/stale HTML pages under news/ (run node scripts/news/build-news.mjs)");
+for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed (redirect to /notes/)`);
 }
-assert.ok(newsPage.includes('href="/#scope-title"'), "RU news index: capabilities link missing");
-assert.ok(newsPage.includes('href="/report/?demo=1"'), "RU news index: example report link missing");
-assert.ok(newsPage.includes('href="/beyond-windows/"'), "RU news index: Beyond Windows link missing");
-assert.ok(newsPage.includes("https://github.com/martiyanov/diagnorium-go"), "RU news index: source link missing");
-assert.ok(newsPage.includes('href="/news/2026-12-25-aida64-vs-diagnorium/"'), "RU news index: comparison material link missing");
-assert.ok(newsPageEn.includes('href="/en/#scope-title"'), "EN news index: capabilities link missing");
-assert.ok(newsPageEn.includes('href="/en/report/?demo=1"'), "EN news index: example report link missing");
-assert.ok(newsPageEn.includes('href="/en/beyond-windows/"'), "EN news index: Beyond Windows link missing");
-assert.ok(newsPageEn.includes('href="/en/news/2026-12-25-aida64-vs-diagnorium/"'), "EN news index: comparison material link missing");
-assert.doesNotMatch(newsPageEn.replace(/<details class="lang-switch">[\s\S]*?<\/details>/g, ""), /[А-Яа-яЁё]/, "EN news index: Russian text left");
+
+// --- B121: the single Notes index replaces the old News/Guides indexes ------
+function notePagesFor(lang) {
+  const out = [];
+  for (const note of notesData.notes || []) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const dir = lang === "en" ? path.join("en", "notes") : "notes";
+    if (body && fs.existsSync(path.join(site, "notes", body)) && fs.existsSync(path.join(site, dir, note.slug, "index.html"))) out.push(note);
+  }
+  return out;
+}
+for (const idx of [
+  { rel: "notes/index.html", lang: "ru", title: "Заметки — Diagnorium", canonical: "https://diagnorium.ru/notes/", rss: "/news/rss.xml", allLabel: "Все заметки", og: "https://diagnorium.ru/og-image-ru.png", origin: "https://diagnorium.ru", prefix: "" },
+  { rel: "en/notes/index.html", lang: "en", title: "Notes — Diagnorium", canonical: "https://diagnorium.com/en/notes/", rss: "/en/news/rss.xml", allLabel: "All notes", og: "https://diagnorium.com/og-image-en.png", origin: "https://diagnorium.com", prefix: "/en" },
+]) {
+  const en = idx.lang === "en";
+  const s = readSite(idx.rel);
+  assert.ok(s.includes(`<title>${idx.title}</title>`), `${idx.rel}: title`);
+  assert.ok(s.includes(`<link rel="canonical" href="${idx.canonical}">`), `${idx.rel}: canonical`);
+  assert.ok(s.includes('hreflang="ru" href="https://diagnorium.ru/notes/"'), `${idx.rel}: ru hreflang`);
+  assert.ok(s.includes('hreflang="en" href="https://diagnorium.com/en/notes/"'), `${idx.rel}: en hreflang`);
+  assert.ok(s.includes('hreflang="x-default" href="https://diagnorium.com/en/notes/"'), `${idx.rel}: x-default hreflang`);
+  assert.ok(s.includes(`<h1>${en ? "Notes" : "Заметки"}</h1>`), `${idx.rel}: H1`);
+  assert.ok(s.includes(`<p class="pill"><span class="dot"></span> ${en ? "Notes" : "Заметки"} · Diagnorium</p>`), `${idx.rel}: Notes pill`);
+  assert.ok(s.includes(idx.allLabel), `${idx.rel}: all-notes heading missing`);
+  assert.ok(s.includes(`<a href="${idx.rss}">RSS</a>`), `${idx.rel}: RSS anchor missing`);
+  assert.ok(s.includes(`<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${idx.rss}">`), `${idx.rel}: RSS link title/target is wrong`);
+  assert.ok(s.includes(`<meta property="og:image" content="${idx.og}">`), `${idx.rel}: og:image must be the general OG card`);
+  assert.ok(s.includes(`<meta name="twitter:image" content="${idx.og}">`), `${idx.rel}: twitter:image must be the general OG card`);
+  assert.ok(!s.includes("news-og-"), `${idx.rel}: old news-banner OG must not be used`);
+  assert.ok(!s.includes('class="news-feed"') && !s.includes('class="news-day"') && !s.includes('class="news-materials"'), `${idx.rel}: old news feed markup is back`);
+  assert.ok(!/Читать выпуск|Read the issue/.test(s), `${idx.rel}: old digest read label is back`);
+  assert.ok(!/fetch\(|XMLHttpRequest/.test(s), `${idx.rel}: unexpected data loading`);
+  const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(en ? '<a href="/en/notes/" aria-current="page">Notes</a>' : '<a href="/notes/" aria-current="page">Заметки</a>'), `${idx.rel}: Notes nav link must be current`);
+  assert.ok(!/href="\/(?:en\/)?(?:news|guides)\/"/.test(nav), `${idx.rel}: old News/Guides nav links are back`);
+  assert.doesNotMatch(nav, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${idx.rel}: old section labels are back in the nav`);
+  // Every archived story keeps its URL and appears as a news card.
+  for (const post of data.posts) {
+    const href = `${idx.prefix}/news/${post.slug}/`;
+    const at = s.indexOf(`<h2><a href="${href}">`);
+    assert.ok(at >= 0, `${idx.rel}: story card ${post.slug} is missing`);
+    const cardStart = s.lastIndexOf('<article class="note-card note-card--news">', at);
+    const card = s.slice(cardStart, s.indexOf("</article>", at));
+    assert.ok(card.includes(`<h2><a href="${href}">${esc(post[idx.lang].title)}</a></h2>`), `${idx.rel}: story card ${post.slug} misses title`);
+    assert.ok(card.includes(`datetime="${post.date}"`), `${idx.rel}: story card ${post.slug} misses date`);
+    assert.ok(card.includes(esc(post[idx.lang].tag)), `${idx.rel}: story card ${post.slug} misses tag`);
+    assert.ok(card.includes(esc(post[idx.lang].description || post[idx.lang].lead)), `${idx.rel}: story card ${post.slug} misses description`);
+  }
+  // Guides and authored notes are cards too (the Habr article is RU-only for now).
+  for (const g of notesData.guides) {
+    const href = en ? g.url_en : g.url_ru;
+    assert.ok(s.includes(`<h2><a href="${href}">`), `${idx.rel}: guide card ${g.slug} is missing`);
+  }
+  const notePages = notePagesFor(idx.lang);
+  for (const note of notePages) {
+    assert.ok(s.includes(`<h2><a href="${idx.prefix}/notes/${note.slug}/">`), `${idx.rel}: note card ${note.slug} is missing`);
+  }
+  // Old daily issues stay reachable inside the archive <details>.
+  const archiveStart = s.indexOf('class="notes-archive"');
+  assert.ok(archiveStart >= 0, `${idx.rel}: issue archive details block is missing`);
+  const archive = s.slice(archiveStart, s.indexOf("</details>", archiveStart));
+  assert.ok(archive.includes(`<summary>${en ? "News archive — old daily issues" : "Архив новостей — старые выпуски"} · ${data.issues.length}</summary>`), `${idx.rel}: archive summary is wrong`);
+  for (const issue of data.issues) {
+    assert.ok(archive.includes(`href="${idx.prefix}/news/${issue.slug}/"`), `${idx.rel}: archive issue ${issue.slug} is missing`);
+    assert.ok(archive.includes(`datetime="${issue.date}"`), `${idx.rel}: archive issue ${issue.slug} misses date`);
+    assert.ok(archive.includes(esc(issue[idx.lang].title)), `${idx.rel}: archive issue ${issue.slug} misses title`);
+  }
+  // Card counts and ItemList cover every material of the Notes section.
+  const expectedCount = notesData.guides.length + data.posts.length + notePages.length;
+  assert.equal((s.match(/<article class="note-card note-card--/g) || []).length, expectedCount, `${idx.rel}: card count`);
+  assert.equal((s.match(/<article class="note-card note-card--news">/g) || []).length, data.posts.length, `${idx.rel}: news card count`);
+  assert.equal((s.match(/<article class="note-card note-card--guide">/g) || []).length, notesData.guides.length, `${idx.rel}: guide card count`);
+  assert.equal((s.match(/<article class="note-card note-card--note">/g) || []).length, notePages.length, `${idx.rel}: authored note card count`);
+  const ldMatch = s.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(ldMatch, `${idx.rel}: JSON-LD missing`);
+  const graph = JSON.parse(ldMatch[1])["@graph"];
+  const collection = graph.find((x) => x["@type"] === "CollectionPage");
+  assert.ok(collection && collection.url === idx.canonical, `${idx.rel}: CollectionPage URL`);
+  const list = graph.find((x) => x["@type"] === "ItemList");
+  assert.ok(list, `${idx.rel}: ItemList JSON-LD is missing`);
+  assert.equal(list.itemListElement.length, expectedCount, `${idx.rel}: ItemList count`);
+  assert.deepEqual(list.itemListElement.map((x) => x.position), list.itemListElement.map((_, i) => i + 1), `${idx.rel}: ItemList positions`);
+  const noteUrls = list.itemListElement.map((x) => x.url);
+  for (const post of data.posts) assert.ok(noteUrls.includes(`${idx.origin}${idx.prefix}/news/${post.slug}/`), `${idx.rel}: ItemList misses story ${post.slug}`);
+  for (const g of notesData.guides) assert.ok(noteUrls.includes(`${idx.origin}${en ? g.url_en : g.url_ru}`), `${idx.rel}: ItemList misses guide ${g.slug}`);
+  for (const note of notePages) assert.ok(noteUrls.includes(`${idx.origin}${idx.prefix}/notes/${note.slug}/`), `${idx.rel}: ItemList misses note ${note.slug}`);
+  // Old index files are gone and no retired index is linked here.
+  for (const old of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+    assert.equal(fs.existsSync(path.join(site, old)), false, `${old}: legacy section index must be removed`);
+  }
+  assert.ok(!s.includes('href="/news/"') && !s.includes('href="/guides/"') && !s.includes('href="/en/news/"') && !s.includes('href="/en/guides/"'), `${idx.rel}: link to a retired section index is back`);
+}
+assert.doesNotMatch(notesPageEn.replace(/<details class="lang-switch">[\s\S]*?<\/details>/g, ""), /[А-Яа-яЁё]/, "EN Notes index: Russian text left");
 
 // --- RSS: one item per story, pointing at the story page (not a digest or fragment)
 assert.match(rssRu, /<rss version="2\.0"/);
 assert.match(rssEn, /<rss version="2\.0"/);
+// B121: the RSS feeds remain the archived news feed, now presented as Notes.
+assert.ok(rssRu.includes("<title>Diagnorium — Заметки</title>"), "RU RSS: channel title must be Notes");
+assert.ok(rssEn.includes("<title>Diagnorium — Notes</title>"), "EN RSS: channel title must be Notes");
+assert.ok(rssRu.includes("<link>https://diagnorium.ru/notes/</link>"), "RU RSS: channel link must point at /notes/");
+assert.ok(rssEn.includes("<link>https://diagnorium.com/en/notes/</link>"), "EN RSS: channel link must point at /en/notes/");
+assert.ok(rssRu.includes('<atom:link href="https://diagnorium.ru/news/rss.xml" rel="self" type="application/rss+xml"/>'), "RU RSS: self link must stay /news/rss.xml");
+assert.ok(rssEn.includes('<atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>'), "EN RSS: self link must stay /en/news/rss.xml");
+assert.ok(rssRu.includes("Заметки Diagnorium: инструкции, разборы, релизы и архив новостей"), "RU RSS: channel description must describe Notes");
+assert.ok(rssEn.includes("Diagnorium Notes: guides, explainers, releases and archived news"), "EN RSS: channel description must describe Notes");
+assert.doesNotMatch(rssRu, /<title>Diagnorium — Новости<\/title>/, "RU RSS: old News title is back");
+assert.doesNotMatch(rssEn, /<title>Diagnorium — News<\/title>/, "EN RSS: old News title is back");
 for (const [rss, lang] of [[rssRu, "ru"], [rssEn, "en"]]) {
   const items = (rss.match(/<item>/g) || []).length;
   assert.equal(items, data.posts.length, `RSS ${lang}: expected one item per story`);
@@ -475,36 +520,73 @@ for (const issue of data.issues) {
     assert.ok(chunk.includes('hreflang="x-default"'), `${rel}: archive x-default for ${issue.slug}`);
   }
 }
-for (const [rel, loc] of [["sitemap.xml", "https://diagnorium.ru/news/"], ["sitemap-en.xml", "https://diagnorium.com/en/news/"]]) {
+// B121: the News index loc is replaced by the Notes index, while every story
+// and archive keeps its url.
+for (const [rel, loc] of [["sitemap.xml", "https://diagnorium.ru/notes/"], ["sitemap-en.xml", "https://diagnorium.com/en/notes/"]]) {
   const s = readSite(rel);
   const at = s.indexOf(`<loc>${loc}</loc>`);
-  assert.ok(at >= 0, `${rel}: news loc missing`);
-  const lastmod = (s.slice(at).match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
-  assert.equal(lastmod, data.posts[0].date, `${rel}: news lastmod must match the latest story`);
+  assert.ok(at >= 0, `${rel}: Notes index loc missing`);
+  const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
+  assert.ok(chunk.includes(`<lastmod>${data.posts[0].date}</lastmod>`), `${rel}: Notes index lastmod must match the latest story`);
+  assert.ok(chunk.includes('hreflang="ru" href="https://diagnorium.ru/notes/"'), `${rel}: Notes ru alternate is missing`);
+  assert.ok(chunk.includes('hreflang="en" href="https://diagnorium.com/en/notes/"'), `${rel}: Notes en alternate is missing`);
+  assert.ok(chunk.includes('hreflang="x-default" href="https://diagnorium.com/en/notes/"'), `${rel}: Notes x-default is missing`);
+  assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${rel}: retired News/Guides index loc is back`);
+  assert.ok(s.includes("<!-- notes:pages:start -->") && s.includes("<!-- notes:pages:end -->"), `${rel}: notes:pages sitemap block is missing`);
+}
+// Authored note pages are listed in the sitemap of their language (RU-only notes only in sitemap.xml).
+for (const note of notesData.notes || []) {
+  for (const lang of ["ru", "en"]) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const pageRel = lang === "en" ? `en/notes/${note.slug}/index.html` : `notes/${note.slug}/index.html`;
+    if (!body || !fs.existsSync(path.join(site, "notes", body)) || !fs.existsSync(path.join(site, pageRel))) continue;
+    const sitemap = lang === "en" ? sitemapEn : sitemapRu;
+    const own = lang === "en" ? `https://diagnorium.com/en/notes/${note.slug}/` : `https://diagnorium.ru/notes/${note.slug}/`;
+    const at = sitemap.indexOf(`<loc>${own}</loc>`);
+    assert.ok(at >= 0, `${lang}: note ${note.slug} is missing from the sitemap`);
+    const chunk = sitemap.slice(at, sitemap.indexOf("</url>", at) + 6);
+    assert.ok(chunk.includes(`<lastmod>${note.updated_at || note.date}</lastmod>`), `${lang}: note ${note.slug} lastmod`);
+    assert.ok(chunk.includes('hreflang="ru"'), `${lang}: note ${note.slug} ru alternate`);
+    assert.ok(chunk.includes('hreflang="x-default"'), `${lang}: note ${note.slug} x-default`);
+  }
 }
 assert.doesNotMatch(sitemapRu + sitemapEn, /news\/#post-|news\/[^<]*#post-/, "sitemap still uses fragment links");
 
-// --- Discoverability: news stays in the top nav of all nine home locales
-const navNews = [
-  ["index.html", "news/", "Новости"],
-  ["en/index.html", "news/", "News"],
-  ["es/index.html", "/en/news/", "Noticias"],
-  ["zh-cn/index.html", "/en/news/", "新闻"],
-  ["hi/index.html", "/en/news/", "समाचार"],
-  ["ar/index.html", "/en/news/", "أخبار"],
-  ["pt-br/index.html", "/en/news/", "Notícias"],
-  ["de/index.html", "/en/news/", "Nachrichten"],
-  ["ja/index.html", "/en/news/", "ニュース"],
+// --- B121: the single Notes section replaces News/Guides in every locale nav --
+const navNotes = [
+  ["index.html", "notes/", "Заметки"],
+  ["en/index.html", "notes/", "Notes"],
+  ["es/index.html", "/en/notes/", "Notas"],
+  ["zh-cn/index.html", "/en/notes/", "笔记"],
+  ["hi/index.html", "/en/notes/", "नोट्स"],
+  ["ar/index.html", "/en/notes/", "ملاحظات"],
+  ["pt-br/index.html", "/en/notes/", "Notas"],
+  ["de/index.html", "/en/notes/", "Notizen"],
+  ["ja/index.html", "/en/notes/", "ノート"],
 ];
-for (const [rel, href, label] of navNews) {
-  const nav = (readSite(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
-  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav news link missing`);
+for (const [rel, href, label] of navNotes) {
+  const s = readSite(rel);
+  const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav Notes link is missing`);
+  assert.ok(!nav.includes('href="/en/news/"') && !nav.includes('href="/en/guides/"') && !nav.includes('href="news/"') && !nav.includes('href="guides/"'), `${rel}: old News/Guides nav links are back`);
+  if (rel === "index.html" || rel === "en/index.html") {
+    assert.doesNotMatch(nav, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${rel}: old section labels are back in the nav`);
+  }
 }
-assert.ok(readSite("index.html").includes('<a href="news/">Новости</a>'), "RU home: news link missing");
-assert.ok(readSite("en/index.html").includes('<a href="news/">News</a>'), "EN home: news link missing");
-assert.ok(sitemapRu.includes("<loc>https://diagnorium.ru/news/</loc>"), "RU sitemap: news missing");
-assert.ok(sitemapEn.includes("<loc>https://diagnorium.com/en/news/</loc>"), "EN sitemap: news missing");
-assert.ok(llms.includes("https://diagnorium.ru/news/"), "llms.txt: news missing");
+for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed`);
+}
+for (const rel of ["notes/index.html", "en/notes/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), true, `${rel}: Notes index is missing`);
+}
+assert.ok(sitemapRu.includes("<loc>https://diagnorium.ru/notes/</loc>"), "RU sitemap: Notes missing");
+assert.ok(sitemapEn.includes("<loc>https://diagnorium.com/en/notes/</loc>"), "EN sitemap: Notes missing");
+assert.ok(!sitemapRu.includes("<loc>https://diagnorium.ru/news/</loc>") && !sitemapRu.includes("<loc>https://diagnorium.ru/guides/</loc>"), "RU sitemap: retired News/Guides index is back");
+assert.ok(!sitemapEn.includes("<loc>https://diagnorium.com/en/news/</loc>") && !sitemapEn.includes("<loc>https://diagnorium.com/en/guides/</loc>"), "EN sitemap: retired News/Guides index is back");
+assert.ok(llms.includes("Notes (RU): https://diagnorium.ru/notes/"), "llms.txt: Notes (RU) section missing");
+assert.ok(llms.includes("Notes (EN): https://diagnorium.com/en/notes/"), "llms.txt: Notes (EN) section missing");
+assert.ok(llms.includes("News archive"), "llms.txt: news archive section missing");
+assert.ok(llms.includes("Archived news stories"), "llms.txt: archived news stories section missing");
 
 // --- llms.txt: all split stories, archives, no anchor links
 for (const post of data.posts) {
@@ -517,6 +599,16 @@ for (const issue of data.issues) {
 }
 assert.ok(!llms.includes("news/#post-"), "llms.txt: old news anchor link is back");
 assert.ok(!/Every news issue has a permanent page/.test(llms), "llms.txt: old digest-only wording is back");
+// B121: every existing authored note page (including the RU-only Habr copy) is listed.
+for (const note of notesData.notes || []) {
+  for (const lang of ["ru", "en"]) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const pageRel = lang === "en" ? `en/notes/${note.slug}/index.html` : `notes/${note.slug}/index.html`;
+    if (!body || !fs.existsSync(path.join(site, "notes", body)) || !fs.existsSync(path.join(site, pageRel))) continue;
+    const url = lang === "en" ? `https://diagnorium.com/en/notes/${note.slug}/` : `https://diagnorium.ru/notes/${note.slug}/`;
+    assert.ok(llms.includes(url), `llms.txt: note ${note.slug} (${lang}) is missing`);
+  }
+}
 
 // --- The share script is tiny, local and does not touch the network.
 const share = readSite("assets/share.js");
@@ -581,4 +673,4 @@ for (const issue of data.issues) {
   }
 }
 
-console.log(`News regression: OK (${data.posts.length} separate stories, ${data.issues.length} archive issue(s), ${newsFiles.length} news pages, ${checkedLinks} internal links/anchors, latest ${data.posts[0].date})`);
+console.log(`Notes/news archive regression: OK (${data.posts.length} archived stories, ${data.issues.length} archive issue(s), ${newsFiles.length} news pages, ${checkedLinks} internal links/anchors, Notes index RU/EN, latest ${data.posts[0].date})`);

@@ -9,7 +9,7 @@ Getting started (Windows 10/11 x64; portable, no installation):
 - Reports are saved locally and opened from the app; the app can save a copy via "Save as…" (dialog starts in Downloads, any folder allowed); nothing is uploaded. Diagnorium uses the internet only when you act: for the Internet check and for the manual update check. Automatic and background update checks do not run; diagnostic data is not sent.
 - Updates (1.7.0, also in 1.7.1/1.7.2): “More” → “About Diagnorium” → “Check for updates”. It shows whether a newer stable version exists and opens the official download page or release notes; the app does not download, install or run a new version automatically.
 - 1.7.1 (29.12.2026) is a rebuild of 1.7.0 with no functional changes: 1.7.0 is revoked in the update manifest because Microsoft Defender on Windows 11 with updated signatures flagged it as Trojan:Win32/Wacatac.C!ml (Windows 10 reported the same file clean).
-- 1.7.2 (29.12.2026) removes the redundant “Terms in plain words” section from the result screen and the short HTML report; the “What to do next” section stays. Diagnostics and report schema 0.2 are unchanged.
+- 1.7.2 (29.12.2026) removes the redundant “Terms in plain words” section from the result screen and the short HTML report; the “What to do next” section stays. Diagnostics and report schema 0.2 are unchanged. Notes (RU): https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/ · (EN): https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/
 - ZIP with README (fallback): https://diagnorium.ru/download/Diagnorium-1.7.2-win-x64.zip
 - Checksums: https://diagnorium.ru/download/SHA256SUMS.txt
 - Unsigned build: SmartScreen may warn — "More info" → "Run anyway".
@@ -23,35 +23,37 @@ Canonical pages:
 - English example report: https://diagnorium.com/en/report/?demo=1
 - How Watch works (RU): https://diagnorium.ru/watch/ — what the report contains, a fictional example result, thresholds and limits
 - How Watch works (EN): https://diagnorium.com/en/watch/ — what the report contains, a fictional example result, thresholds and limits
-- Guides (RU): https://diagnorium.ru/guides/ — symptom-first Windows troubleshooting articles: what to check, which built-in tools help and what Diagnorium does and does not show.
-- Guides (EN): https://diagnorium.com/en/guides/
+- Notes (RU): https://diagnorium.ru/notes/ — the single section with guides, explainers, releases and archived news; articles are updated and dated.
+- Notes (EN): https://diagnorium.com/en/notes/
+- Note — Diagnorium 1.7.2: “Terms in plain words” removed — RU: https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/ · EN: https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/
+- Note — Diagnorium: открытая утилита для диагностики Windows на Go (RU, копия статьи с Хабра): https://diagnorium.ru/notes/diagnorium-habr/
 - Guide — Disk at 100%: what it means and what to check — RU: https://diagnorium.ru/guides/disk-100/ · EN: https://diagnorium.com/en/guides/disk-100/
 - Guide — Windows takes long to start: how to disable startup apps — RU: https://diagnorium.ru/guides/startup/ · EN: https://diagnorium.com/en/guides/startup/
 - Guide — HWiNFO CSV log: how to record sensors and check cooling — RU: https://diagnorium.ru/guides/hwinfo-cooling/ · EN: https://diagnorium.com/en/guides/hwinfo-cooling/
-- News (RU, daily): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
-- News (EN, daily): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
-- News stories (29.12.2026):
+- News archive (RU; old daily issues, now part of Notes): https://diagnorium.ru/news/ · RSS: https://diagnorium.ru/news/rss.xml
+- News archive (EN; old daily issues, now part of Notes): https://diagnorium.com/en/news/ · RSS: https://diagnorium.com/en/news/rss.xml
+- Archived news stories (29.12.2026):
   - WinRust на 4 ГБ ОЗУ: Диспетчер задач открывается в 10 раз быстрее — RU: https://diagnorium.ru/news/2026-12-29-winrust-windows-latest-test/ · EN: https://diagnorium.com/en/news/2026-12-29-winrust-windows-latest-test/
   - Chrome переписывает вкладки и адресную строку на Rust — пока медленнее — RU: https://diagnorium.ru/news/2026-12-29-chrome-rust-ui-prototypes/ · EN: https://diagnorium.com/en/news/2026-12-29-chrome-rust-ui-prototypes/
-- News stories (28.12.2026):
+- Archived news stories (28.12.2026):
   - Asahi Linux 7.4: hardware video, trackpad and KVM on M3 — RU: https://diagnorium.ru/news/2026-12-28-asahi-linux-7-4/ · EN: https://diagnorium.com/en/news/2026-12-28-asahi-linux-7-4/
   - M4 Max on Linux: up to 2.8× longer battery life after 18 fixes — RU: https://diagnorium.ru/news/2026-12-28-m4-max-linux-battery/ · EN: https://diagnorium.com/en/news/2026-12-28-m4-max-linux-battery/
-- News stories (27.12.2026):
+- Archived news stories (27.12.2026):
   - WinRust 0.9.0: a Rust Windows shell gets more than 700 commits — RU: https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/ · EN: https://diagnorium.com/en/news/2026-12-27-winrust-0-9-0/
   - Omarchy 4.6.3 installed on Snapdragon X2 without a Windows partition — RU: https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/ · EN: https://diagnorium.com/en/news/2026-12-27-omarchy-snapdragon-x2/
-- News stories (26.12.2026):
+- Archived news stories (26.12.2026):
   - Smooth 0.5: a taskbar and Start menu in Rust — RU: https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/ · EN: https://diagnorium.com/en/news/2026-12-26-smooth-windows-shell-rust/
   - Windows 11 is getting a native NVMe driver — RU: https://diagnorium.ru/news/2026-12-26-windows-11-native-nvme/ · EN: https://diagnorium.com/en/news/2026-12-26-windows-11-native-nvme/
   - Hyperbox 0.1.80: an email client in Rust — RU: https://diagnorium.ru/news/2026-12-26-hyperbox-rust-email-client/ · EN: https://diagnorium.com/en/news/2026-12-26-hyperbox-rust-email-client/
-- News stories (25.12.2026):
+- Archived news stories (25.12.2026):
   - AIDA64: sensors, SMART, stress tests and benchmarks — RU: https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/ · EN: https://diagnorium.com/en/news/2026-12-25-aida64-sensors-smart-stress/
   - Diagnorium: a free report and a slowdown episode — RU: https://diagnorium.ru/news/2026-12-25-diagnorium-free-report/ · EN: https://diagnorium.com/en/news/2026-12-25-diagnorium-free-report/
   - AIDA64 or Diagnorium: not a replacement, a different scenario — RU: https://diagnorium.ru/news/2026-12-25-aida64-vs-diagnorium/ · EN: https://diagnorium.com/en/news/2026-12-25-aida64-vs-diagnorium/
-- News stories (24.12.2026):
+- Archived news stories (24.12.2026):
   - WinRust: a Windows shell in Rust — RU: https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-winrust-windows-rust/
   - WordCraft: an open-source word processor in Rust — RU: https://diagnorium.ru/news/2026-12-24-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-24-wordcraft-rust/
 - Each news story has its own permanent page (RU/EN); the news index lists separate stories and every RSS item links to one story.
-- Old daily digest URLs stay as archive pages that link to the split stories: RU: https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/ · https://diagnorium.ru/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.ru/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.ru/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/ · https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.com/en/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
+- Old daily digest URLs remain archive pages that link to the split stories (the daily feed is stopped): RU: https://diagnorium.ru/news/2026-12-29-winrust-chrome-rust/ · https://diagnorium.ru/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.ru/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.ru/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.ru/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.ru/news/2026-12-24-winrust-wordcraft-rust/ · EN: https://diagnorium.com/en/news/2026-12-29-winrust-chrome-rust/ · https://diagnorium.com/en/news/2026-12-28-asahi-aurora-linux/ · https://diagnorium.com/en/news/2026-12-27-winrust-omarchy-snapdragon/ · https://diagnorium.com/en/news/2026-12-26-smooth-nvme-hyperbox/ · https://diagnorium.com/en/news/2026-12-25-diagnorium-vs-aida64/ · https://diagnorium.com/en/news/2026-12-24-winrust-wordcraft-rust/
 - Life after Windows (RU): https://diagnorium.ru/beyond-windows/
 - Life after Windows (EN): https://diagnorium.com/en/beyond-windows/
 
@@ -65,7 +67,7 @@ Other language versions (home / Beyond Windows):
 - Japanese: https://diagnorium.com/ja/ · https://diagnorium.com/ja/beyond-windows/
 - The report viewer is currently available in Russian and English only.
 
-What is new in 1.7.0 “Updates and clarity” (also in 1.7.1):
+What is new in 1.7.0 “Updates and clarity” (also in 1.7.1/1.7.2):
 - Update check (B118): “More” → “About Diagnorium” → “Check for updates” — manual only, in WebView2 and the built-in fallback; reports “You have the latest version”, “Version X is available” with “Go to download” and “What’s new”, no connection, manifest error, or a withdrawn version. “Go to download” opens the official /download/ page; “What’s new” opens release notes. A new version is not downloaded, installed or run automatically, and no background/automatic checks run. The manifest is a static HTTPS JSON; it sends no diagnostic data (the server sees standard HTTP request data, including IP).
 - HWiNFO cooling import (B116): “Check cooling from an HWiNFO log…” now opens an explanatory step before the file picker with “How to get a CSV”, “Choose CSV…”, “Cancel” and a link to the official HWiNFO website; the step says that HWiNFO is a separate program that Diagnorium does not install, download or run, and that only an HWiNFO sensor CSV log is accepted. Missing load phases is an analysis limitation, not an import error. Guide: https://diagnorium.ru/guides/hwinfo-cooling/ · https://diagnorium.com/en/guides/hwinfo-cooling/
 
@@ -103,7 +105,7 @@ Downloads:
 
 Feedback: email support@diagnorium.com or use the Telegram channel below.
 
-Telegram channel (daily news, RU): https://t.me/diagnorium
+Telegram channel (notes and updates, RU): https://t.me/diagnorium
 Telegram chat (RU): https://t.me/+5u5NoPY73rc0M2Ri
 Source code: https://github.com/martiyanov/diagnorium-go
 Release: https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.2

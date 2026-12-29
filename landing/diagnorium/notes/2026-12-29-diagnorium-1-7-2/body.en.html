@@ -1,0 +1,22 @@
+<p>On 29 December 2026 Diagnorium 1.7.2 was released — a small patch on top of 1.7.1. At the owner's request, the “Terms in plain words” section was removed from the app and the short HTML report: it turned out to be redundant.</p>
+
+<h2>What changed</h2>
+<ul>
+  <li>In the app (WebView2), the collapsible “Terms in plain words” blocks are gone from both the Computer and Internet result screens.</li>
+  <li>The short HTML report (Russian and English) no longer has the terms heading or list; the “What to do next” section stays.</li>
+  <li>Diagnostics, report schema 0.2 and other features are unchanged.</li>
+  <li>1.7.1 remains a valid version: its update check offers 1.7.2. Version 1.7.0 is still revoked in the manifest.</li>
+</ul>
+
+<h2>Where to download</h2>
+<p>The current version is <a href="/en/download/">Diagnorium 1.7.2</a> (Windows 10/11 x64, no installation). The <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.2">GitHub Release v1.7.2</a> and the updated <a href="/download/SHA256SUMS.txt">SHA256SUMS.txt</a> are published.</p>
+<ul>
+  <li><code>Diagnorium.exe</code> — SHA-256 <code>867f9936a1897d670464fab037e7dc69e8f7b07c37fb03047abcb23186356e6d</code></li>
+  <li><code>Diagnorium-1.7.2-win-x64.zip</code> — SHA-256 <code>a80d471ec47e3b938629c18d35ae1c4a2cd01ad0a5ae6933e4546b74a7fdb48d</code></li>
+</ul>
+
+<h2>Checks</h2>
+<p>The EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan on Windows 10 and Windows 11 with signatures 1.469.17.0 — no threats detected. Launching 1.7.2 in WebView2 on Windows 11 produced no Defender detections: the Computer Quick Scan result has no “Terms in plain words” block, and “Check for updates” reports “You have the latest version of Diagnorium.” Go tests and 20 Node regressions pass.</p>
+
+<h2>What next</h2>
+<p>The Notes section replaces the former News and Guides: it will hold instructions, explainers, releases and notes about Diagnorium and Windows. The daily news feed is stopped; older materials remain in the archive.</p>

@@ -51,6 +51,11 @@ const files = [
   "en/beyond-windows/index.html",
   "assets/analyzer.en.js", "download/README.en.txt",
 ];
+// B121: the English Notes index and every authored EN note page are public
+// English pages too; the language menu is the only place Russian is allowed.
+for (const file of fs.readdirSync(path.join(site, "en", "notes"), { recursive: true })) {
+  if (String(file).endsWith("index.html")) files.push("en/notes/" + String(file).split(path.sep).join("/"));
+}
 for (const rel of files) {
   let s = fs.readFileSync(path.join(site, rel), "utf8");
   // The language menu intentionally lists language names in their own scripts.
@@ -62,6 +67,18 @@ const enReport = fs.readFileSync(path.join(site, "en/report/index.html"), "utf8"
 const enReportSource = fs.readFileSync(path.join(site, "en/report/report.en.js"), "utf8");
 const ruReportSource = fs.readFileSync(path.join(site, "report/report.js"), "utf8");
 assert.match(enIndex, /<html lang="en">/);
+// B121: the English top nav and footer have one Notes link, not old News/Guides.
+const enHomeNav = (enIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+assert.ok(enHomeNav.includes('<a href="notes/">Notes</a>'), "EN home: Notes nav link is missing");
+assert.doesNotMatch(enHomeNav, /href="(?:\.\/)?(?:news|guides)\/"/, "EN home: old News/Guides nav links are back");
+assert.doesNotMatch(enHomeNav, />\s*(?:News|Guides)\s*</, "EN home: old News/Guides labels are back in the nav");
+const enHomeFooter = (enIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
+assert.ok(enHomeFooter.includes('<a href="notes/">Notes</a>'), "EN home footer: Notes link is missing");
+assert.doesNotMatch(enHomeFooter, />\s*(?:News|Guides)\s*</, "EN home footer: old News/Guides labels are back");
+for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed`);
+}
+assert.equal(fs.existsSync(path.join(site, "en/notes/index.html")), true, "EN Notes index is missing");
 // B104: the wheel is gone from both reports; the summary dashboard replaced it.
 assert.match(enReportSource, /function summaryHtml\(/, "English report must render the summary dashboard");
 assert.match(enReportSource, /id="report-summary"/);

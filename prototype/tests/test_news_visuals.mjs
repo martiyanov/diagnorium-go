@@ -359,12 +359,18 @@ for (const post of legacy) {
     assert.ok(html.includes(`<meta property="og:image:alt" content="${escHtml(genericAlts[lang])}">`), `${rel}: legacy og:image:alt missing`);
   }
 }
-for (const rel of ["news/index.html", "en/news/index.html"]) {
+// B121: the archive news cards stay on legacy story/archive pages, while the
+// single Notes index uses the general site OG card instead of the news banner.
+const pageOg = {
+  ru: "https://diagnorium.ru/og-image-ru.png",
+  en: "https://diagnorium.com/og-image-en.png",
+};
+for (const rel of ["notes/index.html", "en/notes/index.html"]) {
   const lang = rel.startsWith("en/") ? "en" : "ru";
   const html = readSite(rel);
-  assert.ok(html.includes(`<meta property="og:image" content="${genericUrls[lang]}">`), `${rel}: index og:image missing`);
-  assert.ok(html.includes(`<meta property="og:image:alt" content="${escHtml(genericAlts[lang])}">`), `${rel}: index og:image:alt missing`);
-  assert.ok(!html.includes("/og-image-ru.png") && !html.includes("/og-image-en.png"), `${rel}: old general OG is back`);
+  assert.ok(html.includes(`<meta property="og:image" content="${pageOg[lang]}">`), `${rel}: Notes index og:image missing`);
+  assert.ok(html.includes(`<meta name="twitter:image" content="${pageOg[lang]}">`), `${rel}: Notes index twitter:image missing`);
+  assert.ok(!html.includes(genericUrls[lang]), `${rel}: archive news OG banner must not be used for the Notes index`);
 }
 for (const issue of issues) {
   for (const lang of ["ru", "en"]) {

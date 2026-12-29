@@ -273,4 +273,156 @@ assert.equal(metricaPixels, 20);
 assert.match(read("style.css"), /\.metrika-pixel \{/);
 assert.match(read("report/report.css"), /\.metrika-pixel \{/);
 
+// --- B121: the single Notes section replaces the News and Guides indexes -----
+for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed (redirect to /notes/)`);
+}
+const notesData = JSON.parse(read("notes/notes.json"));
+const newsData = JSON.parse(read("news/posts.json"));
+function existingNotePages(lang) {
+  const out = [];
+  for (const note of notesData.notes || []) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const dir = lang === "en" ? path.join("en", "notes") : "notes";
+    if (body && fs.existsSync(path.join(site, "notes", body)) && fs.existsSync(path.join(site, dir, note.slug, "index.html"))) out.push(note);
+  }
+  return out;
+}
+const notesIndexes = [
+  {
+    rel: "notes/index.html", lang: "ru-RU", canonical: "https://diagnorium.ru/notes/",
+    ru: "https://diagnorium.ru/notes/", en: "https://diagnorium.com/en/notes/",
+    title: "Заметки — Diagnorium", image: "https://diagnorium.ru/og-image-ru.png",
+    rss: "/news/rss.xml", notesUrl: "https://diagnorium.ru/notes/",
+    home: "https://diagnorium.ru/", notePrefix: "https://diagnorium.ru/notes/",
+  },
+  {
+    rel: "en/notes/index.html", lang: "en-US", canonical: "https://diagnorium.com/en/notes/",
+    ru: "https://diagnorium.ru/notes/", en: "https://diagnorium.com/en/notes/",
+    title: "Notes — Diagnorium", image: "https://diagnorium.com/og-image-en.png",
+    rss: "/en/news/rss.xml", notesUrl: "https://diagnorium.com/en/notes/",
+    home: "https://diagnorium.com/en/", notePrefix: "https://diagnorium.com/en/notes/",
+  },
+];
+for (const idx of notesIndexes) {
+  const s = read(idx.rel);
+  const en = idx.lang === "en-US";
+  assert.equal(fs.existsSync(path.join(site, idx.rel)), true, `${idx.rel}: Notes index is missing`);
+  assert.ok(s.includes(`<title>${idx.title}</title>`), `${idx.rel}: title`);
+  assert.ok(s.includes(`<link rel="canonical" href="${idx.canonical}">`), `${idx.rel}: canonical`);
+  assert.ok(s.includes(`<link rel="alternate" hreflang="ru" href="${idx.ru}">`), `${idx.rel}: ru hreflang`);
+  assert.ok(s.includes(`<link rel="alternate" hreflang="en" href="${idx.en}">`), `${idx.rel}: en hreflang`);
+  assert.ok(s.includes(`<link rel="alternate" hreflang="x-default" href="${idx.en}">`), `${idx.rel}: x-default hreflang`);
+  assert.ok(s.includes(`<meta property="og:type" content="website">`), `${idx.rel}: og:type`);
+  assert.ok(s.includes(`<meta property="og:url" content="${idx.canonical}">`), `${idx.rel}: og:url`);
+  assert.ok(s.includes(`<meta property="og:image" content="${idx.image}">`), `${idx.rel}: og:image must be the general OG card`);
+  assert.ok(s.includes(`<meta name="twitter:image" content="${idx.image}">`), `${idx.rel}: twitter:image must be the general OG card`);
+  assert.ok(s.includes(`<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${idx.rss}">`), `${idx.rel}: RSS link`);
+  assert.ok(s.includes(`<h1>${en ? "Notes" : "Заметки"}</h1>`), `${idx.rel}: H1`);
+  const desc = s.match(/<meta name="description" content="([^"]+)">/)?.[1] || "";
+  const ld = JSON.parse(s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const graph = ld["@graph"];
+  const collection = graph.find((x) => x["@type"] === "CollectionPage");
+  assert.ok(collection, `${idx.rel}: CollectionPage JSON-LD missing`);
+  assert.equal(collection.url, idx.canonical, `${idx.rel}: CollectionPage url`);
+  assert.equal(collection.name, idx.title, `${idx.rel}: CollectionPage name`);
+  assert.equal(collection.inLanguage, idx.lang, `${idx.rel}: CollectionPage inLanguage`);
+  assert.equal(collection.description, desc, `${idx.rel}: CollectionPage description`);
+  const list = graph.find((x) => x["@type"] === "ItemList");
+  assert.ok(list, `${idx.rel}: ItemList JSON-LD missing`);
+  const expectedCount = notesData.guides.length + newsData.posts.length + existingNotePages(en ? "en" : "ru").length;
+  assert.equal(list.itemListElement.length, expectedCount, `${idx.rel}: ItemList item count`);
+  assert.deepEqual(list.itemListElement.map((x) => x.position), list.itemListElement.map((_, i) => i + 1), `${idx.rel}: ItemList positions`);
+  const urls = list.itemListElement.map((x) => x.url);
+  const origin = en ? "https://diagnorium.com" : "https://diagnorium.ru";
+  for (const g of notesData.guides) {
+    assert.ok(urls.includes(`${origin}${en ? g.url_en : g.url_ru}`), `${idx.rel}: guide ${g.slug} is missing from ItemList`);
+  }
+  for (const post of newsData.posts) {
+    assert.ok(urls.includes(`${origin}${en ? "/en" : ""}/news/${post.slug}/`), `${idx.rel}: archived story ${post.slug} is missing from ItemList`);
+  }
+  for (const note of existingNotePages(en ? "en" : "ru")) {
+    assert.ok(urls.includes(`${idx.notePrefix}${note.slug}/`), `${idx.rel}: note ${note.slug} is missing from ItemList`);
+  }
+  const crumbs = graph.find((x) => x["@type"] === "BreadcrumbList");
+  assert.ok(crumbs, `${idx.rel}: BreadcrumbList missing`);
+  assert.deepEqual(crumbs.itemListElement.map((x) => [x.name, x.item]), [[en ? "Home" : "Главная", idx.home], [en ? "Notes" : "Заметки", idx.canonical]], `${idx.rel}: breadcrumbs`);
+  const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(en ? '<a href="/en/notes/" aria-current="page">Notes</a>' : '<a href="/notes/" aria-current="page">Заметки</a>'), `${idx.rel}: Notes nav link must be current`);
+  assert.ok(!nav.includes('href="/en/news/"') && !nav.includes('href="/en/guides/"') && !nav.includes('href="/news/"') && !nav.includes('href="/guides/"'), `${idx.rel}: old News/Guides nav links are back`);
+}
+
+// Authored note pages: canonical, Article JSON-LD, Notes collection and breadcrumbs.
+for (const lang of ["ru", "en"]) {
+  const en = lang === "en";
+  for (const note of existingNotePages(lang)) {
+    const rel = en ? `en/notes/${note.slug}/index.html` : `notes/${note.slug}/index.html`;
+    const s = read(rel);
+    const title = en ? note.title_en : note.title_ru;
+    const description = en ? note.desc_en : note.desc_ru;
+    const updated = note.updated_at || note.date;
+    const canonical = `https://diagnorium.${en ? "com/en" : "ru"}/notes/${note.slug}/`;
+    const ruUrl = `https://diagnorium.ru/notes/${note.slug}/`;
+    const enUrl = `https://diagnorium.com/en/notes/${note.slug}/`;
+    assert.ok(s.includes(`<title>${title.replaceAll("&", "&amp;").replaceAll("<", "&lt;")} — Diagnorium</title>`), `${rel}: title`);
+    assert.ok(s.includes(`<link rel="canonical" href="${canonical}">`), `${rel}: canonical`);
+    if (fs.existsSync(path.join(site, "notes", note.slug, "index.html"))) assert.ok(s.includes(`<link rel="alternate" hreflang="ru" href="${ruUrl}">`), `${rel}: ru hreflang`);
+    if (fs.existsSync(path.join(site, "en", "notes", note.slug, "index.html"))) assert.ok(s.includes(`<link rel="alternate" hreflang="en" href="${enUrl}">`), `${rel}: en hreflang`);
+    assert.ok(s.includes(`<link rel="alternate" hreflang="x-default" href="${fs.existsSync(path.join(site, "en", "notes", note.slug, "index.html")) ? enUrl : ruUrl}">`), `${rel}: x-default hreflang`);
+    assert.ok(s.includes(`<meta property="og:image" content="${en ? "https://diagnorium.com/og-image-en.png" : "https://diagnorium.ru/og-image-ru.png"}">`), `${rel}: og:image must be the general OG card`);
+    const ld = JSON.parse(s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const graph = ld["@graph"];
+    const article = graph.find((x) => x["@type"] === "Article");
+    assert.ok(article, `${rel}: Article JSON-LD missing`);
+    assert.equal(article.headline, title, `${rel}: Article headline`);
+    assert.equal(article.description, description, `${rel}: Article description`);
+    assert.equal(article.url, canonical, `${rel}: Article url`);
+    assert.equal(article.inLanguage, en ? "en-US" : "ru-RU", `${rel}: Article inLanguage`);
+    assert.equal(article.datePublished, `${note.date}T10:00:00+03:00`, `${rel}: datePublished`);
+    assert.equal(article.dateModified, `${updated}T10:00:00+03:00`, `${rel}: dateModified`);
+    assert.equal(article.articleSection, en ? note.tag_en : note.tag_ru, `${rel}: articleSection`);
+    assert.equal(article.isPartOf?.["@id"], en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: isPartOf must point at Notes`);
+    assert.equal(article.mainEntityOfPage?.["@id"], canonical, `${rel}: mainEntityOfPage`);
+    const crumbs = graph.find((x) => x["@type"] === "BreadcrumbList");
+    assert.ok(crumbs, `${rel}: BreadcrumbList missing`);
+    assert.deepEqual(crumbs.itemListElement.map((x) => x.name), [en ? "Home" : "Главная", en ? "Notes" : "Заметки", title], `${rel}: breadcrumb names`);
+    assert.equal(crumbs.itemListElement[1].item, en ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/", `${rel}: breadcrumb Notes URL`);
+    assert.ok(s.includes(`<h1 id="note-title">${title.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</h1>`), `${rel}: H1`);
+    assert.ok(!s.includes('href="/en/guides/"') && !s.includes('href="/guides/"'), `${rel}: old Guides index link is back`);
+  }
+}
+
+// Sitemaps and llms.txt: Notes index, authored note pages, no retired section indexes.
+const notePagesRu = existingNotePages("ru");
+const notePagesEn = existingNotePages("en");
+for (const [file, loc, prefix, notes] of [
+  ["sitemap.xml", "https://diagnorium.ru/notes/", "https://diagnorium.ru/notes/", notePagesRu],
+  ["sitemap-en.xml", "https://diagnorium.com/en/notes/", "https://diagnorium.com/en/notes/", notePagesEn],
+]) {
+  const s = read(file);
+  const at = s.indexOf(`<loc>${loc}</loc>`);
+  assert.ok(at >= 0, `${file}: Notes index URL missing`);
+  const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
+  assert.ok(chunk.includes(`<lastmod>${newsData.posts[0].date}</lastmod>`), `${file}: Notes index lastmod must match the newest story`);
+  assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${file}: retired News/Guides index URL is back`);
+  assert.ok(s.includes("<!-- notes:pages:start -->") && s.includes("<!-- notes:pages:end -->"), `${file}: notes:pages sitemap block missing`);
+  for (const note of notes) {
+    const own = `${prefix}${note.slug}/`;
+    const a = s.indexOf(`<loc>${own}</loc>`);
+    assert.ok(a >= 0, `${file}: note page ${own} missing from sitemap`);
+    const noteChunk = s.slice(a, s.indexOf("</url>", a) + 6);
+    assert.ok(noteChunk.includes(`<lastmod>${note.updated_at || note.date}</lastmod>`), `${file}: lastmod for ${note.slug}`);
+    assert.ok(noteChunk.includes('hreflang="x-default"'), `${file}: x-default for ${note.slug}`);
+  }
+}
+const llmsNotes = read("llms.txt");
+assert.ok(llmsNotes.includes("https://diagnorium.ru/notes/"), "llms.txt: RU Notes index missing");
+assert.ok(llmsNotes.includes("https://diagnorium.com/en/notes/"), "llms.txt: EN Notes index missing");
+assert.ok(llmsNotes.includes("Notes (RU): https://diagnorium.ru/notes/"), "llms.txt: Notes (RU) section missing");
+assert.ok(llmsNotes.includes("Notes (EN): https://diagnorium.com/en/notes/"), "llms.txt: Notes (EN) section missing");
+assert.ok(llmsNotes.includes("Archived news stories"), "llms.txt: archived news stories section missing");
+assert.ok(llmsNotes.includes("News archive"), "llms.txt: news archive section missing");
+for (const note of notePagesRu) assert.ok(llmsNotes.includes(`https://diagnorium.ru/notes/${note.slug}/`), `llms.txt: RU note ${note.slug} missing`);
+for (const note of notePagesEn) assert.ok(llmsNotes.includes(`https://diagnorium.com/en/notes/${note.slug}/`), `llms.txt: EN note ${note.slug} missing`);
+
 console.log("SEO metadata, structured data, sitemaps, robots and IndexNow key: OK");

@@ -7,6 +7,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..");
 const site = path.join(repo, "landing", "diagnorium");
 const read = (rel) => fs.readFileSync(path.join(repo, rel), "utf8");
+// B121: the former /news/ and /guides/ indexes are 301 redirects to /notes/
+// and /en/notes/ on the VDS. The static index files are gone, so a link to
+// one of these legacy section roots is a redirect, not a dead local file.
+const legacySectionRedirects = new Set(["/news/", "/en/news/", "/guides/", "/en/guides/"]);
 
 // 1. All local href/src targets and same-page anchors must exist.
 function walk(dir) {
@@ -35,9 +39,27 @@ for (const file of walk(site)) {
     if (u.startsWith("?")) continue;
     const rawPath = u.split("#")[0].split("?")[0];
     if (!rawPath) continue;
+    if (legacySectionRedirects.has(rawPath)) continue;
     let target = rawPath.startsWith("/") ? path.join(site, rawPath) : path.resolve(path.dirname(file), rawPath);
     if (rawPath.endsWith("/") || (fs.existsSync(target) && fs.statSync(target).isDirectory())) target = path.join(target, "index.html");
     assert.ok(fs.existsSync(target), `${rel}: broken local reference ${u}`);
+  }
+}
+
+// B121: old section indexes are gone, the Notes indexes exist, and no page may
+// still link to the retired /news/, /guides/ roots (nav, footer or body).
+for (const rel of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), false, `${rel}: legacy section index must be removed (redirect to /notes/)`);
+}
+for (const rel of ["notes/index.html", "en/notes/index.html"]) {
+  assert.equal(fs.existsSync(path.join(site, rel)), true, `${rel}: Notes index is missing`);
+}
+for (const file of walk(site)) {
+  const rel = path.relative(site, file).replace(/\\/g, "/");
+  const s = fs.readFileSync(file, "utf8");
+  for (const m of s.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    const rawPath = m[1].split("#")[0].split("?")[0];
+    assert.ok(!legacySectionRedirects.has(rawPath), `${rel}: links to the retired section index ${rawPath}; link to /notes/ instead`);
   }
 }
 

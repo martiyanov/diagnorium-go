@@ -12,7 +12,7 @@ const ruFiles = [
   "index.html", "watch/index.html", "beyond-windows/index.html", "report/index.html", "report/report.js",
   "assets/analyzer.js", "privacy/index.html", "404.html",
   "download/README.txt", "download/README.en.txt", "llms.txt",
-  "guides/index.html", "guides/disk-100/index.html", "guides/startup/index.html",
+  "guides/disk-100/index.html", "guides/startup/index.html",
 ];
 const informal = /(?<![А-Яа-яЁёA-Za-z])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твою|твоего|твоей|твоём|твоем|давай|попробуй|скачай|нажми|выбери|открой|запусти|проверь|напиши|посмотри|расскажи|сохрани|возьми|выполни|запиши|остановись|загрузись|устанавливай|перезагрузись|дождись|выключи)(?![А-Яа-яЁёA-Za-z])/i;
 const banned = [
@@ -45,6 +45,22 @@ for (const rel of ruFiles) {
   }
 }
 assert.equal(hits, 0, `${hits} Russian style issue(s) found`);
+
+// B121: /guides/ index is gone. The Notes index and note pages are checked
+// with the same banned phrases, except that the release note legitimately
+// quotes the removed “Термины простыми словами” heading: it announces the
+// removal, it does not bring the block back. The informal-address rule still
+// applies in full.
+const notesIndexRu = read("notes/index.html");
+for (const m of notesIndexRu.matchAll(new RegExp(informal.source, "gi"))) {
+  assert.fail(`notes/index.html: informal Russian "${m[0]}" in: ...${notesIndexRu.slice(Math.max(0, m.index - 55), m.index + m[0].length + 60).replace(/\s+/g, " ")}...`);
+}
+for (const [re, label] of banned) {
+  if (/термины простыми словами/i.test(re.source)) continue;
+  assert.doesNotMatch(notesIndexRu, re, `notes/index.html: ${label}`);
+}
+assert.ok(notesIndexRu.includes("Все заметки"), "notes/index.html: the “Все заметки” section heading is missing");
+assert.ok(notesIndexRu.includes("Заметки · Diagnorium"), "notes/index.html: the Notes section heading is missing");
 
 // New plain-language rules for the pages edited in this pass. The main page,
 // report.js/analyzer.js and llms.txt are handled by other edits, so the new
@@ -121,6 +137,12 @@ const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || ["
 assert.match(footer, /1\.7\.2/, "version must be shown in the footer");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
+// B121: one Notes link replaces the old “Новости” + “Статьи” pair.
+assert.ok(nav.includes('<a href="notes/">Заметки</a>'), "main nav: Notes link is missing");
+assert.doesNotMatch(nav, /href="(?:\.\/)?(?:news|guides)\/"/, "main nav: old News/Guides links are back");
+assert.doesNotMatch(nav, />\s*(?:Новости|Статьи)\s*</, "main nav: old «Новости»/«Статьи» labels are back");
+assert.match(footer, /<a href="notes\/">Заметки<\/a>/, "footer: Notes link is missing");
+assert.doesNotMatch(footer, />\s*(?:Новости|Статьи)\s*</, "footer: old «Новости»/«Статьи» labels are back");
 assert.match(footer, /href="https:\/\/martiyanov\.com\/"/, "all-projects link must remain in the footer");
 const beyond = read("beyond-windows/index.html");
 assert.match(beyond, /Может быть, сначала попробовать Omarchy\?/);

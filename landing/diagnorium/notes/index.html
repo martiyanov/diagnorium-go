@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заметки — Diagnorium</title>
+<meta name="description" content="Заметки о Diagnorium и Windows: инструкции, разборы, релизы и заметки о приложениях. Один раздел вместо ежедневной новостной ленты: статьи обновляются, у каждой есть дата.">
+<link rel="canonical" href="https://diagnorium.ru/notes/">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/notes/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/notes/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/notes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:title" content="Заметки — Diagnorium">
+<meta property="og:description" content="Заметки о Diagnorium и Windows: инструкции, разборы, релизы и заметки о приложениях. Один раздел вместо ежедневной новостной ленты: статьи обновляются, у каждой есть дата.">
+<meta property="og:url" content="https://diagnorium.ru/notes/">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Заметки — Diagnorium">
+<meta name="twitter:description" content="Заметки о Diagnorium и Windows: инструкции, разборы, релизы и заметки о приложениях. Один раздел вместо ежедневной новостной ленты: статьи обновляются, у каждой есть дата.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=2898c4504efa">
+<style>
+
+.notes-main{max-width:1040px;margin:0 auto;padding:0 0 10px}
+.notes-hero{padding:30px 0 18px;border-bottom:2px solid var(--text)}
+.notes-hero .pill{margin:0}
+.notes-hero h1{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 12px}
+.notes-hero .lead{font-size:18px;line-height:1.55;max-width:760px;color:var(--ink-soft)}
+.notes-hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.notes-hero-meta a{color:var(--accent)}
+.notes-section-title{display:flex;align-items:baseline;gap:10px;margin:24px 0 0;font-size:14px;font-family:var(--mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.notes-section-title span{color:var(--accent)}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
+.note-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:15px 17px 14px}
+.note-card--guide{border-left:3px solid var(--accent)}
+.note-card--note{border-left:3px solid var(--text)}
+.note-card-tag{margin:0;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.note-card h2{font-size:clamp(19px,1.8vw,24px);line-height:1.2;letter-spacing:-.015em;margin:8px 0 8px}
+.note-card h2 a{color:var(--text);text-decoration:none}
+.note-card h2 a:hover,.note-card h2 a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.note-card-desc{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.note-card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--muted)}
+.note-card-foot a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.note-card-foot a:hover{text-decoration:underline}
+.notes-archive{margin:28px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.notes-archive summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-archive ul{margin:12px 0 0;padding-left:20px}
+.notes-archive li{margin:0 0 7px;font-size:14px;line-height:1.45}
+.notes-archive a{color:var(--text)}
+.notes-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.notes-crumbs a:hover,.notes-crumbs a:focus-visible{color:var(--text);border-bottom-color:var(--text)}
+.note-article{max-width:880px;margin:0 auto;padding:22px 0 8px}
+.note-head .pill{margin:0}
+.note-head h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+.note-head .lead{font-size:19px;line-height:1.55;max-width:780px}
+.note-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.note-source{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.note-source a{color:var(--accent)}
+.note-body{margin:30px 0 0;font-size:17px;line-height:1.68;color:var(--text)}
+.note-body h2{font-size:clamp(25px,2.6vw,33px);line-height:1.15;letter-spacing:-.02em;margin:34px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.note-body h3{font-size:21px;line-height:1.25;letter-spacing:-.01em;margin:24px 0 10px}
+.note-body h2+h3{margin-top:14px;padding-top:0;border-top:0}
+.note-body p{margin:0 0 14px}
+.note-body a{color:var(--accent)}
+.note-body ul,.note-body ol{margin:0 0 16px;padding-left:24px}
+.note-body li{margin:0 0 7px}
+.note-body li p{margin:0 0 6px}
+.note-body figure{margin:22px 0;padding:0}
+.note-body img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.note-body figcaption{margin-top:7px;font-size:13px;line-height:1.45;color:var(--muted)}
+.note-body blockquote{margin:18px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+.note-body blockquote p{margin:0 0 8px}
+.note-body blockquote p:last-child{margin:0}
+.note-body code{font-family:var(--mono);font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;word-break:break-word}
+.note-body pre{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.note-body pre code{background:none;border:0;padding:0}
+.note-body table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;line-height:1.45}
+.note-body th,.note-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.note-body th{background:var(--bg);font-weight:600}
+.note-foot{margin:34px 0 0;padding-top:16px;border-top:2px solid var(--text)}
+.note-foot h2{font-size:18px;margin:0 0 10px}
+.note-foot ul{margin:0;padding-left:20px}
+.note-foot li{margin:0 0 6px}
+@media(max-width:820px){.notes-grid{grid-template-columns:1fr}.note-body{font-size:16px}}
+
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://diagnorium.ru/notes/#webpage","url":"https://diagnorium.ru/notes/","name":"Заметки — Diagnorium","description":"Заметки о Diagnorium и Windows: инструкции, разборы, релизы и заметки о приложениях. Один раздел вместо ежедневной новостной ленты: статьи обновляются, у каждой есть дата.","inLanguage":"ru-RU","isPartOf":{"@id":"https://diagnorium.ru/#website"},"mainEntity":{"@id":"https://diagnorium.ru/notes/#itemlist"},"dateModified":"2026-12-29","primaryImageOfPage":{"@type":"ImageObject","url":"https://diagnorium.ru/og-image-ru.png","width":1200,"height":630},"publisher":{"@id":"https://diagnorium.ru/#organization"}},{"@type":"ItemList","@id":"https://diagnorium.ru/notes/#itemlist","name":"Заметки Diagnorium","itemListElement":[{"@type":"ListItem","position":1,"url":"https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/","name":"Diagnorium 1.7.2: убран раздел «Термины простыми словами»"},{"@type":"ListItem","position":2,"url":"https://diagnorium.ru/news/2026-12-29-chrome-rust-ui-prototypes/","name":"Chrome переписывает вкладки и адресную строку на Rust — пока медленнее"},{"@type":"ListItem","position":3,"url":"https://diagnorium.ru/news/2026-12-29-winrust-windows-latest-test/","name":"WinRust на 4 ГБ ОЗУ: Диспетчер задач открывается в 10 раз быстрее"},{"@type":"ListItem","position":4,"url":"https://diagnorium.ru/guides/startup/","name":"Windows долго запускается: как отключить программы в автозагрузке"},{"@type":"ListItem","position":5,"url":"https://diagnorium.ru/guides/hwinfo-cooling/","name":"Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium"},{"@type":"ListItem","position":6,"url":"https://diagnorium.ru/news/2026-12-28-asahi-linux-7-4/","name":"Asahi Linux 7.4: аппаратное видео, трекпад и KVM на M3"},{"@type":"ListItem","position":7,"url":"https://diagnorium.ru/news/2026-12-28-m4-max-linux-battery/","name":"M4 Max на Linux: до 2,8× дольше от батареи после 18 исправлений"},{"@type":"ListItem","position":8,"url":"https://diagnorium.ru/guides/disk-100/","name":"Диск загружен на 100%: что это значит и что проверить"},{"@type":"ListItem","position":9,"url":"https://diagnorium.ru/news/2026-12-27-omarchy-snapdragon-x2/","name":"Omarchy 4.6.3 поставили на Snapdragon X2 без раздела Windows"},{"@type":"ListItem","position":10,"url":"https://diagnorium.ru/news/2026-12-27-winrust-0-9-0/","name":"WinRust 0.9.0: оболочка Windows на Rust получила больше 700 коммитов"},{"@type":"ListItem","position":11,"url":"https://diagnorium.ru/news/2026-12-26-hyperbox-rust-email-client/","name":"Hyperbox 0.1.80: почтовый клиент на Rust"},{"@type":"ListItem","position":12,"url":"https://diagnorium.ru/news/2026-12-26-smooth-windows-shell-rust/","name":"Smooth 0.5: панель задач и «Пуск» на Rust"},{"@type":"ListItem","position":13,"url":"https://diagnorium.ru/news/2026-12-26-windows-11-native-nvme/","name":"Windows 11 получит нативный драйвер NVMe"},{"@type":"ListItem","position":14,"url":"https://diagnorium.ru/notes/diagnorium-habr/","name":"Diagnorium: открытая утилита для диагностики Windows на Go"},{"@type":"ListItem","position":15,"url":"https://diagnorium.ru/news/2026-12-25-aida64-vs-diagnorium/","name":"AIDA64 или Diagnorium: не замена, а другой сценарий"},{"@type":"ListItem","position":16,"url":"https://diagnorium.ru/news/2026-12-25-aida64-sensors-smart-stress/","name":"AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки"},{"@type":"ListItem","position":17,"url":"https://diagnorium.ru/news/2026-12-25-diagnorium-free-report/","name":"Diagnorium: бесплатный отчёт и эпизод замедления"},{"@type":"ListItem","position":18,"url":"https://diagnorium.ru/news/2026-12-24-winrust-windows-rust/","name":"WinRust: оболочка Windows на Rust"},{"@type":"ListItem","position":19,"url":"https://diagnorium.ru/news/2026-12-24-wordcraft-rust/","name":"WordCraft: открытый текстовый процессор на Rust"}]},{"@type":"BreadcrumbList","@id":"https://diagnorium.ru/notes/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://diagnorium.ru/"},{"@type":"ListItem","position":2,"name":"Заметки","item":"https://diagnorium.ru/notes/"}]}]}</script>
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — архив новостей" href="/news/rss.xml">
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/">Главная</a>
+      <a href="/download/">Загрузка</a>
+      <a href="/notes/" aria-current="page">Заметки</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/notes/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/notes/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main class="notes-main">
+    <header class="notes-hero">
+      <p class="pill"><span class="dot"></span> Заметки · Diagnorium</p>
+      <h1>Заметки</h1>
+      <p class="lead">Инструкции, разборы, релизы и заметки о Diagnorium и Windows. Один раздел вместо ежедневной новостной ленты: статьи можно обновлять, у каждого материала есть дата.</p>
+      <p class="notes-hero-meta"><span>19 материалов</span><span>Обновляется по мере выхода заметок</span><a href="/news/rss.xml">RSS</a></p>
+    </header>
+    <h2 class="notes-section-title">Все заметки <span>19</span></h2>
+    <div class="notes-grid">
+    <article class="note-card note-card--note">
+      <p class="note-card-tag">Релиз</p>
+      <h2><a href="/notes/2026-12-29-diagnorium-1-7-2/">Diagnorium 1.7.2: убран раздел «Термины простыми словами»</a></h2>
+      <p class="note-card-desc">Патч 1.7.2: из приложения и краткого HTML-отчёта убран раздел «Термины простыми словами»; «Что делать дальше» сохранён. Диагностика не менялась.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-29">29 декабря 2026</time></span><a href="/notes/2026-12-29-diagnorium-1-7-2/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Rust · Браузер</p>
+      <h2><a href="/news/2026-12-29-chrome-rust-ui-prototypes/">Chrome переписывает вкладки и адресную строку на Rust — пока медленнее</a></h2>
+      <p class="note-card-desc">Windows Latest нашло в ревью Chromium Rust-прототипы интерфейса Chrome. В тесте Google новая вкладка открывалась на 13–14 мс медленнее C++-версии.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-29">29 декабря 2026</time></span><a href="/news/2026-12-29-chrome-rust-ui-prototypes/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Windows · Rust</p>
+      <h2><a href="/news/2026-12-29-winrust-windows-latest-test/">WinRust на 4 ГБ ОЗУ: Диспетчер задач открывается в 10 раз быстрее</a></h2>
+      <p class="note-card-desc">Windows Latest проверило WinRust на 4 ГБ ОЗУ: Диспетчер задач — 0,13 с против 1,3 с, 11 МБ против 45,7 МБ. Установщик всё ещё не подписан.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-29">29 декабря 2026</time></span><a href="/news/2026-12-29-winrust-windows-latest-test/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--guide">
+      <p class="note-card-tag">Инструкция · Автозагрузка</p>
+      <h2><a href="/guides/startup/">Windows долго запускается: как отключить программы в автозагрузке</a></h2>
+      <p class="note-card-desc">Что мешает Windows быстро запускаться, как отключить ненужные программы через Диспетчер задач, что не трогать и как вернуть всё обратно.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-28">28 декабря 2026</time> · 7 мин чтения</span><a href="/guides/startup/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--guide">
+      <p class="note-card-tag">Инструкция · Охлаждение · HWiNFO</p>
+      <h2><a href="/guides/hwinfo-cooling/">Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium</a></h2>
+      <p class="note-card-desc">Где скачать HWiNFO и что с лицензией, как включить Sensors-only и запись в CSV, записать покой, нагрузку и остывание и выбрать файл в Diagnorium.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-28">28 декабря 2026</time> · 11 мин чтения</span><a href="/guides/hwinfo-cooling/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Linux · Asahi</p>
+      <h2><a href="/news/2026-12-28-asahi-linux-7-4/">Asahi Linux 7.4: аппаратное видео, трекпад и KVM на M3</a></h2>
+      <p class="note-card-desc">Asahi Linux 7.4: MSR-драйвер для видео, улучшенный трекпад и KVM на M3. M5 пока только грузится до фреймбуфера.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-28">28 декабря 2026</time></span><a href="/news/2026-12-28-asahi-linux-7-4/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Linux · Батарея</p>
+      <h2><a href="/news/2026-12-28-m4-max-linux-battery/">M4 Max на Linux: до 2,8× дольше от батареи после 18 исправлений</a></h2>
+      <p class="note-card-desc">M4 Max на Linux: 18 исправлений снизили энергопотребление на 32–64%, видео в окне — в 2,8 раза. Замеры на одном ноутбуке с тусклым экраном.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-28">28 декабря 2026</time></span><a href="/news/2026-12-28-m4-max-linux-battery/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--guide">
+      <p class="note-card-tag">Инструкция · Диски</p>
+      <h2><a href="/guides/disk-100/">Диск загружен на 100%: что это значит и что проверить</a></h2>
+      <p class="note-card-desc">Что на самом деле показывает 100% в Диспетчере задач, как найти процесс, проверить здоровье накопителя и не потерять данные.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-27">27 декабря 2026</time> · 11 мин чтения</span><a href="/guides/disk-100/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Linux · Omarchy</p>
+      <h2><a href="/news/2026-12-27-omarchy-snapdragon-x2/">Omarchy 4.6.3 поставили на Snapdragon X2 без раздела Windows</a></h2>
+      <p class="note-card-desc">Omarchy 4.6.3 на ASUS Zenbook A16 со Snapdragon X2: Wi-Fi, графика и звук из коробки без Windows-раздела. Схема зависит от драйверов ASUS.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-27">27 декабря 2026</time></span><a href="/news/2026-12-27-omarchy-snapdragon-x2/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Windows · Rust</p>
+      <h2><a href="/news/2026-12-27-winrust-0-9-0/">WinRust 0.9.0: оболочка Windows на Rust получила больше 700 коммитов</a></h2>
+      <p class="note-card-desc">WinRust 0.9.0: оболочка Windows на Rust, больше 700 коммитов и установщик около 49 МБ. По-прежнему без подписи, антивирусы могут ругаться.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-27">27 декабря 2026</time></span><a href="/news/2026-12-27-winrust-0-9-0/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Почта · Rust</p>
+      <h2><a href="/news/2026-12-26-hyperbox-rust-email-client/">Hyperbox 0.1.80: почтовый клиент на Rust</a></h2>
+      <p class="note-card-desc">Hyperbox 0.1.80 — открытый почтовый клиент на Rust без встроенного браузера. Заявляет 17 мс до открытия письма и 2,1 тыс. звёзд на GitHub.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-26">26 декабря 2026</time></span><a href="/news/2026-12-26-hyperbox-rust-email-client/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Windows · Rust</p>
+      <h2><a href="/news/2026-12-26-smooth-windows-shell-rust/">Smooth 0.5: панель задач и «Пуск» на Rust</a></h2>
+      <p class="note-card-desc">Smooth 0.5.0 — новая оболочка Windows 11 на Rust: панель задач, «Пуск», Alt+Tab и быстрые настройки в одном exe под GPL-3.0.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-26">26 декабря 2026</time></span><a href="/news/2026-12-26-smooth-windows-shell-rust/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Windows · NVMe</p>
+      <h2><a href="/news/2026-12-26-windows-11-native-nvme/">Windows 11 получит нативный драйвер NVMe</a></h2>
+      <p class="note-card-desc">Microsoft готовит нативный NVMe-драйвер для Windows 11 без трансляции SCSI-команд. В тесте на сервере случайные чтения выросли на 34%.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-26">26 декабря 2026</time></span><a href="/news/2026-12-26-windows-11-native-nvme/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--note">
+      <p class="note-card-tag">Разбор</p>
+      <h2><a href="/notes/diagnorium-habr/">Diagnorium: открытая утилита для диагностики Windows на Go</a></h2>
+      <p class="note-card-desc">Копия статьи с Хабра: как устроен Diagnorium, три режима диагностики, локальный отчёт, приватность, экспериментальные возможности и ограничения.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-25">25 декабря 2026</time> · обновлено <time datetime="2026-12-29">29 декабря 2026</time></span><a href="/notes/diagnorium-habr/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Вывод</p>
+      <h2><a href="/news/2026-12-25-aida64-vs-diagnorium/">AIDA64 или Diagnorium: не замена, а другой сценарий</a></h2>
+      <p class="note-card-desc">AIDA64 и Diagnorium не заменяют друг друга: первый измеряет железо, второй помогает разобраться, почему компьютер тормозит.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-25">25 декабря 2026</time></span><a href="/news/2026-12-25-aida64-vs-diagnorium/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">AIDA64 · где глубже</p>
+      <h2><a href="/news/2026-12-25-aida64-sensors-smart-stress/">AIDA64: сенсоры, SMART, стресс-тесты и бенчмарки</a></h2>
+      <p class="note-card-desc">AIDA64 8.50.8600: что умеет платный инструмент для глубокой диагностики железа — сенсоры, SMART, стресс-тесты, бенчмарки и цены редакций.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-25">25 декабря 2026</time></span><a href="/news/2026-12-25-aida64-sensors-smart-stress/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Diagnorium · другой сценарий</p>
+      <h2><a href="/news/2026-12-25-diagnorium-free-report/">Diagnorium: бесплатный отчёт и эпизод замедления</a></h2>
+      <p class="note-card-desc">Diagnorium: бесплатный отчёт о компьютере без установки и запись эпизода замедления ±60 секунд. Что входит в отчёт и что остаётся за его рамками.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-25">25 декабря 2026</time></span><a href="/news/2026-12-25-diagnorium-free-report/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Windows · Rust</p>
+      <h2><a href="/news/2026-12-24-winrust-windows-rust/">WinRust: оболочка Windows на Rust</a></h2>
+      <p class="note-card-desc">WinRust переписывает оболочку Windows на Rust: панель задач, файловый менеджер, поиск по NTFS и диспетчер задач. Что заявлено и что проверить до запуска.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-24">24 декабря 2026</time></span><a href="/news/2026-12-24-winrust-windows-rust/">Читать →</a></p>
+    </article>
+    <article class="note-card note-card--news">
+      <p class="note-card-tag">Office · Rust</p>
+      <h2><a href="/news/2026-12-24-wordcraft-rust/">WordCraft: открытый текстовый процессор на Rust</a></h2>
+      <p class="note-card-desc">WordCraft от ArtCraft: открытый текстовый процессор на Rust с лентой, стилями, таблицами и .docx. Что умеет, где работает и почему это не Microsoft Word.</p>
+      <p class="note-card-foot"><span><time datetime="2026-12-24">24 декабря 2026</time></span><a href="/news/2026-12-24-wordcraft-rust/">Читать →</a></p>
+    </article>
+    </div>
+    <details class="notes-archive">
+      <summary>Архив новостей — старые выпуски · 6</summary>
+      <ul>
+        <li><a href="/news/2026-12-29-winrust-chrome-rust/">WinRust на 4 ГБ и Chrome на Rust: быстрее и не очень</a> — <time datetime="2026-12-29">29 декабря 2026</time></li>
+        <li><a href="/news/2026-12-28-asahi-aurora-linux/">Asahi Linux 7.4 и M4 Max на Linux: видео, трекпад и до 2,8× батареи</a> — <time datetime="2026-12-28">28 декабря 2026</time></li>
+        <li><a href="/news/2026-12-27-winrust-omarchy-snapdragon/">WinRust 0.9.0 и Omarchy на Snapdragon X2: Rust для Windows и Linux без раздела Windows</a> — <time datetime="2026-12-27">27 декабря 2026</time></li>
+        <li><a href="/news/2026-12-26-smooth-nvme-hyperbox/">Smooth, Native NVMe и Hyperbox: оболочка Windows на Rust, быстрый SSD и почта без браузера</a> — <time datetime="2026-12-26">26 декабря 2026</time></li>
+        <li><a href="/news/2026-12-25-diagnorium-vs-aida64/">Чем Diagnorium отличается от AIDA64</a> — <time datetime="2026-12-25">25 декабря 2026</time></li>
+        <li><a href="/news/2026-12-24-winrust-wordcraft-rust/">WinRust и WordCraft: Rust-переписывание Windows и Word</a> — <time datetime="2026-12-24">24 декабря 2026</time></li>
+      </ul>
+    </details>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · Diagnorium</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="/notes/">Заметки</a>
+        <a href="/download/">Проверка файла</a>
+        <a href="/watch/">Наблюдение</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Сатира</span> · Windows must die? Сначала выясним, что с ним не так. Потом решим — чинить или менять.</p>
+    <p class="footer-note">Diagnorium — независимый проект. Не связан с Microsoft или Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

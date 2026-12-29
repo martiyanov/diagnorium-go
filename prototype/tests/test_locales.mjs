@@ -147,6 +147,29 @@ for (const page of pages) {
   }
 }
 
+// B121: one Notes link replaces the old “Новости” + “Статьи” pair in every
+// locale navigation; non-RU locales point at /en/notes/ with a translation.
+const notesNav = [
+  ["index.html", "notes/", "Заметки"],
+  ["en/index.html", "notes/", "Notes"],
+  ["es/index.html", "/en/notes/", "Notas"],
+  ["zh-cn/index.html", "/en/notes/", "笔记"],
+  ["hi/index.html", "/en/notes/", "नोट्स"],
+  ["ar/index.html", "/en/notes/", "ملاحظات"],
+  ["pt-br/index.html", "/en/notes/", "Notas"],
+  ["de/index.html", "/en/notes/", "Notizen"],
+  ["ja/index.html", "/en/notes/", "ノート"],
+];
+for (const [rel, href, label] of notesNav) {
+  const nav = (read(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav Notes link is missing`);
+  assert.ok(!nav.includes('href="/en/news/"') && !nav.includes('href="/en/guides/"'), `${rel}: old News/Guides nav links are back`);
+  assert.ok(!nav.includes('href="news/"') && !nav.includes('href="guides/"'), `${rel}: old news/guides nav links are back`);
+  if (rel === "index.html" || rel === "en/index.html") {
+    assert.doesNotMatch(nav, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${rel}: old section labels are back in the nav`);
+  }
+}
+
 // Regression checks for mistakes found during translation QA.
 const stale = {
   "es/index.html": ["Los programas se acabaron", "Se necesitan años para arrancar", "sin animaciones"],
@@ -186,13 +209,33 @@ for (const locale of locales) {
 const newsData = JSON.parse(read("news/posts.json"));
 const newsPosts = newsData.posts;
 const newsIssues = newsData.issues || [];
-// 21 base URLs (incl. /en/watch/ and the three EN Guides URLs) + one permanent page
-// per separate story and per archived old daily digest in the EN sitemap.
-assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 22 + newsPosts.length + newsIssues.length);
+const notesData = JSON.parse(read("notes/notes.json"));
+function notePages(lang) {
+  let count = 0;
+  for (const note of notesData.notes || []) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const dir = lang === "en" ? path.join("en", "notes") : "notes";
+    if (body && fs.existsSync(path.join(site, "notes", body)) && fs.existsSync(path.join(site, dir, note.slug, "index.html"))) count++;
+  }
+  return count;
+}
+// B121: 21 static EN URLs (8 locales + 8 Beyond + Watch + 3 guides + Notes index)
+// and 7 static RU URLs (home, Beyond, Watch, 3 guides, Notes index), plus one
+// page per authored note/language, one page per story and per archived digest.
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 21 + notePages("en") + newsPosts.length + newsIssues.length);
 assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
 assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
-// 8 base URLs (incl. the three RU Guides URLs and the HWiNFO cooling guide) + news stories and archive issues.
-assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 8 + newsPosts.length + newsIssues.length);
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 7 + notePages("ru") + newsPosts.length + newsIssues.length);
+for (const [file, loc, other] of [
+  ["sitemap.xml", "https://diagnorium.ru/notes/", "https://diagnorium.com/en/notes/"],
+  ["sitemap-en.xml", "https://diagnorium.com/en/notes/", "https://diagnorium.ru/notes/"],
+]) {
+  const s = read(file);
+  assert.ok(s.includes(`<loc>${loc}</loc>`), `${file}: Notes index URL is missing`);
+  assert.ok(s.includes(`hreflang="x-default" href="${other}"`) || s.includes(`hreflang="x-default" href="${loc}"`), `${file}: Notes index x-default is missing`);
+  assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${file}: retired News/Guides index URL is back`);
+}
+assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/</loc>`) || notePages("ru") === 0, "sitemap: authored note page is missing");
 assert.ok(read("sitemap-en.xml").includes("<loc>https://diagnorium.com/en/watch/</loc>"), "sitemap: EN Watch guide");
 assert.ok(read("sitemap.xml").includes("<loc>https://diagnorium.ru/watch/</loc>"), "sitemap: RU Watch guide");
 

@@ -25,11 +25,11 @@ const pages = {
     inLanguage: "ru-RU",
     canonical: "https://diagnorium.ru/guides/hwinfo-cooling/",
     author: "Степан Мартьянов",
-    index: "guides/index.html",
+    index: "notes/index.html",
     download: 'href="/download/"',
     report: 'href="/report/?demo=1"',
     watch: 'href="/watch/"',
-    guides: 'href="/guides/"',
+    notes: 'href="/notes/"',
     related: ['href="/guides/disk-100/"', 'href="/guides/startup/"'],
     microsoft: "https://support.microsoft.com/ru-ru/windows/security/user-account-control-settings",
   },
@@ -39,11 +39,11 @@ const pages = {
     inLanguage: "en-US",
     canonical: "https://diagnorium.com/en/guides/hwinfo-cooling/",
     author: "Stepan Martyanov",
-    index: "en/guides/index.html",
+    index: "en/notes/index.html",
     download: 'href="/en/download/"',
     report: 'href="/en/report/?demo=1"',
     watch: 'href="/en/watch/"',
-    guides: 'href="/en/guides/"',
+    notes: 'href="/en/notes/"',
     related: ['href="/en/guides/disk-100/"', 'href="/en/guides/startup/"'],
     microsoft: "https://support.microsoft.com/en-us/windows/security/user-account-control-settings",
   },
@@ -130,10 +130,13 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.match(m[0], /^https:\/\/(?:www\.)?hwinfo\.com(?:\/|$)/, `${lang}: HWiNFO link must use hwinfo.com: ${m[0]}`);
   }
 
-  // Links to product pages, the example report, Watch, Guides and the related articles.
-  for (const href of [p.download, p.report, p.watch, p.guides, ...p.related]) {
+  // Links to product pages, the example report, Watch, Notes and the related articles.
+  for (const href of [p.download, p.report, p.watch, p.notes, ...p.related]) {
     assert.ok(s.includes(href), `${lang}: link ${href} is missing`);
   }
+  // B121: the guide belongs to the single Notes section; the old Guides index is gone.
+  assert.ok(!s.includes('href="/guides/"'), `${lang}: old Guides index link is back`);
+  assert.ok(!s.includes('href="/en/guides/"'), `${lang}: old Guides index link is back`);
   const toc = (s.match(/<nav class="guide-toc"[\s\S]*?<\/nav>/) || [""])[0];
   tocByLang[lang] = [...toc.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   const ids = new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
@@ -158,9 +161,10 @@ for (const [lang, p] of Object.entries(pages)) {
   assert.ok(s.includes("https://www.hwinfo.com/"), `${lang}: link to the official HWiNFO home page is missing`);
 }
 
-// The guide is a card in both section indexes.
+// B121: the guide is a card in the RU/EN Notes index (the old Guides indexes are gone).
 for (const p of Object.values(pages)) {
-  assert.ok(readSite(p.index).includes('href="hwinfo-cooling/"'), `${p.index}: HWiNFO guide card is missing`);
+  const cardHref = new URL(p.canonical).pathname;
+  assert.ok(readSite(p.index).includes(`href="${cardHref}"`), `${p.index}: HWiNFO guide card is missing`);
 }
 
 // The app's HWiNFO step links to both guide versions (WebView2 bridge allowlist

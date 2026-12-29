@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnorium 1.7.2: “Terms in plain words” removed — Diagnorium</title>
+<meta name="description" content="Patch 1.7.2 removes the “Terms in plain words” section from the app and the short HTML report; “What to do next” stays. Diagnostics are unchanged.">
+<link rel="canonical" href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:title" content="Diagnorium 1.7.2: “Terms in plain words” removed — Diagnorium">
+<meta property="og:description" content="Patch 1.7.2 removes the “Terms in plain words” section from the app and the short HTML report; “What to do next” stays. Diagnostics are unchanged.">
+<meta property="og:url" content="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/">
+<meta property="og:image" content="https://diagnorium.com/og-image-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Diagnorium 1.7.2: “Terms in plain words” removed — Diagnorium">
+<meta name="twitter:description" content="Patch 1.7.2 removes the “Terms in plain words” section from the app and the short HTML report; “What to do next” stays. Diagnostics are unchanged.">
+<meta name="twitter:image" content="https://diagnorium.com/og-image-en.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=2898c4504efa">
+<style>
+
+.notes-main{max-width:1040px;margin:0 auto;padding:0 0 10px}
+.notes-hero{padding:30px 0 18px;border-bottom:2px solid var(--text)}
+.notes-hero .pill{margin:0}
+.notes-hero h1{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 12px}
+.notes-hero .lead{font-size:18px;line-height:1.55;max-width:760px;color:var(--ink-soft)}
+.notes-hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.notes-hero-meta a{color:var(--accent)}
+.notes-section-title{display:flex;align-items:baseline;gap:10px;margin:24px 0 0;font-size:14px;font-family:var(--mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.notes-section-title span{color:var(--accent)}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
+.note-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:15px 17px 14px}
+.note-card--guide{border-left:3px solid var(--accent)}
+.note-card--note{border-left:3px solid var(--text)}
+.note-card-tag{margin:0;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.note-card h2{font-size:clamp(19px,1.8vw,24px);line-height:1.2;letter-spacing:-.015em;margin:8px 0 8px}
+.note-card h2 a{color:var(--text);text-decoration:none}
+.note-card h2 a:hover,.note-card h2 a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.note-card-desc{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.note-card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--muted)}
+.note-card-foot a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.note-card-foot a:hover{text-decoration:underline}
+.notes-archive{margin:28px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.notes-archive summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-archive ul{margin:12px 0 0;padding-left:20px}
+.notes-archive li{margin:0 0 7px;font-size:14px;line-height:1.45}
+.notes-archive a{color:var(--text)}
+.notes-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.notes-crumbs a:hover,.notes-crumbs a:focus-visible{color:var(--text);border-bottom-color:var(--text)}
+.note-article{max-width:880px;margin:0 auto;padding:22px 0 8px}
+.note-head .pill{margin:0}
+.note-head h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+.note-head .lead{font-size:19px;line-height:1.55;max-width:780px}
+.note-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.note-source{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.note-source a{color:var(--accent)}
+.note-body{margin:30px 0 0;font-size:17px;line-height:1.68;color:var(--text)}
+.note-body h2{font-size:clamp(25px,2.6vw,33px);line-height:1.15;letter-spacing:-.02em;margin:34px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.note-body h3{font-size:21px;line-height:1.25;letter-spacing:-.01em;margin:24px 0 10px}
+.note-body h2+h3{margin-top:14px;padding-top:0;border-top:0}
+.note-body p{margin:0 0 14px}
+.note-body a{color:var(--accent)}
+.note-body ul,.note-body ol{margin:0 0 16px;padding-left:24px}
+.note-body li{margin:0 0 7px}
+.note-body li p{margin:0 0 6px}
+.note-body figure{margin:22px 0;padding:0}
+.note-body img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.note-body figcaption{margin-top:7px;font-size:13px;line-height:1.45;color:var(--muted)}
+.note-body blockquote{margin:18px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+.note-body blockquote p{margin:0 0 8px}
+.note-body blockquote p:last-child{margin:0}
+.note-body code{font-family:var(--mono);font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;word-break:break-word}
+.note-body pre{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.note-body pre code{background:none;border:0;padding:0}
+.note-body table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;line-height:1.45}
+.note-body th,.note-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.note-body th{background:var(--bg);font-weight:600}
+.note-foot{margin:34px 0 0;padding-top:16px;border-top:2px solid var(--text)}
+.note-foot h2{font-size:18px;margin:0 0 10px}
+.note-foot ul{margin:0;padding-left:20px}
+.note-foot li{margin:0 0 6px}
+@media(max-width:820px){.notes-grid{grid-template-columns:1fr}.note-body{font-size:16px}}
+
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/#article","headline":"Diagnorium 1.7.2: “Terms in plain words” removed","description":"Patch 1.7.2 removes the “Terms in plain words” section from the app and the short HTML report; “What to do next” stays. Diagnostics are unchanged.","url":"https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/","mainEntityOfPage":{"@type":"WebPage","@id":"https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/"},"inLanguage":"en-US","datePublished":"2026-12-29T10:00:00+03:00","dateModified":"2026-12-29T10:00:00+03:00","author":{"@type":"Person","name":"Stepan Martyanov","url":"https://martiyanov.com/"},"publisher":{"@type":"Organization","@id":"https://diagnorium.ru/#organization","name":"Diagnorium","logo":{"@type":"ImageObject","url":"https://diagnorium.ru/assets/logo-512.png","width":512,"height":512}},"isPartOf":{"@type":"CollectionPage","@id":"https://diagnorium.com/en/notes/","name":"Notes — Diagnorium"},"articleSection":"Release"},{"@type":"BreadcrumbList","@id":"https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://diagnorium.com/en/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://diagnorium.com/en/notes/"},{"@type":"ListItem","position":3,"name":"Diagnorium 1.7.2: “Terms in plain words” removed","item":"https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/"}]}]}</script>
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186892" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/en/" aria-label="Diagnorium — home">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="/en/">Home</a>
+      <a href="/en/download/">Download</a>
+      <a href="/en/notes/" aria-current="page">Notes</a>
+      <a href="/en/report/?demo=1">Example report</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Open source</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+      <details class="lang-switch"><summary aria-label="Language">EN</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/notes/2026-12-29-diagnorium-1-7-2/" hreflang="ru" lang="ru">Русский</a></li><li><a href="https://diagnorium.com/en/notes/2026-12-29-diagnorium-1-7-2/" hreflang="en" lang="en" aria-current="page">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main class="notes-main">
+    <nav class="notes-crumbs" aria-label="Breadcrumbs">
+      <a href="/en/">Home</a><span aria-hidden="true">/</span><a href="/en/notes/">Notes</a><span aria-hidden="true">/</span><span>Diagnorium 1.7.2: “Terms in plain words” removed</span>
+    </nav>
+    <article class="note-article" aria-labelledby="note-title">
+      <header class="note-head">
+        <div class="pill"><span class="dot"></span> Release · Diagnorium</div>
+        <h1 id="note-title">Diagnorium 1.7.2: “Terms in plain words” removed</h1>
+        <p class="note-meta"><time datetime="2026-12-29">29 December 2026</time> <span>Stepan Martyanov</span></p>
+        
+      </header>
+      <div class="note-body">
+<p>On 29 December 2026 Diagnorium 1.7.2 was released — a small patch on top of 1.7.1. At the owner's request, the “Terms in plain words” section was removed from the app and the short HTML report: it turned out to be redundant.</p>
+
+<h2>What changed</h2>
+<ul>
+  <li>In the app (WebView2), the collapsible “Terms in plain words” blocks are gone from both the Computer and Internet result screens.</li>
+  <li>The short HTML report (Russian and English) no longer has the terms heading or list; the “What to do next” section stays.</li>
+  <li>Diagnostics, report schema 0.2 and other features are unchanged.</li>
+  <li>1.7.1 remains a valid version: its update check offers 1.7.2. Version 1.7.0 is still revoked in the manifest.</li>
+</ul>
+
+<h2>Where to download</h2>
+<p>The current version is <a href="/en/download/">Diagnorium 1.7.2</a> (Windows 10/11 x64, no installation). The <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.7.2">GitHub Release v1.7.2</a> and the updated <a href="/download/SHA256SUMS.txt">SHA256SUMS.txt</a> are published.</p>
+<ul>
+  <li><code>Diagnorium.exe</code> — SHA-256 <code>867f9936a1897d670464fab037e7dc69e8f7b07c37fb03047abcb23186356e6d</code></li>
+  <li><code>Diagnorium-1.7.2-win-x64.zip</code> — SHA-256 <code>a80d471ec47e3b938629c18d35ae1c4a2cd01ad0a5ae6933e4546b74a7fdb48d</code></li>
+</ul>
+
+<h2>Checks</h2>
+<p>The EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan on Windows 10 and Windows 11 with signatures 1.469.17.0 — no threats detected. Launching 1.7.2 in WebView2 on Windows 11 produced no Defender detections: the Computer Quick Scan result has no “Terms in plain words” block, and “Check for updates” reports “You have the latest version of Diagnorium.” Go tests and 20 Node regressions pass.</p>
+
+<h2>What next</h2>
+<p>The Notes section replaces the former News and Guides: it will hold instructions, explainers, releases and notes about Diagnorium and Windows. The daily news feed is stopped; older materials remain in the archive.</p>
+      </div>
+      <footer class="note-foot">
+        <h2>Read next</h2>
+        <ul>
+          <li><a href="/en/notes/">All notes</a></li>
+          <li><a href="/en/download/">Download and verify Diagnorium</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Stepan Martyanov · Diagnorium</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>
+        <a href="/en/notes/">Notes</a>
+        <a href="/en/download/">Verify download</a>
+        <a href="/en/watch/">Capture a slowdown</a>
+        <a href="/en/beyond-windows/">Life after Windows</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Feedback</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Satire</span> · Windows must die? First let’s find out what is wrong with it. Then we’ll decide: fix or replace.</p>
+    <p class="footer-note">Diagnorium is an independent project. Not affiliated with Microsoft or Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

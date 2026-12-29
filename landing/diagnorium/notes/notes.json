@@ -1,0 +1,75 @@
+{
+  "guides": [
+    {
+      "slug": "disk-100",
+      "date": "2026-12-27",
+      "read_min": 11,
+      "read_min_en": 12,
+      "tag_ru": "Диски",
+      "tag_en": "Disks",
+      "title_ru": "Диск загружен на 100%: что это значит и что проверить",
+      "title_en": "Disk at 100%: what it means and what to check",
+      "desc_ru": "Что на самом деле показывает 100% в Диспетчере задач, как найти процесс, проверить здоровье накопителя и не потерять данные.",
+      "desc_en": "What 100% in Task Manager really shows, how to find the process behind it, check drive health and avoid losing data.",
+      "url_ru": "/guides/disk-100/",
+      "url_en": "/en/guides/disk-100/"
+    },
+    {
+      "slug": "startup",
+      "date": "2026-12-28",
+      "read_min": 7,
+      "read_min_en": 7,
+      "tag_ru": "Автозагрузка",
+      "tag_en": "Startup",
+      "title_ru": "Windows долго запускается: как отключить программы в автозагрузке",
+      "title_en": "Windows takes long to start: how to disable startup apps",
+      "desc_ru": "Что мешает Windows быстро запускаться, как отключить ненужные программы через Диспетчер задач, что не трогать и как вернуть всё обратно.",
+      "desc_en": "What slows Windows down at startup, how to disable extra apps in Task Manager, what to leave alone and how to turn everything back on.",
+      "url_ru": "/guides/startup/",
+      "url_en": "/en/guides/startup/"
+    },
+    {
+      "slug": "hwinfo-cooling",
+      "date": "2026-12-28",
+      "read_min": 11,
+      "read_min_en": 12,
+      "tag_ru": "Охлаждение · HWiNFO",
+      "tag_en": "Cooling · HWiNFO",
+      "title_ru": "Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium",
+      "title_en": "How to record an HWiNFO sensor CSV log and check cooling in Diagnorium",
+      "desc_ru": "Где скачать HWiNFO и что с лицензией, как включить Sensors-only и запись в CSV, записать покой, нагрузку и остывание и выбрать файл в Diagnorium.",
+      "desc_en": "Where to download HWiNFO and what the licence says, how to enable Sensors-only and CSV logging, record idle, load and cooldown, and choose the file in Diagnorium.",
+      "url_ru": "/guides/hwinfo-cooling/",
+      "url_en": "/en/guides/hwinfo-cooling/"
+    }
+  ],
+  "notes": [
+    {
+      "slug": "2026-12-29-diagnorium-1-7-2",
+      "kind": "release",
+      "date": "2026-12-29",
+      "updated_at": "2026-12-29",
+      "tag_ru": "Релиз",
+      "tag_en": "Release",
+      "title_ru": "Diagnorium 1.7.2: убран раздел «Термины простыми словами»",
+      "title_en": "Diagnorium 1.7.2: “Terms in plain words” removed",
+      "desc_ru": "Патч 1.7.2: из приложения и краткого HTML-отчёта убран раздел «Термины простыми словами»; «Что делать дальше» сохранён. Диагностика не менялась.",
+      "desc_en": "Patch 1.7.2 removes the “Terms in plain words” section from the app and the short HTML report; “What to do next” stays. Diagnostics are unchanged.",
+      "body_ru": "2026-12-29-diagnorium-1-7-2/body.ru.html",
+      "body_en": "2026-12-29-diagnorium-1-7-2/body.en.html"
+    },
+    {
+      "slug": "diagnorium-habr",
+      "kind": "article",
+      "date": "2026-12-25",
+      "updated_at": "2026-12-29",
+      "tag_ru": "Разбор",
+      "tag_en": "Explainer",
+      "title_ru": "Diagnorium: открытая утилита для диагностики Windows на Go",
+      "desc_ru": "Копия статьи с Хабра: как устроен Diagnorium, три режима диагностики, локальный отчёт, приватность, экспериментальные возможности и ограничения.",
+      "body_ru": "diagnorium-habr/body.ru.html",
+      "source_url": "https://habr.com/ru/articles/1125290/",
+      "source_label_ru": "Впервые опубликовано на Хабре 25.12.2026"
+    }
+  ]
+}

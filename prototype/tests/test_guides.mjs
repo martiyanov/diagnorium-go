@@ -9,26 +9,6 @@ const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
 
 const pages = [
   {
-    rel: "guides/index.html",
-    lang: "ru",
-    inLanguage: "ru-RU",
-    canonical: "https://diagnorium.ru/guides/",
-    ru: "https://diagnorium.ru/guides/",
-    en: "https://diagnorium.com/en/guides/",
-    type: "CollectionPage",
-    title: "Статьи о Windows: разборы проблем — Diagnorium",
-  },
-  {
-    rel: "en/guides/index.html",
-    lang: "en",
-    inLanguage: "en-US",
-    canonical: "https://diagnorium.com/en/guides/",
-    ru: "https://diagnorium.ru/guides/",
-    en: "https://diagnorium.com/en/guides/",
-    type: "CollectionPage",
-    title: "Windows guides: troubleshooting step by step — Diagnorium",
-  },
-  {
     rel: "guides/disk-100/index.html",
     lang: "ru",
     inLanguage: "ru-RU",
@@ -205,64 +185,168 @@ for (const p of pages) {
   assert.ok(crumb, `${rel}: BreadcrumbList is missing`);
   assert.ok(crumb.itemListElement.length === (p.type === "Article" ? 3 : 2), `${rel}: breadcrumb length`);
   assert.equal(crumb.itemListElement.at(-1).item, p.canonical, `${rel}: last breadcrumb item`);
+
+  if (p.type === "Article") {
+    const sectionName = p.lang === "ru" ? "Заметки" : "Notes";
+    const sectionPath = p.lang === "ru" ? "/notes/" : "/en/notes/";
+    const sectionUrl = p.lang === "ru" ? "https://diagnorium.ru/notes/" : "https://diagnorium.com/en/notes/";
+    // B121: guides live inside the single Notes section.
+    assert.equal(page.articleSection, sectionName, `${rel}: JSON-LD articleSection must be ${sectionName}`);
+    assert.ok(s.includes(`<meta property="article:section" content="${sectionName}">`), `${rel}: article:section must be ${sectionName}`);
+    assert.ok(crumb.itemListElement[1], `${rel}: breadcrumb section entry is missing`);
+    assert.equal(crumb.itemListElement[1].name, sectionName, `${rel}: breadcrumb section name`);
+    assert.equal(crumb.itemListElement[1].item, sectionUrl, `${rel}: breadcrumb section URL`);
+    assert.ok(nav.includes(`<a href="${sectionPath}" aria-current="page">${sectionName}</a>`), `${rel}: top nav must mark ${sectionName} as current`);
+    assert.ok(!nav.includes(`href="${sectionPath.replace("notes/", "news/")}"`) && !nav.includes(`href="${sectionPath.replace("notes/", "guides/")}"`), `${rel}: old News/Guides nav links are back`);
+    assert.doesNotMatch(nav, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${rel}: old section labels are back in the nav`);
+    assert.ok(s.includes(`<a href="${sectionPath}">${sectionName}</a>`), `${rel}: visible breadcrumb Notes link is missing`);
+    const foot = (s.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
+    assert.ok(foot.includes(`<a href="${sectionPath}">${sectionName}</a>`), `${rel}: footer Notes link is missing`);
+    assert.doesNotMatch(foot, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${rel}: old section labels are back in the footer`);
+  }
 }
 
-// Homepages of all nine locales expose the Guides section in the top nav.
-const navGuides = [
-  ["index.html", "guides/", "Статьи"],
-  ["en/index.html", "guides/", "Guides"],
-  ["es/index.html", "/en/guides/", "Artículos"],
-  ["zh-cn/index.html", "/en/guides/", "文章"],
-  ["hi/index.html", "/en/guides/", "लेख"],
-  ["ar/index.html", "/en/guides/", "مقالات"],
-  ["pt-br/index.html", "/en/guides/", "Artigos"],
-  ["de/index.html", "/en/guides/", "Artikel"],
-  ["ja/index.html", "/en/guides/", "記事"],
+// B121: every home navigation has one Notes link; the old News/Guides items are gone.
+const notesNav = [
+  ["index.html", "notes/", "Заметки"],
+  ["en/index.html", "notes/", "Notes"],
+  ["es/index.html", "/en/notes/", "Notas"],
+  ["zh-cn/index.html", "/en/notes/", "笔记"],
+  ["hi/index.html", "/en/notes/", "नोट्स"],
+  ["ar/index.html", "/en/notes/", "ملاحظات"],
+  ["pt-br/index.html", "/en/notes/", "Notas"],
+  ["de/index.html", "/en/notes/", "Notizen"],
+  ["ja/index.html", "/en/notes/", "ノート"],
 ];
-for (const [rel, href, label] of navGuides) {
+for (const [rel, href, label] of notesNav) {
   const nav = (read(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
-  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav Guides link is missing`);
+  assert.ok(nav.includes(`<a href="${href}">${label}</a>`), `${rel}: top nav Notes link is missing`);
+  assert.ok(!nav.includes('href="/en/news/"') && !nav.includes('href="/en/guides/"') && !nav.includes('href="news/"') && !nav.includes('href="guides/"'), `${rel}: old News/Guides nav links are back`);
+  if (rel === "index.html" || rel === "en/index.html") {
+    assert.doesNotMatch(nav, />\s*(?:Новости|Статьи|News|Guides)\s*</, `${rel}: old section labels are back in the nav`);
+  }
 }
-for (const [rel, href] of [
-  ["news/index.html", "/guides/"],
-  ["en/news/index.html", "/en/guides/"],
-  ["watch/index.html", "/guides/"],
-  ["en/watch/index.html", "/en/guides/"],
-]) {
+for (const [rel, href] of [["watch/index.html", "/notes/"], ["en/watch/index.html", "/en/notes/"]]) {
   const nav = (read(rel).match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
-  assert.ok(nav.includes(`href="${href}"`), `${rel}: top nav Guides link is missing`);
+  assert.ok(nav.includes(`href="${href}"`), `${rel}: top nav Notes link is missing`);
 }
 
-// The index lists the first article and the article links back to the index.
-assert.ok(read("guides/index.html").includes('href="disk-100/"'), "RU index: first article link is missing");
-assert.ok(read("en/guides/index.html").includes('href="disk-100/"'), "EN index: first article link is missing");
-assert.ok(read("guides/index.html").includes('href="startup/"'), "RU index: startup guide card is missing");
-assert.ok(read("en/guides/index.html").includes('href="startup/"'), "EN index: startup guide card is missing");
-assert.ok(read("guides/index.html").includes('href="hwinfo-cooling/"'), "RU index: HWiNFO guide card is missing");
-assert.ok(read("en/guides/index.html").includes('href="hwinfo-cooling/"'), "EN index: HWiNFO guide card is missing");
-
-// The "coming next" roadmap is honest: it still lists the freeze guide, which
-// is not published yet, and it does not offer the HWiNFO guide as upcoming.
-for (const [rel, marker, guideName] of [
-  ["guides/index.html", "Компьютер зависает", "HWiNFO"],
-  ["en/guides/index.html", "The computer freezes", "HWiNFO"],
-]) {
-  const soon = (read(rel).match(/<section class="guide-soon"[\s\S]*?<\/section>/) || [""])[0];
-  assert.ok(soon.includes(marker), `${rel}: next-article roadmap is missing`);
-  assert.ok(!soon.includes(guideName), `${rel}: published HWiNFO guide must not stay in the roadmap`);
-  assert.ok(!soon.includes("hwinfo-cooling"), `${rel}: roadmap must not link to the published HWiNFO guide`);
+// B121: one Notes index lists every guide, archived story and authored note.
+const notesData = JSON.parse(read("notes/notes.json"));
+const newsData = JSON.parse(read("news/posts.json"));
+function notePagesFor(lang) {
+  const out = [];
+  for (const note of notesData.notes || []) {
+    const body = lang === "en" ? note.body_en : note.body_ru;
+    const dir = lang === "en" ? path.join("en", "notes") : "notes";
+    if (body && fs.existsSync(path.join(site, "notes", body)) && fs.existsSync(path.join(site, dir, note.slug, "index.html"))) out.push(note);
+  }
+  return out;
 }
-
-// The CollectionPage ItemList exposes all published guides in order.
-for (const [rel, expected] of [
-  ["guides/index.html", ["https://diagnorium.ru/guides/disk-100/", "https://diagnorium.ru/guides/startup/", "https://diagnorium.ru/guides/hwinfo-cooling/"]],
-  ["en/guides/index.html", ["https://diagnorium.com/en/guides/disk-100/", "https://diagnorium.com/en/guides/startup/", "https://diagnorium.com/en/guides/hwinfo-cooling/"]],
+function cardTitle(s, href, rel) {
+  const at = s.indexOf(`<h2><a href="${href}">`);
+  assert.ok(at >= 0, `${rel}: card link ${href} is missing`);
+  const m = s.slice(at).match(/^<h2><a href="[^"]+">([\s\S]*?)<\/a><\/h2>/);
+  assert.ok(m, `${rel}: card title for ${href} is malformed`);
+  return decode(m[1]).replace(/\s+/g, " ").trim();
+}
+for (const [rel, lang, title, canonical, allLabel, rss] of [
+  ["notes/index.html", "ru", "Заметки — Diagnorium", "https://diagnorium.ru/notes/", "Все заметки", "/news/rss.xml"],
+  ["en/notes/index.html", "en", "Notes — Diagnorium", "https://diagnorium.com/en/notes/", "All notes", "/en/news/rss.xml"],
 ]) {
-  const graph = jsonLd(read(rel), rel);
+  const s = read(rel);
+  const en = lang === "en";
+  assert.ok(s.includes(`<title>${title}</title>`), `${rel}: title`);
+  assert.ok(s.includes(`<link rel="canonical" href="${canonical}">`), `${rel}: canonical`);
+  assert.ok(s.includes(`<h1>${en ? "Notes" : "Заметки"}</h1>`), `${rel}: H1`);
+  assert.ok(s.includes(allLabel), `${rel}: section heading`);
+  assert.ok(s.includes(`<a href="${rss}">RSS</a>`), `${rel}: RSS anchor`);
+  assert.ok(s.includes('class="notes-grid"'), `${rel}: cards grid missing`);
+  assert.ok(s.includes('class="notes-archive"'), `${rel}: issue archive details missing`);
+  assert.ok(s.includes(`<summary>${en ? "News archive — old daily issues" : "Архив новостей — старые выпуски"} · ${newsData.issues.length}</summary>`), `${rel}: archive summary`);
+  for (const g of notesData.guides) {
+    const url = en ? g.url_en : g.url_ru;
+    assert.ok(s.includes(`<h2><a href="${url}">`), `${rel}: guide card ${g.slug} is missing`);
+    assert.equal(cardTitle(s, url, rel), decode(en ? g.title_en : g.title_ru).replace(/\s+/g, " ").trim(), `${rel}: guide card title ${g.slug}`);
+    assert.ok(s.includes(`<p class="note-card-tag">${en ? "Guide" : "Инструкция"} · `), `${rel}: guide tag is missing`);
+  }
+  for (const post of newsData.posts) {
+    const url = `${en ? "/en" : ""}/news/${post.slug}/`;
+    assert.equal(cardTitle(s, url, rel), decode(post[lang].title).replace(/\s+/g, " ").trim(), `${rel}: news card title ${post.slug}`);
+  }
+  const notePages = notePagesFor(lang);
+  for (const note of notePages) {
+    const url = `${en ? "/en" : ""}/notes/${note.slug}/`;
+    assert.equal(cardTitle(s, url, rel), decode(en ? note.title_en : note.title_ru).replace(/\s+/g, " ").trim(), `${rel}: note card title ${note.slug}`);
+  }
+  for (const issue of newsData.issues) {
+    const url = `${en ? "/en" : ""}/news/${issue.slug}/`;
+    assert.ok(s.includes(`<li><a href="${url}">`), `${rel}: archive issue ${issue.slug} is missing`);
+    assert.ok(s.includes(`datetime="${issue.date}"`), `${rel}: archive issue date ${issue.date} is missing`);
+  }
+  const expectedCount = notesData.guides.length + newsData.posts.length + notePages.length;
+  assert.equal((s.match(/<article class="note-card note-card--/g) || []).length, expectedCount, `${rel}: card count`);
+  assert.equal((s.match(/<article class="note-card note-card--news">/g) || []).length, newsData.posts.length, `${rel}: news card count`);
+  assert.equal((s.match(/<article class="note-card note-card--guide">/g) || []).length, notesData.guides.length, `${rel}: guide card count`);
+  assert.equal((s.match(/<article class="note-card note-card--note">/g) || []).length, notePages.length, `${rel}: authored note card count`);
+  // ItemList exposes the same set, positions are sequential.
+  const graph = jsonLd(s, rel);
   const list = graph.find((x) => x["@type"] === "ItemList");
-  assert.ok(list, `${rel}: ItemList is missing`);
-  assert.deepEqual(list.itemListElement.map((x) => x.url), expected, `${rel}: ItemList URLs`);
-  assert.deepEqual(list.itemListElement.map((x) => x.position), [1, 2, 3], `${rel}: ItemList positions`);
+  assert.ok(list, `${rel}: ItemList missing`);
+  assert.equal(list.itemListElement.length, expectedCount, `${rel}: ItemList count`);
+  assert.deepEqual(list.itemListElement.map((x) => x.position), list.itemListElement.map((_, i) => i + 1), `${rel}: ItemList positions`);
+  const urls = list.itemListElement.map((x) => x.url);
+  const origin = en ? "https://diagnorium.com" : "https://diagnorium.ru";
+  for (const g of notesData.guides) assert.ok(urls.includes(`${origin}${en ? g.url_en : g.url_ru}`), `${rel}: ItemList misses guide ${g.slug}`);
+  for (const post of newsData.posts) assert.ok(urls.includes(`${origin}${en ? "/en" : ""}/news/${post.slug}/`), `${rel}: ItemList misses story ${post.slug}`);
+  for (const note of notePages) assert.ok(urls.includes(`${origin}${en ? "/en" : ""}/notes/${note.slug}/`), `${rel}: ItemList misses note ${note.slug}`);
+  // Old section indexes are gone and are not linked from the Notes index.
+  for (const old of ["news/index.html", "en/news/index.html", "guides/index.html", "en/guides/index.html"]) {
+    assert.equal(fs.existsSync(path.join(site, old)), false, `${old}: legacy section index must be removed`);
+  }
+  assert.ok(!s.includes('href="/news/"') && !s.includes('href="/guides/"') && !s.includes('href="/en/news/"') && !s.includes('href="/en/guides/"'), `${rel}: link to a retired section index is back`);
+}
+
+// B121: sitewide navigation/footer audit: no old section labels or links, and
+// every main page that carried News + Guides now carries the single Notes link.
+const noOldSectionLabel = />\s*(?:Новости|Статьи|News|Guides)\s*</;
+const mainNavPages = [
+  ...notesNav.map(([rel]) => rel),
+  "watch/index.html", "en/watch/index.html",
+  ...["disk-100", "startup", "hwinfo-cooling"].flatMap((slug) => [`guides/${slug}/index.html`, `en/guides/${slug}/index.html`]),
+  ...fs.readdirSync(path.join(site, "news"), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => [`news/${e.name}/index.html`, `en/news/${e.name}/index.html`]),
+  ...fs.readdirSync(path.join(site, "notes"), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => [`notes/${e.name}/index.html`, `en/notes/${e.name}/index.html`]),
+  "notes/index.html", "en/notes/index.html",
+];
+for (const rel of mainNavPages) {
+  if (!fs.existsSync(path.join(site, rel))) continue;
+  const s = read(rel);
+  const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(nav, `${rel}: top nav is missing`);
+  assert.ok(!/href="(?:\.\.\/)?(?:news|guides)\/"/.test(nav), `${rel}: old News/Guides nav links are back`);
+  assert.ok(!/href="\/(?:en\/)?(?:news|guides)\/"/.test(nav), `${rel}: old News/Guides nav links are back`);
+  assert.doesNotMatch(nav, noOldSectionLabel, `${rel}: old section labels are back in the nav`);
+  // Non-RU locales keep the single /en/notes/ link with a localized label
+  // (Notas, Notizen, ノート, ملاحظات, नोट्स, Notas, 笔记).
+  assert.ok(/(?:Заметки|Notes|Notas|Notizen|ノート|ملاحظات|नोट्स|笔记)/.test(nav), `${rel}: Notes nav link is missing`);
+  assert.ok(!/links\.martiyanov\.com/.test(nav), `${rel}: all-projects link is back in the nav`);
+}
+const footerAuditPages = [
+  "index.html", "en/index.html", "beyond-windows/index.html", "en/beyond-windows/index.html",
+  "watch/index.html", "en/watch/index.html",
+  ...["disk-100", "startup", "hwinfo-cooling"].flatMap((slug) => [`guides/${slug}/index.html`, `en/guides/${slug}/index.html`]),
+  ...fs.readdirSync(path.join(site, "news"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `news/${e.name}/index.html`),
+  ...fs.readdirSync(path.join(site, "en", "news"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `en/news/${e.name}/index.html`),
+  "notes/index.html", "en/notes/index.html",
+];
+for (const rel of footerAuditPages) {
+  if (!fs.existsSync(path.join(site, rel))) continue;
+  const s = read(rel);
+  const foot = (s.match(/<nav class="footer-links"[\s\S]*?<\/nav>/) || [""])[0];
+  assert.ok(foot, `${rel}: footer links are missing`);
+  assert.doesNotMatch(foot, noOldSectionLabel, `${rel}: old News/Guides labels are back in the footer`);
+  assert.ok(foot.includes(">Заметки</a>") || foot.includes(">Notes</a>"), `${rel}: footer Notes link is missing`);
+  assert.ok(!/href="(?:\.\.\/|\/)?(?:en\/)?(?:news|guides)\/"/.test(foot), `${rel}: old News/Guides footer links are back`);
 }
 
 // Article-only checks: structured data, visible FAQ, sources, honest limits.
@@ -273,7 +357,7 @@ const articles = [
     headline: "Диск загружен на 100%: что это значит и что проверить",
     author: "Степан Мартьянов",
     date: "2026-12-27",
-    indexHref: "/guides/",
+    indexHref: "/notes/",
     downloadHref: "/download/",
     reportHref: "/report/?demo=1",
     watchHref: "/watch/",
@@ -291,7 +375,7 @@ const articles = [
     headline: "Disk at 100%: what it means and what to check",
     author: "Stepan Martyanov",
     date: "2026-12-27",
-    indexHref: "/en/guides/",
+    indexHref: "/en/notes/",
     downloadHref: "/en/download/",
     reportHref: "/en/report/?demo=1",
     watchHref: "/en/watch/",
@@ -309,7 +393,7 @@ const articles = [
     headline: "Windows долго запускается: как отключить программы в автозагрузке",
     author: "Степан Мартьянов",
     date: "2026-12-28",
-    indexHref: "/guides/",
+    indexHref: "/notes/",
     downloadHref: "/download/",
     reportHref: "/report/?demo=1",
     watchHref: "/watch/",
@@ -370,7 +454,7 @@ const articles = [
     headline: "Windows takes long to start: how to disable startup apps",
     author: "Stepan Martyanov",
     date: "2026-12-28",
-    indexHref: "/en/guides/",
+    indexHref: "/en/notes/",
     downloadHref: "/en/download/",
     reportHref: "/en/report/?demo=1",
     watchHref: "/en/watch/",
@@ -428,7 +512,7 @@ const articles = [
     headline: "Как записать CSV-лог датчиков HWiNFO и проверить охлаждение в Diagnorium",
     author: "Степан Мартьянов",
     date: "2026-12-28",
-    indexHref: "/guides/",
+    indexHref: "/notes/",
     downloadHref: "/download/",
     reportHref: "/report/?demo=1",
     watchHref: "/watch/",
@@ -486,7 +570,7 @@ const articles = [
     headline: "How to record an HWiNFO sensor CSV log and check cooling in Diagnorium",
     author: "Stepan Martyanov",
     date: "2026-12-28",
-    indexHref: "/en/guides/",
+    indexHref: "/en/notes/",
     downloadHref: "/en/download/",
     reportHref: "/en/report/?demo=1",
     watchHref: "/en/watch/",
@@ -574,7 +658,8 @@ for (const a of articles) {
   }
 
   // Article body must link to product pages and back to the section.
-  assert.ok(s.includes(`href="${a.indexHref}"`), `${a.rel}: link back to Guides is missing`);
+  assert.ok(s.includes(`href="${a.indexHref}"`), `${a.rel}: link back to Notes is missing`);
+  assert.ok(!s.includes('href="/guides/"') && !s.includes('href="/en/guides/"'), `${a.rel}: old Guides index link is back`);
   assert.ok(s.includes(a.downloadHref), `${a.rel}: download link is missing`);
   assert.ok(s.includes(a.reportHref), `${a.rel}: demo report link is missing`);
   assert.ok(s.includes(a.watchHref), `${a.rel}: Watch link is missing`);
@@ -604,40 +689,43 @@ for (const a of articles) {
   }
 }
 
-// Sitemaps and llms.txt announce both languages of the section.
+// B121: sitemaps and llms.txt list the Notes indexes, the guide articles and
+// the authored note pages; the retired News/Guides indexes are absent.
+const latestStory = newsData.posts[0].date;
 for (const [file, entries] of [
   ["sitemap.xml", [
-    ["https://diagnorium.ru/guides/", "2026-12-28"],
-    ["https://diagnorium.ru/guides/disk-100/", "2026-12-27"],
-    ["https://diagnorium.ru/guides/startup/", "2026-12-28"],
-    ["https://diagnorium.ru/guides/hwinfo-cooling/", "2026-12-28"],
+    { url: "https://diagnorium.ru/guides/disk-100/", lastmod: "2026-12-27", ru: "https://diagnorium.ru/guides/disk-100/", en: "https://diagnorium.com/en/guides/disk-100/" },
+    { url: "https://diagnorium.ru/guides/startup/", lastmod: "2026-12-28", ru: "https://diagnorium.ru/guides/startup/", en: "https://diagnorium.com/en/guides/startup/" },
+    { url: "https://diagnorium.ru/guides/hwinfo-cooling/", lastmod: "2026-12-28", ru: "https://diagnorium.ru/guides/hwinfo-cooling/", en: "https://diagnorium.com/en/guides/hwinfo-cooling/" },
+    { url: "https://diagnorium.ru/notes/", lastmod: latestStory, ru: "https://diagnorium.ru/notes/", en: "https://diagnorium.com/en/notes/" },
   ]],
   ["sitemap-en.xml", [
-    ["https://diagnorium.com/en/guides/", "2026-12-28"],
-    ["https://diagnorium.com/en/guides/disk-100/", "2026-12-27"],
-    ["https://diagnorium.com/en/guides/startup/", "2026-12-28"],
-    ["https://diagnorium.com/en/guides/hwinfo-cooling/", "2026-12-28"],
+    { url: "https://diagnorium.com/en/guides/disk-100/", lastmod: "2026-12-27", ru: "https://diagnorium.ru/guides/disk-100/", en: "https://diagnorium.com/en/guides/disk-100/" },
+    { url: "https://diagnorium.com/en/guides/startup/", lastmod: "2026-12-28", ru: "https://diagnorium.ru/guides/startup/", en: "https://diagnorium.com/en/guides/startup/" },
+    { url: "https://diagnorium.com/en/guides/hwinfo-cooling/", lastmod: "2026-12-28", ru: "https://diagnorium.ru/guides/hwinfo-cooling/", en: "https://diagnorium.com/en/guides/hwinfo-cooling/" },
+    { url: "https://diagnorium.com/en/notes/", lastmod: latestStory, ru: "https://diagnorium.ru/notes/", en: "https://diagnorium.com/en/notes/" },
   ]],
 ]) {
   const s = read(file);
   const newsStart = s.indexOf("<!-- news:articles:start -->");
-  for (const [url, lastmod] of entries) {
-    const at = s.indexOf(`<loc>${url}</loc>`);
-    assert.ok(at >= 0, `${file}: ${url} is missing`);
+  assert.ok(newsStart > 0, `${file}: news marker is missing`);
+  for (const entry of entries) {
+    const at = s.indexOf(`<loc>${entry.url}</loc>`);
+    assert.ok(at >= 0, `${file}: ${entry.url} is missing`);
     const chunk = s.slice(at, s.indexOf("</url>", at) + 6);
-    assert.ok(chunk.includes(`<lastmod>${lastmod}</lastmod>`), `${file}: lastmod for ${url}`);
-    assert.ok(chunk.includes(`hreflang="ru" href="https://diagnorium.ru/guides/`), `${file}: RU alternate for ${url}`);
-    assert.ok(chunk.includes(`hreflang="en" href="https://diagnorium.com/en/guides/`), `${file}: EN alternate for ${url}`);
-    assert.ok(chunk.includes('hreflang="x-default"'), `${file}: x-default for ${url}`);
-    assert.ok(newsStart > at, `${file}: ${url} must stay in the static part outside the news block`);
+    assert.ok(chunk.includes(`<lastmod>${entry.lastmod}</lastmod>`), `${file}: lastmod for ${entry.url}`);
+    assert.ok(chunk.includes(`hreflang="ru" href="${entry.ru}"`), `${file}: RU alternate for ${entry.url}`);
+    assert.ok(chunk.includes(`hreflang="en" href="${entry.en}"`), `${file}: EN alternate for ${entry.url}`);
+    assert.ok(chunk.includes('hreflang="x-default"'), `${file}: x-default for ${entry.url}`);
+    assert.ok(newsStart > at, `${file}: ${entry.url} must stay in the static part outside the news block`);
   }
-  assert.ok(s.includes("<!-- news:articles:start -->"), `${file}: news marker is missing`);
+  assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${file}: retired News/Guides index URL is back`);
+  assert.ok(s.includes("<!-- notes:pages:start -->") && s.includes("<!-- notes:pages:end -->"), `${file}: notes:pages sitemap block is missing`);
 }
-
 const llms = read("llms.txt");
 for (const url of [
-  "https://diagnorium.ru/guides/",
-  "https://diagnorium.com/en/guides/",
+  "https://diagnorium.ru/notes/",
+  "https://diagnorium.com/en/notes/",
   "https://diagnorium.ru/guides/disk-100/",
   "https://diagnorium.com/en/guides/disk-100/",
   "https://diagnorium.ru/guides/startup/",
@@ -647,7 +735,9 @@ for (const url of [
 ]) {
   assert.ok(llms.includes(url), `llms.txt: ${url} is missing`);
 }
+assert.ok(!llms.includes("https://diagnorium.ru/guides/ "), "llms.txt: retired RU Guides index is back");
+assert.ok(!llms.includes("https://diagnorium.com/en/guides/ "), "llms.txt: retired EN Guides index is back");
 assert.ok(llms.includes("Windows takes long to start: how to disable startup apps"), "llms.txt: startup guide description is missing");
 assert.ok(llms.includes("HWiNFO CSV log: how to record sensors and check cooling"), "llms.txt: HWiNFO guide description is missing");
 
-console.log("Guides regression: OK (8 pages, 6 FAQ each, 9 locale nav links, sitemaps and llms)");
+console.log(`Guides regression: OK (${pages.length} article pages, 6 FAQ each, Notes indexes, locale nav links, sitemaps and llms)`);

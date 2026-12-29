@@ -145,6 +145,15 @@ export function newsPath(lang) {
 export function newsUrl(lang) {
   return lang === "en" ? "https://diagnorium.com/en/news/" : "https://diagnorium.ru/news/";
 }
+
+// The site now has a single Notes section. Legacy /news/ index URLs redirect
+// to /notes/, while individual news pages keep their old URLs as archive.
+export function notesPath(lang) {
+  return lang === "en" ? "/en/notes/" : "/notes/";
+}
+function notesUrl(lang) {
+  return lang === "en" ? "https://diagnorium.com/en/notes/" : "https://diagnorium.ru/notes/";
+}
 export function postPath(lang, post) {
   return `${newsPath(lang)}${post.slug}/`;
 }
@@ -197,7 +206,7 @@ export function metaDescription(post, lang) {
 }
 
 function indexTitle(lang) {
-  return lang === "en" ? "News — Diagnorium" : "Новости — Diagnorium";
+  return lang === "en" ? "Notes — Diagnorium" : "Заметки — Diagnorium";
 }
 function indexDescription(lang) {
   return lang === "en"
@@ -318,7 +327,7 @@ function indexLd(lang, posts) {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: title,
-    url: newsUrl(lang),
+    url: notesUrl(lang),
     description,
     inLanguage: en ? "en-US" : "ru-RU",
     isPartOf: { "@type": "WebSite", url: en ? "https://diagnorium.com/en/" : "https://diagnorium.ru/", name: "Diagnorium" },
@@ -349,7 +358,7 @@ function articleLd(lang, post) {
         datePublished: publishedAt(post),
         dateModified: updatedAt(post),
         image: [ogForPost(post, lang).image],
-        articleSection: post[lang].tag || (en ? "News" : "Новости"),
+        articleSection: post[lang].tag || (en ? "Notes" : "Заметки"),
         author: { "@type": "Organization", name: "Diagnorium", url: home },
         publisher: {
           "@type": "Organization",
@@ -357,14 +366,14 @@ function articleLd(lang, post) {
           name: "Diagnorium",
           logo: { "@type": "ImageObject", url: "https://diagnorium.ru/assets/logo-512.png", width: 512, height: 512 },
         },
-        isPartOf: { "@type": "CollectionPage", "@id": newsUrl(lang), name: indexTitle(lang) },
+        isPartOf: { "@type": "CollectionPage", "@id": notesUrl(lang), name: indexTitle(lang) },
       },
       {
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumbs`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: en ? "Home" : "Главная", item: home },
-          { "@type": "ListItem", position: 2, name: en ? "News" : "Новости", item: newsUrl(lang) },
+          { "@type": "ListItem", position: 2, name: en ? "Notes" : "Заметки", item: notesUrl(lang) },
           { "@type": "ListItem", position: 3, name: post[lang].title, item: url },
         ],
       },
@@ -386,7 +395,7 @@ function archiveLd(lang, issue, articles) {
         description: issue[lang].lead,
         url,
         inLanguage: en ? "en-US" : "ru-RU",
-        isPartOf: { "@type": "CollectionPage", "@id": newsUrl(lang), name: indexTitle(lang) },
+        isPartOf: { "@type": "CollectionPage", "@id": notesUrl(lang), name: indexTitle(lang) },
         hasPart: articles.map((post) => ({
           "@type": "NewsArticle",
           headline: post[lang].title,
@@ -399,7 +408,7 @@ function archiveLd(lang, issue, articles) {
         "@id": `${url}#breadcrumbs`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: en ? "Home" : "Главная", item: home },
-          { "@type": "ListItem", position: 2, name: en ? "News" : "Новости", item: newsUrl(lang) },
+          { "@type": "ListItem", position: 2, name: en ? "Notes" : "Заметки", item: notesUrl(lang) },
           { "@type": "ListItem", position: 3, name: issue[lang].title, item: url },
         ],
       },
@@ -448,10 +457,10 @@ function pageHead(lang, posts) {
 ${newsStyles}
 </style>
 <script type="application/ld+json">${JSON.stringify(indexLd(lang, posts))}</script>
-<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/news/">
-<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/news/">
-<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/news/">
-<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "News" : "Новости"}" href="${newsPath(lang)}rss.xml">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/notes/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/notes/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/notes/">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${newsPath(lang)}rss.xml">
 <script src="/assets/metrica.js" defer></script>`;
 }
 
@@ -485,7 +494,7 @@ function articleHead(lang, post) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${escapeHtml(imageAlt)}">
 <meta property="article:published_time" content="${escapeHtml(publishedAt(post))}">${modifiedMeta}
-<meta property="article:section" content="${en ? "News" : "Новости"}">${tagMeta}
+<meta property="article:section" content="${en ? "Notes" : "Заметки"}">${tagMeta}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
@@ -504,7 +513,7 @@ ${newsStyles}
 <link rel="alternate" hreflang="ru" href="${ruUrl}">
 <link rel="alternate" hreflang="en" href="${enUrl}">
 <link rel="alternate" hreflang="x-default" href="${enUrl}">
-<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "News" : "Новости"}" href="${newsPath(lang)}rss.xml">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${newsPath(lang)}rss.xml">
 <script src="/assets/metrica.js" defer></script>`;
 }
 
@@ -554,23 +563,22 @@ ${newsStyles}
 <link rel="alternate" hreflang="ru" href="${ruUrl}">
 <link rel="alternate" hreflang="en" href="${enUrl}">
 <link rel="alternate" hreflang="x-default" href="${enUrl}">
-<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "News" : "Новости"}" href="${newsPath(lang)}rss.xml">
+<link rel="alternate" type="application/rss+xml" title="Diagnorium — ${en ? "news archive" : "архив новостей"}" href="${newsPath(lang)}rss.xml">
 <script src="/assets/metrica.js" defer></script>`;
 }
 
 function nav(lang, alternates) {
   const en = lang === "en";
   const home = en ? "/en/" : "/";
-  const ruNews = alternates?.ru || "https://diagnorium.ru/news/";
-  const enNews = alternates?.en || "https://diagnorium.com/en/news/";
+  const ruNews = alternates?.ru || "https://diagnorium.ru/notes/";
+  const enNews = alternates?.en || "https://diagnorium.com/en/notes/";
   return `<header class="top">
     <a class="brand" href="${home}" aria-label="Diagnorium — ${en ? "home" : "на главную"}">
       <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
     </a>
     <nav class="top-nav" aria-label="${en ? "Navigation" : "Навигация"}">
       <a href="${home}#how">${en ? "How it works" : "Как это работает"}</a>
-      <a href="${newsPath(lang)}" aria-current="page">${en ? "News" : "Новости"}</a>
-      <a href="${en ? "/en/guides/" : "/guides/"}">${en ? "Guides" : "Статьи"}</a>
+      <a href="${notesPath(lang)}" aria-current="page">${en ? "Notes" : "Заметки"}</a>
       <a href="${en ? "/en/report/?demo=1" : "/report/?demo=1"}">${en ? "Example report" : "Пример отчёта"}</a>
       <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
       <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">${en ? "Open source" : "Открытый код"}</a>
@@ -586,16 +594,15 @@ function footer(lang) {
     <div class="footer-main">
       <span>© 2026 · ${en ? "Stepan Martyanov" : "Степан Мартьянов"} · Diagnorium</span>
       <nav class="footer-links" aria-label="${en ? "Footer links" : "Ссылки в подвале"}">
-        <a href="${newsPath(lang)}">${en ? "News" : "Новости"}</a>
-        <a href="${en ? "/en/guides/" : "/guides/"}">${en ? "Guides" : "Статьи"}</a>
+        <a href="${notesPath(lang)}">${en ? "Notes" : "Заметки"}</a>
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">${en ? "Telegram channel" : "Telegram-канал"}</a>
         <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
         <a href="https://links.martiyanov.com/">${en ? "All projects" : "Все проекты"}</a>
       </nav>
     </div>
     <p class="footer-note">${en
-      ? "News is an editorial digest. Each story links to its sources; project benchmarks are labelled as the authors’ claims."
-      : "Новости — редакционный обзор. У каждой новости есть ссылки на источники; бенчмарки проектов помечены как заявления авторов."}</p>
+      ? "Notes: guides, explainers, releases and archived news. Every material has a date and links to its sources."
+      : "Заметки: инструкции, разборы, релизы и архив новостей. У каждого материала есть дата и ссылки на источники."}</p>
   </footer>`;
 }
 
@@ -823,8 +830,8 @@ export function renderPage(lang, posts, issues = []) {
     }).join("\n    ")
     : `<p class="news-empty">${en ? "The first news story is coming soon." : "Первая новость скоро появится."}</p>`;
   const hero = en
-    ? { kicker: "News · Diagnorium", title: "News", lead: "Separate news stories about what is happening around Windows: how people speed it up, who moves to Linux and which paid programs are being rewritten in Rust. Every story has its own URL, date and primary sources.", meta: `Updated daily · 10:00 MSK · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
-    : { kicker: "Новости · Diagnorium", title: "Новости", lead: "Отдельные новости о том, что происходит вокруг Windows: как её ускоряют, кто переезжает на Linux и какие платные программы переписывают на Rust. У каждой новости — свой адрес, дата и ссылки на первоисточники.", meta: `Обновляется ежедневно · 10:00 МСК · <a href="/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>` };
+    ? { kicker: "Notes · Diagnorium", title: "Notes", lead: "Guides, explainers, releases and notes about Diagnorium and Windows. One section instead of a daily news feed; every item has a date.", meta: `Updated as new notes are ready · <a href="/en/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram channel</a>` }
+    : { kicker: "Заметки · Diagnorium", title: "Заметки", lead: "Инструкции, разборы, релизы и заметки о Diagnorium и Windows. Один раздел вместо ежедневной новостной ленты; у каждого материала есть дата.", meta: `Обновляется по мере выхода заметок · <a href="/news/rss.xml">RSS</a> · <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>` };
   return `<!doctype html>
 <html lang="${en ? "en" : "ru"}">
 <head>
@@ -870,7 +877,7 @@ export function renderPostPage(lang, post, posts, issues = []) {
     newer ? `<a href="${postPath(lang, newer)}">← ${en ? "Newer" : "Новее"}: ${escapeHtml(newer[lang].title)}</a>` : "",
     older ? `<a href="${postPath(lang, older)}">${en ? "Older" : "Раньше"}: ${escapeHtml(older[lang].title)} →</a>` : "",
     issue ? `<a href="${issuePath(lang, issue)}">${en ? "Archive" : "Архив"} · ${formatDate(issue.date, lang)}</a>` : "",
-    `<a href="${newsPath(lang)}">${en ? "All news" : "Все новости"}</a>`,
+    `<a href="${notesPath(lang)}">${en ? "All notes" : "Все заметки"}</a>`,
   ].filter(Boolean).join("\n        ");
   const tag = v.tag ? ` <span class="news-tag news-article-tag">${escapeHtml(v.tag)}</span>` : "";
   return `<!doctype html>
@@ -883,9 +890,9 @@ ${articleHead(lang, post)}
   ${nav(lang, { ru: ruUrl, en: enUrl })}
   <main>
     <article class="news-article" id="post-${post.slug}" aria-labelledby="article-title">
-      <p class="news-back"><a href="${newsPath(lang)}">← ${en ? "All news" : "Все новости"}</a></p>
+      <p class="news-back"><a href="${notesPath(lang)}">← ${en ? "All notes" : "Все заметки"}</a></p>
       <header>
-        <div class="pill"><span class="dot"></span> ${en ? "News · Diagnorium" : "Новости · Diagnorium"}</div>
+        <div class="pill"><span class="dot"></span> ${en ? "Notes · Diagnorium" : "Заметки · Diagnorium"}</div>
         <p class="news-article-meta"><time class="news-date" datetime="${post.date}">${formatDate(post.date, lang)}</time>${tag}${claimBadge(post, lang)}</p>
         <h1 id="article-title">${escapeHtml(v.title)}</h1>
         <p class="lead">${escapeHtml(v.lead || "")}</p>
@@ -895,7 +902,7 @@ ${articleHead(lang, post)}
       ${factsBlock(post, lang)}
       ${storyBlocks(post, lang)}
       ${renderStory(post, lang)}
-      <div class="news-share" aria-label="${en ? "Share this story" : "Поделиться новостью"}">
+      <div class="news-share" aria-label="${en ? "Share this note" : "Поделиться заметкой"}">
         <span class="news-share-label">${en ? "Share" : "Поделиться"}:</span>
         <a href="${escapeHtml(share.tg)}" target="_blank" rel="noopener">Telegram</a>
         <a href="${escapeHtml(share.social.href)}" target="_blank" rel="noopener">${escapeHtml(share.social.label)}</a>
@@ -904,7 +911,7 @@ ${articleHead(lang, post)}
       </div>
       <footer class="news-article-foot">
         <p class="news-note">${editorialNote(lang)}</p>
-        <nav class="news-related" aria-label="${en ? "Other news" : "Другие новости"}">
+        <nav class="news-related" aria-label="${en ? "Other notes" : "Другие материалы"}">
         ${related}
         </nav>
       </footer>
@@ -929,7 +936,7 @@ export function renderIssuePage(lang, issue, posts, issues = []) {
   const cards = articles.map((p) => renderCard(p, lang)).join("\n      ");
   const related = [
     ...others.map((i) => `<a href="${issuePath(lang, i)}">${en ? "Issue" : "Выпуск"} · ${formatDate(i.date, lang)}: ${escapeHtml(i[lang].title)}</a>`),
-    `<a href="${newsPath(lang)}">${en ? "All news" : "Все новости"}</a>`,
+    `<a href="${notesPath(lang)}">${en ? "All notes" : "Все заметки"}</a>`,
   ].join("\n        ");
   return `<!doctype html>
 <html lang="${en ? "en" : "ru"}">
@@ -941,7 +948,7 @@ ${archiveHead(lang, issue, articles)}
   ${nav(lang, { ru: ruUrl, en: enUrl })}
   <main>
     <div class="news-article news-archive" id="post-${issue.date}">
-      <p class="news-back"><a href="${newsPath(lang)}">← ${en ? "All news" : "Все новости"}</a></p>
+      <p class="news-back"><a href="${notesPath(lang)}">← ${en ? "All notes" : "Все заметки"}</a></p>
       <header>
         <div class="pill"><span class="dot"></span> ${en ? "Issue archive · Diagnorium" : "Архив выпуска · Diagnorium"}</div>
         <p class="news-article-meta"><time class="news-date" datetime="${issue.date}">${formatDate(issue.date, lang)}</time></p>
@@ -951,7 +958,7 @@ ${archiveHead(lang, issue, articles)}
           ? "This issue has been split into separate news stories. Open the one you need — each has its own URL, sources and share buttons."
           : "Этот выпуск разделён на отдельные новости. Откройте нужную — у неё свой адрес, источники и кнопки «Поделиться»."}</p>
       </header>
-      <section class="news-feed" aria-label="${en ? "Stories from this issue" : "Новости этого выпуска"}">
+      <section class="news-feed" aria-label="${en ? "Stories from this issue" : "Материалы этого выпуска"}">
       ${cards}
       </section>
       <footer class="news-article-foot">
@@ -973,6 +980,7 @@ ${metrikaPixel(lang)}
 export function renderRss(lang, posts) {
   const en = lang === "en";
   const url = newsUrl(lang);
+  const notesLink = notesUrl(lang);
   const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50);
   const items = sorted.map((p) => {
     const v = p[lang];
@@ -984,19 +992,19 @@ export function renderRss(lang, posts) {
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${escapeXml(pub)}</pubDate>
-      <category>${escapeXml(v.tag || (en ? "News" : "Новости"))}</category>
+      <category>${escapeXml(v.tag || (en ? "Note" : "Заметка"))}</category>
       <description>${escapeXml(desc)}</description>
     </item>`;
   }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(en ? "Diagnorium — News" : "Diagnorium — Новости")}</title>
-    <link>${url}</link>
+    <title>${escapeXml(en ? "Diagnorium — Notes" : "Diagnorium — Заметки")}</title>
+    <link>${notesLink}</link>
     <atom:link href="${url}rss.xml" rel="self" type="application/rss+xml"/>
     <description>${escapeXml(en
-      ? "Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software."
-      : "Отдельные новости об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.")}</description>
+      ? "Diagnorium Notes: guides, explainers, releases and archived news about Windows performance, Linux migration and open-source Rust rewrites."
+      : "Заметки Diagnorium: инструкции, разборы, релизы и архив новостей об ускорении Windows, переезде на Linux и открытых переписываниях платных программ на Rust.")}</description>
     <language>${en ? "en-US" : "ru-RU"}</language>
     <lastBuildDate>${new Date(`${sorted[0]?.date || "2026-12-24"}T10:00:00+03:00`).toUTCString()}</lastBuildDate>
 ${items}
@@ -1032,7 +1040,7 @@ export function updateSitemap(file, lang, posts, updated, issues = []) {
   if (!fs.existsSync(filePath)) return;
   let s = fs.readFileSync(filePath, "utf8");
   if (updated) {
-    const loc = newsUrl(lang);
+    const loc = notesUrl(lang);
     const at = s.indexOf(`<loc>${loc}</loc>`);
     if (at >= 0) {
       const before = s.slice(0, at);
@@ -1093,8 +1101,11 @@ export function buildNews() {
       fs.writeFileSync(path.join(dir, "index.html"), renderIssuePage(lang, issue, posts, issues));
     }
   }
-  fs.writeFileSync(path.join(site, "news", "index.html"), renderPage("ru", posts, issues));
-  fs.writeFileSync(path.join(site, "en", "news", "index.html"), renderPage("en", posts, issues));
+  // The single /notes/ index replaces the former /news/ section index.
+  // Legacy /news/ and /en/news/ URLs redirect to /notes/ in nginx.
+  for (const staleIndex of [path.join(site, "news", "index.html"), path.join(site, "en", "news", "index.html")]) {
+    if (fs.existsSync(staleIndex)) fs.rmSync(staleIndex);
+  }
   fs.writeFileSync(path.join(site, "news", "rss.xml"), renderRss("ru", posts));
   fs.writeFileSync(path.join(site, "en", "news", "rss.xml"), renderRss("en", posts));
   const publicPosts = { updated, posts, issues };

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Diagnorium — News</title>
-    <link>https://diagnorium.com/en/news/</link>
+    <title>Diagnorium — Notes</title>
+    <link>https://diagnorium.com/en/notes/</link>
     <atom:link href="https://diagnorium.com/en/news/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>Separate news stories about Windows performance, Linux migration and open-source Rust rewrites of paid Windows software.</description>
+    <description>Diagnorium Notes: guides, explainers, releases and archived news about Windows performance, Linux migration and open-source Rust rewrites.</description>
     <language>en-US</language>
     <lastBuildDate>Tue, 29 Dec 2026 07:00:00 GMT</lastBuildDate>
     <item>

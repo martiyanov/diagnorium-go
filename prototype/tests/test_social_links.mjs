@@ -42,9 +42,16 @@ for (const rel of ["index.html", "en/index.html"]) {
   assert.ok(head.includes(CHANNEL), `${rel}: Telegram channel is missing from the top navigation`);
 }
 
-for (const rel of ["news/index.html", "en/news/index.html"]) {
+// B121: the single Notes section (indexes and authored note pages) replaces the
+// old News/Guides indexes; every Notes page keeps the public Telegram channel.
+const notesFiles = [...walk(path.join(site, "notes")), ...walk(path.join(site, "en", "notes"))]
+  .filter((f) => f.endsWith("index.html"))
+  .map((f) => path.relative(site, f).replaceAll("\\", "/"))
+  .sort();
+assert.ok(notesFiles.includes("notes/index.html") && notesFiles.includes("en/notes/index.html"), "Notes indexes are missing");
+for (const rel of notesFiles) {
   const s = fs.readFileSync(path.join(site, rel), "utf8");
-  assert.ok(s.includes(CHANNEL), `${rel}: Telegram channel link is missing in the news section`);
+  assert.ok(s.includes(CHANNEL), `${rel}: Telegram channel link is missing in the Notes section`);
 }
 
 assert.match(fs.readFileSync(path.join(site, "llms.txt"), "utf8"), /https:\/\/t\.me\/diagnorium/);
