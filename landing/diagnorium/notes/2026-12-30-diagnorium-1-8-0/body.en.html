@@ -1,0 +1,27 @@
+<p>On 30 December 2026 Diagnorium 1.8.0 was released — an update with two new capabilities: a battery check and a “Get a second opinion” block for an external AI. Diagnostics remain local and free, and the report is still a set of facts and recommendations, not a diagnosis.</p>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>The Battery check.</strong> The 16th quick-scan check: design capacity, full-charge capacity, remaining charge, capacity retention vs the design value (for example 70%) and wear (30%), charge, charge cycles, mains or battery power, and three runtime estimates: “Remaining at the current load”, “At full charge and the same load” and “New battery at the same load (calculated)”. Data comes from Windows (WMI, system power status; powercfg /xml as a fallback), without administrator rights and without changing the system.</li>
+  <li><strong>Honest battery limits.</strong> The app shows the measured capacity ratio, not a Health Score and not a “replace the battery” verdict. Runtime is an estimate, not a measurement. The new-battery figure at the same load is not the manufacturer’s claimed battery life. On a desktop or a VM without a battery there is no tile, and that is not an error; if Windows did not say whether a battery is present and did not return its parameters, the tile and the report say “Could not get battery information” — this does not mean there is no battery.</li>
+  <li><strong>“Get a second opinion”.</strong> Diagnorium prepares a shortened local summary from an allowlist — no computer or user name, serial numbers, program or startup names, network addresses or personal files. You can view it, copy it, save it as TXT and open Google AI Mode (https://www.google.com/ai). Diagnorium never sends anything automatically, does not use a Google API and is not affiliated with Google.</li>
+  <li><strong>Where it shows.</strong> In the result — the Battery tile and the “Get a second opinion” block; in the short HTML report — a Battery section and a static block with the summary text and a link; in the built-in fallback — a battery line and AI buttons.</li>
+  <li><strong>From testing.</strong> The check counter now shows 16 everywhere (it could previously disagree as 15/16), and the event-log check timeout was raised from 30 to 45 seconds — on a slow VM it sometimes ran out of time.</li>
+</ul>
+
+<h2>What did not change</h2>
+<p>Report schema remains 0.2: only the optional <code>battery</code> field was added, and old reports still open. The strict JSON Schema in the repository was updated — the <code>battery</code> field and the 16th check are allowed, and reports without them remain valid. The app still has no Health Score, grades, ratings, background update checks or automatic data uploads.</p>
+
+<h2>Where to download</h2>
+<p>The current version is <a href="/en/download/">Diagnorium 1.8.0</a> (Windows 10/11 x64, no installation). The <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.8.0">GitHub Release v1.8.0</a> and the updated <a href="/download/SHA256SUMS.txt">SHA256SUMS.txt</a> are published. Version 1.7.3 will be offered 1.8.0 by the update check; 1.7.0 is still revoked in the manifest.</p>
+<ul>
+  <li><code>Diagnorium.exe</code> — SHA-256 <code>6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12</code></li>
+  <li><code>Diagnorium-1.8.0-win-x64.zip</code> — SHA-256 <code>131d21131a051af7367fa462681c87129f344d3ac6766d53fb3230c08469f596</code></li>
+  <li><code>diagnorium-cli-1.8.0-win-x64.exe</code> — SHA-256 <code>2de2d30a0321596155c72bf568c4267cc708c2b6dd5de4def66e419fb7a2ff21</code></li>
+</ul>
+
+<h2>Checks</h2>
+<p>The final EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan on Windows 11 and Windows 10 with signatures 1.469.35.0 — no threats detected. On Windows 11 in WebView2 we checked: launching 1.8.0, Quick Scan (14 of 16 on the test VM: no ACPI sensor and an optional measurement skipped), the Battery tile with synthetic worn-battery data, the “Could not get battery information” state, no tile on a VM without a battery, the short HTML report and the cleaned AI summary. Go tests (including Windows test binaries) and 20 Node regressions pass. B112 regressions (keyboard, cancel/repeat/timeout, Security Scan, Watch finishing during an active check, High Contrast, DPI 100% and 125%) — no defects. Details are in the <a href="/en/download/">README and download page</a>.</p>
+
+<h2>Limitations</h2>
+<p>The build is unsigned: SmartScreen may warn. A real laptop battery is checked by the owner; the 1.8.0 release was approved by the owner on 30.12.2026. Not re-tested manually: DPI 150–200% (not available on a 1280×800 display), a screen reader, Watch/tray on Windows 10 (the VM had no active graphical session), ARM64 and a wide hardware matrix. Runtime estimates depend on load, screen brightness and power settings; the report remains a set of facts and recommendations, not a diagnosis.</p>

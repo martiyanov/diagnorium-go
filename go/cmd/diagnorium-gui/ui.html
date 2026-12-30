@@ -457,8 +457,24 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 .rd-meaning b{display:block;margin-bottom:1px;font:500 9px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .rd-action{color:var(--ink);border-bottom:1px solid var(--ink);font-weight:600}
 .rd-action:hover,.rd-action:focus-visible{border-bottom-width:2px}
+.rd-battery-runtime{white-space:pre-line}
+.rd-battery-note{margin:2px 0 0;font-size:10px;line-height:1.35;color:var(--muted)}
 #result-nextsteps-list li.is-next-target{outline:2px solid var(--ink);outline-offset:3px;background:#f3f7dd;transition:background .4s ease}
 #result-nextsteps-list li:focus{outline:2px solid var(--ink);outline-offset:3px}
+
+/* 1.8.0: "Get a second opinion" — an explicit user action, no auto-sending. */
+.result-ai{margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px 18px 12px}
+.result-ai .kicker{margin-bottom:4px}
+.result-ai h3{font-family:var(--serif);font-size:20px;line-height:1.15;letter-spacing:-.01em;margin:0 0 5px;color:var(--ink)}
+.result-ai-lead{margin:0 0 8px;font-size:13.5px;line-height:1.42;color:var(--text);max-width:720px}
+.result-ai-warn{margin:0 0 10px;padding-left:10px;border-left:2px solid var(--signal);font:500 11px/1.45 var(--mono);color:var(--muted);max-width:760px}
+.ai-preview{margin:0 0 10px}
+.ai-preview summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);padding:2px 0}
+.ai-preview summary:hover,.ai-preview summary:focus-visible{text-decoration:underline}
+#ai-text{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:400 11.5px/1.5 var(--mono);resize:vertical;min-height:150px}
+.result-ai-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.result-ai-actions .btn{min-height:38px}
+.ai-status{margin:8px 0 0;color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:.03em}
 </style>
 </head>
 <body>
@@ -466,7 +482,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
 <header class="topbar">
   <div class="wrap top-inner">
     <a class="brand" href="#" aria-label="Diagnorium — главная" data-i18n-aria-label="a11y.brand"><img src="{{LOGO}}" alt=""><span>Diagnorium</span></a>
-    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.7.3</div>
+    <div class="meta">Windows 10 / 11 · x64 <span class="foot-inline">·</span> 1.8.0</div>
   </div>
 </header>
 
@@ -711,23 +727,24 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
         <div class="error" id="idle-error" role="alert" hidden></div>
       </div>
       <aside class="context" aria-label="Что проверяется" data-i18n-aria-label="a11y.whatChecked">
-        <div class="context-head"><span data-i18n="diag.scope.title">Что проверяется</span><span class="count" data-i18n="diag.scope.count">15 проверок</span></div>
+        <div class="context-head"><span data-i18n="diag.scope.title">Что проверяется</span><span class="count" data-i18n="diag.scope.count">16 проверок</span></div>
         <ol class="scope">
           <li><span class="num">01</span><div class="item"><b data-i18n="diag.scope.memory.title">Память и процессы</b><small data-i18n="diag.scope.memory.desc">занятая память, нагрузка и лишние процессы</small></div></li>
           <li><span class="num">02</span><div class="item"><b data-i18n="diag.scope.disks.title">Диски и свободное место</b><small data-i18n="diag.scope.disks.desc">тома, файл подкачки и остаток на системном диске</small></div></li>
           <li><span class="num">03</span><div class="item"><b data-i18n="diag.scope.startup.title">Автозагрузка</b><small data-i18n="diag.scope.startup.desc">программы и задачи, которые стартуют вместе с Windows</small></div></li>
           <li><span class="num">04</span><div class="item"><b data-i18n="diag.scope.crashes.title">Сбои и драйверы</b><small data-i18n="diag.scope.crashes.desc">журнал ошибок, неожиданные перезагрузки и датчики</small></div></li>
+          <li><span class="num">05</span><div class="item"><b data-i18n="diag.scope.battery.title">Батарея</b><small data-i18n="diag.scope.battery.desc">ёмкость, износ и оценка времени работы</small></div></li>
         </ol>
-        <p class="context-foot" data-i18n="diag.scope.foot">15 диагностических проверок · отчёт остаётся на этом компьютере</p>
+        <p class="context-foot" data-i18n="diag.scope.foot">16 диагностических проверок · отчёт остаётся на этом компьютере</p>
       </aside>
     </div>
 
     <div id="scan-panel" class="scan" hidden aria-live="polite">
       <div class="scan-head">
         <div><p class="kicker"><span class="dot"></span> <span data-i18n="diag.scan.kicker">Идёт проверка</span></p><h2 id="scan-title" data-i18n="diag.scan.title">Проверяем компьютер</h2></div>
-        <div class="scan-count"><b id="progress-text" data-i18n="diag.scan.countInitial">0 из 15</b><span data-i18n="diag.scan.checks">проверок</span></div>
+        <div class="scan-count"><b id="progress-text" data-i18n="diag.scan.countInitial">0 из 16</b><span data-i18n="diag.scan.checks">проверок</span></div>
       </div>
-      <div class="bar" role="progressbar" id="scan-bar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" aria-label="Прогресс диагностики" data-i18n-aria-label="a11y.diagBar"><i id="bar-fill"></i></div>
+      <div class="bar" role="progressbar" id="scan-bar" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" aria-label="Прогресс диагностики" data-i18n-aria-label="a11y.diagBar"><i id="bar-fill"></i></div>
       <div class="scan-statusline"><span id="scan-status" data-i18n="common.preparing">Подготовка</span><span class="status" data-i18n="common.readOnly">Только чтение</span></div>
       <div class="error" id="scan-error" role="alert" hidden></div>
       <div class="actions scan-actions"><button class="btn ghost" id="cancel-btn" type="button" data-i18n="common.cancelCheck">Отменить проверку</button></div>
@@ -792,6 +809,15 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
             <p class="rd-meaning" id="ov-stability-meaning" hidden></p>
             <div class="rd-links" id="ov-stability-links" hidden><button type="button" class="rd-link rd-action" id="ov-stability-action" hidden></button></div>
           </section>
+          <section class="rd-tile" id="rd-tile-battery" hidden>
+            <div class="rd-head"><span class="rd-label" data-i18n="ov.battery">Батарея</span><span class="rd-chip" id="ov-battery-chip" hidden></span></div>
+            <div class="rd-value"><b id="ov-battery">—</b><span id="ov-battery-unit"></span></div>
+            <div class="rd-bar" aria-hidden="true"><i id="ov-battery-bar"></i></div>
+            <p class="rd-sub" id="ov-battery-sub"></p>
+            <p class="rd-meaning" id="ov-battery-meaning" hidden></p>
+            <p class="rd-sub rd-battery-runtime" id="ov-battery-runtime"></p>
+            <p class="rd-battery-note" id="ov-battery-note" data-i18n="ov.batteryDisclaimer">Оценка, а не замер: время зависит от нагрузки, яркости и настроек питания</p>
+          </section>
           <section class="rd-tile" id="rd-tile-completeness">
             <div class="rd-head"><span class="rd-label" data-i18n="ov.completeness">Полнота проверки</span></div>
             <div class="rd-value"><b id="ov-completeness">—</b></div>
@@ -832,6 +858,22 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <article class="result-nextsteps" id="result-nextsteps" hidden>
         <p class="kicker"><span class="dot"></span> <span id="result-nextsteps-title" data-i18n="result.next">Что делать дальше</span></p>
         <ol id="result-nextsteps-list"></ol>
+      </article>
+      <article class="result-ai" id="result-ai" hidden aria-labelledby="result-ai-title">
+        <p class="kicker"><span class="dot"></span> <span data-i18n="ai.kicker">Второе мнение</span></p>
+        <h3 id="result-ai-title" data-i18n="ai.title">Получить второе мнение</h3>
+        <p class="result-ai-lead" data-i18n="ai.lead">Хотите подробнее разобраться в результатах? Подготовьте сокращённую сводку, скопируйте её или сохраните в TXT и задайте вопрос внешнему ИИ.</p>
+        <p class="result-ai-warn" data-i18n="ai.warn">Diagnorium ничего не отправляет автоматически. Проверьте текст перед отправкой. Google — внешний сервис со своей политикой обработки данных. Ответ ИИ может содержать ошибки и не заменяет проверку специалистом.</p>
+        <details class="ai-preview" id="ai-preview">
+          <summary data-i18n="ai.show">Показать текст для ИИ</summary>
+          <textarea id="ai-text" rows="10" readonly spellcheck="false" aria-label="Текст сводки для ИИ" data-i18n-aria-label="a11y.aiText"></textarea>
+        </details>
+        <div class="actions result-ai-actions">
+          <button type="button" class="btn" id="ai-copy-btn" data-i18n="ai.copy">Скопировать</button>
+          <button type="button" class="btn" id="ai-save-btn" data-i18n="ai.save">Сохранить TXT…</button>
+          <button type="button" class="btn" id="ai-google-btn" data-i18n="ai.google">Открыть ИИ-режим Google</button>
+        </div>
+        <p class="ai-status" id="ai-status" role="status" aria-live="polite" hidden></p>
       </article>
       <p class="small" id="save-note" hidden></p>
       <p class="small" id="cooling-note" hidden></p>
@@ -903,12 +945,13 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       <p class="lead" data-i18n="useful.lead">Поймать торможение, проверка сети, обновления, открытый код и обратная связь.</p>
       <article class="card" id="about" tabindex="-1" aria-labelledby="about-title">
         <h3 id="about-title" data-i18n="about.title">О программе</h3>
-        <p data-i18n="about.version">Версия 1.7.3 · Windows 10/11 x64</p>
+        <p data-i18n="about.version">Версия 1.8.0 · Windows 10/11 x64</p>
         <p data-i18n="about.updatesLead">Проверьте, доступна ли новая версия Diagnorium.</p>
         <div class="actions about-check-row">
           <button type="button" class="btn primary" id="check-update-btn" data-i18n="about.check">Проверить обновления</button>
         </div>
         <p class="small" data-i18n="about.networkNote">Программа подключится к официальному сайту. Диагностические данные не отправляются.</p>
+        <p class="small" data-i18n="about.privacyNote">Диагностика локальна. Внешние страницы (ИИ-режим Google, HWiNFO и др.) открываются только по вашему действию; отчёт им автоматически не передаётся.</p>
         <div id="update-result" hidden>
           <p class="small" id="update-status" role="status" aria-live="polite"></p>
           <div class="actions" id="update-actions" hidden>
@@ -1005,6 +1048,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "a11y.resultStats": "Итоги проверки",
       "a11y.resultSummary": "Коротко о результате",
       "a11y.resultKey": "Главное из результата",
+      "a11y.aiText": "Текст сводки для ИИ",
       "a11y.secChecked": "Что проверяется в проверке служб, драйверов и подключений",
       "a11y.secBar": "Прогресс проверки служб, драйверов и подключений",
       "a11y.homeLanguage": "Language / Язык — перейти к выбору языка в разделе «О программе»",
@@ -1165,7 +1209,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.start": "Начать проверку",
       "diag.introNote": "Обычно занимает меньше минуты. Права администратора необязательны — без них часть показателей будет недоступна. Диагностика ничего не меняет в системе.",
       "diag.scope.title": "Что проверяется",
-      "diag.scope.count": "15 проверок",
+      "diag.scope.count": "16 проверок",
       "diag.scope.memory.title": "Память и процессы",
       "diag.scope.memory.desc": "занятая память, нагрузка и лишние процессы",
       "diag.scope.disks.title": "Диски и свободное место",
@@ -1174,10 +1218,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.scope.startup.desc": "программы и задачи, которые стартуют вместе с Windows",
       "diag.scope.crashes.title": "Сбои и драйверы",
       "diag.scope.crashes.desc": "журнал ошибок, неожиданные перезагрузки и датчики",
-      "diag.scope.foot": "15 диагностических проверок · отчёт остаётся на этом компьютере",
+      "diag.scope.battery.title": "Батарея",
+      "diag.scope.battery.desc": "ёмкость, износ и оценка времени работы",
+      "diag.scope.foot": "16 диагностических проверок · отчёт остаётся на этом компьютере",
       "diag.scan.kicker": "Идёт проверка",
       "diag.scan.title": "Проверяем компьютер",
-      "diag.scan.countInitial": "0 из 15",
+      "diag.scan.countInitial": "0 из 16",
       "diag.scan.checks": "проверок",
       "diag.scan.foot": "Проверка не меняет настройки и не отправляет данные. Если закрыть окно, она остановится.",
       "diag.progress.start": "Сейчас: {title} · готово {done} из {total}",
@@ -1209,6 +1255,30 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "ov.startupSub": "записи · задачи и службы не входят",
       "ov.stabilitySub": "аварийные завершения за {days} дн. · WHEA {whea} · зависаний {hangs} · сбросов {shutdowns}",
       "ov.completenessSub": "ошибок {err} · пропущено {skip}",
+      "ov.battery": "Батарея",
+      "ov.batteryWh": "{full} из {design} Вт·ч",
+      "ov.batteryCycles": "циклов: {n}",
+      "ov.batteryCharge": "заряд {pct}%",
+      "ov.batteryMains": "питание от сети",
+      "ov.batteryOnBattery": "от батареи",
+      "ov.batteryCharging": "заряжается",
+      "ov.batteryDischarging": "разряд",
+      "ov.batteryCount": "батарей: {count}",
+      "ov.batteryNearDesign": "Ёмкость близка к проектной",
+      "ov.batteryRetention": "Сохраняется примерно {retention}% проектной ёмкости. При той же нагрузке время работы может быть меньше примерно на {wear}%.",
+      "ov.batteryNoRetention": "Остаточную ёмкость относительно проектной Windows не предоставила",
+      "ov.batteryRuntimeNowWin": "Осталось при текущей нагрузке: ≈ {v} (оценка Windows)",
+      "ov.batteryRuntimeNow": "Осталось при текущей нагрузке: ≈ {v}",
+      "ov.batteryRuntimeFull": "При полном заряде и той же нагрузке: ≈ {v}",
+      "ov.batteryRuntimeNew": "Расчёт для новой батареи при той же нагрузке: ≈ {v} — не заявленная производителем автономность",
+      "ov.batteryRuntimeMains": "Питание от сети — оценка времени появится на батарее",
+      "ov.batteryRuntimeNone": "Оценку времени Windows не предоставила",
+      "ov.batteryUnavailable": "Не удалось получить сведения о батарее: Windows не сообщила, есть ли она, и не отдала её параметры. Это не значит, что батареи нет.",
+      "ov.batteryUnavailableHint": "Проверьте службу WMI и повторите проверку.",
+      "ov.batteryDisclaimer": "Оценка, а не замер: время зависит от нагрузки, яркости и настроек питания",
+      "ov.durHM": "{h} ч {m} мин",
+      "ov.durH": "{h} ч",
+      "ov.durM": "{m} мин",
       "result.titlePartial": "Данные получены не полностью",
       "errors.openStartup": "Не удалось открыть автозагрузку.",
       "result.leadOk": "Проверка завершена. Ниже — основные выводы и что с ними делать.",
@@ -1245,6 +1315,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "ov.meaning": "Что это значит",
       "ov.action": "Что делать →",
       "ov.actionAria": "Что делать: {what}",
+      "ai.kicker": "Второе мнение",
+      "ai.title": "Получить второе мнение",
+      "ai.lead": "Хотите подробнее разобраться в результатах? Подготовьте сокращённую сводку, скопируйте её или сохраните в TXT и задайте вопрос внешнему ИИ.",
+      "ai.warn": "Diagnorium ничего не отправляет автоматически. Проверьте текст перед отправкой. Google — внешний сервис со своей политикой обработки данных. Ответ ИИ может содержать ошибки и не заменяет проверку специалистом.",
+      "ai.show": "Показать текст для ИИ",
+      "ai.copy": "Скопировать",
+      "ai.save": "Сохранить TXT…",
+      "ai.google": "Открыть ИИ-режим Google",
+      "ai.copied": "Скопировано",
+      "ai.googleOpened": "Открыт ИИ-режим Google. Diagnorium ничего не отправляет автоматически.",
+      "errors.copyText": "Не удалось скопировать текст в буфер обмена.",
+      "errors.copyTextHint": "Попробуйте ещё раз или откройте текст для ИИ и скопируйте его вручную.",
+      "errors.saveAI": "Не удалось сохранить сводку для ИИ.",
+      "errors.saveAIHint": "Проверьте свободное место и доступ к папке, затем попробуйте ещё раз или выберите другое место.",
       "sec.kicker": "Отдельная проверка · 4 модуля",
       "sec.title": "Службы, драйверы и подключения",
       "sec.lead": "Отдельная проверка служб, драйверов, сертификатов и сетевых соединений. Это не тест скорости интернета — он запускается кнопкой «Проверить интернет» на главной. Факты для проверки, без диагноза «заражено» и без изменений системы.",
@@ -1278,11 +1362,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.title": "Ещё",
       "useful.lead": "Поймать торможение, проверка сети, обновления, открытый код и обратная связь.",
       "about.title": "О программе",
-      "about.version": "Версия 1.7.3 · Windows 10/11 x64",
+      "about.version": "Версия 1.8.0 · Windows 10/11 x64",
       "about.updatesLead": "Проверьте, доступна ли новая версия Diagnorium.",
       "about.check": "Проверить обновления",
       "about.checking": "Проверяем наличие новой версии…",
       "about.networkNote": "Программа подключится к официальному сайту. Диагностические данные не отправляются.",
+      "about.privacyNote": "Диагностика локальна. Внешние страницы (ИИ-режим Google, HWiNFO и др.) открываются только по вашему действию; отчёт им автоматически не передаётся.",
       "about.available": "Доступна версия {version}.",
       "about.installedNew": "Установленная версия: {installed}. Новая версия: {latest}.",
       "about.upToDate": "У вас последняя версия Diagnorium.",
@@ -1352,6 +1437,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "a11y.resultStats": "Check totals",
       "a11y.resultSummary": "Result summary",
       "a11y.resultKey": "Key point of the result",
+      "a11y.aiText": "The text of the summary for AI",
       "a11y.secChecked": "What the services, drivers and connections check covers",
       "a11y.secBar": "Services, drivers and connections check progress",
       "a11y.homeLanguage": "Language — go to the language setting in About",
@@ -1512,7 +1598,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.start": "Start the check",
       "diag.introNote": "Usually takes less than a minute. Administrator rights are optional — without them some readings will be unavailable. Diagnostics changes nothing on your system.",
       "diag.scope.title": "What is checked",
-      "diag.scope.count": "15 checks",
+      "diag.scope.count": "16 checks",
       "diag.scope.memory.title": "Memory and processes",
       "diag.scope.memory.desc": "used memory, load and extra processes",
       "diag.scope.disks.title": "Disks and free space",
@@ -1521,10 +1607,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "diag.scope.startup.desc": "programs and tasks that start with Windows",
       "diag.scope.crashes.title": "Crashes and drivers",
       "diag.scope.crashes.desc": "error log, unexpected restarts and sensors",
-      "diag.scope.foot": "15 diagnostic checks · the report stays on this computer",
+      "diag.scope.battery.title": "Battery",
+      "diag.scope.battery.desc": "capacity, wear and runtime estimate",
+      "diag.scope.foot": "16 diagnostic checks · the report stays on this computer",
       "diag.scan.kicker": "Check in progress",
       "diag.scan.title": "Checking your computer",
-      "diag.scan.countInitial": "0 of 15",
+      "diag.scan.countInitial": "0 of 16",
       "diag.scan.checks": "checks",
       "diag.scan.foot": "The check does not change settings or send data. If you close the window, it stops.",
       "diag.progress.start": "Now: {title} · {done} of {total} done",
@@ -1556,6 +1644,30 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "ov.startupSub": "entries · tasks and services not included",
       "ov.stabilitySub": "crashes in {days} days · WHEA {whea} · hangs {hangs} · shutdowns {shutdowns}",
       "ov.completenessSub": "{err} errors · {skip} skipped",
+      "ov.battery": "Battery",
+      "ov.batteryWh": "{full} of {design} Wh",
+      "ov.batteryCycles": "cycles: {n}",
+      "ov.batteryCharge": "charge {pct}%",
+      "ov.batteryMains": "on mains power",
+      "ov.batteryOnBattery": "on battery",
+      "ov.batteryCharging": "charging",
+      "ov.batteryDischarging": "discharging",
+      "ov.batteryCount": "batteries: {count}",
+      "ov.batteryNearDesign": "Capacity is close to the design value",
+      "ov.batteryRetention": "About {retention}% of the design capacity remains. At the same load, battery life may be about {wear}% shorter.",
+      "ov.batteryNoRetention": "Windows did not provide the capacity retention relative to the design value",
+      "ov.batteryRuntimeNowWin": "Remaining at the current load: ≈ {v} (Windows estimate)",
+      "ov.batteryRuntimeNow": "Remaining at the current load: ≈ {v}",
+      "ov.batteryRuntimeFull": "At full charge and the same load: ≈ {v}",
+      "ov.batteryRuntimeNew": "New battery at the same load (calculated): ≈ {v} — not the manufacturer's claimed battery life",
+      "ov.batteryRuntimeMains": "On mains power — the time estimate will appear on battery",
+      "ov.batteryRuntimeNone": "Windows did not provide a time estimate",
+      "ov.batteryUnavailable": "Could not get battery information: Windows did not say whether a battery is present and did not return its parameters. This does not mean there is no battery.",
+      "ov.batteryUnavailableHint": "Check the WMI service and run the check again.",
+      "ov.batteryDisclaimer": "An estimate, not a measurement: runtime depends on load, screen brightness and power settings",
+      "ov.durHM": "{h} h {m} min",
+      "ov.durH": "{h} h",
+      "ov.durM": "{m} min",
       "result.titlePartial": "Some data was not collected",
       "errors.openStartup": "Could not open startup settings.",
       "result.leadOk": "The check is complete. Below are the key findings and what to do about them.",
@@ -1592,6 +1704,20 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "ov.meaning": "What it means",
       "ov.action": "What to do →",
       "ov.actionAria": "What to do: {what}",
+      "ai.kicker": "Second opinion",
+      "ai.title": "Get a second opinion",
+      "ai.lead": "Want a closer look at the results? Prepare a short summary, copy it or save it as TXT, and ask an external AI.",
+      "ai.warn": "Diagnorium never sends anything automatically. Review the text before sending it. Google is an external service with its own data processing policy. AI answers may contain errors and do not replace a check by a specialist.",
+      "ai.show": "Show the text for AI",
+      "ai.copy": "Copy",
+      "ai.save": "Save TXT…",
+      "ai.google": "Open Google AI Mode",
+      "ai.copied": "Copied",
+      "ai.googleOpened": "Google AI Mode is open. Diagnorium does not send anything automatically.",
+      "errors.copyText": "Could not copy the text to the clipboard.",
+      "errors.copyTextHint": "Try again, or open the text for AI and copy it manually.",
+      "errors.saveAI": "Could not save the summary for AI.",
+      "errors.saveAIHint": "Check free space and folder access, then try again or choose another location.",
       "sec.kicker": "Separate check · 4 modules",
       "sec.title": "Services, drivers and connections",
       "sec.lead": "A separate check of services, drivers, certificates and network connections. It is not an internet speed test — start that with the “Check internet” button on the home screen. Facts to review, without an “infected” verdict and without changing the system.",
@@ -1625,11 +1751,12 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       "useful.title": "More",
       "useful.lead": "Capture a slowdown, the internet check, updates, open source and feedback.",
       "about.title": "About Diagnorium",
-      "about.version": "Version 1.7.3 · Windows 10/11 x64",
+      "about.version": "Version 1.8.0 · Windows 10/11 x64",
       "about.updatesLead": "Check whether a newer version of Diagnorium is available.",
       "about.check": "Check for updates",
       "about.checking": "Checking for a new version…",
       "about.networkNote": "The app will connect to the official website. Diagnostic data is not sent.",
+      "about.privacyNote": "Diagnostics is local. External pages (Google AI Mode, HWiNFO, etc.) open only when you choose them; the report is never sent to them automatically.",
       "about.available": "Version {version} is available.",
       "about.installedNew": "Installed version: {installed}. New version: {latest}.",
       "about.upToDate": "You have the latest version of Diagnorium.",
@@ -1769,7 +1896,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     if (a && (a.getAttribute("href") || "") !== "#") e.preventDefault();
   });
 
-  const TOTAL = 15;
+  const TOTAL = 16;
   const SEC_TOTAL = 4;
   let scanning = false;
   let secScanning = false;
@@ -1943,6 +2070,7 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
     renderResultDashboard(r.overview || {}, r.cpu || null, okCount, errCount, total);
     renderResultNextSteps(r.next_steps);
     renderResultSummary(r.summary, r.next_steps);
+    renderResultAI(r.ai_summary);
     window.scrollTo(0, 0);
     dbg("diagDone shown resultHidden=" + $("result").hidden + " idleHidden=" + $("diag-idle").hidden);
   };
@@ -2069,6 +2197,17 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
   function fmtGB(mb) {
     const n = numOrNull(mb);
     return n === null ? "—" : fmtOne(n / 1024);
+  }
+  // Runtime estimate: whole minutes, with hours when there are any. Values
+  // come from Windows or from capacity / discharge rate; "—" when unknown.
+  function fmtMinutes(v) {
+    const n = numOrNull(v);
+    if (n === null || n <= 0) return "—";
+    const total = Math.round(n);
+    if (total <= 0) return "—";
+    const h = Math.floor(total / 60), m = total % 60;
+    if (h > 0) return m > 0 ? t("ov.durHM", { h: h, m: m }) : t("ov.durH", { h: h });
+    return t("ov.durM", { m: m });
   }
   function renderCpuChart(samples) {
     const box = $("ov-cpu-chart");
@@ -2197,6 +2336,85 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       $("ov-stability-sub").textContent = t("ov.noData");
     }
 
+    // Battery: capacity retention relative to design plus honest runtime
+    // estimates. No health score and no verdicts; unknown values stay "—".
+    // The tile is hidden when Windows confirmed there is no battery (desktop,
+    // VM). If battery information could not be obtained, the tile says so
+    // instead of pretending there is no battery.
+    const bt = $("rd-tile-battery");
+    if (bt) {
+      const b = ov.battery && typeof ov.battery === "object" ? ov.battery : null;
+      const unavailable = !!b && b.data_unavailable === true;
+      const batteryNums = ["retention_pct", "design_wh", "full_wh", "remaining_wh", "charge_pct", "cycles", "runtime_now_min", "runtime_full_min", "runtime_new_min"];
+      const hasBatteryData = unavailable || (!!b && (batteryNums.some((k) => numOrNull(b[k]) !== null) ||
+        b.power_online === true || b.power_online === false || b.charging === true || b.discharging === true));
+      bt.hidden = !hasBatteryData;
+      if (hasBatteryData) {
+        const batteryNote = $("ov-battery-note");
+        if (unavailable) {
+          $("ov-battery").textContent = "—";
+          $("ov-battery-unit").textContent = "";
+          $("ov-battery-bar").style.width = "0%";
+          const noChip = $("ov-battery-chip");
+          noChip.hidden = true;
+          noChip.textContent = "";
+          $("ov-battery-sub").textContent = "";
+          const noMeaning = $("ov-battery-meaning");
+          noMeaning.textContent = t("ov.batteryUnavailable");
+          noMeaning.hidden = false;
+          $("ov-battery-runtime").textContent = t("ov.batteryUnavailableHint");
+          if (batteryNote) batteryNote.hidden = true;
+        } else {
+          if (batteryNote) batteryNote.hidden = false;
+          const retention = numOrNull(b.retention_pct);
+          const fullWh = numOrNull(b.full_wh), designWh = numOrNull(b.design_wh);
+          const cycles = numOrNull(b.cycles), chargePct = numOrNull(b.charge_pct);
+          $("ov-battery").textContent = retention === null ? "—" : fmtOne(retention);
+          $("ov-battery-unit").textContent = retention === null ? "" : "%";
+          $("ov-battery-bar").style.width = Math.max(0, Math.min(100, retention || 0)) + "%";
+          const cnt = numOrNull(b.count);
+          const chip = $("ov-battery-chip");
+          chip.hidden = !(cnt !== null && cnt > 1);
+          chip.textContent = (cnt !== null && cnt > 1) ? t("ov.batteryCount", { count: Math.round(cnt) }) : "";
+          const parts = [];
+          if (fullWh !== null && designWh !== null) parts.push(t("ov.batteryWh", { full: fmtOne(fullWh), design: fmtOne(designWh) }));
+          if (cycles !== null && cycles > 0) parts.push(t("ov.batteryCycles", { n: Math.round(cycles) }));
+          if (chargePct !== null) parts.push(t("ov.batteryCharge", { pct: fmtOne(chargePct) }));
+          if (b.power_online === true) parts.push(t("ov.batteryMains"));
+          else if (b.power_online === false) parts.push(t("ov.batteryOnBattery"));
+          if (b.charging === true) parts.push(t("ov.batteryCharging"));
+          if (b.discharging === true) parts.push(t("ov.batteryDischarging"));
+          $("ov-battery-sub").textContent = parts.length ? parts.join(" · ") : "—";
+          const meaning = $("ov-battery-meaning");
+          if (retention === null) {
+            meaning.textContent = t("ov.batteryNoRetention");
+          } else if (retention >= 95) {
+            meaning.textContent = t("ov.batteryNearDesign");
+          } else {
+            let wear = numOrNull(b.wear_pct);
+            if (wear === null) wear = Math.max(0, 100 - retention);
+            meaning.textContent = t("ov.batteryRetention", { retention: fmtOne(retention), wear: fmtOne(wear) });
+          }
+          meaning.hidden = false;
+          const runtimeLines = [];
+          const nowMin = numOrNull(b.runtime_now_min);
+          if (nowMin !== null && nowMin > 0) {
+            runtimeLines.push(String(b.runtime_source || "") === "windows"
+              ? t("ov.batteryRuntimeNowWin", { v: fmtMinutes(nowMin) })
+              : t("ov.batteryRuntimeNow", { v: fmtMinutes(nowMin) }));
+          }
+          const fullMin = numOrNull(b.runtime_full_min);
+          if (fullMin !== null && fullMin > 0) runtimeLines.push(t("ov.batteryRuntimeFull", { v: fmtMinutes(fullMin) }));
+          const newMin = numOrNull(b.runtime_new_min);
+          if (newMin !== null && newMin > 0) runtimeLines.push(t("ov.batteryRuntimeNew", { v: fmtMinutes(newMin) }));
+          if (!runtimeLines.length) {
+            runtimeLines.push(b.power_online === true ? t("ov.batteryRuntimeMains") : t("ov.batteryRuntimeNone"));
+          }
+          $("ov-battery-runtime").textContent = runtimeLines.join("\n");
+        }
+      }
+    }
+
     // Completeness is metadata about the check, not a health score.
     const tl = Math.max(1, total);
     const skip = Math.max(0, total - okCount - errCount);
@@ -2230,6 +2448,30 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       list.appendChild(li);
     });
     box.hidden = false;
+  }
+  // 1.8.0 "Get a second opinion": show the ready AI summary and wire explicit
+  // user actions only. An empty summary (or an older payload) hides the block.
+  function setAIStatus(text) {
+    const st = $("ai-status");
+    if (!st) return;
+    st.textContent = text || "";
+    st.hidden = !text;
+  }
+  function aiSummaryText() {
+    const ta = $("ai-text");
+    return ta ? String(ta.value || "") : "";
+  }
+  function renderResultAI(summary) {
+    const box = $("result-ai");
+    if (!box) return;
+    const text = typeof summary === "string" ? summary : "";
+    const has = text.trim().length > 0;
+    box.hidden = !has;
+    const ta = $("ai-text");
+    if (ta) ta.value = has ? text : "";
+    const det = $("ai-preview");
+    if (det && !has) det.open = false;
+    setAIStatus("");
   }
   // One summary item card: label, title, explanation and the existing action.
   function summaryItemNode(it) {
@@ -2367,6 +2609,45 @@ details.tools summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--
       }
     } catch (e) {
       showUserError($("result-error"), { message: t("errors.saveReport"), hint: t("errors.saveReportHint"), details: errText(e), retry: retryClick("save-report-btn") });
+    }
+  });
+  // "Get a second opinion": every action is an explicit click. No network
+  // request is made from this page; the browser is opened through the bridge.
+  if ($("ai-copy-btn")) $("ai-copy-btn").addEventListener("click", async () => {
+    clearError($("result-error"));
+    setAIStatus("");
+    const text = aiSummaryText();
+    if (!text) return;
+    try {
+      await win.copyText(text);
+      setAIStatus(t("ai.copied"));
+    } catch (e) {
+      setAIStatus("");
+      showUserError($("result-error"), { message: t("errors.copyText"), hint: t("errors.copyTextHint"), details: errText(e), retry: retryClick("ai-copy-btn") });
+    }
+  });
+  if ($("ai-save-btn")) $("ai-save-btn").addEventListener("click", async () => {
+    clearError($("result-error"));
+    setAIStatus("");
+    const text = aiSummaryText();
+    if (!text) return;
+    try {
+      const saved = await win.saveAIText(text);
+      if (saved) setAIStatus(t("common.savedPrefix") + baseName(saved));
+    } catch (e) {
+      setAIStatus("");
+      showUserError($("result-error"), { message: t("errors.saveAI"), hint: t("errors.saveAIHint"), details: errText(e), retry: retryClick("ai-save-btn") });
+    }
+  });
+  if ($("ai-google-btn")) $("ai-google-btn").addEventListener("click", async () => {
+    clearError($("result-error"));
+    setAIStatus("");
+    try {
+      await win.openExternal("google-ai");
+      setAIStatus(t("ai.googleOpened"));
+    } catch (e) {
+      setAIStatus("");
+      showUserError($("result-error"), { message: t("errors.openPage"), hint: t("errors.openPageHint"), details: errText(e), retry: retryClick("ai-google-btn") });
     }
   });
   if ($("ov-startup-open")) $("ov-startup-open").addEventListener("click", async () => {

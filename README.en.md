@@ -1,9 +1,16 @@
 # Diagnorium
 
-> **Public release 1.7.3 — published 29.12.2026** at
+> **Public release 1.8.0 — published 30.12.2026** at
 > https://diagnorium.com/en/ and https://diagnorium.ru/. A WebView2 +
-> native-fallback GUI, short reports, security check and Useful tab. **1.7.3
-> brings human-readable errors** with “Details” and “Try again”, a **“Key point”**
+> native-fallback GUI, short reports, security check and Useful tab. **1.8.0
+> adds the Battery check** (16th quick check: capacity, retention vs design and
+> wear, charge, cycles, power and three runtime estimates; no tile on a desktop
+> or VM without a battery; a separate “Could not get battery information” state;
+> the new-battery figure is not the manufacturer’s claimed battery life) and
+> **“Get a second opinion”** (a local cleaned TXT summary from an allowlist with
+> preview, copy/save and a link to Google AI Mode; nothing is sent automatically
+> and no AI API is used). Report schema stays 0.2 with an optional `battery`
+> field. **1.7.3 brings human-readable errors** with “Details” and “Try again”, a **“Key point”**
 > block above the result tiles, “What it means” hints and a “What to do →” jump to
 > the matching next step, cleaner empty states in Capture a slowdown and a more
 > specific language-restart instruction; diagnostics and schema 0.2 are unchanged.
@@ -37,7 +44,7 @@ Example report: **https://diagnorium.com/en/report/?demo=1**
 Long-lived product, editorial and brand decisions for humans and AI agents are in
 [AGENTS.md](AGENTS.md) (in Russian).
 
-Status: **public release 1.7.3**, published 29.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
+Status: **public release 1.8.0**, published 30.12.2026 at https://diagnorium.com/en/ and https://diagnorium.ru/. Go tests, 20 Node regressions and a Microsoft Defender Custom Scan on Windows 11 and Windows 10 (signatures 1.469.35.0) passed; see `docs/TEST-REPORT-1.8.0.md` in the private project. Store and code signing are deferred (24.12.2026). The old 0.2 release is kept in `landing/diagnorium/archive/0.2/` and is no longer supported.
 
 ## Contents
 
@@ -67,11 +74,11 @@ Status: **public release 1.7.3**, published 29.12.2026 at https://diagnorium.com
 
 Windows 10/11 x64 is required. No installation is needed.
 
-1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.7.3-win-x64.zip`; SHA-256 EXE `8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903`, ZIP `9d9c85f8c6ea2e8cb27ba4a31e0845a98460a0f5a3418757f9f26eb52f6832d4`; CLI `diagnorium-cli-1.7.3-win-x64.exe` is in GitHub Releases).
+1. Download `Diagnorium.exe` from https://diagnorium.com/en/ (fallback ZIP: `landing/diagnorium/download/Diagnorium-1.8.0-win-x64.zip`; SHA-256 EXE `6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12`, ZIP `131d21131a051af7367fa462681c87129f344d3ac6766d53fb3230c08469f596`; CLI `diagnorium-cli-1.8.0-win-x64.exe` is in GitHub Releases).
 2. Run it. The tab-free home screen has Computer, Internet and a wide “Capture a slowdown” (Watch) panel, plus links to Extended diagnostics and About. Click Check computer; it usually takes under a minute.
 3. The report is saved locally and opens from the app; the result window offers "Save as…" to any folder (the dialog starts in Downloads). It lists only problems and what to do, then "Everything else is OK" and "What was not checked".
 
-If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 29.12.2026 the final 1.7.3 EXE (plus ZIP and CLI) was checked with a Microsoft Defender Custom Scan on Windows 11 (signatures 1.469.17.0) and Windows 10 (signatures 1.469.20.0) after running — no threats detected; the Quick Scan in the app on Windows 11 shows the “Key point” block, tile hints and the “What to do →” jump, and a report-open error shows “Details” and “Try again”; 1.7.0 received a Defender ML false positive on Windows 11 (details: `docs/DEFENDER-1.7.1-2026-12-29.md`). The 1.7.3 file was not uploaded to VirusTotal; the previous 1.5.4 build had 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
+If Windows SmartScreen warns about an unknown publisher, this is expected for an unsigned build and you do not have to click through it. If you do not trust the EXE, do not run it: the source, tests, SHA-256 and build are open at https://github.com/martiyanov/diagnorium-go (Apache-2.0). If you do run it: "More info" → "Run anyway". On 30.12.2026 the final 1.8.0 EXE (plus ZIP and CLI) was checked with a Microsoft Defender Custom Scan on Windows 11 and Windows 10 (signatures 1.469.35.0) — no threats detected; on Windows 11 the Quick Scan, the Battery tile (synthetic worn-battery data), the “Could not get battery information” state, no tile on a VM without a battery, the short HTML report and the AI summary were checked. 1.7.0 received a Defender ML false positive on Windows 11 (details: `docs/DEFENDER-1.7.1-2026-12-29.md`). The 1.8.0 file was not uploaded to VirusTotal; the previous 1.5.4 build had 1/69 (Trapmine, Malicious.high.ml.score heuristic), 68 other engines clean. ZIP and CLI were not uploaded to VirusTotal. See Useful → Open source and verification inside the app.
 
 The main UI is a WebView2 window. If WebView2 is absent, the built-in native UI opens immediately; the Useful tab and all checks work there too. An optional button on Diagnostics opens the official Microsoft WebView2 page; Diagnorium does not download or execute installers itself.
 
@@ -79,8 +86,12 @@ The CLI remains in the source tree (`go/cmd/diagnorium`) for scripts; it is not 
 
 ### CLI for scripts
 
+The CLI is built from `go/cmd/diagnorium` (it is not the main download); old
+`diagnorium-go-preview.exe` / `.zip` links now redirect to the download page.
+
 ```powershell
-.\diagnorium-go-preview.exe quick -out diagnorium-report.json -force
+go build -trimpath -o diagnorium.exe ./cmd/diagnorium
+.\diagnorium.exe quick -out diagnorium-report.json -force
 ```
 
 - TEMP/folder sizes are off by default; `-include-cleanup-sizes` enables

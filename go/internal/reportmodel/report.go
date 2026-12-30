@@ -3,6 +3,8 @@ package reportmodel
 import (
 	"fmt"
 	"time"
+
+	"github.com/martiyanov/diagnorium-go/internal/battery"
 )
 
 // ModuleResult mirrors diagnostics.module_results in schema 0.2.
@@ -212,35 +214,36 @@ type Thermal struct {
 }
 
 type Report struct {
-	SchemaVersion  string        `json:"schema_version"`
-	Agent          Agent         `json:"agent"`
-	RunID          string        `json:"run_id"`
-	CollectedAtUTC string        `json:"collected_at_utc"`
-	DurationSec    float64       `json:"duration_sec"`
-	Elevated       bool          `json:"elevated"`
-	Diagnostics    Diagnostics   `json:"diagnostics"`
-	System         System        `json:"system"`
-	BIOS           BIOS          `json:"bios"`
-	OS             OS            `json:"os"`
-	CPU            CPU           `json:"cpu"`
-	Memory         Memory        `json:"memory"`
-	GPUs           []GPU         `json:"gpus"`
-	Volumes        []Volume      `json:"volumes"`
-	Disks          []Disk        `json:"disks"`
-	Startup        Startup       `json:"startup"`
-	Processes      Processes     `json:"processes"`
-	Events         Events        `json:"events"`
-	Drivers        []Driver      `json:"drivers"`
-	Antivirus      []Antivirus   `json:"antivirus"`
-	Thermal        Thermal       `json:"thermal"`
-	Cleanup        []CleanupItem `json:"cleanup"`
+	SchemaVersion  string          `json:"schema_version"`
+	Agent          Agent           `json:"agent"`
+	RunID          string          `json:"run_id"`
+	CollectedAtUTC string          `json:"collected_at_utc"`
+	DurationSec    float64         `json:"duration_sec"`
+	Elevated       bool            `json:"elevated"`
+	Diagnostics    Diagnostics     `json:"diagnostics"`
+	System         System          `json:"system"`
+	BIOS           BIOS            `json:"bios"`
+	OS             OS              `json:"os"`
+	CPU            CPU             `json:"cpu"`
+	Memory         Memory          `json:"memory"`
+	GPUs           []GPU           `json:"gpus"`
+	Volumes        []Volume        `json:"volumes"`
+	Disks          []Disk          `json:"disks"`
+	Startup        Startup         `json:"startup"`
+	Processes      Processes       `json:"processes"`
+	Events         Events          `json:"events"`
+	Drivers        []Driver        `json:"drivers"`
+	Antivirus      []Antivirus     `json:"antivirus"`
+	Thermal        Thermal         `json:"thermal"`
+	Battery        *battery.Result `json:"battery,omitempty"`
+	Cleanup        []CleanupItem   `json:"cleanup"`
 }
 
 var AllModuleIDs = []string{
 	"system.model", "bios.summary", "os.summary", "cpu.summary", "memory.usage",
 	"gpu.summary", "volumes.summary", "storage.health", "startup.inventory",
 	"processes.snapshot", "events.summary", "drivers.display_net",
-	"security.antivirus", "thermal.acpi", "cleanup.sizes",
+	"security.antivirus", "thermal.acpi", "battery.health", "cleanup.sizes",
 }
 
 func New(now time.Time) *Report {
@@ -248,7 +251,7 @@ func New(now time.Time) *Report {
 		SchemaVersion: "0.2",
 		Agent: Agent{
 			Name:         "diagnorium-proto",
-			Version:      "1.7.3",
+			Version:      "1.8.0",
 			RulesVersion: "0.2.1",
 		},
 		RunID:          fmt.Sprintf("go-%d", now.UnixNano()),

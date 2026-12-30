@@ -51,7 +51,7 @@ func TestConciseReportCalm(t *testing.T) {
 		}
 	}
 	body := dataRe.ReplaceAllString(h, "")
-	for _, allowed := range []string{"https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/", "https://diagnorium.ru/guides/hwinfo-cooling/"} {
+	for _, allowed := range []string{"https://www.hwinfo.com/download/", "https://crystalmark.info/en/software/crystaldiskinfo/", "https://diagnorium.ru/guides/hwinfo-cooling/", "https://www.google.com/ai"} {
 		body = strings.ReplaceAll(body, allowed, "")
 	}
 	for _, banned := range []string{"<script", "http://", "https://", "<form", "<link", "<img", "thermal.acpi", "Win32_StartupCommand", "ACPI", "HealthStatus", "ESTABLISHED"} {

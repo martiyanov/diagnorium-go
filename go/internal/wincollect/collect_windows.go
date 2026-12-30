@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/martiyanov/diagnorium-go/internal/battery"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 	"github.com/martiyanov/diagnorium-go/internal/scheduler"
 	"github.com/yusufpapurcu/wmi"
@@ -974,11 +975,19 @@ func runThermal(ctx context.Context) (any, error) {
 }
 
 func Tasks(includeCleanup bool) []scheduler.Task {
-	const timeout = 30 * time.Second
 	tasks := make([]scheduler.Task, 0, len(reportmodel.AllModuleIDs))
 	for _, moduleID := range reportmodel.AllModuleIDs {
 		if moduleID == "cleanup.sizes" && !includeCleanup {
 			continue
+		}
+		// The event-log query is the slowest module (about 25-27 s on the
+		// shared Windows test VM). With the battery check running in parallel
+		// and the WebView2 UI on the same 4-vCPU VM, 30 s was occasionally
+		// exceeded and the check was reported as timed out. 45 s keeps the
+		// occasional slow query inside the overall 90 s scan budget.
+		timeout := 30 * time.Second
+		if moduleID == "events.summary" {
+			timeout = 45 * time.Second
 		}
 		id := moduleID
 		tasks = append(tasks, scheduler.Task{
@@ -1052,6 +1061,13 @@ func Apply(r *reportmodel.Report, id string, value any) {
 	case "thermal.acpi":
 		if v, ok := value.(reportmodel.Thermal); ok {
 			r.Thermal = v
+		}
+	case "battery.health":
+		switch v := value.(type) {
+		case battery.Result:
+			r.Battery = &v
+		case *battery.Result:
+			r.Battery = v
 		}
 	}
 }

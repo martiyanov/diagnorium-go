@@ -1,5 +1,8 @@
 # Diagnorium post texts (English)
 
+> **Historical post (Go prototype 0.3.x).** For the current version see the download page; old `diagnorium-go-preview.exe`/`.zip` links now redirect (301) to `/download/` (B84, 30.12.2026).
+
+
 ## Main post for Telegram
 
 **Diagnorium — a free Windows check that helps explain why your computer is slow**

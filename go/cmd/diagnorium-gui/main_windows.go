@@ -83,6 +83,10 @@ type doneEvent struct {
 	Lead        string                    `json:"lead,omitempty"`
 	Overview    *concisehtml.Overview     `json:"overview,omitempty"`
 	CPU         *sysload.Summary          `json:"cpu,omitempty"`
+	// AISummary is the cleaned, allowlisted plain-text summary for an external
+	// AI (concisehtml.AISummary). It is only sent to the local UI; nothing is
+	// uploaded and this text is never written to the GUI log.
+	AISummary string `json:"ai_summary,omitempty"`
 }
 
 type gui struct {
@@ -209,6 +213,8 @@ func runWebViewUI() int {
 		"openReportInBrowser": g.openReportInBrowser,
 		"openReportFolder":    g.openReportFolder,
 		"saveReportAs":        g.saveReportAs,
+		"copyText":            g.copyText,
+		"saveAIText":          g.saveAIText,
 		"openWindowsSecurity": g.openWindowsSecurity,
 		"openExternal":        g.openExternal,
 		"openStartupManager":  g.openStartupManager,
@@ -415,9 +421,10 @@ func (g *gui) runScan(ctx context.Context, gen uint64) {
 	headline, lead := concisehtml.VerdictFor(report)
 	overview := concisehtml.OverviewFor(report)
 	cpu := sysload.Summarize(samples, sysload.SampleIntervalMS, window.Seconds())
+	aiSummary := concisehtml.AISummary(report)
 	g.finishScan(gen, path)
 	logGUI("runScan: emitting done path=%q summary=%d", path, len(summary))
-	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary, NextSteps: concisehtml.NextStepsFor(report), Headline: headline, Lead: lead, Overview: &overview, CPU: &cpu})
+	g.emitFor(gen, "window.__diagDone", doneEvent{OK: true, Path: path, OKCount: okCount, ErrorCount: errorCount, Total: total, Summary: summary, NextSteps: concisehtml.NextStepsFor(report), Headline: headline, Lead: lead, Overview: &overview, CPU: &cpu, AISummary: aiSummary})
 }
 
 // finishScan stores the ready report path (or clears it on failure) and

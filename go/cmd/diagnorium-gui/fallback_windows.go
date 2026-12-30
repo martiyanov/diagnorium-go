@@ -26,6 +26,7 @@ import (
 	"github.com/lxn/win"
 
 	"github.com/martiyanov/diagnorium-go/internal/applang"
+	"github.com/martiyanov/diagnorium-go/internal/concisehtml"
 	"github.com/martiyanov/diagnorium-go/internal/quickrun"
 	"github.com/martiyanov/diagnorium-go/internal/securityscan"
 	"github.com/martiyanov/diagnorium-go/internal/thermal"
@@ -80,6 +81,12 @@ type fbView struct {
 	quickCancel   context.CancelFunc
 	quickCanceled bool
 
+	// 1.8.0 result extras: compact battery line and the cleaned AI summary
+	// from concisehtml; quickAIStatus is the short line under the AI buttons.
+	quickBatteryLine string
+	quickAISummary   string
+	quickAIStatus    string
+
 	secState    int // 0 idle, 1 running, 2 result
 	secProgress int
 	secTotal    int
@@ -112,7 +119,7 @@ func fbNewFont(family string, size int, style walk.FontStyle) *walk.Font {
 }
 
 func newFBView(mw *walk.MainWindow) (*fbView, error) {
-	v := &fbView{mw: mw, tab: -1, quickTotal: 15, secTotal: 4, quickStatus: "", secStatus: ""}
+	v := &fbView{mw: mw, tab: -1, quickTotal: 16, secTotal: 4, quickStatus: "", secStatus: ""}
 	// Golos Text and JetBrains Mono are embedded as WOFF2 for the WebView2 UI;
 	// GDI cannot consume WOFF2 without installing the fonts, and the fallback
 	// must not touch the system. It deliberately stays on the system sans
@@ -278,6 +285,8 @@ func fbFocusLabel(id string) string {
 		"quick.folder":          applang.T("Папка с отчётом", "Report folder"),
 		"quick.again":           applang.T("Повторить проверку", "Repeat check"),
 		"quick.windowssecurity": applang.T("Открыть Безопасность Windows", "Open Windows Security"),
+		"quick.aicopy":          applang.T("Скопировать сводку для ИИ", "Copy the summary for AI"),
+		"quick.aigoogle":        applang.T("Открыть ИИ-режим Google", "Open Google AI Mode"),
 		"sec.start":             applang.T("Запустить проверку служб и подключений", "Run services and connections check"),
 		"sec.cancel":            applang.T("Отменить проверку служб и подключений", "Cancel services and connections check"),
 		"sec.open":              applang.T("Открыть отчёт", "Open report"),
@@ -932,6 +941,8 @@ var (
 			applang.T("программы на старте Windows", "programs at Windows startup")},
 		{"04", applang.T("Сбои и драйверы", "Crashes and drivers"),
 			applang.T("журнал сбоев и датчики", "crash log and sensors")},
+		{"05", applang.T("Батарея", "Battery"),
+			applang.T("ёмкость, износ и оценка времени", "capacity, wear and runtime estimate")},
 	}
 	fbSecItems = []rightItem{
 		{"01", applang.T("Службы Windows", "Windows services"),
@@ -978,9 +989,9 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 			}
 			v.button(c, "runtime.install", applang.T("Открыть страницу WebView2 (Microsoft)…", "Open the WebView2 page (Microsoft)…"), "ghost", leftX, ny, 360, 36, true)
 		}
-		v.rightList(c, rightX, top, rightW, applang.T("ЧТО ПРОВЕРЯЕТСЯ", "WHAT IS CHECKED"), applang.T("15 ПРОВЕРОК", "15 CHECKS"), fbDiagItems,
-			applang.T("15 диагностических проверок · отчёт остаётся на этом компьютере",
-				"15 diagnostic checks · the report stays on this computer"))
+		v.rightList(c, rightX, top, rightW, applang.T("ЧТО ПРОВЕРЯЕТСЯ", "WHAT IS CHECKED"), applang.T("16 ПРОВЕРОК", "16 CHECKS"), fbDiagItems,
+			applang.T("16 диагностических проверок · отчёт остаётся на этом компьютере",
+				"16 diagnostic checks · the report stays on this computer"))
 		return
 	}
 	if v.quickState == 1 {
@@ -1052,6 +1063,24 @@ func (v *fbView) drawDiagnostics(c *walk.Canvas, x0, x1, top, footerY int) {
 		v.text(c, "small", "dim", applang.T("Диагностика — не антивирус: она не удаляет программы и не ставит диагноз «заражено».",
 			"Diagnostics is not antivirus: it doesn’t remove programs or diagnose “infected”."), walk.Rectangle{X: leftX, Y: by + 56, Width: leftW, Height: 18}, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine)
 		v.button(c, "quick.windowssecurity", applang.T("Открыть «Безопасность Windows»  →", "Open Windows Security  →"), "ghost", leftX-10, by+78, 285, 32, true)
+	}
+	// 1.8.0: compact battery line (only when the report has a battery) and
+	// "second opinion" actions. Everything below the main buttons stays above
+	// the footer even at the minimum window height (680 px).
+	aiY := by + 116
+	if v.quickBatteryLine != "" {
+		v.text(c, "small", "ink", v.quickBatteryLine, walk.Rectangle{X: leftX, Y: aiY, Width: leftW, Height: 54}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+		aiY += 60
+	}
+	if v.quickAISummary != "" {
+		v.button(c, "quick.aicopy", applang.T("Скопировать сводку для ИИ", "Copy the summary for AI"), "secondary", leftX, aiY, 226, 34, true)
+		v.button(c, "quick.aigoogle", applang.T("Открыть ИИ-режим Google", "Open Google AI Mode"), "ghost", leftX+234, aiY, 220, 34, true)
+		hint := v.quickAIStatus
+		if hint == "" {
+			hint = applang.T("Diagnorium ничего не отправляет автоматически. Проверьте текст перед отправкой; Google — внешний сервис.",
+				"Diagnorium never sends anything automatically. Review the text before sending it; Google is an external service.")
+		}
+		v.text(c, "small", "muted", hint, walk.Rectangle{X: leftX, Y: aiY + 42, Width: leftW, Height: 34}, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
 	}
 	v.rightList(c, rightX, top, rightW, applang.T("В ОТЧЁТЕ", "IN THE REPORT"), "HTML", []rightItem{
 		{"01", applang.T("Находки и ограничения", "Findings and limitations"),
@@ -1348,6 +1377,29 @@ func (v *fbView) dispatch(id string) {
 			walk.MsgBox(v.mw, "Diagnorium", applang.T("Не удалось открыть Безопасность Windows. Откройте её через «Пуск» → «Безопасность Windows».",
 				"Could not open Windows Security. Open it from Start → Windows Security."), walk.MsgBoxIconWarning)
 		}
+	case "quick.aicopy":
+		if v.quickAISummary == "" {
+			break
+		}
+		if err := clipboardSetText(v.quickAISummary); err != nil {
+			logNativeError("copy AI summary", err)
+			v.quickAIStatus = applang.T("Не удалось скопировать сводку в буфер обмена. Попробуйте ещё раз.",
+				"Could not copy the summary to the clipboard. Try again.")
+		} else {
+			v.quickAIStatus = applang.T("Сводка для ИИ скопирована. Вставьте её в ИИ-режим Google и проверьте текст перед отправкой.",
+				"The summary for AI is copied. Paste it into Google AI Mode and review the text before sending.")
+		}
+	case "quick.aigoogle":
+		if target, ok := externalURL("google-ai"); ok {
+			if err := openPath(target); err != nil {
+				logNativeError("open Google AI Mode", err)
+				v.quickAIStatus = applang.T("Не удалось открыть страницу. Проверьте подключение к интернету и браузер по умолчанию.",
+					"Could not open the page. Check your internet connection and default browser.")
+			} else {
+				v.quickAIStatus = applang.T("Открыт ИИ-режим Google. Diagnorium ничего не отправляет автоматически.",
+					"Google AI Mode is open. Diagnorium does not send anything automatically.")
+			}
+		}
 	case "sec.start", "sec.again":
 		v.startSecurity()
 	case "sec.cancel":
@@ -1526,6 +1578,9 @@ func (v *fbView) startQuick() {
 	v.quickErr = ""
 	v.quickPath = ""
 	v.quickCanceled = false
+	v.quickBatteryLine = ""
+	v.quickAISummary = ""
+	v.quickAIStatus = ""
 	_ = v.Invalidate()
 	go func() {
 		timeout := 90 * time.Second
@@ -1554,8 +1609,12 @@ func (v *fbView) startQuick() {
 		})
 		path := ""
 		var writeErr error
+		batteryLine := ""
+		aiSummary := ""
 		if err == nil {
 			_, path, writeErr = writeReport(report)
+			batteryLine = concisehtml.BatteryLine(report)
+			aiSummary = concisehtml.AISummary(report)
 		}
 		v.mw.Synchronize(func() {
 			v.mu.Lock()
@@ -1583,6 +1642,8 @@ func (v *fbView) startQuick() {
 				v.quickState = 2
 				v.quickOK, v.quickErrs, v.quickSum = ok, errorsN, total
 				v.quickPath = path
+				v.quickBatteryLine = batteryLine
+				v.quickAISummary = aiSummary
 			}
 			_ = v.Invalidate()
 		})

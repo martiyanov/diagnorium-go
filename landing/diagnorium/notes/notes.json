@@ -45,6 +45,20 @@
   ],
   "notes": [
     {
+      "slug": "2026-12-30-diagnorium-1-8-0",
+      "kind": "release",
+      "date": "2026-12-30",
+      "updated_at": "2026-12-30",
+      "tag_ru": "Релиз",
+      "tag_en": "Release",
+      "title_ru": "Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ",
+      "title_en": "Diagnorium 1.8.0: battery check and a second opinion from AI",
+      "desc_ru": "Релиз 1.8.0: проверка батареи с честными оценками времени, блок «Получить второе мнение» с очищенной сводкой для внешнего ИИ, схема отчёта 0.2 с необязательным полем battery.",
+      "desc_en": "Release 1.8.0: a battery check with honest runtime estimates, a “Get a second opinion” block with a cleaned summary for an external AI, and report schema 0.2 with an optional battery field.",
+      "body_ru": "2026-12-30-diagnorium-1-8-0/body.ru.html",
+      "body_en": "2026-12-30-diagnorium-1-8-0/body.en.html"
+    },
+    {
       "slug": "2026-12-29-diagnorium-1-7-3",
       "kind": "release",
       "date": "2026-12-29",

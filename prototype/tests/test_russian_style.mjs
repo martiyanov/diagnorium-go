@@ -142,9 +142,9 @@ for (const [re, label] of [
   assert.doesNotMatch(startupRu, re, `startup guide: ${label} must be explained or avoided in public copy`);
 }
 const footer = (ruIndex.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-assert.match(footer, /1\.7\.3(?![0-9])/, "version must be shown in the footer");
-assert.doesNotMatch(footer, /1\.7\.2(?![0-9])/, "stale 1.7.2 version must not remain in the footer");
-assert.doesNotMatch(ruIndex, /Diagnorium-1\.7\.2-win-x64\.zip/, "main page: stale 1.7.2 ZIP link is back");
+assert.match(footer, /1\.8\.0(?![0-9])/, "version must be shown in the footer");
+assert.doesNotMatch(footer, /1\.7\.3(?![0-9])/, "stale 1.7.3 version must not remain in the footer");
+assert.doesNotMatch(ruIndex, /Diagnorium-1\.7\.3-win-x64\.zip/, "main page: stale 1.7.3 ZIP link is back");
 const nav = (ruIndex.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
 assert.doesNotMatch(nav, /links\.martiyanov\.com/, "all-projects link must be moved from the top nav to the footer");
 // B121: one Notes link replaces the old “Новости” + “Статьи” pair.

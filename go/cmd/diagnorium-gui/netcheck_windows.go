@@ -15,7 +15,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/netcheck"
 )
 
-const netcheckVersion = "1.7.3"
+const netcheckVersion = "1.8.0"
 
 // launchNetcheckProcess starts a separate --netcheck process: the GUI button
 // returns immediately, and the report opens in the default browser when ready.

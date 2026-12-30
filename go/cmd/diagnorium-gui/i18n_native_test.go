@@ -19,6 +19,8 @@ var nativeTextFiles = []string{
 	"watch_windows.go",
 	"watch_live_windows.go",
 	"saveas_windows.go",
+	"aisave_windows.go",
+	"clipboard_windows.go",
 	"netcheck_windows.go",
 	"shell_windows.go",
 	"texts_i18n.go",

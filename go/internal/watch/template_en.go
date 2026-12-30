@@ -30,7 +30,7 @@ var reportTemplateEN = template.Must(template.New("watch-report-en").Parse(strin
 <div class="meta"><span>Mark: {{.When}}</span><span>Before: {{.Episode.PreSeconds}} s · around: −15…+15 s · after: {{.Episode.PostSeconds}} s</span><span>{{.Coverage}}</span></div>
 </header>
 {{if .Problems}}<div class="note warn"><b>Collection issues:</b><ul>{{range .Problems}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-<p>A local record of measurements before, around and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Capture a slowdown 1.7.3 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
+<p>A local record of measurements before, around and after your mark. <b>This is not a diagnosis and not an automatic bottleneck analysis.</b> Capture a slowdown 1.8.0 saves facts and shows what changed around the mark; conclusions about the cause are a separate stage.</p>
 {{if .Takeaway}}<div class="note{{if eq .TakeawayKind "warn"}} warn{{end}}"><b>Key point:</b> {{.Takeaway}}{{if .Advice}} <span class="small">The report describes measurements, not a diagnosis; verify the result after the action.</span>{{end}}</div>{{end}}
 <section class="verdict" aria-labelledby="verdict-title">
 <h2 id="verdict-title">Before the mark · Around the mark · After</h2>

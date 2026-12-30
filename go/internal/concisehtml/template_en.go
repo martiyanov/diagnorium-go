@@ -44,6 +44,26 @@ var pageTemplateEN = strings.Replace(`<!doctype html>
 </section>
 {{end}}
 
+{{if .Battery}}
+<section class="battery" id="battery" aria-label="Battery">
+<h2>Battery</h2>
+{{if .Battery.Unavailable}}
+{{if .Battery.Meaning}}<p>{{.Battery.Meaning}}</p>{{end}}
+{{else}}
+<div class="battery-head">
+  <div class="battery-score">{{if .Battery.Retention}}{{.Battery.Retention}}{{else}}—{{end}}</div>
+  <div class="battery-score-note">retained capacity vs design capacity</div>
+</div>
+{{if .Battery.ShowBar}}<div class="battery-bar" aria-hidden="true"><i style="width:{{.Battery.BarPct}}%"></i></div>{{end}}
+{{if .Battery.Meaning}}<p>{{.Battery.Meaning}}</p>{{end}}
+{{if .Battery.Rows}}<table>
+{{range .Battery.Rows}}<tr><td>{{.Label}}</td><td>{{.Value}}</td></tr>{{end}}
+</table>{{end}}
+{{end}}
+{{range .Battery.Notes}}<p class="note">{{.}}</p>{{end}}
+</section>
+{{end}}
+
 {{if .Serious}}
 <section>
 <h2>What needs attention</h2>
@@ -113,6 +133,22 @@ var pageTemplateEN = strings.Replace(`<!doctype html>
 {{range .NextSteps}}<li><b>{{.Title}}</b><br>{{.Text}}{{if .How}}<br><span class="small"><b>How to check:</b> {{.How}}</span>{{end}}</li>{{end}}
 </ol>
 </section>
+
+{{if .AIExport}}
+<section class="ai-export" id="ai-export" aria-label="Get a second opinion">
+<h2>Get a second opinion</h2>
+<p>Want to understand the results in more detail? Prepare a short summary and ask an external AI — for example, in Google AI Mode.</p>
+<p class="small"><b>Before sending.</b> Diagnorium does not send anything automatically. Check the summary: it contains no computer or user name, serial numbers, program names or personal file paths. Google is an external service with its own data policy. An AI answer may contain mistakes and does not replace a specialist's review.</p>
+<ol class="ai-steps">
+<li>Copy the text below in full.</li>
+<li>Open <a href="https://www.google.com/ai" target="_blank" rel="noopener noreferrer">Google AI Mode</a> and paste the text into the question field or attach the saved TXT file.</li>
+<li>Check that the question prompt at the end of the text is still there.</li>
+</ol>
+<label class="small" for="ai-text">Summary text for AI</label>
+<textarea id="ai-text" class="ai-text" readonly rows="16">{{.AIExport}}</textarea>
+<p class="small">The same text works in other AI services. Diagnorium is not affiliated with Google and does not use its API.</p>
+</section>
+{{end}}
 
 {{if .CPUProcLoad}}
 <section>

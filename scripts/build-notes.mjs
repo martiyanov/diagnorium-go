@@ -185,6 +185,7 @@ function footer(lang) {
         <a href="https://t.me/diagnorium" target="_blank" rel="noopener">${en ? "Telegram channel" : "Telegram-канал"}</a>
         <a href="${notesUrl(lang)}">${en ? "Notes" : "Заметки"}</a>
         <a href="${en ? "/en/download/" : "/download/"}">${en ? "Verify download" : "Проверка файла"}</a>
+        <a href="${en ? "/en/about/" : "/about/"}">${en ? "About" : "О проекте"}</a>
         <a href="${en ? "/en/watch/" : "/watch/"}">${en ? "Capture a slowdown" : "Наблюдение"}</a>
         <a href="${en ? "/en/beyond-windows/" : "/beyond-windows/"}">${en ? "Life after Windows" : "Жизнь после Windows"}</a>
         <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">${en ? "Feedback" : "Обратная связь"}</a>

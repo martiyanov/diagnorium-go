@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ — Diagnorium</title>
+<meta name="description" content="Релиз 1.8.0: проверка батареи с честными оценками времени, блок «Получить второе мнение» с очищенной сводкой для внешнего ИИ, схема отчёта 0.2 с необязательным полем battery.">
+<link rel="canonical" href="https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/">
+<link rel="alternate" hreflang="ru" href="https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/">
+<link rel="alternate" hreflang="en" href="https://diagnorium.com/en/notes/2026-12-30-diagnorium-1-8-0/">
+<link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/notes/2026-12-30-diagnorium-1-8-0/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Diagnorium">
+<meta property="og:title" content="Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ — Diagnorium">
+<meta property="og:description" content="Релиз 1.8.0: проверка батареи с честными оценками времени, блок «Получить второе мнение» с очищенной сводкой для внешнего ИИ, схема отчёта 0.2 с необязательным полем battery.">
+<meta property="og:url" content="https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/">
+<meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ — Diagnorium">
+<meta name="twitter:description" content="Релиз 1.8.0: проверка батареи с честными оценками времени, блок «Получить второе мнение» с очищенной сводкой для внешнего ИИ, схема отчёта 0.2 с необязательным полем battery.">
+<meta name="twitter:image" content="https://diagnorium.ru/og-image-ru.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css?v=9216d863d513">
+<style>
+
+.notes-main{max-width:1040px;margin:0 auto;padding:0 0 10px}
+.notes-hero{padding:30px 0 18px;border-bottom:2px solid var(--text)}
+.notes-hero .pill{margin:0}
+.notes-hero h1{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 12px}
+.notes-hero .lead{font-size:18px;line-height:1.55;max-width:760px;color:var(--ink-soft)}
+.notes-hero-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.notes-hero-meta a{color:var(--accent)}
+.notes-section-title{display:flex;align-items:baseline;gap:10px;margin:24px 0 0;font-size:14px;font-family:var(--mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.notes-section-title span{color:var(--accent)}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
+.note-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:15px 17px 14px}
+.note-card--guide{border-left:3px solid var(--accent)}
+.note-card--note{border-left:3px solid var(--text)}
+.note-card-tag{margin:0;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.note-card h2{font-size:clamp(19px,1.8vw,24px);line-height:1.2;letter-spacing:-.015em;margin:8px 0 8px}
+.note-card h2 a{color:var(--text);text-decoration:none}
+.note-card h2 a:hover,.note-card h2 a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.note-card-desc{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.note-card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--muted)}
+.note-card-foot a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.note-card-foot a:hover{text-decoration:underline}
+.notes-archive{margin:28px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.notes-archive summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-archive ul{margin:12px 0 0;padding-left:20px}
+.notes-archive li{margin:0 0 7px;font-size:14px;line-height:1.45}
+.notes-archive a{color:var(--text)}
+.notes-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.notes-crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.notes-crumbs a:hover,.notes-crumbs a:focus-visible{color:var(--text);border-bottom-color:var(--text)}
+.note-article{max-width:880px;margin:0 auto;padding:22px 0 8px}
+.note-head .pill{margin:0}
+.note-head h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px}
+.note-head .lead{font-size:19px;line-height:1.55;max-width:780px}
+.note-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+.note-source{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.note-source a{color:var(--accent)}
+.note-body{margin:30px 0 0;font-size:17px;line-height:1.68;color:var(--text)}
+.note-body h2{font-size:clamp(25px,2.6vw,33px);line-height:1.15;letter-spacing:-.02em;margin:34px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.note-body h3{font-size:21px;line-height:1.25;letter-spacing:-.01em;margin:24px 0 10px}
+.note-body h2+h3{margin-top:14px;padding-top:0;border-top:0}
+.note-body p{margin:0 0 14px}
+.note-body a{color:var(--accent)}
+.note-body ul,.note-body ol{margin:0 0 16px;padding-left:24px}
+.note-body li{margin:0 0 7px}
+.note-body li p{margin:0 0 6px}
+.note-body figure{margin:22px 0;padding:0}
+.note-body img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.note-body figcaption{margin-top:7px;font-size:13px;line-height:1.45;color:var(--muted)}
+.note-body blockquote{margin:18px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+.note-body blockquote p{margin:0 0 8px}
+.note-body blockquote p:last-child{margin:0}
+.note-body code{font-family:var(--mono);font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px;word-break:break-word}
+.note-body pre{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.note-body pre code{background:none;border:0;padding:0}
+.note-body table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;line-height:1.45}
+.note-body th,.note-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.note-body th{background:var(--bg);font-weight:600}
+.note-foot{margin:34px 0 0;padding-top:16px;border-top:2px solid var(--text)}
+.note-foot h2{font-size:18px;margin:0 0 10px}
+.note-foot ul{margin:0;padding-left:20px}
+.note-foot li{margin:0 0 6px}
+@media(max-width:820px){.notes-grid{grid-template-columns:1fr}.note-body{font-size:16px}}
+
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/#article","headline":"Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ","description":"Релиз 1.8.0: проверка батареи с честными оценками времени, блок «Получить второе мнение» с очищенной сводкой для внешнего ИИ, схема отчёта 0.2 с необязательным полем battery.","url":"https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/","mainEntityOfPage":{"@type":"WebPage","@id":"https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/"},"inLanguage":"ru-RU","datePublished":"2026-12-30T10:00:00+03:00","dateModified":"2026-12-30T10:00:00+03:00","author":{"@type":"Person","name":"Степан Мартьянов","url":"https://martiyanov.com/"},"publisher":{"@type":"Organization","@id":"https://diagnorium.ru/#organization","name":"Diagnorium","logo":{"@type":"ImageObject","url":"https://diagnorium.ru/assets/logo-512.png","width":512,"height":512}},"isPartOf":{"@type":"CollectionPage","@id":"https://diagnorium.ru/notes/","name":"Заметки — Diagnorium"},"articleSection":"Релиз"},{"@type":"BreadcrumbList","@id":"https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://diagnorium.ru/"},{"@type":"ListItem","position":2,"name":"Заметки","item":"https://diagnorium.ru/notes/"},{"@type":"ListItem","position":3,"name":"Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ","item":"https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/"}]}]}</script>
+<script src="/assets/metrica.js" defer></script>
+</head>
+<body>
+<noscript><div class="metrika-pixel" aria-hidden="true"><img src="https://mc.yandex.ru/watch/115186874" alt="" width="1" height="1"></div></noscript>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Diagnorium — на главную">
+      <img class="brand-mark" src="/assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span>
+    </a>
+    <nav class="top-nav" aria-label="Навигация">
+      <a href="/">Главная</a>
+      <a href="/download/">Загрузка</a>
+      <a href="/notes/" aria-current="page">Заметки</a>
+      <a href="/report/?demo=1">Пример отчёта</a>
+      <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">Открытый код</a>
+      <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+      <details class="lang-switch"><summary aria-label="Язык">RU</summary><ul class="lang-list"><li><a href="https://diagnorium.ru/notes/2026-12-30-diagnorium-1-8-0/" hreflang="ru" lang="ru" aria-current="page">Русский</a></li><li><a href="https://diagnorium.com/en/notes/2026-12-30-diagnorium-1-8-0/" hreflang="en" lang="en">English</a></li></ul></details>
+    </nav>
+  </header>
+  <main class="notes-main">
+    <nav class="notes-crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span aria-hidden="true">/</span><a href="/notes/">Заметки</a><span aria-hidden="true">/</span><span>Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ</span>
+    </nav>
+    <article class="note-article" aria-labelledby="note-title">
+      <header class="note-head">
+        <div class="pill"><span class="dot"></span> Релиз · Diagnorium</div>
+        <h1 id="note-title">Diagnorium 1.8.0: проверка батареи и второе мнение от ИИ</h1>
+        <p class="note-meta"><time datetime="2026-12-30">30 декабря 2026</time> <span>Степан Мартьянов</span></p>
+        
+      </header>
+      <div class="note-body">
+<p>30 декабря 2026 года вышла Diagnorium 1.8.0 — обновление с двумя новыми возможностями: проверкой батареи и блоком «Получить второе мнение» для внешнего ИИ. Диагностика осталась локальной и бесплатной, а отчёт — по-прежнему набор фактов и рекомендаций, а не диагноз.</p>
+
+<h2>Что нового</h2>
+<ul>
+  <li><strong>Проверка «Батарея».</strong> 16-я проверка быстрого сканирования: проектная ёмкость, ёмкость при полном заряде, остаточный заряд, остаточная ёмкость относительно проектной (например, 70%) и снижение (30%), заряд, циклы зарядки, питание от сети или батареи и три оценки времени работы: «Осталось при текущей нагрузке», «При полном заряде и той же нагрузке» и «Расчёт для новой батареи при той же нагрузке». Данные берутся из Windows (WMI, системный статус питания; запасной вариант — powercfg /xml), без прав администратора и без изменения системы.</li>
+  <li><strong>Честные границы батареи.</strong> Показывается измеренное соотношение ёмкостей, а не Health Score и не приговор «пора менять». Оценка времени — ориентир, а не замер. Расчёт для новой батареи при той же нагрузке — не заявленная производителем автономность. На стационарном ПК и в виртуальной машине без батареи плитки нет, и это не ошибка; если Windows не сообщила, есть ли батарея, и не отдала параметры, плитка и отчёт пишут «Не удалось получить сведения о батарее» — это не значит, что батареи нет.</li>
+  <li><strong>«Получить второе мнение».</strong> Diagnorium локально готовит сокращённую сводку по белому списку полей — без имени компьютера и пользователя, серийных номеров, имён программ и автозагрузки, сетевых адресов и личных файлов. Сводку можно посмотреть, скопировать, сохранить в TXT и открыть ИИ-режим Google (https://www.google.com/ai). Diagnorium ничего не отправляет автоматически, не использует API Google и не связан с Google.</li>
+  <li><strong>Где это видно.</strong> В результате — плитка «Батарея» и блок «Получить второе мнение»; в кратком HTML-отчёте — раздел «Батарея» и статический блок с текстом сводки и ссылкой; в запасном встроенном интерфейсе — строка батареи и кнопки для ИИ.</li>
+  <li><strong>По итогам тестов.</strong> Счётчик проверок теперь везде показывает 16 (раньше мог расходиться 15/16), а таймаут проверки журнала сбоев увеличен с 30 до 45 секунд — на медленной ВМ она иногда не укладывалась.</li>
+</ul>
+
+<h2>Что не менялось</h2>
+<p>Схема отчёта осталась 0.2: добавлено только необязательное поле <code>battery</code>, старые отчёты читаются как раньше. Строгая JSON-схема в репозитории обновлена — поле <code>battery</code> и 16-я проверка разрешены, отчёты без них остаются валидными. В приложении по-прежнему нет Health Score, баллов, рейтингов, фоновых проверок обновлений и автоматической отправки данных.</p>
+
+<h2>Где скачать</h2>
+<p>Актуальная версия — <a href="/download/">Diagnorium 1.8.0</a> (Windows 10/11 x64, без установки). Опубликованы <a href="https://github.com/martiyanov/diagnorium-go/releases/tag/v1.8.0">GitHub Release v1.8.0</a> и обновлённый <a href="/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Версия 1.7.3 при проверке обновлений предложит 1.8.0; 1.7.0 по-прежнему отозвана в манифесте.</p>
+<ul>
+  <li><code>Diagnorium.exe</code> — SHA-256 <code>6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12</code></li>
+  <li><code>Diagnorium-1.8.0-win-x64.zip</code> — SHA-256 <code>131d21131a051af7367fa462681c87129f344d3ac6766d53fb3230c08469f596</code></li>
+  <li><code>diagnorium-cli-1.8.0-win-x64.exe</code> — SHA-256 <code>2de2d30a0321596155c72bf568c4267cc708c2b6dd5de4def66e419fb7a2ff21</code></li>
+</ul>
+
+<h2>Проверка</h2>
+<p>Финальные EXE, ZIP и CLI проверены Microsoft Defender Custom Scan на Windows 11 и Windows 10 с сигнатурами 1.469.35.0 — угроз не обнаружено. На Windows 11 в WebView2 проверены: запуск 1.8.0, Quick Scan (14 из 16 на тестовой ВМ: нет ACPI-датчика и пропущен необязательный замер), плитка батареи с синтетическими данными изношенной батареи, состояние «Не удалось получить сведения о батарее», отсутствие плитки на ВМ без батареи, краткий HTML-отчёт и очищенная сводка для ИИ. Go-тесты (включая Windows-бинарники) и 20 Node-регрессий — без ошибок. Регрессии B112 (клавиатура, отмена/повтор/таймаут, Security Scan, Watch во время активной проверки, High Contrast, DPI 100% и 125%) — без дефектов. Подробности — в <a href="/download/">README и на странице загрузки</a>.</p>
+
+<h2>Ограничения</h2>
+<p>Сборка не подписана: SmartScreen может предупредить. Реальная батарея на физическом ноутбуке — проверка владельца; релиз 1.8.0 одобрен владельцем 30.12.2026. Вручную не перепроверялись DPI 150–200% (недоступны на экране 1280×800), экранный диктор, Watch/трей на Windows 10 (на ВМ не было активной графической сессии), ARM64 и широкий парк оборудования. Оценки времени работы зависят от нагрузки, яркости экрана и настроек питания; отчёт остаётся набором фактов и рекомендаций, а не диагнозом.</p>
+      </div>
+      <footer class="note-foot">
+        <h2>Что почитать дальше</h2>
+        <ul>
+          <li><a href="/notes/">Все заметки</a></li>
+          <li><a href="/download/">Скачать и проверить Diagnorium</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="footer-main">
+      <span>© 2026 · Степан Мартьянов · Diagnorium</span>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="/notes/">Заметки</a>
+        <a href="/download/">Проверка файла</a>
+        <a href="/about/">О проекте</a>
+        <a href="/watch/">Наблюдение</a>
+        <a href="/beyond-windows/">Жизнь после Windows</a>
+        <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">Обратная связь</a>
+      </nav>
+    </div>
+    <p class="footer-egg"><span class="egg-mark">Сатира</span> · Windows must die? Сначала выясним, что с ним не так. Потом решим — чинить или менять.</p>
+    <p class="footer-note">Diagnorium — независимый проект. Не связан с Microsoft или Omarchy.</p>
+  </footer>
+</div>
+</body>
+</html>

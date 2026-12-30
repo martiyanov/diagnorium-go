@@ -23,6 +23,9 @@ var externalURLs = map[string]string{
 	"feedback": "mailto:support@diagnorium.com?subject=Diagnorium%20feedback",
 	// Official HWiNFO website; Diagnorium never downloads or installs it.
 	"hwinfo": "https://www.hwinfo.com/",
+	// Google AI Mode: opened only by an explicit user action. No report data is
+	// passed via the URL; the user decides what to paste or attach there.
+	"google-ai": "https://www.google.com/ai",
 }
 
 func externalURL(id string) (string, bool) {

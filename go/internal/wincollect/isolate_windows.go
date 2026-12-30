@@ -33,6 +33,7 @@ func moduleRunner(id string) (func(context.Context) (any, error), bool) {
 		"drivers.display_net": runDrivers,
 		"security.antivirus":  runAntivirus,
 		"thermal.acpi":        runThermal,
+		"battery.health":      runBattery,
 		"cleanup.sizes":       runCleanup,
 	}
 	runner, ok := runners[id]
@@ -163,6 +164,16 @@ func runModuleIsolated(ctx context.Context, id string) (any, error) {
 		value, valueErr := DecodeModuleValue(id, env.Value)
 		if valueErr != nil {
 			return nil, fmt.Errorf("decode worker value: %w", valueErr)
+		}
+		// The job-limited worker cannot spawn child processes, so the powercfg
+		// XML fallback for the battery module runs here, in the parent process,
+		// right after the worker result arrives (only when a battery is present
+		// and root\wmi/Win32_Battery did not provide design/full capacity).
+		if id == "battery.health" {
+			value, valueErr = enrichBatteryFallback(ctx, value)
+			if valueErr != nil {
+				return nil, valueErr
+			}
 		}
 		return value, nil
 	}

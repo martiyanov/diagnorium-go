@@ -11,19 +11,19 @@ const site = path.join(repo, "landing", "diagnorium");
 const read = (rel) => fs.readFileSync(path.join(site, rel), "utf8");
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 
-// The published 1.7.3 release. Keeping the expected sizes and SHA-256 values
+// The published 1.8.0 release. Keeping the expected sizes and SHA-256 values
 // here turns a stale artifact, manifest or download page into a hard failure.
 const RELEASE = {
-  version: "1.7.3",
-  date: "2026-12-29",
-  exe: { file: "Diagnorium.exe", size: 13432320, sha256: "8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903" },
-  zip: { file: "Diagnorium-1.7.3-win-x64.zip", size: 5391012, sha256: "9d9c85f8c6ea2e8cb27ba4a31e0845a98460a0f5a3418757f9f26eb52f6832d4" },
-  cli: { file: "diagnorium-cli-1.7.3-win-x64.exe", size: 10129920, sha256: "a0e9e473e496f1795c6f265f09d2e12a45646e21815f8a2b1f3b9346fb100056" },
-  readme: { file: "README.txt", sha256: "be85758aa7429ceb03a211d70bc26b7121f6fa935cecde35dd838ae07df03e4c" },
-  readmeEn: { file: "README.en.txt", sha256: "4b25429d85b33b5ad4f7d1aee3b6eb207d8e6c90e77a23ec9be6ccd9e01494a8" },
+  version: "1.8.0",
+  date: "2026-12-30",
+  exe: { file: "Diagnorium.exe", size: 13717504, sha256: "6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12" },
+  zip: { file: "Diagnorium-1.8.0-win-x64.zip", size: 5532813, sha256: "131d21131a051af7367fa462681c87129f344d3ac6766d53fb3230c08469f596" },
+  cli: { file: "diagnorium-cli-1.8.0-win-x64.exe", size: 10305536, sha256: "2de2d30a0321596155c72bf568c4267cc708c2b6dd5de4def66e419fb7a2ff21" },
+  readme: { file: "README.txt", sha256: "8e46c2f2c4aeea1e94008cda08ef6f202afc149f0255d78dc36d2a9ff514751f" },
+  readmeEn: { file: "README.en.txt", sha256: "1f3f29e32b5898fc2ee9aeb2b634a4a54b0fbe096c3d2f8f54b20423ec05c3f3" },
 };
 const ZIP_DIR = `Diagnorium-${RELEASE.version}-win-x64/`;
-const RELEASED_ZIP_PATTERN = /Diagnorium-1\.7\.2-win-x64\.zip/;
+const RELEASED_ZIP_PATTERN = /Diagnorium-1\.7\.3-win-x64\.zip/;
 
 const ps = read("install.ps1");
 assert.doesNotMatch(ps, /[^\x09\x0a\x0d\x20-\x7e]/, "install.ps1 must stay ASCII-only for Windows PowerShell 5.1");
@@ -56,17 +56,17 @@ assert.equal(listedSum(RELEASE.readmeEn.file), RELEASE.readmeEn.sha256, "SHA256S
 const downloadDir = path.join(site, "download");
 const exeBuf = fs.readFileSync(path.join(downloadDir, RELEASE.exe.file));
 const zipBuf = fs.readFileSync(path.join(downloadDir, RELEASE.zip.file));
-assert.equal(exeBuf.length, RELEASE.exe.size, "download/Diagnorium.exe size drifted from the 1.7.3 release");
-assert.equal(sha256(exeBuf), RELEASE.exe.sha256, "download/Diagnorium.exe SHA-256 drifted from the 1.7.3 release");
-assert.equal(zipBuf.length, RELEASE.zip.size, "download/" + RELEASE.zip.file + " size drifted from the 1.7.3 release");
-assert.equal(sha256(zipBuf), RELEASE.zip.sha256, "download/" + RELEASE.zip.file + " SHA-256 drifted from the 1.7.3 release");
+assert.equal(exeBuf.length, RELEASE.exe.size, "download/Diagnorium.exe size drifted from the 1.8.0 release");
+assert.equal(sha256(exeBuf), RELEASE.exe.sha256, "download/Diagnorium.exe SHA-256 drifted from the 1.8.0 release");
+assert.equal(zipBuf.length, RELEASE.zip.size, "download/" + RELEASE.zip.file + " size drifted from the 1.8.0 release");
+assert.equal(sha256(zipBuf), RELEASE.zip.sha256, "download/" + RELEASE.zip.file + " SHA-256 drifted from the 1.8.0 release");
 for (const readme of [RELEASE.readme, RELEASE.readmeEn]) {
   const buf = fs.readFileSync(path.join(downloadDir, readme.file));
-  assert.equal(sha256(buf), readme.sha256, `${readme.file} SHA-256 drifted from the 1.7.3 release`);
-  assert.ok(buf.toString("utf8").startsWith(`Diagnorium ${RELEASE.version} — Windows 10 / 11 x64`), `${readme.file} must open with the 1.7.3 product header`);
+  assert.equal(sha256(buf), readme.sha256, `${readme.file} SHA-256 drifted from the 1.8.0 release`);
+  assert.ok(buf.toString("utf8").startsWith(`Diagnorium ${RELEASE.version} — Windows 10 / 11 x64`), `${readme.file} must open with the 1.8.0 product header`);
 }
-assert.ok(read("download/README.txt").includes("Что нового в 1.7.3"), "README.txt: the 1.7.3 changelog section is missing");
-assert.ok(read("download/README.en.txt").includes("What is new in 1.7.3"), "README.en.txt: the 1.7.3 changelog section is missing");
+assert.ok(read("download/README.txt").includes("Что нового в 1.8.0"), "README.txt: the 1.8.0 changelog section is missing");
+assert.ok(read("download/README.en.txt").includes("What is new in 1.8.0"), "README.en.txt: the 1.8.0 changelog section is missing");
 for (const readme of [RELEASE.readme, RELEASE.readmeEn]) {
   assert.ok(read(`download/${readme.file}`).includes(`SHA-256 Diagnorium.exe: ${RELEASE.exe.sha256}`), `${readme.file}: the bundled EXE checksum is stale`);
 }
@@ -90,8 +90,8 @@ if (hasDist(`go/dist/${RELEASE.zip.file}`)) {
 }
 if (hasDist(`go/dist/${RELEASE.cli.file}`)) {
   const cliBuf = fs.readFileSync(path.join(repo, "go", "dist", RELEASE.cli.file));
-  assert.equal(cliBuf.length, RELEASE.cli.size, "CLI size differs from the 1.7.3 manifest");
-  assert.equal(sha256(cliBuf), RELEASE.cli.sha256, "CLI SHA-256 differs from the 1.7.3 manifest");
+  assert.equal(cliBuf.length, RELEASE.cli.size, "CLI size differs from the 1.8.0 manifest");
+  assert.equal(sha256(cliBuf), RELEASE.cli.sha256, "CLI SHA-256 differs from the 1.8.0 manifest");
 }
 
 // --- ZIP contents: exact entry list, bundled EXE, README and inner checksums -
@@ -154,7 +154,7 @@ assert.equal(zipBuf.includes(Buffer.from("START-HERE")), false, "START-HERE must
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE.cmd")), false, "START-HERE.cmd must not return to active download/");
 assert.equal(fs.existsSync(path.join(site, "download", "START-HERE-EN.cmd")), false, "START-HERE-EN.cmd must not return to active download/");
 
-// --- Download/verify pages: 1.7.3 files, hashes, sizes, no stale ZIP --------
+// --- Download/verify pages: 1.8.0 files, hashes, sizes, no stale ZIP --------
 for (const p of [
   { rel: "download/index.html", exe: "Diagnorium.exe", zip: RELEASE.zip.file, readme: "SHA256SUMS.txt" },
   { rel: "en/download/index.html", exe: "../../download/Diagnorium.exe", zip: `../../download/${RELEASE.zip.file}`, readme: "../../download/SHA256SUMS.txt" },
@@ -168,8 +168,8 @@ for (const p of [
   assert.ok(s.includes(RELEASE.zip.sha256), `${p.rel}: ZIP checksum missing/stale`);
   assert.ok(s.includes(RELEASE.cli.sha256), `${p.rel}: CLI checksum missing/stale`);
   assert.ok(s.includes(RELEASE.cli.file), `${p.rel}: CLI filename missing/stale`);
-  assert.ok(s.includes(p.rel.startsWith("en/") ? "5,391,012 bytes" : "5 391 012 байт"), `${p.rel}: ZIP size missing/stale`);
-  assert.doesNotMatch(s, RELEASED_ZIP_PATTERN, `${p.rel}: stale 1.7.2 ZIP link is back`);
+  assert.ok(s.includes(p.rel.startsWith("en/") ? "5,532,813 bytes" : "5 532 813 байт"), `${p.rel}: ZIP size missing/stale`);
+  assert.doesNotMatch(s, RELEASED_ZIP_PATTERN, `${p.rel}: stale 1.7.3 ZIP link is back`);
 }
 
 // --- Nine locale homepages: portable flow, version, footer, no old build ----
@@ -194,11 +194,11 @@ for (const [base] of locales) {
   const hero = (s.match(/<div class="cta">[\s\S]*?<\/div>/) || [""])[0];
   assert.ok(hero.includes(`href="${prefix}download/${RELEASE.exe.file}"`), `${base}: hero must download the EXE directly`);
   const pill = (s.match(/<div class="pill">[\s\S]*?<\/div>/) || [""])[0];
-  assert.doesNotMatch(pill, /1\.7\.\d+/, `${base}: version must not be in the top hero pill`);
+  assert.doesNotMatch(pill, /1\.[78]\.\d+/, `${base}: version must not be in the top hero pill`);
   const footer = (s.match(/<footer class="footer">[\s\S]*?<\/footer>/) || [""])[0];
-  assert.match(footer, new RegExp(`1\\.7\\.3(?![0-9])`), `${base}: version must be in the footer`);
-  assert.doesNotMatch(footer, /1\.7\.2(?![0-9])/, `${base}: stale 1.7.2 version left in the footer`);
-  assert.doesNotMatch(s, RELEASED_ZIP_PATTERN, `${base}: stale 1.7.2 ZIP link is back`);
+  assert.match(footer, new RegExp(`1\\.8\\.0(?![0-9])`), `${base}: version must be in the footer`);
+  assert.doesNotMatch(footer, /1\.7\.3(?![0-9])/, `${base}: stale 1.7.3 version left in the footer`);
+  assert.doesNotMatch(s, RELEASED_ZIP_PATTERN, `${base}: stale 1.7.3 ZIP link is back`);
   const nav = (s.match(/<nav class="top-nav"[\s\S]*?<\/nav>/) || [""])[0];
   assert.doesNotMatch(nav, /links\.martiyanov\.com/, `${base}: all-projects link must be out of the top nav`);
   assert.match(footer, /href="https:\/\/martiyanov\.com\/"/, `${base}: all-projects link must remain in the footer`);
@@ -210,8 +210,8 @@ for (const [base] of locales) {
 const llms = read("llms.txt");
 assert.doesNotMatch(llms, /install\.ps1|powershell|irm https?:\/\/[^\s]+\/install\.ps1/i, "llms still advertises installation");
 assert.match(llms, new RegExp(`Diagnorium-${RELEASE.version.replaceAll(".", "\\.")}-win-x64\\.zip`));
-assert.match(llms, /version 1\.7\.3/);
-assert.ok(!llms.includes("Diagnorium-1.7.2-win-x64.zip"), "llms.txt: stale 1.7.2 ZIP link is back");
+assert.match(llms, /version 1\.8\.0/);
+assert.ok(!llms.includes("Diagnorium-1.7.2-win-x64.zip"), "llms.txt: stale 1.7.3 ZIP link is back");
 assert.match(llms, /no installer, no system changes/i);
 assert.doesNotMatch(llms, /PATH/, "public llms.txt must not mention the PATH variable");
 assert.doesNotMatch(llms, /Individual report review|report-request|#ai-audit/i);

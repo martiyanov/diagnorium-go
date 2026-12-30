@@ -82,8 +82,24 @@ td:first-child{width:180px;color:var(--muted)}
 td:last-child{font-family:var(--mono);font-size:12.5px}
 footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--dim)}
 footer a{color:var(--accent)}
-@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}.summary-list{grid-template-columns:1fr}.item{display:block}.item .path{text-align:left}}
-@media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok{break-inside:avoid}details{display:none}}
+.battery{border:1px solid var(--line);border-top:2px solid var(--ink);background:var(--surface);padding:17px 20px 10px;margin:0 0 28px}
+.battery h2{font-size:21px;margin:0 0 8px}
+.battery-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 0}
+.battery-score{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.battery-score-note{font-family:var(--mono);font-size:10px;line-height:1.4;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.battery-bar{height:8px;background:var(--line);margin:10px 0 12px;overflow:hidden}
+.battery-bar i{display:block;height:100%;background:var(--accent)}
+.battery p{margin:0 0 8px}
+.battery table{margin-top:8px}
+.battery .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ai-export{border:1px solid var(--line);background:var(--surface);padding:17px 20px 12px;margin:30px 0 0}
+.ai-export h2{font-size:21px;margin:0 0 8px}
+.ai-export p{margin:0 0 8px}
+.ai-export .small{font-size:13px;color:var(--muted)}
+.ai-steps{margin:8px 0 8px;padding-left:20px}
+.ai-text{display:block;width:100%;min-height:220px;margin:6px 0 6px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical}
+@media(max-width:640px){.page{padding:20px 18px 32px}.top{display:block}.meta{text-align:left;margin-top:7px}h1{font-size:31px}h2{font-size:23px}.summary-list{grid-template-columns:1fr}.item{display:block}.item .path{text-align:left}.battery-score{font-size:29px}}
+@media print{body{background:#fff}.page{max-width:none;padding:0}.issue,.ok,.battery{break-inside:avoid}details{display:none}.ai-export{display:none}}
 `
 
 // MonitorCSS is shared by the Observation episode report (internal/watch) and

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О проекте — Diagnorium</title>
+  <meta name="description" content="Diagnorium — бесплатная локальная диагностика Windows. Кто её делает, как проверяется качество, что программа не обещает и как устроена приватность.">
+  <meta name="application-name" content="Diagnorium">
+  <link rel="canonical" href="https://diagnorium.ru/about/">
+  <link rel="alternate" hreflang="ru" href="https://diagnorium.ru/about/">
+  <link rel="alternate" hreflang="en" href="https://diagnorium.com/en/about/">
+  <link rel="alternate" hreflang="x-default" href="https://diagnorium.com/en/about/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="О проекте — Diagnorium">
+  <meta property="og:description" content="Бесплатная локальная диагностика Windows: кто делает, как проверяется качество и чего программа не обещает.">
+  <meta property="og:url" content="https://diagnorium.ru/about/">
+  <meta property="og:image" content="https://diagnorium.ru/og-image-ru.png">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../style.css?v=9216d863d513">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../"><img class="brand-mark" src="../assets/logo.svg" width="36" height="36" alt=""><span>Diagnorium</span></a>
+    </header>
+    <main class="privacy-page wrap">
+      <p class="eyebrow"><a href="../">Diagnorium</a></p>
+      <h1>О проекте</h1>
+      <p class="lead">Diagnorium — бесплатная локальная диагностика Windows. Её делает один человек; у проекта нет компании, инвесторов и рекламных обязательств. Ниже — что именно проверяется, как мы это проверяем и чего Diagnorium не делает.</p>
+
+      <h2>Что такое Diagnorium</h2>
+      <p>Программа читает технические данные Windows 10/11: процессор, память, диски, автозагрузку, журнал сбоев, драйверы и защиту. Результат показывается в приложении, отчёт сохраняется на компьютере и открывается локально. Это снимок на момент проверки, а не постоянное наблюдение и не диагноз.</p>
+      <p>Diagnorium ничего не удаляет и не меняет в системе, не устанавливает программы и не является антивирусом. Права администратора необязательны: без них часть показателей может быть недоступна.
+
+      <h2>Кто делает</h2>
+      <p>Проект ведёт Степан Мартьянов. Diagnorium — независимый проект: он не связан с Microsoft, Яндексом или Omarchy. Исходный код открыт на <a href="https://github.com/martiyanov/diagnorium-go" target="_blank" rel="noopener">GitHub</a> под лицензией Apache-2.0; там же можно сообщить об ошибке или предложить изменение. Новости проекта — в <a href="https://t.me/diagnorium" target="_blank" rel="noopener">Telegram-канале</a>, другие работы автора — на <a href="https://martiyanov.com/" target="_blank" rel="noopener">martiyanov.com</a>.</p>
+
+      <h2>Как проверяется качество</h2>
+      <ul>
+        <li><b>Код и правила.</b> Логика проверок и сборщики покрыты автотестами Go; сайт, отчёты и совместимость проверяются набором регрессий Node.js. Тесты запускаются перед каждым релизом.</li>
+        <li><b>Windows.</b> Сборка проверяется на Windows 10 и Windows 11. Ключевые сценарии — установка не нужна, быстрая проверка, результат, сохранение отчёта и проверка обновлений — проходятся вручную на Windows 11.</li>
+        <li><b>Microsoft Defender.</b> Файлы релиза проверяются Custom Scan на Windows 10 и Windows 11. Для 1.8.0 (сигнатуры 1.469.35.0) угроз не обнаружено; результаты и ограничения — в <a href="../notes/2026-12-30-diagnorium-1-8-0/">заметке о релизе</a>.</li>
+        <li><b>Открытость.</b> SHA-256 файлов публикуются на странице загрузки и в заметках. Файл можно сверить перед запуском; исходный код доступен для чтения и самостоятельной сборки.</li>
+      </ul>
+      <p>Ссылки по теме: <a href="../download/">проверка и загрузка файла</a>, <a href="../report/?demo=1">пример отчёта</a>, <a href="../notes/">заметки проекта</a>.</p>
+
+      <h2>Чего Diagnorium не делает и не обещает</h2>
+      <ul>
+        <li>Не «ускоряет в два раза», не чистит реестр и не обещает волшебного результата: программа только показывает данные и варианты действий.</li>
+        <li>Не заменяет антивирус, SMART-тест, стресс-тест, замер температуры под нагрузкой и бенчмарк. Скорость диска, FPS и температуру ядра Diagnorium не измеряет.</li>
+        <li>Не подбирает конкретные комплектующие: для этого нужны точная модель, слоты, интерфейсы и совместимость.</li>
+        <li>Не отправляет отчёт в сеть. Интернет используется только по действию пользователя: при проверке соединения, проверке обновлений и открытии внешних страниц.</li>
+        <li>Не является медицинской, юридической или финансовой консультацией; ответ ИИ, если вы сами передали ему сводку, может содержать ошибки и не заменяет проверку специалистом.</li>
+      </ul>
+
+      <h2>Приватность</h2>
+      <p>Диагностика локальна: отчёт создаётся на вашем компьютере и не загружается на сервер. На сайте работает Яндекс.Метрика без записи действий на странице и карты кликов. Подробнее — в <a href="../privacy/">политике обработки персональных данных</a>.</p>
+
+      <h2>Обратная связь и ошибки</h2>
+      <p>Нашли ошибку, неточность или знаете, чего не хватает? Напишите на <a href="mailto:support@diagnorium.com?subject=Diagnorium%20feedback">support@diagnorium.com</a> или создайте issue в <a href="https://github.com/martiyanov/diagnorium-go/issues" target="_blank" rel="noopener">GitHub</a>. Полезно указать версию Diagnorium, версию Windows и шаги, которые привели к проблеме. Если присылаете отчёт, проверьте, нет ли в нём личных данных.</p>
+
+      <p class="disclaimer">Diagnorium можно скачать и использовать бесплатно, без регистрации и электронной почты.</p>
+      <p><a href="../">← На главную</a></p>
+    </main>
+
+    <footer class="footer"><span>© 2026 · Diagnorium</span><span><a href="../privacy/">Политика</a> · <a href="../">← На главную</a></span></footer>
+  </div>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://diagnorium.ru/about/#page","url":"https://diagnorium.ru/about/","name":"О проекте — Diagnorium","inLanguage":"ru-RU","isPartOf":{"@type":"WebSite","@id":"https://diagnorium.ru/#website","url":"https://diagnorium.ru/","name":"Diagnorium"},"about":{"@id":"https://diagnorium.ru/#organization"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://diagnorium.ru/"},{"@type":"ListItem","position":2,"name":"О проекте","item":"https://diagnorium.ru/about/"}]}},{"@type":"Organization","@id":"https://diagnorium.ru/#organization","name":"Diagnorium","url":"https://diagnorium.ru/","logo":"https://diagnorium.ru/assets/logo-512.png","founder":{"@type":"Person","name":"Степан Мартьянов","url":"https://martiyanov.com/"},"sameAs":["https://github.com/martiyanov/diagnorium-go","https://t.me/diagnorium"]}]}</script>
+</body>
+</html>

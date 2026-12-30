@@ -2,18 +2,33 @@
 
 Open-source Go core for Diagnorium — a local, read-only Windows diagnostics tool.
 
-**Status: `1.0.1` — public release.** The site ships the GUI build
-(WebView2 window when available, native Walk fallback; progress, cancel,
-standalone HTML/JSON reports, next-step links) built from `cmd/diagnorium-gui`.
-The CLI remains in `cmd/diagnorium` for scripts. This repository is for people
-who want to inspect the engine, try the CLI or the GUI, or contribute.
+**Status: `1.8.0` — public release (30.12.2026).**
+This release adds the battery check (`battery.health`) and the local cleaned
+"second opinion" summary for an external AI (TXT preview, copy/save, link to
+Google AI Mode opened only by the user; nothing is sent automatically and no AI
+API is used). The GUI build (WebView2 window when available, native Walk
+fallback; progress, cancel, standalone HTML/JSON reports, next-step links) is
+built from `cmd/diagnorium-gui`. The CLI remains in `cmd/diagnorium` for
+scripts. This repository is for people who want to inspect the engine, try the
+CLI or the GUI, or contribute.
 
 ## What it does
 
 The collector reads Windows data through WMI/Win32 and writes one JSON report.
-It covers 15 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage health,
+It covers 16 modules: system, BIOS, OS, CPU, memory, GPU, volumes, storage health,
 startup items, processes, events summary, display/network drivers, antivirus, ACPI
-thermal zones and optional cleanup sizes.
+thermal zones, battery health (`battery.health`) and optional cleanup sizes. On a
+desktop or VM without a battery the module is `ok` and the section says
+`present:false`; when Windows cannot tell whether a battery exists (for example,
+the power-status call failed and WMI returned nothing), the section says
+`present:false, data_unavailable:true` and the app shows "could not get battery
+information" instead of "no battery". Runtime figures are estimates; the
+new-battery figure is a calculation at the current load, not the manufacturer's
+claimed battery life. The battery section is optional in schema 0.2 (see
+`prototype/schema/diagnostic-report.schema.json`): old reports without it stay
+valid. The GUI also builds a cleaned plain-text
+summary for an external AI from an allowlist; it excludes computer/user names,
+serial numbers, program/startup names, network addresses and personal file paths.
 
 - Windows 10/11 x64. Portable EXE; no installation, no PATH changes, no administrator rights.
 - No network imports. The report is read locally and is not uploaded.
@@ -25,22 +40,26 @@ thermal zones and optional cleanup sizes.
 
 ## Run without installation
 
-1. Download `diagnorium-go-preview.exe` from
-   <https://diagnorium.ru/download/diagnorium-go-preview.exe> or from
+1. Download `Diagnorium.exe` from <https://diagnorium.ru/download/>
+   (English: <https://diagnorium.com/en/download/>) or from
    [Releases](https://github.com/martiyanov/diagnorium-go/releases).
-2. Double-click the EXE. It scans the PC, saves `diagnorium-go-preview.json` next
-   to itself and opens the finished report in the browser. The report page is
-   chosen by the Windows UI language: Russian or English.
-3. If the browser did not open, go to the report page and choose the saved JSON.
+2. Double-click the EXE. It runs the quick scan, shows the result in the app and
+   writes a short HTML report with a JSON sidecar to the user's local
+   application data folder (`Diagnorium/Reports`).
+3. The saved JSON can also be opened in the web report at
+   <https://diagnorium.ru/report/>. Old links to `diagnorium-go-preview.exe` and
+   `diagnorium-go-preview.zip` now redirect (301) to the download page.
 
-The portable EXE puts the report JSON in the URL fragment (`#reportz=…`) so the
-page can show it immediately. The fragment is not sent to the server, analytics is
-not started on that pageview, and the address is cleaned after rendering.
+The CLI's portable report flow puts the report JSON in the URL fragment
+(`#reportz=…`) so the page can show it immediately. The fragment is not sent to
+the server, analytics is not started on that pageview, and the address is cleaned
+after rendering.
 
 For scripts, run only the scan (no browser):
 
 ```powershell
-.\diagnorium-go-preview.exe quick -out diagnorium-report.json
+go build -trimpath -o diagnorium.exe ./cmd/diagnorium
+.\diagnorium.exe quick -out diagnorium-report.json
 ```
 
 Flags: `-force` (replace the output file), `-timeout 90s` (overall), `-workers 4`,
@@ -49,8 +68,8 @@ Flags: `-force` (replace the output file), `-timeout 90s` (overall), `-workers 4
 `cleanup.sizes` is skipped and coverage is `good_with_gaps`. A skipped module does
 not mean "checked and fine".
 
-The ZIP (with README) remains an optional fallback:
-<https://diagnorium.ru/download/diagnorium-go-preview.zip>.
+The ZIP (with README and SHA-256 sums) remains an optional fallback on the
+download page: <https://diagnorium.ru/download/>.
 
 ## GUI (23.12.2026)
 
@@ -120,7 +139,7 @@ Requires Go 1.27.
 
 ```bash
 go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-go-preview.exe ./cmd/diagnorium
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o dist/diagnorium-cli-win-x64.exe ./cmd/diagnorium
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/diagnorium-gui-preview.exe ./cmd/diagnorium-gui
 ```
 

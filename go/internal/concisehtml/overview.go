@@ -33,6 +33,10 @@ type Overview struct {
 	WHEA                int  `json:"whea,omitempty"`
 	AppHangs            int  `json:"app_hangs,omitempty"`
 	UnexpectedShutdowns int  `json:"unexpected_shutdowns,omitempty"`
+
+	// Battery is present only when a real battery was found. On desktops and
+	// VMs it stays nil and the tile is hidden — absence is not an error.
+	Battery *BatteryTile `json:"battery,omitempty"`
 }
 
 // VerdictFor returns the same content headline and lead that the short report
@@ -123,5 +127,6 @@ func OverviewFor(r *reportmodel.Report) Overview {
 			out.UnexpectedShutdowns = r.Events.UnexpectedShutdownCount
 		}
 	}
+	out.Battery = BatteryTileFor(r)
 	return out
 }

@@ -31,8 +31,8 @@ const oldOg = {
   en: "https://diagnorium.com/og-image-en.png",
 };
 const newsOgAlt = {
-  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.7.3",
-  en: "Diagnorium News — Windows, Linux and Rust, version 1.7.3",
+  ru: "Новости Diagnorium — Windows, Linux и Rust, версия 1.8.0",
+  en: "Diagnorium News — Windows, Linux and Rust, version 1.8.0",
 };
 const claimAltLabels = {
   claim: { ru: "Заявленные данные", en: "Claimed figures" },
@@ -72,36 +72,36 @@ const sitemapRu = readSite("sitemap.xml");
 const sitemapEn = readSite("sitemap-en.xml");
 const llms = readSite("llms.txt");
 
-// --- Release 1.7.3 note: authored, published in RU/EN, and the 1.7.2 note
-// stays as history. The generic loops below only visit pages that already
-// exist, so the new material is pinned explicitly here.
-const releaseNoteSlug = "2026-12-29-diagnorium-1-7-3";
-assert.equal(notesData.notes.length, 3, "expected 3 authored notes (1.7.3, 1.7.2 and the Habr copy)");
+// --- Release 1.8.0 note: authored, published in RU/EN; earlier notes stay
+// as history. The generic loops below only visit pages that already exist, so
+// the new material is pinned explicitly here.
+const releaseNoteSlug = "2026-12-30-diagnorium-1-8-0";
+assert.equal(notesData.notes.length, 4, "expected 4 authored notes (1.8.0, 1.7.3, 1.7.2 and the Habr copy)");
 const releaseNote = notesData.notes.find((note) => note.slug === releaseNoteSlug);
-assert.ok(releaseNote, "notes.json: the 1.7.3 release note is missing");
-assert.equal(releaseNote.kind, "release", "1.7.3 note kind");
-assert.equal(releaseNote.date, "2026-12-29", "1.7.3 note date");
-assert.equal(releaseNote.updated_at, "2026-12-29", "1.7.3 note updated_at");
-assert.match(releaseNote.title_ru, /^Diagnorium 1\.7\.3:/, "1.7.3 note RU title");
-assert.match(releaseNote.title_en, /^Diagnorium 1\.7\.3:/, "1.7.3 note EN title");
-assert.match(releaseNote.desc_ru, /1\.7\.3/, "1.7.3 note RU description");
-assert.match(releaseNote.desc_en, /1\.7\.3/, "1.7.3 note EN description");
+assert.ok(releaseNote, "notes.json: the 1.8.0 release note is missing");
+assert.equal(releaseNote.kind, "release", "1.8.0 note kind");
+assert.equal(releaseNote.date, "2026-12-30", "1.8.0 note date");
+assert.equal(releaseNote.updated_at, "2026-12-30", "1.8.0 note updated_at");
+assert.match(releaseNote.title_ru, /^Diagnorium 1\.8\.0:/, "1.8.0 note RU title");
+assert.match(releaseNote.title_en, /^Diagnorium 1\.8\.0:/, "1.8.0 note EN title");
+assert.match(releaseNote.desc_ru, /1\.8\.0/, "1.8.0 note RU description");
+assert.match(releaseNote.desc_en, /1\.8\.0/, "1.8.0 note EN description");
 for (const lang of ["ru", "en"]) {
   const body = lang === "en" ? releaseNote.body_en : releaseNote.body_ru;
-  assert.ok(body && fs.existsSync(path.join(site, "notes", body)), `1.7.3 note ${lang} body is missing (run node scripts/build-notes.mjs)`);
+  assert.ok(body && fs.existsSync(path.join(site, "notes", body)), `1.8.0 note ${lang} body is missing (run node scripts/build-notes.mjs)`);
   const pageRel = lang === "en" ? `en/notes/${releaseNoteSlug}/index.html` : `notes/${releaseNoteSlug}/index.html`;
-  assert.ok(fs.existsSync(path.join(site, pageRel)), `${pageRel}: 1.7.3 note page is missing (run node scripts/build-notes.mjs)`);
+  assert.ok(fs.existsSync(path.join(site, pageRel)), `${pageRel}: 1.8.0 note page is missing (run node scripts/build-notes.mjs)`);
   const s = readSite(pageRel);
   const title = (lang === "en" ? releaseNote.title_en : releaseNote.title_ru).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-  assert.ok(s.includes(`<title>${title} — Diagnorium</title>`), `${pageRel}: 1.7.3 note title is missing`);
-  assert.ok(s.includes(`<h1 id="note-title">${title}</h1>`), `${pageRel}: 1.7.3 note H1 is missing`);
-  assert.ok(s.includes(`<link rel="canonical" href="https://diagnorium.${lang === "en" ? "com/en" : "ru"}/notes/${releaseNoteSlug}/">`), `${pageRel}: 1.7.3 note canonical is missing`);
+  assert.ok(s.includes(`<title>${title} — Diagnorium</title>`), `${pageRel}: 1.8.0 note title is missing`);
+  assert.ok(s.includes(`<h1 id="note-title">${title}</h1>`), `${pageRel}: 1.8.0 note H1 is missing`);
+  assert.ok(s.includes(`<link rel="canonical" href="https://diagnorium.${lang === "en" ? "com/en" : "ru"}/notes/${releaseNoteSlug}/">`), `${pageRel}: 1.8.0 note canonical is missing`);
 }
 for (const [page, rel, href] of [
   [notesPage, "notes/index.html", `/notes/${releaseNoteSlug}/`],
   [notesPageEn, "en/notes/index.html", `/en/notes/${releaseNoteSlug}/`],
 ]) {
-  assert.ok(page.includes(`<h2><a href="${href}">`), `${rel}: 1.7.3 note card is missing`);
+  assert.ok(page.includes(`<h2><a href="${href}">`), `${rel}: 1.8.0 note card is missing`);
 }
 const previousReleaseNote = notesData.notes.find((note) => note.slug === "2026-12-29-diagnorium-1-7-2");
 assert.ok(previousReleaseNote && previousReleaseNote.kind === "release" && previousReleaseNote.date === "2026-12-29", "1.7.2 release note must remain historical");
@@ -586,22 +586,22 @@ for (const note of notesData.notes || []) {
     assert.ok(chunk.includes('hreflang="x-default"'), `${lang}: note ${note.slug} x-default`);
   }
 }
-// The 1.7.3 release note is listed in both sitemaps with its own date and in
-// llms.txt in both languages; the 1.7.2 note remains alongside it.
+// The 1.8.0 release note is listed in both sitemaps with its own date and in
+// llms.txt in both languages; earlier release notes remain alongside it.
 for (const [file, sitemap, own] of [
   ["sitemap.xml", sitemapRu, `https://diagnorium.ru/notes/${releaseNoteSlug}/`],
   ["sitemap-en.xml", sitemapEn, `https://diagnorium.com/en/notes/${releaseNoteSlug}/`],
 ]) {
   const at = sitemap.indexOf(`<loc>${own}</loc>`);
-  assert.ok(at >= 0, `${file}: 1.7.3 note is missing from the sitemap`);
+  assert.ok(at >= 0, `${file}: 1.8.0 note is missing from the sitemap`);
   const chunk = sitemap.slice(at, sitemap.indexOf("</url>", at) + 6);
-  assert.ok(chunk.includes("<lastmod>2026-12-29</lastmod>"), `${file}: 1.7.3 note lastmod must be 2026-12-29`);
-  assert.ok(chunk.includes('hreflang="ru"'), `${file}: 1.7.3 note ru alternate`);
-  assert.ok(chunk.includes('hreflang="en"'), `${file}: 1.7.3 note en alternate`);
-  assert.ok(chunk.includes('hreflang="x-default"'), `${file}: 1.7.3 note x-default`);
+  assert.ok(chunk.includes("<lastmod>2026-12-30</lastmod>"), `${file}: 1.8.0 note lastmod must be 2026-12-30`);
+  assert.ok(chunk.includes('hreflang="ru"'), `${file}: 1.8.0 note ru alternate`);
+  assert.ok(chunk.includes('hreflang="en"'), `${file}: 1.8.0 note en alternate`);
+  assert.ok(chunk.includes('hreflang="x-default"'), `${file}: 1.8.0 note x-default`);
 }
 for (const url of [`https://diagnorium.ru/notes/${releaseNoteSlug}/`, `https://diagnorium.com/en/notes/${releaseNoteSlug}/`]) {
-  assert.ok(llms.includes(url), `llms.txt: 1.7.3 note ${url} is missing`);
+  assert.ok(llms.includes(url), `llms.txt: 1.8.0 note ${url} is missing`);
 }
 assert.ok(sitemapRu.includes("2026-12-29-diagnorium-1-7-2/") && sitemapEn.includes("2026-12-29-diagnorium-1-7-2/"), "1.7.2 note must stay in both sitemaps");
 assert.doesNotMatch(sitemapRu + sitemapEn, /news\/#post-|news\/[^<]*#post-/, "sitemap still uses fragment links");

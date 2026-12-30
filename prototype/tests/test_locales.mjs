@@ -107,7 +107,7 @@ for (const page of pages) {
       assert.ok(org, `${rel}: Organization block`);
       assert.equal(org.name, "Diagnorium", `${rel}: publisher brand`);
       assert.equal(app.publisher["@id"], org["@id"], `${rel}: app publisher reference`);
-      assert.equal(app.softwareVersion, "1.7.3", `${rel}: software version`);
+      assert.equal(app.softwareVersion, "1.8.0", `${rel}: software version`);
       assert.equal(app.inLanguage, locale.inlang, `${rel}: app inLanguage`);
     }
     assert.ok(hasPathInLd(ld, expectedCanonical), `${rel}: JSON-LD page URL`);
@@ -142,7 +142,7 @@ for (const page of pages) {
       assert.doesNotMatch(s, /Windows is slow and glitchy again\./, `${rel}: English headline left untranslated`);
       assert.equal((s.match(/href="\/en\/report\//g) || []).length > 0, true, `${rel}: report link`);
       assert.doesNotMatch(s, /href="\/(?:es|zh-cn|hi|ar|pt-br|de|ja)\/report\//, `${rel}: report must not point to an absent locale report`);
-      if (page === "") assert.ok(s.includes("1.7.3"), `${rel}: exact product version is missing`);
+      if (page === "") assert.ok(s.includes("1.8.0"), `${rel}: exact product version is missing`);
     }
   }
 }
@@ -219,13 +219,27 @@ function notePages(lang) {
   }
   return count;
 }
-// B121: 21 static EN URLs (8 locales + 8 Beyond + Watch + 3 guides + Notes index)
-// and 7 static RU URLs (home, Beyond, Watch, 3 guides, Notes index), plus one
+// B121/B85/B93: 23 static EN URLs (8 locales + 8 Beyond + Watch + 3 guides + Notes index + download + About)
+// and 9 static RU URLs (home, Beyond, Watch, 3 guides, Notes index, download, About), plus one
 // page per authored note/language, one page per story and per archived digest.
-assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 21 + notePages("en") + newsPosts.length + newsIssues.length);
+assert.equal((read("sitemap-en.xml").match(/<loc>/g) || []).length, 23 + notePages("en") + newsPosts.length + newsIssues.length);
 assert.match(read("sitemap-en.xml"), /<image:loc>https:\/\/diagnorium\.com\/og-image-en\.png<\/image:loc>/);
 assert.doesNotMatch(read("sitemap-en.xml"), /https:\/\/diagnorium\.com\/en\/og-image-en\.png/);
-assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 7 + notePages("ru") + newsPosts.length + newsIssues.length);
+assert.equal((read("sitemap.xml").match(/<loc>/g) || []).length, 9 + notePages("ru") + newsPosts.length + newsIssues.length);
+// B93: one substantive About page in both languages, linked from the sitemaps.
+assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/about/</loc>`), "sitemap.xml: /about/ missing");
+assert.ok(read("sitemap-en.xml").includes(`<loc>https://diagnorium.com/en/about/</loc>`), "sitemap-en.xml: /en/about/ missing");
+assert.ok(read("sitemap.xml").includes(`hreflang="x-default" href="https://diagnorium.com/en/about/"`), "sitemap.xml: about x-default missing");
+assert.ok(read("sitemap-en.xml").includes(`hreflang="ru" href="https://diagnorium.ru/about/"`), "sitemap-en.xml: about ru alternate missing");
+// B85: download pages are included in both maps with their language alternates.
+assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/download/</loc>`), "sitemap.xml: /download/ missing");
+assert.ok(read("sitemap-en.xml").includes(`<loc>https://diagnorium.com/en/download/</loc>`), "sitemap-en.xml: /en/download/ missing");
+for (const file of ["sitemap.xml", "sitemap-en.xml"]) {
+  const s = read(file);
+  assert.ok(s.includes(`hreflang="ru" href="https://diagnorium.ru/download/"`), `${file}: download ru alternate missing`);
+  assert.ok(s.includes(`hreflang="en" href="https://diagnorium.com/en/download/"`), `${file}: download en alternate missing`);
+  assert.ok(s.includes(`hreflang="x-default" href="https://diagnorium.com/en/download/"`), `${file}: download x-default missing`);
+}
 for (const [file, loc, other] of [
   ["sitemap.xml", "https://diagnorium.ru/notes/", "https://diagnorium.com/en/notes/"],
   ["sitemap-en.xml", "https://diagnorium.com/en/notes/", "https://diagnorium.ru/notes/"],
@@ -235,7 +249,7 @@ for (const [file, loc, other] of [
   assert.ok(s.includes(`hreflang="x-default" href="${other}"`) || s.includes(`hreflang="x-default" href="${loc}"`), `${file}: Notes index x-default is missing`);
   assert.doesNotMatch(s, /<loc>https:\/\/(?:diagnorium\.ru\/(?:news|guides)\/|diagnorium\.com\/en\/(?:news|guides)\/)<\/loc>/, `${file}: retired News/Guides index URL is back`);
 }
-for (const slug of ["2026-12-29-diagnorium-1-7-3", "2026-12-29-diagnorium-1-7-2"]) {
+for (const slug of ["2026-12-30-diagnorium-1-8-0", "2026-12-29-diagnorium-1-7-3", "2026-12-29-diagnorium-1-7-2"]) {
   assert.ok(read("sitemap.xml").includes(`<loc>https://diagnorium.ru/notes/${slug}/</loc>`), `sitemap.xml: authored note page ${slug} is missing`);
   assert.ok(read("sitemap-en.xml").includes(`<loc>https://diagnorium.com/en/notes/${slug}/</loc>`), `sitemap-en.xml: authored note page ${slug} is missing`);
 }

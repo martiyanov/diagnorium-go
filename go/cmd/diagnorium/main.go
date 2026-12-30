@@ -23,7 +23,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const version = "1.7.3"
+const version = "1.8.0"
 
 func main() {
 	os.Exit(runMain(os.Args[1:]))

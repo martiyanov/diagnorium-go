@@ -47,6 +47,7 @@ var moduleNames = map[string]string{
 	"drivers.display_net": "Драйверы",
 	"security.antivirus":  "Защита от вирусов",
 	"thermal.acpi":        "Датчик температуры",
+	"battery.health":      "Батарея",
 	"cleanup.sizes":       "Размер временных файлов",
 }
 
@@ -144,6 +145,8 @@ type view struct {
 	BottleneckLimits []string
 	Summary          []SummaryItem
 	NextSteps        []NextStep
+	Battery          *batteryBlock
+	AIExport         string
 }
 
 func labelFor(sev int) string {
@@ -214,6 +217,8 @@ func cleanCPU(s string) string {
 		s = reClock.ReplaceAllString(s, ", $1,$2 ГГц")
 	}
 	s = strings.Join(strings.Fields(s), " ")
+	// "i5-8250U , 1,60 ГГц": the removed "CPU @" left a space before the comma.
+	s = strings.ReplaceAll(s, " ,", ",")
 	return s
 }
 
@@ -269,6 +274,7 @@ func Generate(r *reportmodel.Report) ([]byte, error) {
 		return nil, nil
 	}
 	v := buildView(r)
+	v.AIExport = aiSummaryFrom(r, &v)
 	var buf bytes.Buffer
 	tpl := pageTemplate
 	if applang.IsEN() {
@@ -751,6 +757,12 @@ func buildView(r *reportmodel.Report) view {
 			}
 		}
 		if !present && len(r.Diagnostics.ModuleResults) > 0 {
+			// A report may carry battery data from a fixture or a future
+			// collector that did not list the module result; never call that
+			// "not checked" when the battery section is actually present.
+			if id == "battery.health" && r.Battery != nil && r.Battery.Present {
+				continue
+			}
 			v.NotChecked = append(v.NotChecked, trf("Проверка «%s» не запускалась.", "The “%s” check did not run.", localModuleName(id)))
 		}
 	}
@@ -1028,6 +1040,9 @@ func buildView(r *reportmodel.Report) view {
 		}
 		v.Technical = append(v.Technical, kv{tr("Температурные зоны ACPI", "ACPI thermal zones"), strings.Join(vals, " · ") + tr(" (аппаратные зоны, не обязательно процессор; пассивное чтение)", " (hardware zones, not necessarily the CPU; passive read)")})
 	}
+	if bt := batteryTechnical(r); bt != "" {
+		v.Technical = append(v.Technical, kv{tr("Батарея", "Battery"), bt})
+	}
 	v.Technical = append(v.Technical, kv{tr("Автозагрузка", "Startup"), strconv.Itoa(r.Startup.Count) + " " + countWord(r.Startup.Count, "видимая запись", "видимые записи", "видимых записей", "visible entry", "visible entries")})
 	if days > 0 {
 		ev := trf("за %d дн.: аварийных завершений — %d, ошибок оборудования — %d, зависаний — %d, ошибок обновлений — %d, неожиданных выключений — %d",
@@ -1057,6 +1072,7 @@ func buildView(r *reportmodel.Report) view {
 	}
 	v.Summary = summarizeView(v)
 	v.NextSteps = NextStepsFor(r)
+	v.Battery = batteryBlockFor(r)
 	return v
 }
 
@@ -1108,6 +1124,26 @@ var pageTemplate = strings.Replace(`<!doctype html>
   {{if .Action}}<p class="summary-action"><b>Что сделать:</b> {{.Action}}</p>{{end}}
 </li>{{end}}
 </ol>
+</section>
+{{end}}
+
+{{if .Battery}}
+<section class="battery" id="battery" aria-label="Батарея">
+<h2>Батарея</h2>
+{{if .Battery.Unavailable}}
+{{if .Battery.Meaning}}<p>{{.Battery.Meaning}}</p>{{end}}
+{{else}}
+<div class="battery-head">
+  <div class="battery-score">{{if .Battery.Retention}}{{.Battery.Retention}}{{else}}—{{end}}</div>
+  <div class="battery-score-note">остаточная ёмкость относительно проектной</div>
+</div>
+{{if .Battery.ShowBar}}<div class="battery-bar" aria-hidden="true"><i style="width:{{.Battery.BarPct}}%"></i></div>{{end}}
+{{if .Battery.Meaning}}<p>{{.Battery.Meaning}}</p>{{end}}
+{{if .Battery.Rows}}<table>
+{{range .Battery.Rows}}<tr><td>{{.Label}}</td><td>{{.Value}}</td></tr>{{end}}
+</table>{{end}}
+{{end}}
+{{range .Battery.Notes}}<p class="note">{{.}}</p>{{end}}
 </section>
 {{end}}
 
@@ -1180,6 +1216,22 @@ var pageTemplate = strings.Replace(`<!doctype html>
 {{range .NextSteps}}<li><b>{{.Title}}</b><br>{{.Text}}{{if .How}}<br><span class="small"><b>Как проверить:</b> {{.How}}</span>{{end}}</li>{{end}}
 </ol>
 </section>
+
+{{if .AIExport}}
+<section class="ai-export" id="ai-export" aria-label="Получить второе мнение">
+<h2>Получить второе мнение</h2>
+<p>Хотите подробнее разобраться в результатах? Подготовьте сокращённую сводку и задайте вопрос внешнему ИИ — например, в ИИ-режиме Google.</p>
+<p class="small"><b>Перед отправкой.</b> Diagnorium ничего не отправляет автоматически. Проверьте содержимое сводки: в ней нет имени компьютера и пользователя, серийных номеров, имён программ и путей к личным файлам. Google — внешний сервис со своей политикой обработки данных. Ответ ИИ может содержать ошибки и не заменяет проверку специалистом.</p>
+<ol class="ai-steps">
+<li>Скопируйте текст ниже целиком.</li>
+<li>Откройте <a href="https://www.google.com/ai" target="_blank" rel="noopener noreferrer">ИИ-режим Google</a>, вставьте текст в поле вопроса или прикрепите сохранённый TXT-файл.</li>
+<li>Проверьте, что вопрос-подсказка в конце текста остался на месте.</li>
+</ol>
+<label class="small" for="ai-text">Текст сводки для ИИ</label>
+<textarea id="ai-text" class="ai-text" readonly rows="16">{{.AIExport}}</textarea>
+<p class="small">Тот же текст можно использовать в другом ИИ-сервисе. Diagnorium не связан с Google и не использует его API.</p>
+</section>
+{{end}}
 
 {{if .CPUProcLoad}}
 <section>

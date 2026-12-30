@@ -22,7 +22,7 @@ import (
 	"github.com/martiyanov/diagnorium-go/internal/wincollect"
 )
 
-const Version = "1.7.3"
+const Version = "1.8.0"
 
 // Options controls a Quick Scan.
 type Options struct {
@@ -69,6 +69,11 @@ func RunQuick(ctx context.Context, opts Options) (*reportmodel.Report, error) {
 
 	tasks := wincollect.Tasks(opts.IncludeCleanup)
 	started := time.Now()
+	// The user-facing total is every check in the report, including the
+	// optional cleanup.sizes placeholder that is reported as skipped when it
+	// was not requested. Otherwise the start screen ("16 checks") and the
+	// progress counter ("13 of 15") would disagree.
+	totalChecks := len(reportmodel.AllModuleIDs)
 	var done atomic.Int64
 	if opts.OnStart != nil {
 		wrapped := make([]scheduler.Task, len(tasks))
@@ -76,7 +81,7 @@ func RunQuick(ctx context.Context, opts Options) (*reportmodel.Report, error) {
 			t := tasks[i]
 			wrapped[i] = t
 			wrapped[i].Run = func(ctx context.Context) (any, error) {
-				opts.OnStart(Progress{Done: int(done.Load()), Total: len(tasks), Module: t.ID, Title: concisehtml.ModuleName(t.ID), Phase: "start"})
+				opts.OnStart(Progress{Done: int(done.Load()), Total: totalChecks, Module: t.ID, Title: concisehtml.ModuleName(t.ID), Phase: "start"})
 				return t.Run(ctx)
 			}
 		}
@@ -85,7 +90,7 @@ func RunQuick(ctx context.Context, opts Options) (*reportmodel.Report, error) {
 	results := scheduler.RunWithProgress(ctx, tasks, opts.Workers, func(res scheduler.Result) {
 		d := int(done.Add(1))
 		if opts.OnProgress != nil {
-			p := Progress{Done: d, Total: len(tasks), Module: res.ID, Title: concisehtml.ModuleName(res.ID), Phase: "done", Duration: res.Duration}
+			p := Progress{Done: d, Total: totalChecks, Module: res.ID, Title: concisehtml.ModuleName(res.ID), Phase: "done", Duration: res.Duration}
 			p.Status, p.OK = scheduler.Status(res)
 			if res.Err != nil {
 				p.Error = wincollect.ErrorClass(res.Err)

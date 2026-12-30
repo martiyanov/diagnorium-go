@@ -179,19 +179,27 @@ try {
   const detectedMatch = mainSource.match(/^const version\s*=\s*"([^"]+)"/m);
   assert.ok(detectedMatch, "could not read const version from go/cmd/diagnorium/main.go");
   const detected = detectedMatch[1];
-  assert.match(detected, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/, "detected source version must be X.Y.Z");
-  const detectedDist = makeDist(path.join(tmp, "detected-dist"), { version: detected });
-  const detectedOut = path.join(tmp, "detected-stable.json");
-  const detectedRun = runGenerator(["--dist", detectedDist, "--out", detectedOut]);
-  assert.equal(detectedRun.status, 0, detectedRun.stderr);
-  const detectedManifest = JSON.parse(fs.readFileSync(detectedOut, "utf8"));
-  assert.equal(detectedManifest.version, detected, "without --version the generator must use the Go source version");
-  assert.match(detectedManifest.release_date, /^\d{4}-\d{2}-\d{2}$/, "default release_date must be YYYY-MM-DD");
-  assert.deepEqual(
-    detectedManifest,
-    expectedManifest({ version: detected, date: detectedManifest.release_date }),
-    "default-version manifest differs from the expected structure",
-  );
+  // A pre-release candidate (for example 1.8.0-rc1) is intentionally not a
+  // stable release: the GUI/CLI carry it for owner testing, while the publish
+  // manifest generator must keep accepting only X.Y.Z. The invalid-version
+  // cases above already prove that the generator rejects pre-release strings;
+  // here we only verify the default-version path for stable source versions.
+  const isPrereleaseSource = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z.-]+$/.test(detected);
+  assert.match(detected, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/, "detected source version must be X.Y.Z or a SemVer pre-release");
+  if (!isPrereleaseSource) {
+    const detectedDist = makeDist(path.join(tmp, "detected-dist"), { version: detected });
+    const detectedOut = path.join(tmp, "detected-stable.json");
+    const detectedRun = runGenerator(["--dist", detectedDist, "--out", detectedOut]);
+    assert.equal(detectedRun.status, 0, detectedRun.stderr);
+    const detectedManifest = JSON.parse(fs.readFileSync(detectedOut, "utf8"));
+    assert.equal(detectedManifest.version, detected, "without --version the generator must use the Go source version");
+    assert.match(detectedManifest.release_date, /^\d{4}-\d{2}-\d{2}$/, "default release_date must be YYYY-MM-DD");
+    assert.deepEqual(
+      detectedManifest,
+      expectedManifest({ version: detected, date: detectedManifest.release_date }),
+      "default-version manifest differs from the expected structure",
+    );
+  }
 
   // --- 5. Help ---
   const help = runGenerator(["--help"]);
@@ -275,38 +283,38 @@ try {
     /option --out requires a value/,
   );
 
-  // --- 7. Published manifest: real 1.7.3 artifacts, sizes, hashes, revocation ---
+  // --- 7. Published manifest: real 1.8.0 artifacts, sizes, hashes, revocation ---
   // Sections 1–6 exercise the generator on temporary fakes. This section reads
   // the manifest that actually ships and checks it against the release files.
   const site = path.join(root, "landing", "diagnorium");
   const released = {
-    version: "1.7.3",
-    date: "2026-12-29",
+    version: "1.8.0",
+    date: "2026-12-30",
     artifacts: {
       exe: {
         url: "https://diagnorium.ru/download/Diagnorium.exe",
-        size: 13432320,
-        sha256: "8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903",
+        size: 13717504,
+        sha256: "6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12",
         files: [
           path.join(site, "download", "Diagnorium.exe"),
           path.join(root, "go", "dist", "Diagnorium.exe"),
         ],
       },
       zip: {
-        url: "https://diagnorium.ru/download/Diagnorium-1.7.3-win-x64.zip",
-        size: 5391012,
-        sha256: "9d9c85f8c6ea2e8cb27ba4a31e0845a98460a0f5a3418757f9f26eb52f6832d4",
+        url: "https://diagnorium.ru/download/Diagnorium-1.8.0-win-x64.zip",
+        size: 5532813,
+        sha256: "131d21131a051af7367fa462681c87129f344d3ac6766d53fb3230c08469f596",
         files: [
-          path.join(site, "download", "Diagnorium-1.7.3-win-x64.zip"),
-          path.join(root, "go", "dist", "Diagnorium-1.7.3-win-x64.zip"),
+          path.join(site, "download", "Diagnorium-1.8.0-win-x64.zip"),
+          path.join(root, "go", "dist", "Diagnorium-1.8.0-win-x64.zip"),
         ],
       },
       cli: {
-        url: "https://github.com/martiyanov/diagnorium-go/releases/download/v1.7.3/diagnorium-cli-1.7.3-win-x64.exe",
-        size: 10129920,
-        sha256: "a0e9e473e496f1795c6f265f09d2e12a45646e21815f8a2b1f3b9346fb100056",
+        url: "https://github.com/martiyanov/diagnorium-go/releases/download/v1.8.0/diagnorium-cli-1.8.0-win-x64.exe",
+        size: 10305536,
+        sha256: "2de2d30a0321596155c72bf568c4267cc708c2b6dd5de4def66e419fb7a2ff21",
         files: [
-          path.join(root, "go", "dist", "diagnorium-cli-1.7.3-win-x64.exe"),
+          path.join(root, "go", "dist", "diagnorium-cli-1.8.0-win-x64.exe"),
         ],
       },
     },
@@ -327,7 +335,7 @@ try {
     assert.deepEqual(
       actual,
       { url: expected.url, size: expected.size, sha256: expected.sha256 },
-      `published manifest ${kind} artifact differs from the 1.7.3 release`,
+      `published manifest ${kind} artifact differs from the 1.8.0 release`,
     );
     // The public source checkout does not track go/dist binaries; the
     // published download files must always exist, while go/dist copies are
@@ -339,8 +347,8 @@ try {
     for (const file of expected.files) {
       if (!fs.existsSync(file)) continue;
       const buf = fs.readFileSync(file);
-      assert.equal(buf.length, expected.size, `${file}: size differs from the 1.7.3 release`);
-      assert.equal(sha256(buf), expected.sha256, `${file}: SHA-256 differs from the 1.7.3 release`);
+      assert.equal(buf.length, expected.size, `${file}: size differs from the 1.8.0 release`);
+      assert.equal(sha256(buf), expected.sha256, `${file}: SHA-256 differs from the 1.8.0 release`);
     }
   }
   // 1.7.0 was revoked after the Defender false positive and must stay revoked:

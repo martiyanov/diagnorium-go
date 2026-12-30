@@ -29,7 +29,7 @@ function notePageCount() {
   return count;
 }
 const notePages = notePageCount();
-const stylePages = 33 + notePages + posts.length * 2 + issues.length * 2;
+const stylePages = 35 + notePages + posts.length * 2 + issues.length * 2;
 const assets = [
   ["style.css", hash("style.css"), stylePages],
   ["report.css", hash("report/report.css"), 2],

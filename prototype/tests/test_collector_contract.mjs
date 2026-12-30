@@ -15,6 +15,34 @@ assert.equal(demo.diagnostics.module_results.length, 15);
 assert.equal(new Set(demo.diagnostics.module_results.map((m) => m.id)).size, 15);
 assert.ok(demo.diagnostics.module_results.every((m) => typeof m.ok === "boolean"));
 
+// 1.8.0 extends the strict 0.2 contract without breaking old reports:
+// battery.health is a valid 16th module id, and the optional battery section
+// is allowed by the strict schema (additionalProperties: false everywhere).
+const moduleResults = schema.properties.diagnostics.properties.module_results;
+const moduleIds = moduleResults.items.properties.id.enum;
+assert.equal(schema.additionalProperties, false, "root schema must stay strict");
+assert.ok(moduleIds.includes("cleanup.sizes"), "cleanup.sizes id missing from the schema");
+assert.ok(moduleIds.includes("battery.health"), "schema must allow the battery.health module id");
+assert.ok(moduleIds.includes("storage.health"), "the original 15 ids must stay valid");
+assert.equal(moduleResults.minItems, 15, "old 15-module reports must stay valid");
+assert.equal(moduleResults.maxItems, 16, "new reports with battery.health must validate");
+assert.ok(!schema.required.includes("battery"), "battery must stay optional for old reports");
+const batterySchema = schema.properties.battery;
+assert.ok(batterySchema, "schema must allow the optional battery field");
+assert.equal(batterySchema.type, "object");
+assert.equal(batterySchema.additionalProperties, false, "battery section must stay strict");
+assert.deepEqual(batterySchema.required, ["present"]);
+for (const field of [
+  "present", "data_unavailable", "count", "design_wh", "full_charge_wh", "remaining_wh",
+  "capacity_retention_percent", "wear_percent", "charge_percent", "cycle_count",
+  "power_online", "charging", "discharging", "discharge_rate_w", "runtime_now_minutes",
+  "runtime_full_charge_minutes", "runtime_new_battery_minutes", "runtime_source",
+]) {
+  assert.ok(field in batterySchema.properties, `battery.${field} is missing from the schema`);
+}
+assert.deepEqual(batterySchema.properties.runtime_source.enum, ["windows", "calculated"]);
+assert.equal(batterySchema.properties.data_unavailable.type, "boolean");
+
 for (const name of ["gpus", "volumes", "disks", "drivers", "antivirus", "cleanup"]) {
   assert.match(ps, new RegExp(`^\\s*\\$data\\.${name} = @\\(Invoke-Module`, "m"), `${name} must be explicitly wrapped as array`);
 }

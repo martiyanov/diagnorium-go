@@ -1,5 +1,16 @@
-Diagnorium 1.7.3 — Windows 10 / 11 x64
+Diagnorium 1.8.0 — Windows 10 / 11 x64
 ======================================
+
+What is new in 1.8.0 — battery and a “second opinion” from an external AI
+------------------------------------------------------------------------
+• New “Battery” check (the 16th quick check; on a desktop or a VM without a battery it is not shown and is not an error): design capacity, full-charge capacity, remaining charge, capacity retention vs the design value (for example 70%) and wear (30%), charge, charge cycles, mains/battery power, and three runtime estimates: “Remaining at the current load”, “At full charge and the same load” and “New battery at the same load (calculated)”. Data comes from Windows (WMI, GetSystemPowerStatus; powercfg /xml as a fallback), without administrator rights and without changing the system.
+• If Windows did not say whether a battery is present and did not return its parameters, the tile and the report honestly say “Could not get battery information” — this does not mean there is no battery. “No battery” and “no data” are different states.
+• The result screen now has a “Battery” tile with the same values; the short HTML report has a “Battery” section with formulas, caveats and the source.
+• Honest limits: the app shows the measured capacity ratio, not a “Health Score” and not a “replace the battery” verdict. Runtime is an estimate, not a measurement: it depends on load, screen brightness and power settings. The new-battery figure at the same load is not the manufacturer’s claimed battery life. The owner checks accuracy on a real laptop.
+• “Get a second opinion” block in the result and in the HTML report: Diagnorium prepares a shortened local summary from an allowlist (no computer or user name, serial numbers, program or startup names, network addresses or personal files), shows it, lets you copy or save it as TXT and open Google AI Mode (https://www.google.com/ai). Diagnorium never sends anything automatically, does not use a Google API and is not affiliated with Google. Review the text before sending; an AI answer can be wrong and does not replace a specialist.
+• The built-in fallback (without WebView2) shows a battery line and “Copy AI summary” / “Open Google AI Mode” buttons.
+• Report schema remains 0.2; only the optional battery field was added. The strict JSON Schema in the repository was updated: old reports without battery remain valid. Quick Scan still does not touch the network: the external link opens only when you click it.
+• Update check: 1.8.0 is published in the manifest; on this version the check reports that the latest version of Diagnorium is installed.
 
 What is new in 1.7.3 — clearer errors and answers next to the numbers
 ---------------------------------------------------------------------
@@ -105,7 +116,7 @@ Run
 1. Unpack the folder anywhere (Cyrillic and spaces are fine).
 2. Run Diagnorium.exe. No administrator rights are required.
 3. On the home screen choose:
-   • Computer → Check — 15 short checks;
+   • Computer → Check — 16 short checks;
    • Watch → Start Watch — record a slowdown episode;
    • Internet → Check — speed, latency, loss, bufferbloat.
    A normal check takes under a minute.
@@ -134,7 +145,9 @@ What is new in 0.5.6–1.0.1
 What it checks
 --------------
 Computer: memory and page file, CPU load, disks and free space, startup, event
-logs, drivers and processes. Reports include “What to do next”. Extended
+logs, drivers and processes, battery health (capacity retention, wear and
+runtime estimates; not shown on desktops and VMs without a battery). Reports
+include “What to do next”. Extended
 diagnostics: services, drivers, root certificates,
 TCP/UDP. Network: the chain Computer → Router → External network → DNS, then
 ICMP ping/loss, DNS, TCP:443, download/upload, latency under load (up to ~40 MB,
@@ -161,14 +174,14 @@ Limitations
   are not covered.
 • Not an antivirus, no "infected" verdict, no automatic fixes.
 
-Checks on 29.12.2026
+Checks on 30.12.2026
 --------------------
-• Windows 11 x64: the final 1.7.3 EXE was launched in WebView2. Quick Scan produced the “Key point” block, tile hints and “What to do →” jumping to the matching “What to do next” item. With the report file temporarily unavailable, the app showed a human error with “Details” and “Try again”; after restoring the file, “Try again” opened the report. Update check against the final manifest — “You have the latest version of Diagnorium.”
-• Windows 10 x64 and Windows 11 x64: the final 1.7.3 EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan with signatures 1.469.17.0 on Windows 11 and 1.469.20.0 on Windows 10 — no threats detected. VirusTotal was not checked.
-• Go tests and Node regressions (20/20): OK. Manual 1.7.3 checks on Windows 11: main screen, Quick Scan, result, “What to do →”, the report-open error and “Try again”.
-• Not re-tested manually on 1.7.3: DPI 100–200%, keyboard and High Contrast, screen reader, Security Scan, Watch on Windows 10, ARM64 and a wide hardware matrix. The new Watch and error states were also checked in a local WebView2/Chromium preview. The built-in fallback does not expose screen-reader names.
+• Windows 11 x64: the final 1.8.0 EXE was launched in WebView2. Quick Scan — 14 of 16 (1 collection error: the test VM has no ACPI thermal sensor; 1 skip: the optional temporary-files measurement). On a VM without a battery there is no “Battery” tile; with synthetic worn-battery data the tile and short report show 70%, 42 of 60 Wh, 438 cycles and three runtime estimates with the caveat “not the manufacturer’s claimed battery life”; with the synthetic unavailable state the app shows “Could not get battery information” without invented numbers. The AI summary in the HTML report matches the preview and carries the same caveats.
+• Windows 10 x64 and Windows 11 x64: the final EXE, ZIP and CLI were checked with a Microsoft Defender Custom Scan with signatures 1.469.35.0 — no threats detected. VirusTotal was not checked.
+• Go tests (Mac and Windows test binaries battery, wincollect, quickrun, gui on Windows 11) and Node regressions (20/20): OK. Manual 1.8.0 checks on Windows 11: main screen, Quick Scan, battery tile, the “could not get battery information” state, no tile on a VM without a battery, the short HTML report and the AI summary.
+• B112 regressions (keyboard, cancel/repeat/timeout, Security Scan, Watch finishing during an active check, High Contrast, DPI 100% and 125%): no defects requiring fixes. Not checked manually: DPI 150–200% (not available on a 1280×800 display), a screen reader, Watch/tray on Windows 10 (the VM had no active graphical session), ARM64 and a wide hardware matrix. A real laptop battery is checked by the owner; the 1.8.0 release was approved by the owner on 30.12.2026.
 
 Project: https://diagnorium.com/en/ · source: https://github.com/martiyanov/diagnorium-go
 (Apache-2.0; code, site, tests and build)
 
-SHA-256 Diagnorium.exe: 8e0760e3f37b7c42d7835bb529c568136d7bf979203cfaf81e95012e21713903
+SHA-256 Diagnorium.exe: 6b2408d2cc95945a1f1bba68a3618495e6ac5ec7c588c0e91909c7cbc69eae12

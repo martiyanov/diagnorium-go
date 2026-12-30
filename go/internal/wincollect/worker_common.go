@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/martiyanov/diagnorium-go/internal/battery"
 	"github.com/martiyanov/diagnorium-go/internal/reportmodel"
 )
 
@@ -85,6 +86,8 @@ func DecodeModuleValue(id string, raw json.RawMessage) (any, error) {
 		return decodeInto[reportmodel.Thermal](raw)
 	case "cleanup.sizes":
 		return decodeInto[[]reportmodel.CleanupItem](raw)
+	case "battery.health":
+		return decodeInto[battery.Result](raw)
 	default:
 		return nil, fmt.Errorf("unknown module id %q", id)
 	}

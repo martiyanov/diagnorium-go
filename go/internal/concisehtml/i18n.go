@@ -51,6 +51,7 @@ var enModuleNames = map[string]string{
 	"drivers.display_net": "Drivers",
 	"security.antivirus":  "Virus protection",
 	"thermal.acpi":        "Temperature sensor",
+	"battery.health":      "Battery",
 	"cleanup.sizes":       "Temporary file size",
 }
 

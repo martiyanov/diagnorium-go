@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/diagnorium-report-0.2.schema.json",
   "title": "Diagnorium — diagnostic snapshot 0.2",
-  "description": "Strict data contract for the read-only Windows collector 0.2. Null means unknown, not zero. module_results always contains all 15 expected IDs (a not-run cleanup is recorded as skipped). Units are binary: *_mb is bytes / 1024^2, *_gb is bytes / 1024^3; the UI labels them MB/GB as Windows does.",
+  "description": "Strict data contract for the read-only Windows collector 0.2. Null means unknown, not zero. module_results contains the 15 original expected IDs and, in reports from Diagnorium 1.8.0 and newer, the additional battery.health ID (16 in new reports; older 0.2 reports without a battery have 15). A not-run cleanup is recorded as skipped. The battery section was added as an optional field in 1.8.0: reports without it remain valid. Units are binary: *_mb is bytes / 1024^2, *_gb is bytes / 1024^3; the UI labels them MB/GB as Windows does.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -30,7 +30,7 @@
       "required": ["module_results", "errors"],
       "properties": {
         "module_results": {
-          "type": "array", "minItems": 15, "maxItems": 15,
+          "type": "array", "minItems": 15, "maxItems": 16,
           "items": {
             "type": "object", "additionalProperties": false,
             "required": ["id", "ok", "status", "duration_ms", "error", "notes"],
@@ -39,7 +39,7 @@
                 "system.model", "bios.summary", "os.summary", "cpu.summary", "memory.usage",
                 "gpu.summary", "volumes.summary", "storage.health", "startup.inventory",
                 "processes.snapshot", "events.summary", "drivers.display_net",
-                "security.antivirus", "thermal.acpi", "cleanup.sizes"
+                "security.antivirus", "thermal.acpi", "battery.health", "cleanup.sizes"
               ]},
               "ok": {"type": "boolean"},
               "status": {"enum": ["ok", "partial", "error", "timeout", "skipped"]},
@@ -285,6 +285,30 @@
       "type": "object", "additionalProperties": false,
       "required": ["acpi_zones_c", "note"],
       "properties": {"acpi_zones_c": {"type": "array", "items": {"type": "number"}}, "note": {"type": "string"}}
+    },
+    "battery": {
+      "type": "object", "additionalProperties": false,
+      "required": ["present"],
+      "properties": {
+        "present": {"type": "boolean"},
+        "data_unavailable": {"type": "boolean"},
+        "count": {"type": "integer", "minimum": 0},
+        "design_wh": {"type": "number", "minimum": 0},
+        "full_charge_wh": {"type": "number", "minimum": 0},
+        "remaining_wh": {"type": "number", "minimum": 0},
+        "capacity_retention_percent": {"type": "number", "minimum": 0},
+        "wear_percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "charge_percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "cycle_count": {"type": "integer", "minimum": 0},
+        "power_online": {"type": "boolean"},
+        "charging": {"type": "boolean"},
+        "discharging": {"type": "boolean"},
+        "discharge_rate_w": {"type": "number", "minimum": 0},
+        "runtime_now_minutes": {"type": "integer", "minimum": 0},
+        "runtime_full_charge_minutes": {"type": "integer", "minimum": 0},
+        "runtime_new_battery_minutes": {"type": "integer", "minimum": 0},
+        "runtime_source": {"enum": ["windows", "calculated"]}
+      }
     },
     "cleanup": {
       "type": "array",
